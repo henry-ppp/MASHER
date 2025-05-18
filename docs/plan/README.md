@@ -37,7 +37,7 @@ The TA Allocation and Management System is a web-based application designed to s
 This project aims to replace the outdated system with a streamlined, transparent, and user-friendly platform that benefits all stakeholders involved in TA allocation and management.
 
 
-- Why this project matters (value to client/stakeholders)
+
 
 ---
 
