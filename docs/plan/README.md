@@ -44,7 +44,9 @@ This project aims to replace the outdated system with a streamlined, transparent
 ## 3. Measurable Project Objectives and Success Criteria
 
 
-Success will be measured by the following criteria:
+The purpose of this project is to design and deliver a fully functional web-based TA Allocation and Management System for the CMPS department at UBCO by Friday, August 15, 2025. The system will streamline the process of assigning teaching assistants to courses, managing applications, and maintaining records for all stakeholders, including TA coordinators, professors, and students.
+The system will be considered complete and ready for sign-off when the following measurable success criteria are met:
+
 
 - Professors can submit TA requests for all active courses.
 - TA coordinators can assign TAs and generate downloadable reports.
