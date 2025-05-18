@@ -60,7 +60,24 @@ Success will be measured by the following criteria:
 - Summary of the project and intended outcomes
 - Boundaries:
   - In Scope:
-  - Out of Scope:
+
+    - User authentication and role-based access (coordinator, instructor, student)
+    - Instructor request form and visualization
+    - Coordinator allocation interface (manual assignment only)
+    - Student profile creation and application workflow
+    - Allocation and feedback history storage
+    - Import/export for reports
+    - Basic analytics: counts by course, TA utilization trends
+    - Desktop-first responsive UI
+    - Admin mode
+
+  -Out of Scope:
+
+    - Integration with Workday
+    - Support for multiple languages
+    - Automated scheduling and optimization algorithms
+    - Mobile-first and native mobile support
+
 
 ---
 
