@@ -68,7 +68,8 @@ The team charter is a foundational document that sets clear expectations for how
 
 #### 2. Documentation Lead
 - **Responsibilities:**  
-  - Maintain and organize technical documentation  
+  - Maintain and organize technical documentation
+  - Maintain the weekly logs
   - Ensure documentation standards and version control  
   - Coordinate knowledge sharing sessions  
 - **Initial Assignment:**  
