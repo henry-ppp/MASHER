@@ -42,11 +42,17 @@ This project aims to replace the outdated system with a streamlined, transparent
 ---
 
 ## 3. Measurable Project Objectives and Success Criteria
-- Objective 1:
-  - Success Criteria:
-- Objective 2:
-  - Success Criteria:
-- (Add more as needed)
+
+
+Success will be measured by the following criteria:
+
+- Professors can submit TA requests for all active courses.
+- TA coordinators can assign TAs and generate downloadable reports.
+- Students can create accounts, apply for available TA roles, and view their application status.
+- The system supports user authentication and ensures data security.
+- All core features—including Admin Mode, schedule conflict detection, and user dashboards—are implemented, tested, and demonstrated.
+- The final product is reviewed and approved by the project stakeholder, Dr. Chad Davis.
+
 
 ---
 
