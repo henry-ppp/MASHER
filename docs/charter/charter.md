@@ -1,21 +1,12 @@
-# Capstone Team Charter Development Guide
+# Capstone Team Charter 
 
-## Purpose of the Team Charter
-
-The team charter is a foundational document that sets clear expectations for how your team will operate throughout the capstone project. It defines your shared goals, norms, and working agreements. A well-crafted charter promotes alignment, accountability, and collaboration—critical to your success over two terms.
-
-> **When to create it:**  
-> Your team must collaboratively draft the charter by the end of the day on Tuesday, May 20th. It can evolve over time but should reflect shared agreement at the start.
 
 ---
 
-## What to Include in Your Team Charter
 
 ### 1. Team Name and Members
 - Masher
 - Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029), Atahar Imtiaz (23243538)
-- Roles (initial division of responsibilities, e.g., frontend, backend, project manager)
-- 
 
 ### Team Members
 
@@ -32,9 +23,7 @@ The team charter is a foundational document that sets clear expectations for how
 
 
 ### 2. Mission Statement / Project Goal
-- A concise description of your project and its intended purpose
 - The goal of the TA allocation and Management System is create a more effective method for allowing TAs to apply for courses that best meet their needs and skills and for professors to recieve the TAs needed for their courses. This will be for the CMPS department and the system will be an online web application which will make it easier for students to apply to be TAs and for coordinators and professors to do their jobs. The reason for creating the TA allocation and Management System is due to the complaints heard from the students who wish to TA, current TAs, and professors. They all complain the current method of doing things is too complicated and difficult. Students claim the TA applications do not have enough visability or time and professors complain they cannot find enough TAs or the TAs with the right skill sets for their courses. The TA allocation and Managment System aims to fix this, which would benefit TAs, TA coordinators, and professors alike.   
-- Why it matters and what problem it aims to solve
 
 
 ### 3. Team Goals
