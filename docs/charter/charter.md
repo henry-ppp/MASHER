@@ -1,6 +1,5 @@
 # Capstone Team Charter 
 
-
 ### Team Members
 
 | Member Name   | Student Number | Initial Role |
@@ -11,8 +10,6 @@
 | Merin Jayeson | 48450381       |Front End Lead & Developer|
 | Henry Pak     | 71114029       |Backend Lead & Developer   |
 | Atahar Imtiaz | 23243538       |QA Lead       |
-
-
 
 
 ### 2. Mission Statement / Project Goal
@@ -46,9 +43,7 @@
 - **Go-Live & Project Close:** August 15  
 
 ### 4. Roles and Responsibilities
-- List of technical and organizational roles (e.g., DevOps lead, documentation lead)
-- Clarify what each member is initially responsible for
-- Plan for rotating or revisiting roles as needed
+To ensure clear ownership and accountability, we’ve defined both the technical and organizational roles each member will initially fill. Recognizing that project needs and individual capacities may evolve, we will revisit and, if needed, rotate roles at the end of every two sprints (approximately biweekly) to promote cross-training and maintain balanced workloads.
 
 #### i. Project Manager: Enesh Jakhar
 - **Responsibilities:**  
@@ -61,38 +56,50 @@
   - Facilitate agile ceremonies (stand-ups, sprint planning, retrospectives)  
   - Remove blockers and support team progress  
 
-#### iii. DevOps Lead: Syed Saad Ali, Rayman Sarowa
+#### iii. DevOps Lead: Syed Saad Ali
 - **Responsibilities:**  
   - Oversee CI/CD pipelines and infrastructure automation  
   - Manage cloud resources and deployment environments  
-  - Ensure system reliability and scalability  
+  - Ensure system reliability and scalability 
+- **Devlopers:** 
+    Rayman Sarowa
 
-#### iv. Frontend Lead: Merin Jayaeson, Henry Pak, Enesh Jakhar
+#### iv. Frontend Lead: Merin Jayaeson
 - **Responsibilities:**  
   - Oversee UI/UX development  
   - Ensure code quality and adherence to design standards  
   - Mentor frontend developers  
+- **Devlopers:** 
+    Henry Pak  
+    Enesh Jakhar
 
-#### v. Backend Lead Henry Pak, Rayman Sarowa, Enesh Jakhar
+#### v. Backend Lead Henry Pak
 - **Responsibilities:**  
   - Architect and maintain APIs and server-side logic  
   - Optimize database performance  
   - Guide backend development team  
+- **Devlopers:** 
+    Rayman Sarowa
+    Enesh Jakhar
 
-#### vi. Security Lead: Syed Saad Ali, Henry Pak
-- **Responsibilities: **  
+#### vi. Security Lead: Syed Saad Ali
+- **Responsibilities:**  
   - Implement security best practices  
   - Conduct code and infrastructure security reviews  
   - Respond to vulnerabilities and incidents  
 - **Initial Assignment:**  
   - [Name], with a security certification (e.g., CISSP)
+- **Devlopers:** 
+    Henry Pak
 
-#### vii. QA Lead: Atahar Nasif, Saad, Merin
+#### vii. QA Lead: Atahar Nasif
 - **Responsibilities:**  
   - Develop and implement testing strategies  
   - Coordinate manual and automated testing  
   - Track and report bugs/issues
-
+- **Devlopers:** 
+    Syed Saad Ali
+    Merin Jayaeson
 
 ### 5. Working Norms and Expectations
 - Preferred tools for communication is Discord.
@@ -169,10 +176,4 @@
 ### 10. Agreement
 - Signatures or typed names of all team members confirming agreement.  The document needs to be reviewed and merged with a PR and each team member *MUST* review as part of the signoff process.
 
----
 
-## Tips for Success
-- Be honest and realistic—this document is for your benefit.
-- Keep it flexible. Roles and norms can evolve, but communicate changes clearly.
-- Use this charter when conflicts arise or when the team needs to refocus.
-- Refer back to it during your end-of-term reflection or evaluations.
