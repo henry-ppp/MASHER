@@ -9,8 +9,34 @@
 
 ---
 
-## 2. Project Purpose or Justification (Unique Value Proposition)
-- Brief summary of the need/problem this project addresses
+## 2. Project Purpose or Justification (UVP)
+
+#### Brief Summary of the Problem This Project Addresses
+
+The TA Allocation and Management System is a web-based application designed to simplify and improve how TAs are assigned to courses and how their roles are managed. The current system used by the CMPS department is inefficient and lacks the necessary tools to support students, professors, and coordinators effectively. As a result, the allocation process is often frustrating and disorganized.
+
+#### Key Issues with the Current System
+
+- **Lack of Centralization**  
+  There is no unified platform for TA coordinators, professors, and students to share or access relevant information. This results in frequent miscommunication and administrative delays.
+
+- **Professor Frustration**  
+  Professors struggle to find qualified TAs due to limited visibility into student applications and the absence of historical allocation data.
+
+- **Student Confusion**  
+  Students often do not know when or how to apply for TA positions. The process lacks transparency, and there is no clear way to track application status or view available opportunities.
+
+- **Schedule Conflicts**  
+  Without visibility into a TA’s course schedule, professors may inadvertently assign them to courses that overlap with their own academic commitments.
+
+- **Lack of Feedback Tools**  
+  There is no efficient way to collect, manage, or review TA performance feedback, limiting the department’s ability to improve future allocations.
+
+---
+
+This project aims to replace the outdated system with a streamlined, transparent, and user-friendly platform that benefits all stakeholders involved in TA allocation and management.
+
+
 - Why this project matters (value to client/stakeholders)
 
 ---
