@@ -61,7 +61,7 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Oversee CI/CD pipelines and infrastructure automation  
   - Manage cloud resources and deployment environments  
   - Ensure system reliability and scalability 
-- **Devlopers:** 
+- **Devlopers:**  
     Rayman Sarowa
 
 #### iv. Frontend Lead: Merin Jayaeson
@@ -69,8 +69,8 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Oversee UI/UX development  
   - Ensure code quality and adherence to design standards  
   - Mentor frontend developers  
-- **Devlopers:** 
-    Henry Pak  
+- **Devlopers:**  
+    Henry Pak   
     Enesh Jakhar
 
 #### v. Backend Lead Henry Pak
@@ -78,8 +78,8 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Architect and maintain APIs and server-side logic  
   - Optimize database performance  
   - Guide backend development team  
-- **Devlopers:** 
-    Rayman Sarowa
+- **Devlopers:**  
+    Rayman Sarowa  
     Enesh Jakhar
 
 #### vi. Security Lead: Syed Saad Ali
@@ -89,7 +89,7 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Respond to vulnerabilities and incidents  
 - **Initial Assignment:**  
   - [Name], with a security certification (e.g., CISSP)
-- **Devlopers:** 
+- **Devlopers:**  
     Henry Pak
 
 #### vii. QA Lead: Atahar Nasif
@@ -97,8 +97,8 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Develop and implement testing strategies  
   - Coordinate manual and automated testing  
   - Track and report bugs/issues
-- **Devlopers:** 
-    Syed Saad Ali
+- **Devlopers:**  
+    Syed Saad Ali  
     Merin Jayaeson
 
 ### 5. Working Norms and Expectations
