@@ -13,7 +13,7 @@ The team charter is a foundational document that sets clear expectations for how
 
 ### 1. Team Name and Members
 - Masher
-- Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029)
+- Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029), Atahar Imtiaz (23243538)
 - Roles (initial division of responsibilities, e.g., frontend, backend, project manager)
 - 
 
