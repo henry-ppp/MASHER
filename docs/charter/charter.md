@@ -34,10 +34,16 @@ The team charter is a foundational document that sets clear expectations for how
 - Plan for rotating or revisiting roles as needed
 
 ### 5. Working Norms and Expectations
-- Preferred tools for communication (e.g., Discord, Slack, Teams)
-- Meeting frequency and format (e.g., daily standups)
+- Preferred tools for communication is Discord.
+- Meeting frequency and format: In-person meeting on Wednesdays 2 pm, online meeting on Sundays 1 pm. However, this schedule can be adjusted in the future according to the need of the project.
 - Code repository conventions (e.g., Git branching model, commit messages)
-- How you'll manage tasks (e.g., GitHub Projects)
+  - main branch for stable, production-ready code.
+  - dev branch for ongoing development.
+  - Feature branches (feature/xyz) for new features.
+  - Bugfix branches (bugfix/xyz) for fixes.
+  - Release branches (release/xyz) for preparing releases.
+  - Hotfix branches (hotfix/xyz) for urgent fixes to production 
+- We will use Github Project to manage the tasks utilizing Kanban Boards and Views.
 
 ### 6. Conflict Resolution Plan
 - How disagreements will be addressed (e.g., mediated discussion, instructor involvement)
