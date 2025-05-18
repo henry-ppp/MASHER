@@ -60,36 +60,35 @@ The team charter is a foundational document that sets clear expectations for how
 - List of technical and organizational roles (e.g., DevOps lead, documentation lead)
 - Clarify what each member is initially responsible for
 - Plan for rotating or revisiting roles as needed
-#### i. DevOps Lead: Syed Saad Ali, Rayman Sarowa
+
+#### i. Project Manager: Enesh Jakhar
+- **Responsibilities:**  
+  - Maintain project documentation, including charters and meeting minutes  
+  - Track project milestones and deliverables  
+  - Mediate and resolve team conflicts 
+
+#### ii. Scrum Master: Rayman Sarowa
+- **Responsibilities:**  
+  - Facilitate agile ceremonies (stand-ups, sprint planning, retrospectives)  
+  - Remove blockers and support team progress  
+
+#### iii. DevOps Lead: Syed Saad Ali, Rayman Sarowa
 - **Responsibilities:**  
   - Oversee CI/CD pipelines and infrastructure automation  
   - Manage cloud resources and deployment environments  
   - Ensure system reliability and scalability  
 
-#### ii. QA Lead: Atahar Nasif, Saad, Merin
-- **Responsibilities:**  
-  - Develop and implement testing strategies  
-  - Coordinate manual and automated testing  
-  - Track and report bugs/issues  
-
-#### iii. Frontend Lead: Merin Jayaeson, Henry Pak, Enesh Jakhar
+#### iv. Frontend Lead: Merin Jayaeson, Henry Pak, Enesh Jakhar
 - **Responsibilities:**  
   - Oversee UI/UX development  
   - Ensure code quality and adherence to design standards  
   - Mentor frontend developers  
 
-#### iv. Backend Lead Henry Pak, Rayman Sarowa, Enesh Jakhar
+#### v. Backend Lead Henry Pak, Rayman Sarowa, Enesh Jakhar
 - **Responsibilities:**  
   - Architect and maintain APIs and server-side logic  
   - Optimize database performance  
   - Guide backend development team  
-
-#### v. Scrum Master (Organizing meeting) Rayman Sarowa / Project Manager (Documentation and Resolving Conflict) Enesh Jakhar
-- **Responsibilities:**  
-  - Facilitate agile ceremonies (standups, sprint planning, retrospectives)  
-  - Remove blockers and support team progress  
-  - Track project milestones and deliverables  
-
 
 #### vi. Security Lead: Syed Saad Ali, Henry Pak
 - **Responsibilities: **  
@@ -98,6 +97,12 @@ The team charter is a foundational document that sets clear expectations for how
   - Respond to vulnerabilities and incidents  
 - **Initial Assignment:**  
   - [Name], with a security certification (e.g., CISSP)
+
+#### vii. QA Lead: Atahar Nasif, Saad, Merin
+- **Responsibilities:**  
+  - Develop and implement testing strategies  
+  - Coordinate manual and automated testing  
+  - Track and report bugs/issues
 
 
 ### 5. Working Norms and Expectations
