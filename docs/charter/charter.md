@@ -168,7 +168,7 @@ The team charter is a foundational document that sets clear expectations for how
   - If a deadline cannot be met, notify the Project Manager at least 24 hours prior with a remediation plan.
 
 - **Missed Check-Ins or Deliverables**
-  - Miss is defined as a miss of due that causes unalterable severe negative impact on the project that affects the Project Coordinator's evaluation on the team's performance.
+  - Miss is defined as a miss of due that is not previously communicated that causes unalterable severe negative impact on the project that affects the Project Coordinator's evaluation on the team's performance.
   1. **First Miss:** Private reminder from Project Manager.  
   2. **Second Miss:** Public notice on Discord and task reassignment; Project Coordinator informed.  
   3. **Third Miss:** Formal performance review with the Project Coordinator to determine next steps (e.g., scope reduction or role reassignment).
