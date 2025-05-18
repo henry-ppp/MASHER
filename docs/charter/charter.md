@@ -58,7 +58,7 @@ The team charter is a foundational document that sets clear expectations for how
 - List of technical and organizational roles (e.g., DevOps lead, documentation lead)
 - Clarify what each member is initially responsible for
 - Plan for rotating or revisiting roles as needed
-#### 1. DevOps Lead
+#### 1. DevOps Lead: Saad
 - **Responsibilities:**  
   - Oversee CI/CD pipelines and infrastructure automation  
   - Manage cloud resources and deployment environments  
@@ -106,8 +106,8 @@ The team charter is a foundational document that sets clear expectations for how
 - **Initial Assignment:**  
   - [Name], certified Scrum Master
 
-#### 7. Security Lead
-- **Responsibilities:**  
+#### 7. Security Lead: Saad
+- **Responsibilities: **  
   - Implement security best practices  
   - Conduct code and infrastructure security reviews  
   - Respond to vulnerabilities and incidents  
