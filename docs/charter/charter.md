@@ -26,7 +26,7 @@ The team charter is a foundational document that sets clear expectations for how
 | Syed Saad Ali | 91863621       |              |
 | Merin Jayeson | 48450381       |              |
 | Henry Pak     | 71114029       |              |
-
+| Atahar Imtiaz | 23243538       |              |
 
 
 ### 2. Mission Statement / Project Goal
