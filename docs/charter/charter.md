@@ -40,8 +40,9 @@ The team charter is a foundational document that sets clear expectations for how
 ### Academic Goals
 - Achieve a project grade of 95% or higher  
 - Master CI/CD pipelines using GitHub Actions  
-- Open-source our code on GitHub with clear README and contribution guide  
-- Achieve a working knowledge of how containerization supports DevOps practices and CI/CD pipelines.
+- Open-source our code on GitHub with clear README and contribution guide
+- Attain proficiency in Docker to leverage containerization for creating portable, reproducible development and deployment environments.  
+- Attain proficiency in React to design reusable, component-based interfaces and manage application state with clarity and efficiency.    
 
 ### Collaboration Goals
 - Maintain respectful, timely communication via Discord and email  
