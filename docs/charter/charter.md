@@ -41,6 +41,7 @@ The team charter is a foundational document that sets clear expectations for how
 - Achieve a project grade of 95% or higher  
 - Master CI/CD pipelines using GitHub Actions  
 - Open-source our code on GitHub with clear README and contribution guide  
+- Achieve a working knowledge of how containerization supports DevOps practices and CI/CD pipelines.
 
 ### Collaboration Goals
 - Maintain respectful, timely communication via Discord and email  
