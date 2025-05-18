@@ -21,11 +21,13 @@ The team charter is a foundational document that sets clear expectations for how
 
 | Member Name   | Student Number | Initial Role |
 | ------------- | -------------- | ------------ |
-| Rayman Sarowa | 57277535       |              |
-| Enesh Jakhar  | 84660026       |              |
-| Syed Saad Ali | 91863621       |              |
-| Merin Jayeson | 48450381       |              |
-| Henry Pak     | 71114029       |              |
+| Rayman Sarowa | 57277535       |Scrum Master  |
+| Enesh Jakhar  | 84660026       |Project Manager|
+| Syed Saad Ali | 91863621       |Security, DevOps Lead|
+| Merin Jayeson | 48450381       |Front End Lead|
+| Henry Pak     | 71114029       |Backend Lead  |
+| Atahar Imtiaz | 23243538       |QA Lead       |
+
 
 
 
@@ -43,6 +45,11 @@ The team charter is a foundational document that sets clear expectations for how
 - Open-source our code on GitHub with clear README and contribution guide
 - Attain proficiency in Docker to leverage containerization for creating portable, reproducible development and deployment environments.  
 - Attain proficiency in React to design reusable, component-based interfaces and manage application state with clarity and efficiency.    
+- Strengthen team collaboration skills through Agile methodologies, including sprint planning, stand-ups, and retrospectives.  
+- Practice full-stack development by integrating frontend, backend, and database components in a secure, scalable architecture.  
+- Enhance problem-solving abilities by identifying real-world system limitations and designing effective software solutions.  
+- Present and defend the final deliverable to the client (Dr. Chad Davis) with a clear demonstration of features and documented testing results.
+
 
 ### Collaboration Goals
 - Maintain respectful, timely communication via Discord and email  
