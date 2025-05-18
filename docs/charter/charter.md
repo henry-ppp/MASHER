@@ -58,6 +58,62 @@ The team charter is a foundational document that sets clear expectations for how
 - List of technical and organizational roles (e.g., DevOps lead, documentation lead)
 - Clarify what each member is initially responsible for
 - Plan for rotating or revisiting roles as needed
+#### 1. DevOps Lead: Saad
+- **Responsibilities:**  
+  - Oversee CI/CD pipelines and infrastructure automation  
+  - Manage cloud resources and deployment environments  
+  - Ensure system reliability and scalability  
+- **Initial Assignment:**  
+  - [Name], due to prior experience with AWS and Jenkins
+
+#### 2. Documentation Lead
+- **Responsibilities:**  
+  - Maintain and organize technical documentation  
+  - Ensure documentation standards and version control  
+  - Coordinate knowledge sharing sessions  
+- **Initial Assignment:**  
+  - [Name], skilled in technical writing and Confluence management
+
+#### 3. QA Lead
+- **Responsibilities:**  
+  - Develop and implement testing strategies  
+  - Coordinate manual and automated testing  
+  - Track and report bugs/issues  
+- **Initial Assignment:**  
+  - [Name], background in test automation
+
+#### 4. Frontend Lead
+- **Responsibilities:**  
+  - Oversee UI/UX development  
+  - Ensure code quality and adherence to design standards  
+  - Mentor frontend developers  
+- **Initial Assignment:**  
+  - [Name], React expert
+
+#### 5. Backend Lead
+- **Responsibilities:**  
+  - Architect and maintain APIs and server-side logic  
+  - Optimize database performance  
+  - Guide backend development team  
+- **Initial Assignment:**  
+  - [Name], experienced in Node.js and PostgreSQL
+
+#### 6. Scrum Master / Project Coordinator
+- **Responsibilities:**  
+  - Facilitate agile ceremonies (standups, sprint planning, retrospectives)  
+  - Remove blockers and support team progress  
+  - Track project milestones and deliverables  
+- **Initial Assignment:**  
+  - [Name], certified Scrum Master
+
+#### 7. Security Lead: Saad
+- **Responsibilities: **  
+  - Implement security best practices  
+  - Conduct code and infrastructure security reviews  
+  - Respond to vulnerabilities and incidents  
+- **Initial Assignment:**  
+  - [Name], with a security certification (e.g., CISSP)
+
 
 ### 5. Working Norms and Expectations
 - Preferred tools for communication is Discord.
