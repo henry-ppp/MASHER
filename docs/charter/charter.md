@@ -114,26 +114,6 @@ The team charter is a foundational document that sets clear expectations for how
 - **Initial Assignment:**  
   - [Name], with a security certification (e.g., CISSP)
 
----
-
-#### Plan for Rotating or Revisiting Roles
-
-1. **Quarterly Review:**  
-   - Review role assignments every three months during retrospective meetings.
-
-2. **Rotation Opportunities:**  
-   - Team members can volunteer to rotate into new roles to broaden skills and prevent burnout.
-
-3. **Mentorship / Shadowing:**  
-   - Outgoing leads mentor incoming leads to ensure smooth transitions.
-
-4. **Documentation:**  
-   - Each lead maintains a handover document for continuity.
-
-5. **Feedback Loop:**  
-   - Collect team feedback on role effectiveness and adjust responsibilities as needed.
-
----
 
 ### 5. Working Norms and Expectations
 - Preferred tools for communication is Discord.
