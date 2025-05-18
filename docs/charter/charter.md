@@ -1,22 +1,15 @@
 # Capstone Team Charter 
 
 
----
-
-
-### 1. Team Name and Members
-- Masher
-- Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029), Atahar Imtiaz (23243538)
-
 ### Team Members
 
 | Member Name   | Student Number | Initial Role |
 | ------------- | -------------- | ------------ |
-| Rayman Sarowa | 57277535       |Scrum Master  |
-| Enesh Jakhar  | 84660026       |Project Manager|
+| Rayman Sarowa | 57277535       |Scrum Master, Backend Developer   |
+| Enesh Jakhar  | 84660026       |Project Manager, Backend & Frontend Developer|
 | Syed Saad Ali | 91863621       |Security, DevOps Lead|
-| Merin Jayeson | 48450381       |Front End Lead|
-| Henry Pak     | 71114029       |Backend Lead  |
+| Merin Jayeson | 48450381       |Front End Lead & Developer|
+| Henry Pak     | 71114029       |Backend Lead & Developer   |
 | Atahar Imtiaz | 23243538       |QA Lead       |
 
 
