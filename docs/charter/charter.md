@@ -72,6 +72,7 @@ To ensure clear ownership and accountability, we’ve defined both the technical
 - **Developers:**  
     Henry Pak   
     Enesh Jakhar
+    Atahar Imtiaz
 
 #### v. Backend Lead Henry Pak
 - **Responsibilities:**  
@@ -81,6 +82,7 @@ To ensure clear ownership and accountability, we’ve defined both the technical
 - **Developers:**  
     Rayman Sarowa  
     Enesh Jakhar
+    Atahar Imtiaz
 
 #### vi. Security Lead: Syed Saad Ali
 - **Responsibilities:**  
