@@ -1,38 +1,19 @@
-# Capstone Team Charter Development Guide
-
-## Purpose of the Team Charter
-
-The team charter is a foundational document that sets clear expectations for how your team will operate throughout the capstone project. It defines your shared goals, norms, and working agreements. A well-crafted charter promotes alignment, accountability, and collaboration—critical to your success over two terms.
-
-> **When to create it:**  
-> Your team must collaboratively draft the charter by the end of the day on Tuesday, May 20th. It can evolve over time but should reflect shared agreement at the start.
-
----
-
-## What to Include in Your Team Charter
-
-### 1. Team Name and Members
-- Masher
-- Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029), Atahar Imtiaz (23243538)
-- Roles (initial division of responsibilities, e.g., frontend, backend, project manager)
-- 
+# Capstone Team Charter 
 
 ### Team Members
 
 | Member Name   | Student Number | Initial Role |
 | ------------- | -------------- | ------------ |
-| Rayman Sarowa | 57277535       |              |
-| Enesh Jakhar  | 84660026       |              |
-| Syed Saad Ali | 91863621       |              |
-| Merin Jayeson | 48450381       |              |
-| Henry Pak     | 71114029       |              |
-| Atahar Imtiaz | 23243538       |              |
+| Rayman Sarowa | 57277535       |Scrum Master, Backend Developer   |
+| Enesh Jakhar  | 84660026       |Project Manager, Backend & Frontend Developer|
+| Syed Saad Ali | 91863621       |Security, DevOps Lead|
+| Merin Jayeson | 48450381       |Front End Lead & Developer|
+| Henry Pak     | 71114029       |Backend Lead & Developer   |
+| Atahar Imtiaz | 23243538       |QA Lead       |
 
 
 ### 2. Mission Statement / Project Goal
-- A concise description of your project and its intended purpose
-- The goal of the TA allocation and Management System is create a more effective method for allowing TAs to apply for courses that best meet their needs and skills and for professors to recieve the TAs needed for their courses. This will be for the CMPS department and the system will be an online web application which will make it easier for students to apply to be TAs and for coordinators and professors to do their jobs. The reason for creating the TA allocation and Management System is due to the complaints heard from the students who wish to TA, current TAs, and professors. They all complain the current method of doing things is too complicated and difficult. Students claim the TA applications do not have enough visability or time and professors complain they cannot find enough TAs or the TAs with the right skill sets for their courses. The TA allocation and Managment System aims to fix this, which would benefit TAs, TA coordinators, and professors alike.   
-- Why it matters and what problem it aims to solve
+- The goal of the TA allocation and Management System is create a more effective method for allowing TAs to apply for courses that best meet their needs and skills and for professors to receive the TAs needed for their courses. This will be for the CMPS department and the system will be an online web application which will make it easier for students to apply to be TAs and for coordinators and professors to do their jobs. The reason for creating the TA allocation and Management System is due to the complaints heard from the students who wish to TA, current TAs, and professors. They all complain the current method of doing things is too complicated and difficult. Students claim the TA applications do not have enough visibility or time and professors complain they cannot find enough TAs or the TAs with the right skill sets for their courses. The TA allocation and Management System aims to fix this, which would benefit TAs, TA coordinators, and professors alike.   
 
 
 ### 3. Team Goals
@@ -40,7 +21,14 @@ The team charter is a foundational document that sets clear expectations for how
 ### Academic Goals
 - Achieve a project grade of 95% or higher  
 - Master CI/CD pipelines using GitHub Actions  
-- Open-source our code on GitHub with clear README and contribution guide  
+- Open-source our code on GitHub with clear README and contribution guide
+- Attain proficiency in Docker to leverage containerization for creating portable, reproducible development and deployment environments.  
+- Attain proficiency in React to design reusable, component-based interfaces and manage application state with clarity and efficiency.    
+- Strengthen team collaboration skills through Agile methodologies, including sprint planning, stand-ups, and retrospectives.  
+- Practice full-stack development by integrating frontend, backend, and database components in a secure, scalable architecture.  
+- Enhance problem-solving abilities by identifying real-world system limitations and designing effective software solutions.  
+- Present and defend the final deliverable to the client (Dr. Chad Davis) with a clear demonstration of features and documented testing results.
+
 
 ### Collaboration Goals
 - Maintain respectful, timely communication via Discord and email  
@@ -55,65 +43,61 @@ The team charter is a foundational document that sets clear expectations for how
 - **Go-Live & Project Close:** August 15  
 
 ### 4. Roles and Responsibilities
-- List of technical and organizational roles (e.g., DevOps lead, documentation lead)
-- Clarify what each member is initially responsible for
-- Plan for rotating or revisiting roles as needed
-#### 1. DevOps Lead: Saad
+To ensure clear ownership and accountability, we’ve defined both the technical and organizational roles each member will initially fill. Recognizing that project needs and individual capacities may evolve, we will revisit and, if needed, rotate roles at the end of every two sprints (approximately biweekly) to promote cross-training and maintain balanced workloads.
+
+#### i. Project Manager: Enesh Jakhar
+- **Responsibilities:**  
+  - Maintain project documentation, including charters and meeting minutes  
+  - Track project milestones and deliverables  
+  - Mediate and resolve team conflicts 
+
+#### ii. Scrum Master: Rayman Sarowa
+- **Responsibilities:**  
+  - Facilitate agile ceremonies (stand-ups, sprint planning, retrospectives)  
+  - Remove blockers and support team progress  
+
+#### iii. DevOps Lead: Syed Saad Ali
 - **Responsibilities:**  
   - Oversee CI/CD pipelines and infrastructure automation  
   - Manage cloud resources and deployment environments  
-  - Ensure system reliability and scalability  
-- **Initial Assignment:**  
-  - [Name], due to prior experience with AWS and Jenkins
+  - Ensure system reliability and scalability 
+- **Developers:**  
+    Rayman Sarowa
 
-#### 2. Documentation Lead
-- **Responsibilities:**  
-  - Maintain and organize technical documentation  
-  - Ensure documentation standards and version control  
-  - Coordinate knowledge sharing sessions  
-- **Initial Assignment:**  
-  - [Name], skilled in technical writing and Confluence management
-
-#### 3. QA Lead
-- **Responsibilities:**  
-  - Develop and implement testing strategies  
-  - Coordinate manual and automated testing  
-  - Track and report bugs/issues  
-- **Initial Assignment:**  
-  - [Name], background in test automation
-
-#### 4. Frontend Lead
+#### iv. Frontend Lead: Merin Jayeson
 - **Responsibilities:**  
   - Oversee UI/UX development  
   - Ensure code quality and adherence to design standards  
   - Mentor frontend developers  
-- **Initial Assignment:**  
-  - [Name], React expert
+- **Developers:**  
+    Henry Pak   
+    Enesh Jakhar
 
-#### 5. Backend Lead
+#### v. Backend Lead Henry Pak
 - **Responsibilities:**  
   - Architect and maintain APIs and server-side logic  
   - Optimize database performance  
   - Guide backend development team  
-- **Initial Assignment:**  
-  - [Name], experienced in Node.js and PostgreSQL
+- **Developers:**  
+    Rayman Sarowa  
+    Enesh Jakhar
 
-#### 6. Scrum Master / Project Coordinator
+#### vi. Security Lead: Syed Saad Ali
 - **Responsibilities:**  
-  - Facilitate agile ceremonies (standups, sprint planning, retrospectives)  
-  - Remove blockers and support team progress  
-  - Track project milestones and deliverables  
-- **Initial Assignment:**  
-  - [Name], certified Scrum Master
-
-#### 7. Security Lead: Saad
-- **Responsibilities: **  
   - Implement security best practices  
   - Conduct code and infrastructure security reviews  
   - Respond to vulnerabilities and incidents  
-- **Initial Assignment:**  
-  - [Name], with a security certification (e.g., CISSP)
+- **Developers:**  
+    Henry Pak
 
+#### vii. QA Lead: Atahar Nasif
+- **Responsibilities:**  
+  - Develop and implement testing strategies  
+  - Coordinate manual and automated testing  
+  - Track and report bugs/issues
+- **Developers:**  
+    Syed Saad Ali  
+    Merin Jayeson
 
 ### 5. Working Norms and Expectations
 - Preferred tools for communication is Discord.
@@ -170,7 +154,8 @@ The team charter is a foundational document that sets clear expectations for how
   - Deliverables are due by 11:59 PM on the scheduled date.  
   - If a deadline cannot be met, notify the Project Manager at least 24 hours prior with a remediation plan.
 
-- **Missed Check-Ins or Deliverables**  
+- **Missed Check-Ins or Deliverables**
+  - Miss is defined as a miss of due that is not previously communicated that causes unalterable severe negative impact on the project that affects the Project Coordinator's evaluation on the team's performance.
   1. **First Miss:** Private reminder from Project Manager.  
   2. **Second Miss:** Public notice on Discord and task reassignment; Project Coordinator informed.  
   3. **Third Miss:** Formal performance review with the Project Coordinator to determine next steps (e.g., scope reduction or role reassignment).
@@ -189,10 +174,7 @@ The team charter is a foundational document that sets clear expectations for how
 ### 10. Agreement
 - Signatures or typed names of all team members confirming agreement.  The document needs to be reviewed and merged with a PR and each team member *MUST* review as part of the signoff process.
 
----
+_Name of all team members_
 
-## Tips for Success
-- Be honest and realistic—this document is for your benefit.
-- Keep it flexible. Roles and norms can evolve, but communicate changes clearly.
-- Use this charter when conflicts arise or when the team needs to refocus.
-- Refer back to it during your end-of-term reflection or evaluations.
+
+
