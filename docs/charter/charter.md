@@ -13,7 +13,7 @@
 
 
 ### 2. Mission Statement / Project Goal
-- The goal of the TA allocation and Management System is create a more effective method for allowing TAs to apply for courses that best meet their needs and skills and for professors to recieve the TAs needed for their courses. This will be for the CMPS department and the system will be an online web application which will make it easier for students to apply to be TAs and for coordinators and professors to do their jobs. The reason for creating the TA allocation and Management System is due to the complaints heard from the students who wish to TA, current TAs, and professors. They all complain the current method of doing things is too complicated and difficult. Students claim the TA applications do not have enough visability or time and professors complain they cannot find enough TAs or the TAs with the right skill sets for their courses. The TA allocation and Managment System aims to fix this, which would benefit TAs, TA coordinators, and professors alike.   
+- The goal of the TA allocation and Management System is create a more effective method for allowing TAs to apply for courses that best meet their needs and skills and for professors to receive the TAs needed for their courses. This will be for the CMPS department and the system will be an online web application which will make it easier for students to apply to be TAs and for coordinators and professors to do their jobs. The reason for creating the TA allocation and Management System is due to the complaints heard from the students who wish to TA, current TAs, and professors. They all complain the current method of doing things is too complicated and difficult. Students claim the TA applications do not have enough visibility or time and professors complain they cannot find enough TAs or the TAs with the right skill sets for their courses. The TA allocation and Management System aims to fix this, which would benefit TAs, TA coordinators, and professors alike.   
 
 
 ### 3. Team Goals
@@ -61,15 +61,15 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Oversee CI/CD pipelines and infrastructure automation  
   - Manage cloud resources and deployment environments  
   - Ensure system reliability and scalability 
-- **Devlopers:**  
+- **Developers:**  
     Rayman Sarowa
 
-#### iv. Frontend Lead: Merin Jayaeson
+#### iv. Frontend Lead: Merin Jayeson
 - **Responsibilities:**  
   - Oversee UI/UX development  
   - Ensure code quality and adherence to design standards  
   - Mentor frontend developers  
-- **Devlopers:**  
+- **Developers:**  
     Henry Pak   
     Enesh Jakhar
 
@@ -78,7 +78,7 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Architect and maintain APIs and server-side logic  
   - Optimize database performance  
   - Guide backend development team  
-- **Devlopers:**  
+- **Developers:**  
     Rayman Sarowa  
     Enesh Jakhar
 
@@ -89,7 +89,7 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Respond to vulnerabilities and incidents  
 - **Initial Assignment:**  
   - [Name], with a security certification (e.g., CISSP)
-- **Devlopers:**  
+- **Developers:**  
     Henry Pak
 
 #### vii. QA Lead: Atahar Nasif
@@ -97,9 +97,9 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Develop and implement testing strategies  
   - Coordinate manual and automated testing  
   - Track and report bugs/issues
-- **Devlopers:**  
+- **Developers:**  
     Syed Saad Ali  
-    Merin Jayaeson
+    Merin Jayeson
 
 ### 5. Working Norms and Expectations
 - Preferred tools for communication is Discord.
@@ -175,5 +175,8 @@ To ensure clear ownership and accountability, we’ve defined both the technical
 
 ### 10. Agreement
 - Signatures or typed names of all team members confirming agreement.  The document needs to be reviewed and merged with a PR and each team member *MUST* review as part of the signoff process.
+
+_Name of all team members_
+
 
 
