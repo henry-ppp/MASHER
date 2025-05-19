@@ -178,7 +178,8 @@ To ensure clear ownership and accountability, we’ve defined both the technical
 
 _Name of all team members_:
 Rayman Sarowa,
-Merin Jayeson
+Merin Jayeson,
+Syed Saad Ali
 
 
 
