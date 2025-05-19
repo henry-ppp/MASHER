@@ -87,8 +87,6 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Implement security best practices  
   - Conduct code and infrastructure security reviews  
   - Respond to vulnerabilities and incidents  
-- **Initial Assignment:**  
-  - [Name], with a security certification (e.g., CISSP)
 - **Developers:**  
     Henry Pak
 
