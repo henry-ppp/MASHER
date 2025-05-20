@@ -7,7 +7,7 @@
 | Rayman Sarowa | 57277535       |Scrum Master, Backend Developer   |
 | Enesh Jakhar  | 84660026       |Project Manager, Backend & Frontend Developer|
 | Syed Saad Ali | 91863621       |Security, DevOps Lead|
-| Merin Jayeson | 48450381       |Front End Lead & Developer|
+| Merin Jayeson | 48450381       |Frontend Lead & Developer|
 | Henry Pak     | 71114029       |Backend Lead & Developer   |
 | Atahar Imtiaz | 23243538       |QA Lead, Frontend Developer       |
 
