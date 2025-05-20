@@ -176,12 +176,14 @@ To ensure clear ownership and accountability, we’ve defined both the technical
 
 ### 10. Agreement
 
+_Note:_ Signatures or typed names of all team members confirming agreement.  The document needs to be reviewed and merged with a PR and each team member *MUST* review as part of the signoff process.
+
 _Name of all team members_:  
 Rayman Sarowa,  
 Merin Jayeson,  
 Syed Saad Ali,  
 Enesh Jakhar,  
-Atahar Imtiaz,
+Atahar Imtiaz,  
 Henry Pak
 
 
