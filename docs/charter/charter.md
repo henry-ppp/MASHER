@@ -38,7 +38,7 @@
 ### Deliverables & Milestones
 - **Charter Sign-off:** May 20  
 - **Requirements Complete:** June 3  
-- **MVP Delivered:** July 31  
+- **MVP Delivered:** July 19  
 - **UAT Sign-off:** August 12  
 - **Go-Live & Project Close:** August 15  
 
@@ -174,12 +174,13 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - The Project Manager is responsible for maintaining the charter document, submitting pull requests for updates, and communicating changes to the team.
 
 ### 10. Agreement
-- Signatures or typed names of all team members confirming agreement.  The document needs to be reviewed and merged with a PR and each team member *MUST* review as part of the signoff process.
+_Note:_ Signatures or typed names of all team members confirming agreement.  The document needs to be reviewed and merged with a PR and each team member *MUST* review as part of the signoff process.
 
 _Name of all team members_:
 Rayman Sarowa,
 Merin Jayeson,
-Syed Saad Ali
+Syed Saad Ali,  
+Enesh Jakhar
 
 
 
