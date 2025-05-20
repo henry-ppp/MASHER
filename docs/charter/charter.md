@@ -9,7 +9,7 @@
 | Syed Saad Ali | 91863621       |Security, DevOps Lead|
 | Merin Jayeson | 48450381       |Front End Lead & Developer|
 | Henry Pak     | 71114029       |Backend Lead & Developer   |
-| Atahar Imtiaz | 23243538       |QA Lead       |
+| Atahar Imtiaz | 23243538       |QA Lead, Frontend Developer       |
 
 
 ### 2. Mission Statement / Project Goal
@@ -91,6 +91,7 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Respond to vulnerabilities and incidents  
 - **Developers:**  
    - Henry Pak
+   - Enesh Jakhar
 
 #### vii. QA Lead: Atahar Nasif
 - **Responsibilities:**  
