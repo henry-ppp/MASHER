@@ -320,11 +320,12 @@ proposed changes: (Enesh)
 ---
 
 ## 9. Proposed Tech Stack
-- **Frontend**: 
-- **Backend**: 
-- **Database**: 
-- **Deployment/DevOps**: 
-- **Other Tools**: 
+
+- **Frontend**: Next.js, React(Tailwind)
+- **Backend**: Node.js
+- **Database**: Postgres
+- **Deployment/DevOps**: Docker
+- **Other Tools**: ORM, Github Actions
 
 ---
 
