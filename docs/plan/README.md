@@ -194,8 +194,13 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 
 
 ### 7.2 Non-Functional Requirements
-- NFR1: 
-- NFR2: 
+- System must be compatible with various browsers including FireFox, Chrome, Safari, Microsoft Edge
+- System must be responsive for device with from 768 pixels to 4k screen
+- All accounts must be authenticated with ubs email
+- System must be developed following industry best practices for readability, documentation, and modularity
+- System must support English as its primary language
+- System must be available all time with no abruption
+- System must support 250 active users using the platform concurrently at the same time without server crash or noticable server degradation 
 
 ### 7.3 Technical Requirements
 - TR1: 
