@@ -36,11 +36,19 @@
 - Conduct peer code reviews on every pull request  
 
 ### Deliverables & Milestones
-- **Charter Sign-off:** May 20  
-- **Requirements Complete:** June 3  
-- **MVP Delivered:** July 19  
-- **UAT Sign-off:** August 12  
-- **Go-Live & Project Close:** August 15  
+
+| Date        | Milestone / Deliverable                                              |
+|-------------|-----------------------------------------------------------------------|
+| **May 20**  | Charter Sign-off |
+| **May 27**  | **Project Plan Submission** – detailed scope, timeline, and risk register |
+| **Jun 03**  | **Design Package Submission** – system architecture, use-case flows, UI mock-ups |
+| **Jun 06**  | **Design Video Presentation** – 5-min walkthrough of architecture & UI; faculty feedback |
+| **Jun 13**  | **Mini-Presentation #1** – demo of initial envisioned-usage slices; basic tests shown |
+| **Jul 04**  | **MVP Mini-Presentation** – Feature Set #1 complete, fully tested; client review |
+| **Jul 11**  | **Peer Testing & Feedback** – cross-team code reviews, bug fixes, regression tests |
+| **Jul 25**  | **Test-O-Rama** – full-scale system and user testing with all stakeholders |
+| **Aug 08**  | **Final Project Submission & Group Presentations** – Feature Set #2 delivered; final demo & hand-off |
+
 
 ### 4. Roles and Responsibilities
 To ensure clear ownership and accountability, we’ve defined both the technical and organizational roles each member will initially fill. Recognizing that project needs and individual capacities may evolve, we will revisit and, if needed, rotate roles at the end of every two sprints (approximately biweekly) to promote cross-training and maintain balanced workloads.
