@@ -169,9 +169,28 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ## 7. High-Level Requirements and Usage Scenarios
 
 ### 7.1 Functional Requirements
-- FR1: User must be able to register an account using a username, email, and password
-- FR2: User must be able to log in using their username and password
-- FR3: Professors must be able to post their courses
+- User must be able to register an account using a username, email, and password
+- User must be able to log in using their username and password
+- Professors must be able to post their courses
+- TA must be able to access the courses and timetable
+- Users must be able to search for courses
+- Courses must have description and relevant info
+- Professors must be able to upload courses
+- Application must notify the conflict between two courses should be there any
+- Student must be able to create profile 
+- Student must be able to modify profile
+- Professors must be able to track the performance of TA
+- The system must support uploading documents in format csv and pdf
+- The system must support downloading documents in format csv and pdf
+- The system must support exporting calendar in csv and pdf format
+- Users must be able to communicate through direct message
+- Users must be able to communicate through group message
+- Professor must be able to create a notification in a discussion board
+- Professor must be able to modify a notification in a discussion board if he created it
+- Users must be able to receive notifications on discussion board
+- Users must use verified real name as the username
+- Users must use ubc email to register for the system
+- Users must be able to search for professors and courses
 
 
 ### 7.2 Non-Functional Requirements
