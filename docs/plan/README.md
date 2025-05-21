@@ -169,9 +169,9 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ## 7. High-Level Requirements and Usage Scenarios
 
 ### 7.1 Functional Requirements
-- FR1: User must be able to register an account using a username, email, and password
-- FR2: User must be able to log in using their username and password
-- FR3: Professors must be able to post their courses
+- User must be able to register an account using a username, email, and password
+- User must be able to log in using their username and password
+- Professors must be able to post their courses
 - TA must be able to access the courses and timetable
 - Users must be able to search for courses
 - Courses must have description and relevant info
