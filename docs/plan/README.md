@@ -57,29 +57,86 @@ The system will be considered complete and ready for sign-off when the following
 - The final product is reviewed and approved by the project stakeholder, Dr. Chad Davis.
 
 
+> **Purpose** — The purpose of this project is to design and deliver a fully functional web-based TA Allocation and Management System for the CMPS department at UBCO by Friday, August 8, 2025. The system will streamline the process of assigning teaching assistants to courses, managing applications, and maintaining records for all stakeholders, including TA coordinators, professors, and students.
+
+The system will be considered complete and ready for sign-off when the following measurable success criteria are met:
+
+## Time-Bound Objective
+* **Go-Live Pilot:** **Friday 8 August 2025** – pilot site running.
+
+## Success Criteria (SMART & Achievable)
+
+| # | Domain | SMART Target | Acceptance Evidence |
+|---|--------|--------------|---------------------|
+| **1** | **Professor Workflows** | Professors can submit TA requests for **≥ 80 % of Fall 2025 courses** and see them appear in the system within **2 min**. | Live demo + request table vs. course list sample check. |
+| **2** | **Coordinator Workflows** | Coordinator can manually assign TAs to **≥ 90 %** of requested slots and export a CSV (≤ 200 courses / 400 TAs) in **≤ 30 s**.<br>Basic conflict alert flags overlapping time slots (> 50 % recall on seeded data). | Recorded allocation demo + timed export; unit test for sample conflicts. |
+| **3** | **Student Experience** | **80 %** of surveyed students can create an account, apply to a posting, and view status unaided.<br>Dashboard loads **< 3 s (95th pct)** and reflects new assignments within **5 min**. | Quick usability survey (n ≥ 15) + Lighthouse report. |
+| **4** | **Security & Compliance** | Role-based access works; internal scan finds **0 critical vulns**.<br>Traffic secured via **HTTPS (TLS 1.3)**; passwords salted & hashed (bcrypt). | Security checklist + scan report. |
+| **5** | **Core Feature Completeness** | MVP features in §4.2 implemented (excluding advanced analytics & notifications).<br>Automated tests cover **≥ 70 % of critical paths**; **0 blocker defects** open at pilot start. | UAT + Test Reports included. |
+| **6** | **Stakeholder Satisfaction** | **Dr. Chad Davis** signs off after a **1-week pilot (8–15 Aug)** with **≤ 3 major issues** outstanding.<br>Average satisfaction rating **≥ 4/5** from instructors/coordinator survey. | Sign-off email + survey summary. |
+| **7** | **Documentation & Onboarding** | Quick-start guide & inline tour cover main tasks; **≥ 70 %** of new users finish tour on first login.<br>README provides install & deploy steps. | Analytics of tour completion + doc review. |
+
+
 ---
 
 ## 4. High-Level Project Description and Boundaries
-- Summary of the project and intended outcomes
-- Boundaries:
-  - In Scope:
 
-    - User authentication and role-based access (coordinator, instructor, student)
-    - Instructor request form and visualization
-    - Coordinator allocation interface (manual assignment only)
-    - Student profile creation and application workflow
-    - Allocation and feedback history storage
-    - Import/export for reports
-    - Basic analytics: counts by course, TA utilization trends
-    - Desktop-first responsive UI
-    - Admin mode
+## Introduction
+This section defines exactly **what the Teaching-Assistant Allocation System will—and will not—deliver** for its first two development phases. It merges every feature discussed so far into a single, authoritative list so all stakeholders share the same expectations.
 
-  -Out of Scope:
+## In Scope
+The following capabilities are committed for delivery (either in the MVP or the first enhancement release):
 
-    - Integration with Workday
-    - Support for multiple languages
-    - Automated scheduling and optimization algorithms
-    - Mobile-first and native mobile support
+- **Role-Based Authentication & Access**
+  - Secure login and permission matrix for coordinator, instructor, student, and admin roles.
+
+- **Instructor Request Management**
+  - Web form for TA needs (hours, skills, count) + dashboard of current/history.
+  - CSV bulk-upload for multiple requests.
+
+- **Student Portal**
+  - Profile with skills, availability, max-hours.
+  - Browse/apply to postings; track application and assignment status.
+
+- **Coordinator Allocation Workspace**
+  - Sortable/filterable table of courses, TAs, and status.
+  - Drag-and-drop calendar/grid for manual assignments.
+  - Conflict checker for time overlaps and hour limits.
+  - Term-to-term cloning, reusable templates, bulk actions.
+
+- **Feedback & Performance Tracking**
+  - End-of-term instructor feedback forms.
+  - Searchable history of ratings/comments.
+
+- **Reporting & Analytics**
+  - CSV import of legacy data with field mapping.
+  - One-click CSV/PDF export of allocations, applications, feedback.
+  - Basic metrics (TAs per course, average load per student, utilisation trends).
+  - Audit trail of “who changed what, when.”
+
+- **Notifications & Alerts**
+  - Automated email/SMS deadline reminders.
+  - Push notices when allocations or feedback are published.
+
+- **Document & Attachment Support**
+  - File uploads (e.g., syllabi, résumés) linked to courses or profiles.
+
+- **Onboarding & Help**
+  - First-time guided tour per role; FAQ/knowledge-base.
+
+- **Desktop-First Responsive UI**
+  - Optimised for large screens; graceful degradation on smaller devices.
+
+- **Admin Mode**
+  - Global settings, user-role management, maintenance utilities.
+
+## Out of Scope
+These items are **explicitly excluded** from the current roadmap:
+
+1. Integration with Workday or other enterprise HR/ERP systems.  
+2. Fully automated optimisation/scheduling algorithms (beyond conflict checks and heuristics).  
+3. Native mobile apps or mobile-first design.  
+4. Production-grade multi-language/localisation support.
 
 
 ---
