@@ -4,7 +4,7 @@
 - **Project Title**: TA Management System
 - **Team Name**: Masher
 - **Team Number**: 12
-- **Team Members**: Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029)
+- **Team Members**: Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029), Atahar Imtiaz (23243538)
 - **Date**: 5/18/2025 - 8/15/2025
 - **Client/Sponsor**: Dr. Chad Davis
 
@@ -408,14 +408,24 @@ proposed changes: (Enesh)
 ## 12. Project Scope
 
 ### 12.1 Deliverables
-- D1: 
-- D2: 
-- (Include all documents, features, and services delivered)
+- D1: Team Charter
+- D2: Project Plan
+- D3: Role-Based Authentication & Access Control
+- D4: Notifications & Alerts
+- D5: Web-based platform for TA Management System
+- D6: System design and architecture documentation ( Use-case, UML)
+- D7: Any necessary APIs Token, Keys and their passwords
+- D8: First-time walkthrough (“tour”) video for each role, with tooltips and inline help.
+- D9: FAQ/knowledge-base section/ document for common questions (e.g. “How do I reassign a TA?”). (optional)
+- D10: User Manual and maintenance
+- D11: Maintenance Documentation
 
 ### 12.2 Exclusions
 - Not included in this project:
-  - E1: 
-  - E2: 
+  - E1: Work on other platform except desktop 
+  - E2: No accessibility apart from colour blindness
+  - E3: Compatibility with workday and cwl
+  - E4: TA work implementation on the platform (third party)
 
 ---
 
