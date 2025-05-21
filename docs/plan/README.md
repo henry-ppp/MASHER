@@ -95,38 +95,51 @@ The system will be considered complete and ready for sign-off when the following
 
 ---
 
-## 6. High-Level Requirements and Usage Scenarios
 
-### 6.1 Functional Requirements
+## 6. Users, Usage Scenarios and High Level Requirements 
+
+### Users Groups:
+Provide a a descriotion of the primary users in the system and when their high-level goals are with the system (Hint: there is more than one group for most projects).  Proto-personas will help to identify user groups and their wants/needs. 
+
+Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Ut purus elit, vestibulum ut, placerat ac, adipiscing vitae, felis. Curabitur dictum gravida mauris. Nam arcu libero, nonummy eget, consectetuer id, vulputate a, magna. Donec vehicula augue eu neque. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Mauris ut leo. Cras viverra metus rhoncus sem. Nulla et lectus vestibulum urna fringilla ultrices. Phasellus eu tellus sit amet tortor gravida placerat. Integer sapien est, iaculis in, pretium quis, viverra ac, nunc. Praesent eget sem vel leo ultrices bibendum. Aenean faucibus. Morbi dolor nulla, malesuada eu, pulvinar at, mollis ac, nulla. Curabitur auctor semper nulla. Donec varius orci eget risus. Duis nibh mi, congue eu, accumsan eleifend, sagittis quis, diam. Duis eget orci sit amet orci dignissim rutrum.
+
+### Envisioned Usage
+What can the user do with your software? If there are multiple user groups, explain it from each of their perspectives. These are what we called *user scenarios* back in COSC 341. Use subsections if needed to make things more clear. Make sure you tell a full story about how the user will use your software. An MVP is a minimal and viable, so don’t go overboard with making things fancy (to claim you’ll put in a ton of extra features and not deliver in the end), and don’t focus solely on one part of your software so that the main purpose isn’t achievable. Scope wisely.  Don't forget about journey lines to describe the user scenarios.  
+
+Lorem ipsum dolor sit amet, consectetuer adipiscing elit. 
+
+## 7. High-Level Requirements and Usage Scenarios
+
+### 7.1 Functional Requirements
 - FR1: 
 - FR2: 
 
-### 6.2 Non-Functional Requirements
+### 7.2 Non-Functional Requirements
 - NFR1: 
 - NFR2: 
 
-### 6.3 Technical Requirements
+### 7.3 Technical Requirements
 - TR1: 
 - TR2: 
 
-### 6.4 User Requirements
+### 7.4 User Requirements
 - UR1: 
 - UR2: 
 
-### 6.5 Usage Scenarios
+### 7.5 Usage Scenarios
 - Scenario 1: 
 - Scenario 2:
 
 ---
 
-## 7. Feature List
+## 8. Feature List
 - Feature 1: 
 - Feature 2:
 - (Add more as needed)
 
 ---
 
-## 8. Proposed Tech Stack
+## 9. Proposed Tech Stack
 - **Frontend**: 
 - **Backend**: 
 - **Database**: 
@@ -135,19 +148,19 @@ The system will be considered complete and ready for sign-off when the following
 
 ---
 
-## 9. Assumptions and Constraints
+## 10. Assumptions and Constraints
 
-### 9.1 Assumptions
+### 10.1 Assumptions
 - A1: 
 - A2: 
 
-### 9.2 Constraints
+### 10.2 Constraints
 - C1: 
 - C2: 
 
 ---
 
-## 10. Summary Milestone Schedule
+## 11. Summary Milestone Schedule
 | Milestone              | Description                          | Date        |
 |------------------------|--------------------------------------|-------------|
 | Project Kickoff        | Initial team and sponsor meeting     | YYYY-MM-DD  |
@@ -157,7 +170,7 @@ The system will be considered complete and ready for sign-off when the following
 
 ---
 
-## 11. Teamwork Planning
+## 12. Teamwork Planning
 - Roles and responsibilities
 - Communication strategy
 - Conflict resolution plan
@@ -165,21 +178,21 @@ The system will be considered complete and ready for sign-off when the following
 
 ---
 
-## 12. Project Scope
+## 13. Project Scope
 
-### 12.1 Deliverables
+### 13.1 Deliverables
 - D1: 
 - D2: 
 - (Include all documents, features, and services delivered)
 
-### 12.2 Exclusions
+### 13.2 Exclusions
 - Not included in this project:
   - E1: 
   - E2: 
 
 ---
 
-## 13. Acceptance Criteria
+## 14. Acceptance Criteria
 - AC1: 
 - AC2: 
 - (How will each deliverable be evaluated/approved?)
