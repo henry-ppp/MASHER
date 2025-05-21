@@ -142,9 +142,10 @@ These items are **explicitly excluded** from the current roadmap:
 ---
 
 ## 5. High-Level Risks
-- Risk 1: 
-  - Impact:
-  - Mitigation:
+-Risk 1:
+- Impact: Failure to complete project by required deadline
+- Mitigation: Team must be vigilent in meeting milestones to stay on track. Using time to get ahead is ideal but goal is to stay on track
+
 - Risk 2:
   - Impact:
   - Mitigation:
@@ -168,8 +169,10 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ## 7. High-Level Requirements and Usage Scenarios
 
 ### 7.1 Functional Requirements
-- FR1: 
-- FR2: 
+- FR1: User must be able to register an account using a username, email, and password
+- FR2: User must be able to log in using their username and password
+- FR3: Professors must be able to post their courses
+
 
 ### 7.2 Non-Functional Requirements
 - NFR1: 
