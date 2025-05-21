@@ -342,9 +342,65 @@ proposed changes: (Enesh)
 
 ## 11. Teamwork Planning
 - Roles and responsibilities
+  - i. Project Manager: Enesh Jakhar
+    - Maintain project documentation, including charters and meeting minutes  
+    - Track project milestones and deliverables  
+    - Mediate and resolve team conflicts 
+  - ii. Scrum Master: Rayman Sarowa
+    - Facilitate agile ceremonies (stand-ups, sprint planning, retrospectives)  
+    - Remove blockers and support team progress  
+  - iii. DevOps Lead: Syed Saad Ali
+    - Oversee CI/CD pipelines and infrastructure automation  
+    - Manage cloud resources and deployment environments  
+    - Ensure system reliability and scalability
+    - **Developers:** Rayman Sarowa
+  - iv. Frontend Lead: Merin Jayeson
+    - Oversee UI/UX development  
+    - Ensure code quality and adherence to design standards  
+    - Mentor frontend developers
+    - **Developers:** Henry Pak, Enesh Jakar, Atahar Imtiaz
+  - v. Backend Lead Henry Pak
+    - Architect and maintain APIs and server-side logic  
+    - Optimize database performance  
+    - Guide backend development team
+    - **Developers:** Rayman Sarowa, Enesh Jakar, Atahar Imtiaz
+  - vi. Security Lead: Syed Saad Ali
+    - Implement security best practices  
+    - Conduct code and infrastructure security reviews  
+    - Respond to vulnerabilities and incidents
+    - **Developers:** Henry Pak, Enesh Jakar
+  - vii. QA Lead: Atahar Nasif
+    - Develop and implement testing strategies  
+    - Coordinate manual and automated testing  
+    - Track and report bugs/issues
+    - **Developers:** Syed Saad Ali, Merin Jayeson
 - Communication strategy
+  - **Consensus-First Approach**  
+    We aim to reach unanimous agreement through open discussion, ensuring everyone’s voice is heard before any decision is finalized.
+  
+  - **Time-Boxed Fallback**  
+    If consensus is not achieved within 48 hours or two synchronous meetings, we move to a fallback mechanism:
+    1. **Rotating Decision Lead:** Each major domain (e.g., frontend, backend, UX) has a lead who casts the deciding vote.  
+    2. **Supermajority Vote:** If domain leads disagree, a 4/6 (≈ 67%) supermajority of the full team will decide.  
+  
+  - **Role-Based Authority**  
+  For domain-specific decisions (e.g., UI styling), the designated role lead has final say, informed by input from the rest of the team.
 - Conflict resolution plan
+  - **Direct Discussion**  
+    Team members should first raise and try to resolve disagreements directly (1:1 or small group) within 24 hours of the issue arising.
+  
+  - **Mediated by Project Manager**  
+    If the conflict remains unresolved after 24 hours, the Project Manager will schedule a mediation session to hear all sides and propose a solution.
+  
+  - **Escalation to Project Coordinator**  
+    Should mediation fail or if there is a tie in proposed solutions, the issue will be escalated to the Project Coordinator for final guidance.
+  
+  - **Handling Unresponsive / Underperforming Members**  
+    1. **First Warning:** Project Manager reaches out privately to diagnose blockers.  
+    2. **Second Warning:** If no improvement after one week, tasks are redistributed among the team and the Project Coordinator is informed.  
+    3. **Formal Review:** Continued underperformance triggers a team meeting with the Project Coordinator to agree next steps (e.g., reduced scope, reassignment).
 - Sprint schedule (if Agile)
+
 
 ---
 
