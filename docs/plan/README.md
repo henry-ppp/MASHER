@@ -321,11 +321,17 @@ proposed changes: (Enesh)
 
 ## 9. Proposed Tech Stack
 
-- **Frontend**: Next.js, React(Tailwind)
-- **Backend**: Node.js
+- **Frontend**
+  - **Next.js (React + Tailwind CSS)** – Full-stack framework for dynamic UI, SSR/SSG, and built-in routing  
+  - **Tailwind CSS** – Utility-first styling for rapid, responsive design  
+- **Backend**:
+  - **Next.js API Routes (Node.js)** – Server-side logic and API endpoints within the same codebase  
+  - **Prisma ORM** – Type-safe database client for PostgreSQL 
 - **Database**: Postgres
-- **Deployment/DevOps**: Docker
-- **Other Tools**: ORM, Github Actions
+  - **PostgreSQL** – Robust, open-source relational database  
+- **Deployment & DevOps**:
+  - **Docker** – Containerization for consistent environments 
+  - **GitHub Actions** – CI/CD automation for testing and deployment  
 
 ---
 
