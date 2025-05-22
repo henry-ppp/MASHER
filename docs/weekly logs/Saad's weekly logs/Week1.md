@@ -44,16 +44,15 @@
 
 ### Progress Update (since 13/5/2024) 
 1. **Complete team charter**
-  - 1.1 Collaborate with team members to complete :
+  - 1.1 Collaborate with team members to complete
     - 1.1.1 Mission Statement
     - 1.1.2 Team Goals
     - 1.1.3 Roles and Responsibilities
     - 1.1.4 Project risks
-2. **Start Project plan charter**
-    - 1.2.1 Tone and language
-    - 1.2.2 Formatting and layout
-    - 1.2.3 Technical clarity and completeness
-
+2. **Start Project plan charter to draft the following**
+    - 1.2.1 UVP
+    - 1.2.2 Identification section
+    - 1.2.3 etc
 
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
 I completed Task A as planned, but Task B and C is taking longer than expected due to complexity in testing. 
