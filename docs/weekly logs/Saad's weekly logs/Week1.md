@@ -1,9 +1,4 @@
 ## Week 1 (13/5- 22/5)
-
-### Timesheet
-Clockify report
-![alt text](image_url_here)
-
 ### Current Tasks (Provide sufficient detail)
 1. **Review and Revise Project Plan Sections**
   - 1.1 Refine core sections of the plan:
@@ -47,39 +42,18 @@ Clockify report
     - 3.2.3 Session management and access control.
   - 3.3 Begin drafting a security audit checklist and potential threat model for the TA system.
 
-### Progress Update (since 6/5/2024) 
-<table>
-    <tr>
-        <td><strong>TASK/ISSUE #</strong>
-        </td>
-        <td><strong>STATUS</strong>
-        </td>
-    </tr>
-    <tr>
-        <!-- Task/Issue # -->
-        <td>Task A
-        </td>
-        <!-- Status -->
-        <td>Complete
-        </td>
-    </tr>
-    <tr>
-        <!-- Task/Issue # -->
-        <td>Task B
-        </td>
-        <!-- Status -->
-        <td>In Progress
-        </td>
-    </tr>
-    <tr>
-        <!-- Task/Issue # -->
-        <td>Task C
-        </td>
-        <!-- Status -->
-        <td>In Progress
-        </td>
-    </tr>
-</table>
+### Progress Update (since 13/5/2024) 
+1. **Complete team charter**
+  - 1.1 Collaborate with team members to complete :
+    - 1.1.1 Mission Statement
+    - 1.1.2 Team Goals
+    - 1.1.3 Roles and Responsibilities
+    - 1.1.4 Project risks
+2. **Start Project plan charter**
+    - 1.2.1 Tone and language
+    - 1.2.2 Formatting and layout
+    - 1.2.3 Technical clarity and completeness
+
 
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
 I completed Task A as planned, but Task B and C is taking longer than expected due to complexity in testing. 
