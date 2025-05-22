@@ -4,7 +4,7 @@
 - **Project Title**: TA Management System
 - **Team Name**: Masher
 - **Team Number**: 12
-- **Team Members**: Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029)
+- **Team Members**: Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029), Atahar Imtiaz (23243538)
 - **Date**: 5/18/2025 - 8/15/2025
 - **Client/Sponsor**: Dr. Chad Davis
 
@@ -242,6 +242,48 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Users must use ubc email to register for the system
 - Users must be able to search for professors and courses
 
+proposed changes: (Enesh)
+
+- **Users can register** with a verified UBC email, legal first/last name, and a password that meets complexity rules (≥ 12 chars, one uppercase, one lowercase, one digit, one symbol).  
+- **Users verify email** via a single-use link valid for 24 h; accounts remain read-only until verification succeeds.  
+- **Authenticated users can log in** with email or username plus password.  
+- **Authenticated users can log out,** which instantly clears all client-side cookies/local storage.  
+- **Authenticated users can request a password-reset email,** follow a 30-min link, and set a new password that passes the same complexity rules.  
+- **Authenticated users can change their password** in-app after re-entering the current password for confirmation.  
+- **Authenticated users can edit profile details** (preferred name, phone number, availability blocks) and receive immediate confirmation of changes.  
+- **Students can create and update a TA profile** containing skills, prior courses, weekly max-hours, and availability time blocks.  
+- **Students can upload, replace, and delete résumé or transcript PDFs** (≤ 5 MB each).
+- **Instructors can open a TA-request form** from “My Courses,” specify number of TAs, total hours, and special skills for each lab/section, with inline validation.  
+- **Instructors can save a request as draft, submit, edit, or delete it,** with each action timestamped and recorded in the audit log.  
+- **Instructors can view a dashboard** of pending and historical TA requests, filter by term/course, and sort by status or submission date.  
+- **Coordinators can open a master dashboard** listing all TA requests, with sortable and filterable columns (course code, instructor, hours, status).  
+- **Coordinators receive real-time conflict alerts** (toast + red badge) when an assignment overlaps time slots or exceeds a TA’s max-hours.  
+- **Coordinators can manually assign or unassign TAs** to course sections through a side-panel form that persists instantly to the database.  
+- **Coordinators can drag-and-drop TA “cards”** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
+- **Coordinators can clone last term’s allocations,** review the draft schedule, tweak assignments, and publish the new term.  
+- **Coordinators can save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
+- **Coordinators can import legacy allocation data** via a CSV wizard that guides column mapping, previews parsed rows, and commits on confirmation.  
+- **Coordinators can export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
+- **Users can search courses, instructors, and TAs** via an autocomplete search bar that supports partial matches with highlight.  
+- **Students can browse paginated TA postings,** view full role details, and apply to multiple postings via a single click per posting.  
+- **Students can withdraw or modify an application** until the coordinator locks the posting; status updates appear in real time.  
+- **Students can view application status** (“Pending,” “Interview,” “Assigned,” “Declined”) and an at-a-glance calendar of upcoming duties once assigned.  
+- **Instructors can submit end-of-term feedback** using structured rubrics and free-text comments for each assigned TA.  
+- **Coordinators can search and filter past feedback** by TA, course, or rating and view aggregate scores during new allocations.  
+- **System generates analytics dashboards** (e.g., TAs per course, average hours per TA, utilisation trends) and allows CSV download of the data.  
+- **System sends automated email/SMS reminders** to students about application deadlines, missing documents, and upcoming TA shifts.  
+- **System pushes real-time notifications** when coordinators publish allocations or instructors release feedback, shown in a notification centre and as web-push.  
+- **Admins can enter Admin Mode** to adjust global settings (term dates, hour caps), manage user roles/permissions, deactivate/reactivate accounts, and reset passwords.  
+- **Admins can view and export a complete audit trail** of all create/update/delete operations, including before/after values and actor metadata.  
+- **The UI is responsive** down to 1024 px, switching to a compact layout on smaller screens while preserving full functionality.  
+- **Users can launch an in-app guided tour** on first login and access a Help Centre containing quick-start docs, FAQs, and troubleshooting search.  
+- **Users can post announcements or questions** on a discussion board; replies trigger in-app and email notifications for watchers.  
+- **Users can send direct messages and create group chats** with markdown formatting and file attachments up to 10 MB.  
+- **TAs can export their personal assignment schedule** as an iCal URL, with one-click “Add to Google/Outlook” support.  
+- **Coordinators and Instructors can bulk-upload TA requests or student applications** via CSV, receiving a row-level success/failure report.  
+- **Instructors and TAs can attach documents** (syllabi, résumés, feedback PDFs) to courses, requests, or profiles; files are stored in versioned object storage.  
+
+
 
 ### 7.2 Non-Functional Requirements
 - System must be compatible with various browsers including FireFox, Chrome, Safari, Microsoft Edge
@@ -253,8 +295,49 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - System must support 250 active users using the platform concurrently at the same time without server crash or noticable server degradation 
 
 ### 7.3 Technical Requirements
-- TR1: 
-- TR2: 
+- **Development Environment**
+  - Node.js (v18.x or higher) installed for local development
+  - Docker and Docker Compose for containerized environment setup
+  - PostgreSQL client (e.g., psql, TablePlus) for local DB access and debugging
+  - Git for version control and GitHub access
+  - Code editor (preferably VS Code) with extensions:
+    - ESLint
+    - Prettier
+    - Tailwind CSS IntelliSense
+    - Prisma
+  
+- **Frontend**
+  - React components built using functional patterns
+  - Tailwind CSS for utility-first styling
+  - Next.js routing and rendering (SSR, SSG, or ISR as needed)
+  - State management via React hooks or lightweight libraries (e.g., Zustand)
+
+- **Backend & API**
+  - Next.js API routes used for server-side logic and RESTful endpoints
+  - Prisma ORM configured for database access with PostgreSQL
+  - Environment variables managed via `.env` files
+  - Input validation and centralized error handling
+
+- **Database**
+  - PostgreSQL used for relational data storage
+  - Database schema managed using Prisma migrations
+  - Proper indexing and relational modeling for performance and data integrity
+
+- **CI/CD & Deployment**
+  - Docker setup for local and production environments
+  - GitHub Actions configured for:
+    - Linting and testing workflows on push/pull
+    - Build, test and deployment automation
+  - Secure management of confidential data like passwords and environment variables
+
+- **Hosting & Infrastructure**
+  - Frontend/API deployable to Vercel or similar platforms
+  - PostgreSQL hosted locally or via Railway, Supabase and other cloud services
+
+- **Security & Performance**
+  - HTTPS enabled in production
+  - Basic API security measures (e.g., rate limiting, authentication)
+  - Performance optimizations using Next.js features (e.g., image optimization, caching)
 
 ### 7.4 User Requirements
 
@@ -328,11 +411,18 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ---
 
 ## 9. Proposed Tech Stack
-- **Frontend**: 
-- **Backend**: 
-- **Database**: 
-- **Deployment/DevOps**: 
-- **Other Tools**: 
+
+- **Frontend**
+  - **Next.js (React + Tailwind CSS)** – Full-stack framework for dynamic UI, SSR/SSG, and built-in routing  
+  - **Tailwind CSS** – Utility-first styling for rapid, responsive design  
+- **Backend**:
+  - **Next.js API Routes (Node.js)** – Server-side logic and API endpoints within the same codebase  
+  - **Prisma ORM** – Type-safe database client for PostgreSQL 
+- **Database**:
+  - **PostgreSQL** – Robust, open-source relational database  
+- **Deployment & DevOps**:
+  - **Docker** – Containerization for consistent environments 
+  - **GitHub Actions** – CI/CD automation for testing and deployment  
 
 ---
 
@@ -350,23 +440,89 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 
 ## 11. Teamwork Planning
 - Roles and responsibilities
+  - i. Project Manager: Enesh Jakhar
+    - Maintain project documentation, including charters and meeting minutes  
+    - Track project milestones and deliverables  
+    - Mediate and resolve team conflicts 
+  - ii. Scrum Master: Rayman Sarowa
+    - Facilitate agile ceremonies (stand-ups, sprint planning, retrospectives)  
+    - Remove blockers and support team progress  
+  - iii. DevOps Lead: Syed Saad Ali
+    - Oversee CI/CD pipelines and infrastructure automation  
+    - Manage cloud resources and deployment environments  
+    - Ensure system reliability and scalability
+    - **Developers:** Rayman Sarowa
+  - iv. Frontend Lead: Merin Jayeson
+    - Oversee UI/UX development  
+    - Ensure code quality and adherence to design standards  
+    - Mentor frontend developers
+    - **Developers:** Henry Pak, Enesh Jakar, Atahar Imtiaz
+  - v. Backend Lead Henry Pak
+    - Architect and maintain APIs and server-side logic  
+    - Optimize database performance  
+    - Guide backend development team
+    - **Developers:** Rayman Sarowa, Enesh Jakar, Atahar Imtiaz
+  - vi. Security Lead: Syed Saad Ali
+    - Implement security best practices  
+    - Conduct code and infrastructure security reviews  
+    - Respond to vulnerabilities and incidents
+    - **Developers:** Henry Pak, Enesh Jakar
+  - vii. QA Lead: Atahar Nasif
+    - Develop and implement testing strategies  
+    - Coordinate manual and automated testing  
+    - Track and report bugs/issues
+    - **Developers:** Syed Saad Ali, Merin Jayeson
 - Communication strategy
+  - **Consensus-First Approach**  
+    We aim to reach unanimous agreement through open discussion, ensuring everyone’s voice is heard before any decision is finalized.
+  
+  - **Time-Boxed Fallback**  
+    If consensus is not achieved within 48 hours or two synchronous meetings, we move to a fallback mechanism:
+    1. **Rotating Decision Lead:** Each major domain (e.g., frontend, backend, UX) has a lead who casts the deciding vote.  
+    2. **Supermajority Vote:** If domain leads disagree, a 4/6 (≈ 67%) supermajority of the full team will decide.  
+  
+  - **Role-Based Authority**  
+  For domain-specific decisions (e.g., UI styling), the designated role lead has final say, informed by input from the rest of the team.
 - Conflict resolution plan
+  - **Direct Discussion**  
+    Team members should first raise and try to resolve disagreements directly (1:1 or small group) within 24 hours of the issue arising.
+  
+  - **Mediated by Project Manager**  
+    If the conflict remains unresolved after 24 hours, the Project Manager will schedule a mediation session to hear all sides and propose a solution.
+  
+  - **Escalation to Project Coordinator**  
+    Should mediation fail or if there is a tie in proposed solutions, the issue will be escalated to the Project Coordinator for final guidance.
+  
+  - **Handling Unresponsive / Underperforming Members**  
+    1. **First Warning:** Project Manager reaches out privately to diagnose blockers.  
+    2. **Second Warning:** If no improvement after one week, tasks are redistributed among the team and the Project Coordinator is informed.  
+    3. **Formal Review:** Continued underperformance triggers a team meeting with the Project Coordinator to agree next steps (e.g., reduced scope, reassignment).
 - Sprint schedule (if Agile)
+
 
 ---
 
 ## 12. Project Scope
 
 ### 12.1 Deliverables
-- D1: 
-- D2: 
-- (Include all documents, features, and services delivered)
+- D1: Team Charter
+- D2: Project Plan
+- D3: Role-Based Authentication & Access Control
+- D4: Notifications & Alerts
+- D5: Web-based platform for TA Management System
+- D6: System design and architecture documentation ( Use-case, UML)
+- D7: Any necessary APIs Token, Keys and their passwords
+- D8: First-time walkthrough (“tour”) video for each role, with tooltips and inline help.
+- D9: FAQ/knowledge-base section/ document for common questions (e.g. “How do I reassign a TA?”). (optional)
+- D10: User Manual and maintenance
+- D11: Maintenance Documentation
 
 ### 12.2 Exclusions
 - Not included in this project:
-  - E1: 
-  - E2: 
+  - E1: Work on other platform except desktop 
+  - E2: No accessibility apart from colour blindness
+  - E3: Compatibility with workday and cwl
+  - E4: TA work implementation on the platform (third party)
 
 ---
 
