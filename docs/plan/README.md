@@ -245,8 +245,49 @@ proposed changes: (Enesh)
 - System must support 250 active users using the platform concurrently at the same time without server crash or noticable server degradation 
 
 ### 7.3 Technical Requirements
-- TR1: 
-- TR2: 
+- **Development Environment**
+  - Node.js (v18.x or higher) installed for local development
+  - Docker and Docker Compose for containerized environment setup
+  - PostgreSQL client (e.g., psql, TablePlus) for local DB access and debugging
+  - Git for version control and GitHub access
+  - Code editor (preferably VS Code) with extensions:
+    - ESLint
+    - Prettier
+    - Tailwind CSS IntelliSense
+    - Prisma
+  
+- **Frontend**
+  - React components built using functional patterns
+  - Tailwind CSS for utility-first styling
+  - Next.js routing and rendering (SSR, SSG, or ISR as needed)
+  - State management via React hooks or lightweight libraries (e.g., Zustand)
+
+- **Backend & API**
+  - Next.js API routes used for server-side logic and RESTful endpoints
+  - Prisma ORM configured for database access with PostgreSQL
+  - Environment variables managed via `.env` files
+  - Input validation and centralized error handling
+
+- **Database**
+  - PostgreSQL used for relational data storage
+  - Database schema managed using Prisma migrations
+  - Proper indexing and relational modeling for performance and data integrity
+
+- **CI/CD & Deployment**
+  - Docker setup for local and production environments
+  - GitHub Actions configured for:
+    - Linting and testing workflows on push/pull
+    - Build, test and deployment automation
+  - Secure management of confidential data like passwords and environment variables
+
+- **Hosting & Infrastructure**
+  - Frontend/API deployable to Vercel or similar platforms
+  - PostgreSQL hosted locally or via Railway, Supabase and other cloud services
+
+- **Security & Performance**
+  - HTTPS enabled in production
+  - Basic API security measures (e.g., rate limiting, authentication)
+  - Performance optimizations using Next.js features (e.g., image optimization, caching)
 
 ### 7.4 User Requirements
 
