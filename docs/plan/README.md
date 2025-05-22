@@ -194,12 +194,9 @@ These items are **explicitly excluded** from the current roadmap:
 - **Mitigation:** Use transactional database operations, input validation, and scheduled backups.
 
 
-<!-- Review **Risk 8: Integration Issues Between Modules**  
+<!-- Review **Risk 10: Integration Issues Between Modules**  
 - **Impact:** Inconsistent interfaces or data formats can lead to errors during system integration.  
 - **Mitigation:** Define API contracts and shared schemas early. Hold mid-sprint integration checkpoints. -->
-
----
-
 
 ---
 
