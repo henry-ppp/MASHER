@@ -368,7 +368,7 @@ proposed changes: (Enesh)
 - **Backend**:
   - **Next.js API Routes (Node.js)** – Server-side logic and API endpoints within the same codebase  
   - **Prisma ORM** – Type-safe database client for PostgreSQL 
-- **Database**: Postgres
+- **Database**:
   - **PostgreSQL** – Robust, open-source relational database  
 - **Deployment & DevOps**:
   - **Docker** – Containerization for consistent environments 
