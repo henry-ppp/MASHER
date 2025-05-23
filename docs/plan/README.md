@@ -524,17 +524,17 @@ proposed changes: (Enesh)
 ---
 
 ## 13. Acceptance Criteria
--AC1: Team charter must list team name, names of team members, mission statement, team goals, roles and responsibilities of the members, working norms and expectations, a conflict resolution plan, a decision making process, a method of maintaining accountability, and must be signed by all team members
--AC2: The project plan must provide a justification or purpose for the project, along with measurable objectives and success criteria. Will also include functional and non functional requirements, along with the tech stack info and a milestone schedule
--AC3: Fully functional role based authentication and access control which restricts user access and actions based on role ie TA, instructor, coordinator. 
--AC4: Fully functional notification and alerts system.
--AC5: Completed and fully functional web 
--AC6: System design and architecture documentation must be completed before coding begins. This includes a UML diagram, use case diagram
--AC7: Any necessary APIs, tokens, keys, and passwords should be documented 
--AC8: First time walkthrough video should explain all project roles, what the role holder will be working on and team component of the role
--AC9: An FAQ section which answers the most asked questions from users
--AC10: A complete user manual that gives an explanation of the key features implemented
--AC11: Maintenance documentation must keep track of maintain that has been done
+- AC1: Team charter must list team name, names of team members, mission statement, team goals, roles and responsibilities of the members, working norms and expectations, a conflict resolution plan, a decision making process, a method of maintaining accountability, and must be signed by all team members
+- AC2: The project plan must provide a justification or purpose for the project, along with measurable objectives and success criteria. Will also include functional and non functional requirements, along with the tech stack info and a milestone schedule
+- AC3: Fully functional role based authentication and access control which restricts user access and actions based on role ie TA, instructor, coordinator. 
+- AC4: Fully functional notification and alerts system.
+- AC5: Completed and fully functional web 
+- AC6: System design and architecture documentation must be completed before coding begins. This includes a UML diagram, use case diagram
+- AC7: Any necessary APIs, tokens, keys, and passwords should be documented 
+- AC8: First time walkthrough video should explain all project roles, what the role holder will be working on and team component of the role
+- AC9: An FAQ section which answers the most asked questions from users
+- AC10: A complete user manual that gives an explanation of the key features implemented
+- AC11: Maintenance documentation must keep track of maintain that has been done
 - (How will each deliverable be evaluated/approved?)
 
 
