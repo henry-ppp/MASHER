@@ -1,8 +1,54 @@
-# Syed Saad Ali's Log
-## Table of contents to be implemented
+# Syed Saad Ali's Log 🚀🚀🚀
+## Table of Contents
 
-## Week 1 (13/5- 22/5)
-### Current Tasks (Provide sufficient detail)
+- [Week 1 (13/5/2025 - 20/5/2025)](#week-1-1352025---2052025)
+- [Week 2 (20/5/2025 - 27/5/2025)](#week-2-2052025---2752025)
+<!-- - [Week 3 (27/5/2025 - 3/6/2025)](#week-3-2752025---362025)
+- [Week 4 (3/6/2025 - 10/6/2025)](#week-4-362025---1062025)
+- [Week 5 (10/6/2025 - 17/6/2025)](#week-5-1062025---1762025)
+- [Week 6 (17/6/2025 - 24/6/2025)](#week-6-1762025---2462025)
+- [Week 7 (24/6/2025 - 1/7/2025)](#week-7-2462025---172025)
+- [Week 8 (1/7/2025 - 8/7/2025)](#week-8-172025---872025)
+- [Week 9 (8/7/2025 - 15/7/2025)](#week-9-872025---1572025)
+- [Week 10 (15/7/2025 - 22/7/2025)](#week-10-1572025---2272025)
+- [Week 11 (22/7/2025 - 29/7/2025)](#week-11-2272025---2972025)
+- [Week 12 (29/7/2025 - 5/8/2025)](#week-12-2972025---582025)
+- [Week 13 (5/8/2025 - 12/8/2025)](#week-13-582025---1282025)
+- [Week 14 (12/8/2025 - 15/8/2025)](#week-14-1282025---1582025) -->
+
+
+
+### This log will use the following acronyms
+| **Status**         | **Short Form**     | **Meaning**                                      |
+|--------------------|--------------------|--------------------------------------------------|
+| Not Started        | TODO               | Task has not been started yet                   |
+| In Progress        | WIP                | Work In Progress – currently being worked on    |
+| Completed / Done   | DONE               | Task is fully completed                         |
+| Blocked            | BLK                | Task cannot proceed due to an issue             |
+| In Review          | REV                | Task is being reviewed by others                |
+| Ready for Testing  | RFT                | Work is ready to be tested                      |
+| In Testing         | IT                 | Task is being tested                            |
+| Backlog            | BL                 | Task is in the backlog, not prioritized yet     |
+
+
+## Week 1 (13/5/2025 - 20/5/2025)
+### 📋 Task Tracker
+
+| Task ID | Description                            | Status       | Last Updated  |
+|--------:|----------------------------------------|------------------------------------------------------------------------------|--------------|---------------|
+| 1       | Review and Revise Project Plan         | In Progress | —             |
+| 1.2     | Ensure consistency                     | In Progress | —             |
+| 1.3     | Integrate feedback                     | In Progress | —             |
+| 2       | Prepare for DevOps Role                | Done |  23-05-2025           |
+| 2.1     | Review Docker fundamentals             | Done | 23-05-2025            |
+| 2.2     | Dockerize backend                      | Done | 23-05-2025            |
+| 2.3     | CI/CD with GitHub Actions              | Not Started | —         |
+| 3       | Prepare for Security Role              | In Progress | —        |
+| 3.2     | Practice Security Best Practices       | Not Started | —        |
+| P1      | Complete Team Charter                  | Done   | 22-05-2025    |
+| P2      | Draft Project Plan                     | Done   | 22-05-2025    |
+
+### Notes 
 1. **Review and Revise Project Plan Sections**
   - 1.1 Refine core sections of the plan:
     - 1.1.1 Project Purpose
@@ -45,44 +91,14 @@
     - 3.2.3 Session management and access control.
   - 3.3 Begin drafting a security audit checklist and potential threat model for the TA system.
 
-### Progress Update (since 13/5/2024) 
-1. **Complete team charter**
-  - 1.1 Collaborate with team members to complete
-    - 1.1.1 Mission Statement
-    - 1.1.2 Team Goals
-    - 1.1.3 Roles and Responsibilities
-    - 1.1.4 Project risks
-2. **Start Project plan charter to draft the following**
-    - 1.2.1 UVP
-    - 1.2.2 Identification section
-    - 1.2.3 etc
-
-    ### 📋 Task Tracker
-
-| Task ID | Description                            | Subtasks / Notes                                                             | Status       | Last Updated  |
-|--------:|----------------------------------------|------------------------------------------------------------------------------|--------------|---------------|
-| 1       | Review and Revise Project Plan         | Project Purpose, Scope, Assumptions, Dependencies, Risk Management          | In Progress | —             |
-| 1.2     | Ensure consistency                     | Tone, Formatting, Technical Clarity                                          | Not Started | —             |
-| 1.3     | Integrate feedback                     | Revise based on comments, finalize for submission                            | Not Started | —             |
-| 2       | Prepare for DevOps Role                | Dockerfile, Image Build, Volumes, GitHub Actions, Documentation              | In Progress | —             |
-| 2.1     | Review Docker fundamentals                     | Review, Syntax, Structure & Basics                                | Done | 23-05-2025            |
-| 2.2     | Dockerize backend                      | Framework selection, Build & Run, Troubleshoot                               | Done | 23-05-2025            |
-| 2.3     | CI/CD with GitHub Actions              | Workflow Creation, Secrets Management                                       | Not Started | —             |
-| 3       | Prepare for Security Role              | OWASP Top 10, Threat Vectors, Audit Checklist                                | In Progress | —             |
-| 3.2     | Practice Security Best Practices       | Input Validation, Password Storage, Session Control                          | Not Started | —             |
-| P1      | Complete Team Charter                  | Mission, Goals, Roles, Risks                                                 | Done   | 22-05-2025    |
-| P2      | Draft Project Plan                     | UVP, Identification section, etc.                                            | Done   | 22-05-2025    |
-
-
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
-I completed Task A as planned, but Task B and C is taking longer than expected due to complexity in testing. 
-
+Team based activities are generally going well as the expectations are clear during the planning phase and work is executed efficiently during meeting times. Self learning of DevOps and security is a little challenging as I am not quite sure what are the direct applications to the project yet, will research more. I missed the chance to track time this week, will do it in week 2.
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
-  * Goal 1
-  * Goal 2
-  * Goal 3
+  * Track time of all tasks using clockify
+  * Collaborate with team members to create project diagrams
+  * Gain a working knowledge of Docker, DevOps, and Security for a seemless team development experience
 
-## Week 2 (23/5- 30/5)
+## Week 2 (20/5/2025 - 27/5/2025)
 
 ### Progress Update (since 23/5/2024) 
 1. **Complete team charter**
@@ -95,3 +111,31 @@ I completed Task A as planned, but Task B and C is taking longer than expected d
     - 1.2.1 UVP
     - 1.2.2 Identification section
     - 1.2.3 etc
+3. **Reviewing DevOps and Security fundamentals**
+
+  ### 📋 Task Tracker
+
+| Task ID | Description                            | Subtasks / Notes                                                             | Status       | Last Updated  |
+|--------:|----------------------------------------|------------------------------------------------------------------------------|--------------|---------------|
+| 1       | Review and Revise Project Plan         | Project Purpose, Scope, Assumptions, Dependencies, Risk Management           | In Progress | —             |
+| 1.2     | Ensure consistency                     | Tone, Formatting, Technical Clarity                                          | In Progress | —             |
+| 1.3     | Integrate feedback                     | Revise based on comments, finalize for submission                            | In Progress | —             |
+| 2       | Prepare for DevOps Role                | Dockerfile, Image Build, Volumes, GitHub Actions, Documentation              | Done |  23-05-2025           |
+| 2.1     | Review Docker fundamentals             | Review, Syntax, Structure & Basics                                           | Done | 23-05-2025            |
+| 2.2     | Dockerize backend                      | Framework selection, Build & Run, Troubleshoot                               | Done | 23-05-2025            |
+| 2.3     | CI/CD with GitHub Actions              | Workflow Creation, Secrets Management                                        | Not Started | —             |
+| 3       | Prepare for Security Role              | Review OWASP Top 10, Threat Vectors, Audit Checklist                         | In Progress | —             |
+| 3.1     | Practice Security Best Practices       | Input Validation, Password Storage, Session Control                          | In Progress | —             |
+
+<!-- ## Week 3 (27/5/2025 - 3/6/2025)
+## Week 4 (3/6/2025 - 10/6/2025)
+## Week 5 (10/6/2025 - 17/6/2025)
+## Week 6 (17/6/2025 - 24/6/2025)
+## Week 7 (24/6/2025 - 1/7/2025)
+## Week 8 (1/7/2025 - 8/7/2025)
+## Week 9 (8/7/2025 - 15/7/2025)
+## Week 10 (15/7/2025 - 22/7/2025)
+## Week 11 (22/7/2025 - 29/7/2025)
+## Week 12 (29/7/2025 - 5/8/2025)
+## Week 13 (5/8/2025 - 12/8/2025)
+## Week 14 (12/8/2025 - 15/8/2025) -->
