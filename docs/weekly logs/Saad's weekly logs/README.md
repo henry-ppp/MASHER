@@ -33,12 +33,12 @@
 
 | Task ID | Description                            | Status  | Last Updated |
 |--------:|----------------------------------------|---------|--------------|
-| 1       | Review and Revise Project Plan         | WIP     | —            |
-| 1.2     | Ensure consistency                     | WIP     | —            |
-| 1.3     | Integrate feedback                     | WIP     | —            |
-| 2       | Prepare for DevOps Role                | DONE    | 23-05-2025   |
-| 2.1     | Review Docker fundamentals             | DONE    | 23-05-2025   |
-| 2.2     | Dockerize backend                      | DONE    | 23-05-2025   |
+| 1       | Review and Revise Project Plan         | WIP     | 21-05-2025   |
+| 1.2     | Ensure consistency                     | WIP     | 21-05-2025   |
+| 1.3     | Integrate feedback                     | WIP     | 21-05-2025   |
+| 2       | Prepare for DevOps Role                | WIP     | 20-05-2025   |
+| 2.1     | Review Docker fundamentals             | WIP     | 20-05-2025   |
+| 2.2     | Dockerize backend                      | WIP     | 20-05-2025   |
 | 2.3     | CI/CD with GitHub Actions              | TODO    | —            |
 | 3       | Prepare for Security Role              | WIP     | —            |
 | 3.2     | Practice Security Best Practices       | TODO    | —            |
@@ -111,18 +111,18 @@ Team based activities are generally going well as the expectations are clear dur
 3. **Reviewing DevOps and Security fundamentals**
 
   ### 📋 Task Tracker
+| Task ID | Description                            | Status  | Last Updated |
+|--------:|----------------------------------------|---------|--------------|
+| 1       | Review and Revise Project Plan         | WIP     | 24-05-2025   |
+| 1.2     | Ensure consistency                     | WIP     | 24-05-2025   |
+| 1.3     | Integrate feedback                     | WIP     | 24-05-2025   |
+| 2       | Prepare for DevOps Role                | DONE    | 23-05-2025   |
+| 2.1     | Review Docker fundamentals             | DONE    | 23-05-2025   |
+| 2.2     | Dockerize backend practice             | DONE    | 24-05-2025   |
+| 2.3     | CI/CD with GitHub Actions              | TODO    | —            |
+| 3       | Prepare for Security Role              | WIP     | 22-05-2025   |
+| 3.2     | Practice Security Best Practices       | TODO    | 22-05-2025   |
 
-| Task ID | Description                            | Subtasks / Notes                                                             | Status       | Last Updated  |
-|--------:|----------------------------------------|------------------------------------------------------------------------------|--------------|---------------|
-| 1       | Review and Revise Project Plan         | Project Purpose, Scope, Assumptions, Dependencies, Risk Management           | In Progress | —             |
-| 1.2     | Ensure consistency                     | Tone, Formatting, Technical Clarity                                          | In Progress | —             |
-| 1.3     | Integrate feedback                     | Revise based on comments, finalize for submission                            | In Progress | —             |
-| 2       | Prepare for DevOps Role                | Dockerfile, Image Build, Volumes, GitHub Actions, Documentation              | Done |  23-05-2025           |
-| 2.1     | Review Docker fundamentals             | Review, Syntax, Structure & Basics                                           | Done | 23-05-2025            |
-| 2.2     | Dockerize backend                      | Framework selection, Build & Run, Troubleshoot                               | Done | 23-05-2025            |
-| 2.3     | CI/CD with GitHub Actions              | Workflow Creation, Secrets Management                                        | Not Started | —             |
-| 3       | Prepare for Security Role              | Review OWASP Top 10, Threat Vectors, Audit Checklist                         | In Progress | —             |
-| 3.1     | Practice Security Best Practices       | Input Validation, Password Storage, Session Control                          | In Progress | —             |
 
 <!-- ## Week 3 (27/5/2025 - 3/6/2025)
 ## Week 4 (3/6/2025 - 10/6/2025)
