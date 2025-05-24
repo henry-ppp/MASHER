@@ -43,7 +43,7 @@ need to add hours worked here
 </table>
 
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
-I, alongside the rest of the team, were able to successfully complete task A, the team charter, on time. We still have time to complete the project plan and are on track to finish ahead of schedule
+I, alongside the rest of the team, were able to successfully complete task A, the team charter, on time. We still have time to complete the project plan and are on track to finish it ahead of schedule. It is imperative we begin the project design document section as soon as we can since it will give us the outline and foundation from which we will build our greater project
 
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * Complete the project plan along with the rest of the team, in particular section 12, which is acceptance criteria
