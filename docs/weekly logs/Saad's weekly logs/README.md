@@ -1,3 +1,6 @@
+# Syed Saad Ali's Log
+## Table of contents to be implemented
+
 ## Week 1 (13/5- 22/5)
 ### Current Tasks (Provide sufficient detail)
 1. **Review and Revise Project Plan Sections**
@@ -54,6 +57,23 @@
     - 1.2.2 Identification section
     - 1.2.3 etc
 
+    ### 📋 Task Tracker
+
+| Task ID | Description                            | Subtasks / Notes                                                             | Status       | Last Updated  |
+|--------:|----------------------------------------|------------------------------------------------------------------------------|--------------|---------------|
+| 1       | Review and Revise Project Plan         | Project Purpose, Scope, Assumptions, Dependencies, Risk Management          | In Progress | —             |
+| 1.2     | Ensure consistency                     | Tone, Formatting, Technical Clarity                                          | Not Started | —             |
+| 1.3     | Integrate feedback                     | Revise based on comments, finalize for submission                            | Not Started | —             |
+| 2       | Prepare for DevOps Role                | Dockerfile, Image Build, Volumes, GitHub Actions, Documentation              | In Progress | —             |
+| 2.1     | Review Docker fundamentals                     | Review, Syntax, Structure & Basics                                | Done | 23-05-2025            |
+| 2.2     | Dockerize backend                      | Framework selection, Build & Run, Troubleshoot                               | Done | 23-05-2025            |
+| 2.3     | CI/CD with GitHub Actions              | Workflow Creation, Secrets Management                                       | Not Started | —             |
+| 3       | Prepare for Security Role              | OWASP Top 10, Threat Vectors, Audit Checklist                                | In Progress | —             |
+| 3.2     | Practice Security Best Practices       | Input Validation, Password Storage, Session Control                          | Not Started | —             |
+| P1      | Complete Team Charter                  | Mission, Goals, Roles, Risks                                                 | Done   | 22-05-2025    |
+| P2      | Draft Project Plan                     | UVP, Identification section, etc.                                            | Done   | 22-05-2025    |
+
+
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
 I completed Task A as planned, but Task B and C is taking longer than expected due to complexity in testing. 
 
@@ -62,3 +82,16 @@ I completed Task A as planned, but Task B and C is taking longer than expected d
   * Goal 2
   * Goal 3
 
+## Week 2 (23/5- 30/5)
+
+### Progress Update (since 23/5/2024) 
+1. **Complete team charter**
+  - 1.1 Collaborate with team members to complete
+    - 1.1.1 Mission Statement
+    - 1.1.2 Team Goals
+    - 1.1.3 Roles and Responsibilities
+    - 1.1.4 Project risks
+2. **Start Project plan charter to draft the following**
+    - 1.2.1 UVP
+    - 1.2.2 Identification section
+    - 1.2.3 etc
