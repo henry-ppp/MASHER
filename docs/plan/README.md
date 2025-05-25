@@ -204,9 +204,88 @@ These items are **explicitly excluded** from the current roadmap:
 
 ### Users Groups:
 
-Provide a a descriotion of the primary users in the system and when their high-level goals are with the system (Hint: there is more than one group for most projects).  Proto-personas will help to identify user groups and their wants/needs. 
+#### 1. Administrator  
+- **Who they are:** Institutional sponsor or IT staff who oversee system-wide configuration and compliance.  
+- **When they use the system:** During initial rollout, quarterly audits, and when adjusting term dates or policies.  
+- **High-level goals:**  
+  - Configure global parameters (terms, hour caps).  
+  - Manage roles/permissions and review audit logs.  
+  - Export compliance and usage reports for governance.
 
-Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Ut purus elit, vestibulum ut, placerat ac, adipiscing vitae, felis. Curabitur dictum gravida mauris. Nam arcu libero, nonummy eget, consectetuer id, vulputate a, magna. Donec vehicula augue eu neque. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Mauris ut leo. Cras viverra metus rhoncus sem. Nulla et lectus vestibulum urna fringilla ultrices. Phasellus eu tellus sit amet tortor gravida placerat. Integer sapien est, iaculis in, pretium quis, viverra ac, nunc. Praesent eget sem vel leo ultrices bibendum. Aenean faucibus. Morbi dolor nulla, malesuada eu, pulvinar at, mollis ac, nulla. Curabitur auctor semper nulla. Donec varius orci eget risus. Duis nibh mi, congue eu, accumsan eleifend, sagittis quis, diam. Duis eget orci sit amet orci dignissim rutrum.
+**Proto-Persona**  
+| Attribute         | Description                                                                                 |
+|-------------------|---------------------------------------------------------------------------------------------|
+| **Name**          | Pat Smith                                                                                   |
+| **Age**           | 48                                                                                          |
+| **Role**          | IT Systems Manager / Sponsor                                                                |
+| **Tech Comfort**  | High – regularly configures enterprise tools and security settings                          |
+| **Goals & Needs** | Secure, auditable system; minimal downtime; clear reporting metrics                         |
+| **Pain Points**   | Lack of visibility into user activities; manual policy enforcement; late data delivery      |
+| **Quote**         | “I need bullet-proof audit trails and easy exports so I can demonstrate compliance.”       |
+
+---
+
+#### 2. Professor (Instructor / Course Coordinator)  
+- **Who they are:** Faculty members requesting TA support for their courses.  
+- **When they use the system:** At term start to publish positions, mid-term to review applications, end-term to give feedback.  
+- **High-level goals:**  
+  - Publish TA positions with course details, hours, and required skills.  
+  - Shortlist and assign qualified TAs.  
+  - Provide structured end-of-term evaluations.
+
+**Proto-Persona**  
+| Attribute         | Description                                                                                 |
+|-------------------|---------------------------------------------------------------------------------------------|
+| **Name**          | Dr. Alice Nguyen                                                                           |
+| **Age**           | 37                                                                                          |
+| **Role**          | Associate Professor, Computer Science                                                       |
+| **Tech Comfort**  | Medium – uses learning-management and research tools but prefers clear UI workflows         |
+| **Goals & Needs** | Quick position setup; transparent applicant tracking; hassle-free feedback submission       |
+| **Pain Points**   | Juggling multiple courses; manual spreadsheets; unclear application statuses                |
+| **Quote**         | “I want to spend time teaching, not wrestling with spreadsheets and emails.”                |
+
+---
+
+#### 3. TA Coordinator  
+- **Who they are:** A volunteer TA (senior student) who helps manage communications and logistics.  
+- **When they use the system:** Continuously through the term to send reminders and coordinate the TA team.  
+- **High-level goals:**  
+  - View assigned TAs and their schedules.  
+  - Send group or individual reminders via text/in-app messages.  
+  - Serve as liaison between professor and TAs.
+
+**Proto-Persona**  
+| Attribute         | Description                                                                                 |
+|-------------------|---------------------------------------------------------------------------------------------|
+| **Name**          | Jordan Chen                                                                                |
+| **Age**           | 22                                                                                          |
+| **Role**          | Senior TA & Team Liaison                                                                   |
+| **Tech Comfort**  | High – active on messaging apps and uses multiple productivity tools                        |
+| **Goals & Needs** | Simple roster view; one-click reminders; minimal data entry                                 |
+| **Pain Points**   | Wasting time copying emails; unclear who has confirmed shifts; juggling ad-hoc questions    |
+| **Quote**         | “I just want to ping everyone at once, not copy-paste dozens of emails.”                    |
+
+---
+
+#### 4. TA / Student Applicant  
+- **Who they are:** Undergraduate or graduate students applying for TA positions.  
+- **When they use the system:** When building profiles, searching/applying for positions, and tracking assignments.  
+- **High-level goals:**  
+  - Create a compelling TA profile (skills, résumé, availability).  
+  - Discover and apply to relevant TA openings.  
+  - Receive clear status updates and calendar invites.
+
+**Proto-Persona**  
+| Attribute         | Description                                                                                 |
+|-------------------|---------------------------------------------------------------------------------------------|
+| **Name**          | Priya Singh                                                                                |
+| **Age**           | 20                                                                                          |
+| **Role**          | Third-Year CS Student / TA Applicant                                                        |
+| **Tech Comfort**  | High – comfortable with web forms, calendars, and notifications                             |
+| **Goals & Needs** | Effortless application process; timely status updates; auto-added calendar invites         |
+| **Pain Points**   | Forgetting deadlines; lost in long email threads; manual schedule tracking                  |
+| **Quote**         | “I need one place to manage applications, schedules, and reminders—without missing a beat.” |
+
 
 ### Envisioned Usage
 
