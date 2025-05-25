@@ -786,19 +786,19 @@ Use this opportunity to discuss with your team who **may** do what in the projec
 | **Design Video – Editing & Post-production**                  | :heavy_check_mark: |  |  |  |  |  |
 | **Design Report**                                             | :heavy_check_mark: |  |  |  |  |  |
 | **Final Team Report / User Manual**                           | :heavy_check_mark: |  |  |  |  |  |
-| **F1 – Role-Based Authentication & Access Control**           |  |  |  |  |  |  |
+| **F1 – Role-Based Authentication & Access Control**           | :heavy_check_mark: |  |  |  |  |  |
 | **F2 – Instructor Request Module**                            |  |  |  |  |  |  |
-| **F3 – Coordinator Dashboard**                                |  |  |  |  |  |  |
-| **F4 – Student Portal**                                       |  |  |  |  |  |  |
+| **F3 – Instructor Dashboard**                                | :heavy_check_mark: |  |  |  |  |  |
+| **F4 – Student Portal**                                       | :heavy_check_mark: |  |  |  |  |  |
 | **F5 – Feedback Collection & History Storage**                |  |  |  |  |  |  |
 | **F6 – Import / Export Reporting**                            |  |  |  |  |  |  |
-| **F7 – Basic Analytics**                                      |  |  |  |  |  |  |
-| **F8 – Desktop-First Responsive UI**                          |  |  |  |  |  |  |
-| **F9 – Admin Mode**                                           |  |  |  |  |  |  |
-| **F10 – Notifications & Alerts**                              |  |  |  |  |  |  |
+| **F7 – Basic Analytics**                                      | :heavy_check_mark: |  |  |  |  |  |
+| **F8 – Desktop-First Responsive UI**                          | :heavy_check_mark: |  |  |  |  |  |
+| **F9 – Admin Mode**                                           | :heavy_check_mark: |  |  |  |  |  |
+| **F10 – Notifications & Alerts**                              | :heavy_check_mark: |  |  |  |  |  |
 | **F11 – Smart Suggestion Engine**                             |  |  |  |  |  |  |
-| **F12 – Drag-and-Drop Scheduling UI**                         |  |  |  |  |  |  |
-| **F13 – Term-to-Term Cloning**                                |  |  |  |  |  |  |
+| **F12 – Drag-and-Drop Scheduling UI**                         | :heavy_check_mark: |  |  |  |  |  |
+| **F13 – Term-to-Term Cloning**                                | :heavy_check_mark: |  |  |  |  |  |
 | **F14 – Audit Trails & Reporting**                            |  |  |  |  |  |  |
 | **F15 – Onboarding & Contextual Help / FAQ**                  |  |  |  |  |  |  |
 | **F16 – Bulk Operations & Templates**                         |  |  |  |  |  |  |
