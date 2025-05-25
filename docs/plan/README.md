@@ -218,30 +218,6 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 
 ### 7.1 Functional Requirements
 
-- User must be able to register an account using a username, email, and password
-- User must be able to log in using their username and password
-- Professors must be able to post their courses
-- TAs must be able to view the list of assigned courses and corresponding timetables, including lecture times, locations, and instructor information.
-- Users must be able to search for courses
-- Each course must have a title, course code, description (100–300 words), prerequisites, and number of TA positions available.
-- Professors must be able to upload courses
-- The system must notify users of scheduling conflicts if two or more selected courses have overlapping times in the same term.
-- Students must be able to create a profile including full name, student ID, UBC email, academic program, year of study, and skills.
-- Student must be able to modify profile
-- Professors must be able to evaluate their assigned TAs at the end of each term by rating them on criteria such as punctuality, responsibility, and subject knowledge
-- The system must support uploading documents in format csv and pdf
-- The system must support downloading documents in format csv and pdf
-- The system must support exporting calendar in csv and pdf format
-- Professors and TAs assigned to the same course must be able to post and reply to messages on a shared discussion board specific to that cours
-- Professor must be able to create a notification in a discussion board
-- Professor must be able to modify a notification in a discussion board if he created it
-- Users must be able to receive notifications on discussion board
-- Users must use verified real name as the username
-- Users must use ubc email to register for the system
-- Users must be able to search for professors and courses
-
-### proposed changes: (Enesh) [
-
 - Users **must be able to register** with a verified UBC email address, their legal first and last name, and a password meeting complexity rules (≥ 12 chars, 1 uppercase, 1 lowercase, 1 digit, 1 symbol).  
 - Users **must be able to verify their email** through a single-use link valid for 24 hours; accounts remain read-only until verification succeeds.  
 - Authenticated users **must be able to log in** with either email or username plus password.  
@@ -282,7 +258,6 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - The UI **must be fully responsive down to 1024 px**, switching to a compact layout on smaller screens while preserving functionality.  
 - Users **must be able to launch an in-app guided tour** on first login and access a Help Centre with quick-start docs, FAQs, and troubleshooting search.  
 
-### ]
 
 
 ### 7.2 Non-Functional Requirements
