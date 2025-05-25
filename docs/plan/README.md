@@ -192,10 +192,10 @@ These items are **explicitly excluded** from the current roadmap:
 - **Impact:** Loss of TA applications or assignment records would damage user trust and project credibility.  
 - **Mitigation:** Use transactional database operations, input validation, and scheduled backups.
 
+**Risk 10: Security Vulnerabilities**  
+- **Impact:** Unauthorized access to user credentials or TA application data could result in data breaches, privacy violations, and loss of trust in the system.  
+- **Mitigation:** Develop and follow a comprehensive security audit checklist, regularly test for vulnerabilities, and apply updates promptly.
 
-<!-- Review **Risk 10: Integration Issues Between Modules**  
-- **Impact:** Inconsistent interfaces or data formats can lead to errors during system integration.  
-- **Mitigation:** Define API contracts and shared schemas early. Hold mid-sprint integration checkpoints. -->
 
 ---
 
