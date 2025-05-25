@@ -810,7 +810,7 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | **F3 – Instructor Dashboard**                                 | :heavy_check_mark: |  |  |  |  |  |
 | **F4 – Student Portal**                                       | :heavy_check_mark: |  |  |  |  |  |
 | **F5 – Feedback Collection & History Storage**                | :heavy_check_mark: |  |  |  |  |  |
-| **F6 – Import / Export Reporting**                            | :heavy_check_mark: |  |  |  |  |  |
+| **F6 – Import / Export Reporting**                            |  |  |  |  |  |  |
 | **F7 – Basic Analytics**                                      | :heavy_check_mark: |  |  |  |  |  |
 | **F8 – Desktop-First Responsive UI**                          | :heavy_check_mark: |  |  |  |  |  |
 | **F9 – Admin Mode**                                           | :heavy_check_mark: |  |  |  |  |  |
@@ -818,11 +818,11 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | **F11 – Smart Suggestion Engine**                             | :heavy_check_mark: |  |  |  |  |  |
 | **F12 – Drag-and-Drop Scheduling UI**                         | :heavy_check_mark: |  |  |  |  |  |
 | **F13 – Term-to-Term Cloning**                                | :heavy_check_mark: |  |  |  |  |  |
-| **F14 – Audit Trails & Reporting**                            | :heavy_check_mark: |  |  |  |  |  |
-| **F15 – Onboarding & Contextual Help / FAQ**                  | :heavy_check_mark: |  |  |  |  |  |
-| **F16 – Bulk Operations & Templates**                         | :heavy_check_mark: |  |  |  |  |  |
-| **F17 – Document & Attachment Support**                       | :heavy_check_mark: |  |  |  |  |  |
-| **F18 – Calendar Integration (iCal export)**                  | :heavy_check_mark: |  |  |  |  |  |
+| **F14 – Audit Trails & Reporting**                            |  |  |  |  |  |  |
+| **F15 – Onboarding & Contextual Help / FAQ**                  |  |  |  |  |  |  |
+| **F16 – Bulk Operations & Templates**                         |  |  |  |  |  |  |
+| **F17 – Document & Attachment Support**                       |  |  |  |  |  |  |
+| **F18 – Calendar Integration (iCal export)**                  |  |  |  |  |  |  |
 | **F19 - Course TA Matching System**                           | :heavy_check_mark: |  |  |  |  |  |
 
 
