@@ -98,6 +98,7 @@ Team based activities are generally going well as the expectations are clear dur
 ## Week 2 (20/5/2025 - 27/5/2025)
 
 ### 📈 Progress Update (since 24/5/2024) 
+
 1. **Complete team charter**
   - 1.1 Collaborate with team members to complete
     - 1.1.1 Mission Statement
