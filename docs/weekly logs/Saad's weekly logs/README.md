@@ -16,7 +16,7 @@
 - [Week 13 (5/8/2025 - 12/8/2025)](#week-13-582025---1282025)
 - [Week 14 (12/8/2025 - 15/8/2025)](#week-14-1282025---1582025) -->
 
-### Acronyms Used
+### 🔑 Status Key
 | **Status**         | **Short Form**     | **Meaning**                                      |
 |--------------------|--------------------|--------------------------------------------------|
 | Not Started        | TODO               | Task has not been started yet                   |
@@ -45,7 +45,7 @@
 | P1      | Complete Team Charter                  | DONE    | 22-05-2025   |
 | P2      | Draft Project Plan                     | DONE    | 22-05-2025   |
 
-### Notes 
+### 📝 Notes 
 1. **Review and Revise Project Plan Sections**
   - 1.1 Refine core sections of the plan:
     - 1.1.1 Project Purpose
@@ -88,16 +88,16 @@
     - 3.2.3 Session management and access control.
   - 3.3 Begin drafting a security audit checklist and potential threat model for the TA system.
 
-### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
+### 🔄 Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
 Team based activities are generally going well as the expectations are clear during the planning phase and work is executed efficiently during meeting times. Self learning of DevOps and security is a little challenging as I am not quite sure what are the direct applications to the project yet, will research more. I missed the chance to track time this week, will do it in week 2.
-### Next Cycle Goals (What are you going to accomplish during the next cycle)
+### 🎯 Next Cycle Goals (What are you going to accomplish during the next cycle)
   * Track time of all tasks using clockify
   * Collaborate with team members to create project diagrams
   * Gain a working knowledge of Docker, DevOps, and Security for a seemless team development experience
 
 ## Week 2 (20/5/2025 - 27/5/2025)
 
-### Progress Update (since 23/5/2024) 
+### 📈 Progress Update (since 23/5/2024) 
 1. **Complete team charter**
   - 1.1 Collaborate with team members to complete
     - 1.1.1 Mission Statement
@@ -124,6 +124,7 @@ Team based activities are generally going well as the expectations are clear dur
 | 3.2     | Practice Security Best Practices       | TODO    | 22-05-2025   |
 
 *More items to be added*
+
 
 <!-- ## Week 3 (27/5/2025 - 3/6/2025)
 ## Week 4 (3/6/2025 - 10/6/2025)
