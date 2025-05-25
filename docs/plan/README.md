@@ -4,7 +4,13 @@
 - **Project Title**: TA Management System
 - **Team Name**: Masher
 - **Team Number**: 12
-- **Team Members**:  Rayman Sarowa (57277535),  Enesh Jakhar (84660026),  Syed Saad Ali (91863621),  Merin Jayeson (48450381),  Henry Pak (71114029),  Atahar Imtiaz (23243538)
+- **Team Members**:  
+  Rayman Sarowa (57277535),  
+  Enesh Jakhar (84660026),  
+  Syed Saad Ali (91863621),  
+  Merin Jayeson (48450381),  
+  Henry Pak (71114029),  
+  Atahar Imtiaz (23243538)
 - **Date**: 5/18/2025 - 8/15/2025
 - **Client/Sponsor**: Dr. Chad Davis
 
@@ -33,18 +39,14 @@ The TA Allocation and Management System is a web-based application designed to s
 - **Lack of Feedback Tools**  
   There is no efficient way to collect, manage, or review TA performance feedback, limiting the department’s ability to improve future allocations.
 
----
-
 This project aims to replace the outdated system with a streamlined, transparent, and user-friendly platform that benefits all stakeholders involved in TA allocation and management.
-
-
 
 
 ---
 
 ## 3. Measurable Project Objectives and Success Criteria
 
-# To remove[
+### To remove[
 The purpose of this project is to design and deliver a fully functional web-based TA Allocation and Management System for the CMPS department at UBCO by Friday, August 15, 2025. The system will streamline the process of assigning teaching assistants to courses, managing applications, and maintaining records for all stakeholders, including TA coordinators, professors, and students.
 The system will be considered complete and ready for sign-off when the following measurable success criteria are met:
 
@@ -55,7 +57,7 @@ The system will be considered complete and ready for sign-off when the following
 - The system supports user authentication and ensures data security.
 - All core features—including Admin Mode, schedule conflict detection, and user dashboards—are implemented, tested, and demonstrated.
 - The final product is reviewed and approved by the project stakeholder, Dr. Chad Davis.
-# ]
+### ]
 
 > **Purpose** — The purpose of this project is to design and deliver a fully functional web-based TA Allocation and Management System for the CMPS department at UBCO by Friday, August 8, 2025. The system will streamline the process of assigning teaching assistants to courses, managing applications, and maintaining records for all stakeholders, including TA coordinators, professors, and students.
 
