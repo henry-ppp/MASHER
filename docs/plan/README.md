@@ -406,12 +406,77 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 
 ---
 
-## 8. Feature List
-- Feature 1: 
-- Feature 2:
-- (Add more as needed)
+## 8  Feature List
 
----
+### 8.1 Core Features (MVP)
+
+- **Role-Based Authentication & Access Control**  
+  - Secure email-and-password login for **Coordinator (client)**, **Instructor**, and **Student** roles.  
+  - Granular permissions so each role sees only its authorised data and actions.
+
+- **Instructor Request Module**  
+  - Submit TA needs per course or lab (head-count, required hours, special skills).  
+  - Visual summary panel of pending requests and historical submissions.
+
+- **Coordinator Dashboard**  
+  - Sortable / filterable interface to assign or reassign TAs.  
+  - Real-time status of each assignment with conflict highlights and on-the-fly adjustments.
+
+- **Student Portal**  
+  - Create and manage profile (skills, availability).  
+  - Browse open TA positions, apply to multiple courses, and track application status.  
+  - At-a-glance calendar of upcoming TA duties once assigned.
+
+- **Feedback Collection & History Storage**  
+  - End-of-term forms for instructors to rate TA performance (ratings + comments).  
+  - Feedback stored and searchable for future allocation decisions.
+
+- **Import / Export Reporting**  
+  - **Import:** Guided CSV upload of legacy allocation data with field-mapping assistance.  
+  - **Export:** One-click CSV and PDF of current allocations, applications, and feedback summaries.
+
+- **Basic Analytics**  
+  - Actionable metrics (total TAs per course, average assignment load per student, term-over-term utilisation) displayed in tables and downloadable as CSV.
+
+- **Desktop-First Responsive UI**  
+  - Clean, uncluttered layout optimised for large screens; gracefully degrades on smaller devices.
+
+- **Admin Mode**  
+  - Global settings (term dates, hour caps), role & permission management.  
+  - Audit of user activity and maintenance tasks (reset passwords, clear test data).
+
+### 8.2 Enhancements (High-Value)
+
+- **Notifications & Alerts**  
+  - Automated email/SMS reminders to students about upcoming deadlines.  
+  - Push notifications when coordinators publish allocations or feedback.
+
+- **Smart Suggestion Engine**  
+  - Conflict checks for overlapping times or excess hours.  
+  - Heuristic recommendations spotlighting TAs with relevant prior course experience.
+
+- **Drag-and-Drop Scheduling UI**  
+  - Graphical calendar/grid where coordinators drag TA “cards” onto course/lab slots.
+
+- **Term-to-Term Cloning**  
+  - One-click copy of the previous term’s setup with editable tweaks.
+
+- **Audit Trails & Reporting**  
+  - Immutable change log showing **who changed what, when** for compliance and rollbacks.
+
+- **Onboarding & Contextual Help**  
+  - First-time walkthrough (“tour”) with tooltips and inline help.  
+  - FAQ / knowledge-base for common questions (optional).
+
+- **Bulk Operations & Templates**  
+  - CSV-based bulk upload for new course requests or student applications.  
+  - Saveable allocation templates (e.g., identical lab staffing) reusable across courses.
+
+- **Document & Attachment Support**  
+  - Upload supplementary files (course syllabi, TA résumés, feedback PDFs) tied to courses or assignments.
+
+- **Integration with Calendar**  
+  - iCal export so TAs can subscribe to their assignment schedule in Google or Outlook.
 
 ## 9. Proposed Tech Stack
 
@@ -445,51 +510,64 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ---
 
 ## 11. Teamwork Planning
+
 - Roles and responsibilities
+
   - i. Project Manager: Enesh Jakhar
     - Maintain project documentation, including charters and meeting minutes  
     - Track project milestones and deliverables  
     - Mediate and resolve team conflicts 
+
   - ii. Scrum Master: Rayman Sarowa
     - Facilitate agile ceremonies (stand-ups, sprint planning, retrospectives)  
     - Remove blockers and support team progress  
+
   - iii. DevOps Lead: Syed Saad Ali
     - Oversee CI/CD pipelines and infrastructure automation  
     - Manage cloud resources and deployment environments  
     - Ensure system reliability and scalability
     - **Developers:** Rayman Sarowa
+
   - iv. Frontend Lead: Merin Jayeson
     - Oversee UI/UX development  
     - Ensure code quality and adherence to design standards  
     - Mentor frontend developers
     - **Developers:** Henry Pak, Enesh Jakar, Atahar Imtiaz
+
   - v. Backend Lead Henry Pak
     - Architect and maintain APIs and server-side logic  
     - Optimize database performance  
     - Guide backend development team
     - **Developers:** Rayman Sarowa, Enesh Jakar, Atahar Imtiaz
+
   - vi. Security Lead: Syed Saad Ali
     - Implement security best practices  
     - Conduct code and infrastructure security reviews  
     - Respond to vulnerabilities and incidents
     - **Developers:** Henry Pak, Enesh Jakar
+
   - vii. QA Lead: Atahar Nasif
     - Develop and implement testing strategies  
     - Coordinate manual and automated testing  
     - Track and report bugs/issues
     - **Developers:** Syed Saad Ali, Merin Jayeson
+
 - Communication strategy
   - **Consensus-First Approach**  
     We aim to reach unanimous agreement through open discussion, ensuring everyone’s voice is heard before any decision is finalized.
   
   - **Time-Boxed Fallback**  
     If consensus is not achieved within 48 hours or two synchronous meetings, we move to a fallback mechanism:
+
     1. **Rotating Decision Lead:** Each major domain (e.g., frontend, backend, UX) has a lead who casts the deciding vote.  
+
     2. **Supermajority Vote:** If domain leads disagree, a 4/6 (≈ 67%) supermajority of the full team will decide.  
   
   - **Role-Based Authority**  
   For domain-specific decisions (e.g., UI styling), the designated role lead has final say, informed by input from the rest of the team.
+
 - Conflict resolution plan
+
   - **Direct Discussion**  
     Team members should first raise and try to resolve disagreements directly (1:1 or small group) within 24 hours of the issue arising.
   
