@@ -221,19 +221,18 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - User must be able to register an account using a username, email, and password
 - User must be able to log in using their username and password
 - Professors must be able to post their courses
-- TA must be able to access the courses and timetable
+- TAs must be able to view the list of assigned courses and corresponding timetables, including lecture times, locations, and instructor information.
 - Users must be able to search for courses
-- Courses must have description and relevant info
+- Each course must have a title, course code, description (100–300 words), prerequisites, and number of TA positions available.
 - Professors must be able to upload courses
-- Application must notify the conflict between two courses should be there any
-- Student must be able to create profile 
+- The system must notify users of scheduling conflicts if two or more selected courses have overlapping times in the same term.
+- Students must be able to create a profile including full name, student ID, UBC email, academic program, year of study, and skills.
 - Student must be able to modify profile
-- Professors must be able to track the performance of TA
+- Professors must be able to evaluate their assigned TAs at the end of each term by rating them on criteria such as punctuality, responsibility, and subject knowledge
 - The system must support uploading documents in format csv and pdf
 - The system must support downloading documents in format csv and pdf
 - The system must support exporting calendar in csv and pdf format
-- Users must be able to communicate through direct message
-- Users must be able to communicate through group message
+- Professors and TAs assigned to the same course must be able to post and reply to messages on a shared discussion board specific to that cours
 - Professor must be able to create a notification in a discussion board
 - Professor must be able to modify a notification in a discussion board if he created it
 - Users must be able to receive notifications on discussion board
