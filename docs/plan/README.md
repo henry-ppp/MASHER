@@ -223,8 +223,6 @@ These items are **explicitly excluded** from the current roadmap:
 | **Pain Points**   | Lack of visibility into user activities; manual policy enforcement; late data delivery      |
 | **Quote**         | “I need bullet-proof audit trails and easy exports so I can demonstrate compliance.”       |
 
----
-
 #### 2. Professor (Instructor / Course Coordinator)  
 - **Who they are:** Faculty members requesting TA support for their courses.  
 - **When they use the system:** At term start to publish positions, mid-term to review applications, end-term to give feedback.  
@@ -244,8 +242,6 @@ These items are **explicitly excluded** from the current roadmap:
 | **Pain Points**   | Juggling multiple courses; manual spreadsheets; unclear application statuses                |
 | **Quote**         | “I want to spend time teaching, not wrestling with spreadsheets and emails.”                |
 
----
-
 #### 3. TA Coordinator  
 - **Who they are:** A volunteer TA (senior student) who helps manage communications and logistics.  
 - **When they use the system:** Continuously through the term to send reminders and coordinate the TA team.  
@@ -264,8 +260,6 @@ These items are **explicitly excluded** from the current roadmap:
 | **Goals & Needs** | Simple roster view; one-click reminders; minimal data entry                                 |
 | **Pain Points**   | Wasting time copying emails; unclear who has confirmed shifts; juggling ad-hoc questions    |
 | **Quote**         | “I just want to ping everyone at once, not copy-paste dozens of emails.”                    |
-
----
 
 #### 4. TA / Student Applicant  
 - **Who they are:** Undergraduate or graduate students applying for TA positions.  
