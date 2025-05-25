@@ -756,41 +756,42 @@ To ensure shared ownership while providing sufficient support, each row in the m
    – At the start of each sprint, the team agrees on exactly which 3–4 members will receive ✔ for each task/feature.
 
 
-| **Category / Feature** | **Enesh Jakhar** | **Rayman Sarowa** | **Henry Pak** | **Syed Saad Ali** | **Merin Jayeson** | **Atahar Imtiaz** |
-|---------------------------------------------------------------|:----------:|:----------:|:----------:|:----------:|:----------:|:----------:|
-| **Project Management – Kanban / Risk Log**                    | :heavy_check_mark: |  |  |  |  |  |
-| **Scrum Master – Sprint Facilitation & Stand-ups**            |  | :heavy_check_mark: |  |  |  |  |
-| **System Architecture & API Design**                          | :heavy_check_mark: |  |  |  |  |  |
-| **UI / UX & Accessibility**                                   | :heavy_check_mark: |  |  |  |  |  |
-| **CSS Development**                                           | :heavy_check_mark: |  |  |  |  |  |
-| **Database Setup & Migration**                                | :heavy_check_mark: |  |  |  |  |  |
-| **Dockerization**                                             |  |  |  |  |  |  |
-| **CI/CD**                                                     | :heavy_check_mark: |  |  |  |  |  |
-| **Security**                                                  |  |  |  |  |  |  |
-| **Quality Assurance**                                         | :heavy_check_mark: |  |  |  |  |  |
-| **Presentation Preparation (slides, demo flow)**              | :heavy_check_mark: |  |  |  |  |  |
-| **Design Video – Storyboard & Capture**                       |  |  |  |  |  |  |
-| **Design Video – Editing & Post-production**                  | :heavy_check_mark: |  |  |  |  |  |
-| **Design Report**                                             | :heavy_check_mark: |  |  |  |  |  |
-| **Final Team Report / User Manual**                           | :heavy_check_mark: |  |  |  |  |  |
-| **F1 – Role-Based Authentication & Access Control**           | :heavy_check_mark: |  |  |  |  |  |
-| **F2 – Instructor Request Module**                            | :heavy_check_mark: |  |  |  |  |  |
-| **F3 – Instructor Dashboard**                                 | :heavy_check_mark: |  |  |  |  |  |
-| **F4 – Student Portal**                                       | :heavy_check_mark: |  |  |  |  |  |
-| **F5 – Feedback Collection & History Storage**                | :heavy_check_mark: |  |  |  |  |  |
-| **F6 – Import / Export Reporting**                            |  |  |  |  |  |  |
-| **F7 – Basic Analytics**                                      | :heavy_check_mark: |  |  |  |  |  |
-| **F8 – Desktop-First Responsive UI**                          | :heavy_check_mark: |  |  |  |  |  |
-| **F9 – Admin Mode**                                           | :heavy_check_mark: |  |  |  |  |  |
-| **F10 – Notifications & Alerts**                              | :heavy_check_mark: |  |  |  |  |  |
-| **F11 – Smart Suggestion Engine**                             | :heavy_check_mark: |  |  |  |  |  |
-| **F12 – Drag-and-Drop Scheduling UI**                         | :heavy_check_mark: |  |  |  |  |  |
-| **F13 – Term-to-Term Cloning**                                | :heavy_check_mark: |  |  |  |  |  |
-| **F14 – Audit Trails & Reporting**                            |  |  |  |  |  |  |
-| **F15 – Onboarding & Contextual Help / FAQ**                  |  |  |  |  |  |  |
-| **F16 – Bulk Operations & Templates**                         |  |  |  |  |  |  |
-| **F17 – Document & Attachment Support**                       |  |  |  |  |  |  |
-| **F18 – Calendar Integration (iCal export)**                  |  |  |  |  |  |  |
-| **F19 - Course TA Matching System**                           | :heavy_check_mark: |  |  |  |  |  |
+| Category of Work/Features                                     | Enesh Jakhar | Henry Pak | Syed Saad Ali | Rayman Sarowa | Atahar Imtiaz | Merin Jayeson |
+|---------------------------------------------------------------|--------------|-----------|----------------|----------------|----------------|----------------|
+| Project Management: Kanban Board Maintenance                 | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             |                |
+| System Architecture Design                                   | ✔️           | ✔️        | ✔️             |                |                |                |
+| User Interface Design                                        | ✔️           | ✔️        |                | ✔️             | ✔️             | ✔️             |
+| CSS Development                                              | ✔️           |           |                | ✔️             | ✔️             |                |
+| Dockerization                                                | ✔️           |           | ✔️             | ✔️             | ✔️             | ✔️             |
+| CI/CD                                                        | ✔️           |           | ✔️             | ✔️             |                |                |
+| Security                                                     |              |           | ✔️             |                | ✔️             |                |
+| Quality Assurance                                            | ✔️           |           | ✔️             |                | ✔️             |                |
+| Database setup                                               | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
+| Database management                                          | ✔️           | ✔️        |                | ✔️             |                |                |
+| Presentation Preparation                                     | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Design Video Creation                                        |              | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Design Video Editing                                         | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Design Report                                                | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Final Team Report                                            | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| F1 – Role-Based Authentication & Access Control              | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
+| F2 – Instructor Request Module                               | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
+| F3 – Instructor Dashboard                                    | ✔️           | ✔️        | ✔️             |                | ✔️             |                |
+| F4 – Student Dashboard                                       | ✔️           |           | ✔️             | ✔️             |                | ✔️             |
+| F5 – Feedback Collection & History Storage                   | ✔️           |           | ✔️             | ✔️             |                |                |
+| F6 – Import / Export Files                                   |              | ✔️        | ✔️             | ✔️             |                |                |
+| F7 – Basic Analytics                                         | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
+| F8 – Desktop-First Responsive UI                             | ✔️           | ✔️        | ✔️             |                | ✔️             |                |
+| F9 – Admin Dashboard                                         | ✔️           | ✔️        | ✔️             |                | ✔️             |                |
+| F10 – Notifications & Alerts                                 | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
+| F11 – Course TA Matching System                              | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
+| F12 – Smart Suggestion Engine                                | ✔️           | ✔️        | ✔️             |                |                |                |
+| F13 – Drag-and-Drop Scheduling UI                            | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
+| F14 – Term-to-Term Cloning                                   | ✔️           |           | ✔️             |                | ✔️             |                |
+| F15 – Audit Trails & Reporting                               |              |           | ✔️             |                | ✔️             |                |
+| F16 – Onboarding & Contextual Help / FAQ                     |              |           |                |                | ✔️             | ✔️             |
+| F17 – Bulk Operations & Templates                            |              | ✔️        |                |                | ✔️             |                |
+| F18 – Document & Attachment Support                          |              | ✔️        | ✔️             |                |                |                |
+| F19 – Calendar Integration (iCal export)                     |              | ✔️        | ✔️             |                | ✔️             |                |
+
 
 
