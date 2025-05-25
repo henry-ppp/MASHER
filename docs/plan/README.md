@@ -769,7 +769,7 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | Database setup                                               | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
 | Database management                                          | ✔️           | ✔️        |                | ✔️             |                |                |
 | Presentation Preparation                                     | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
-| Design Video Creation                                        |              | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Design Video Creation                                        | ✔️             | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
 | Design Video Editing                                         | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
 | Design Report                                                | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
 | Final Team Report                                            | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
