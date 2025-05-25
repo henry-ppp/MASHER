@@ -771,18 +771,37 @@ For **good At**, list of skills relevant to the project that you think you are g
 
 Use this opportunity to discuss with your team who **may** do what in the project. Make use of everyone’s skill set and discuss each person’s role and responsibilities by considering how everyone will contribute.  Remember to identify project work (some examples are listed below at the top of the table) and course deliverables (the bottom half of the table). You might want to change the rows depending on what suits your project and team.  Understand that no one person will own a single task.  Recall that this is just an incomplete example.  Please explain how things are assigned in the caption below the table, or put the explanation into a separate paragraph so the reader understands why things are done this way and how to interpret your table.   Please note that this is just an example table and that you will need to complete this in more detail.
 
-|  Category of Work/Features  | Team Member 1 | Team Member 2 | Team Member 3 | Team Member 4 | Team Member 5 | Team Member 6 | 
-| ------------- | :-------------: | :-------------: | :-------------: | :-------------: | :-------------: | :-------------: |
-|  **Project Management: Kanban Board Maintenance**  | :heavy_check_mark:  |  | :heavy_check_mark:  |  |  |  | 
-|  **System Architecture Designt**  |  | :heavy_check_mark:  | :heavy_check_mark:  | :heavy_check_mark:  |  |  | 
-|  **User Interface Design**  | :heavy_check_mark:  | :heavy_check_mark: |  |  |  |  | 
-|  **CSS Development**  | :heavy_check_mark:  |  |  |  |  | :heavy_check_mark:  | 
-|  **Feature 1**  | :heavy_check_mark:  |  |  |  |  |  | 
-|  **Feature 2**  | :heavy_check_mark:  |  |  |  |  |  | 
-|  **...**  |  |  |  |  |  |  | 
-|  **Database setup**  |  |  | :heavy_check_mark:  | :heavy_check_mark:  |  |  | 
-|  **Presentation Preparation**  | :heavy_check_mark:  |  |  | :heavy_check_mark:  |  |  | 
-|  **Design Video Creation**  |  | :heavy_check_mark:  | :heavy_check_mark:  |  |  |  | 
-|  **Design Video Editing**  | :heavy_check_mark:  | :heavy_check_mark:  |  |  |  |  | 
-|  **Design Report**  | :heavy_check_mark:  |  |  |  |  |  | 
-  **Final Team Report**  |  :heavy_check_mark: |  :heavy_check_mark: |  :heavy_check_mark: |  :heavy_check_mark: |  :heavy_check_mark: |  :heavy_check_mark: | 
+### 
+
+| **Category / Feature** | **Enesh Jakhar** | **Rayman Sarowa** | **Henry Pak** | **Syed Saad Ali** | **Merin Jayeson** | **Atahar Imtiaz** |
+|---------------------------------------------------------------|:----------:|:----------:|:----------:|:----------:|:----------:|:----------:|
+| **Project Management – Kanban / Risk Log**                    | :heavy_check_mark: |  | :heavy_check_mark: |  |  |  |
+| **Scrum Master – Sprint Facilitation & Stand-ups**            | :heavy_check_mark: |  |  | :heavy_check_mark: |  |  |
+| **System Architecture & API Design**                          |  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |  |  |
+| **UI / UX & Accessibility**                                   | :heavy_check_mark: | :heavy_check_mark: |  |  |  |  |
+| **CSS Development**                                           | :heavy_check_mark: |  |  |  |  | :heavy_check_mark: |
+| **Database Setup & Migration**                                |  |  | :heavy_check_mark: | :heavy_check_mark: |  |  |
+| **Presentation Preparation (slides, demo flow)**              | :heavy_check_mark: |  |  | :heavy_check_mark: |  |  |
+| **Design Video – Storyboard & Capture**                       |  | :heavy_check_mark: | :heavy_check_mark: |  |  |  |
+| **Design Video – Editing & Post-production**                  | :heavy_check_mark: | :heavy_check_mark: |  |  |  |  |
+| **Design Report**                                             | :heavy_check_mark: |  |  |  |  |  |
+| **Final Team Report / User Manual**                           | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| **F1 – Role-Based Authentication & Access Control**           |  |  |  |  |  |  |
+| **F2 – Instructor Request Module**                            |  |  |  |  |  |  |
+| **F3 – Coordinator Dashboard**                                |  |  |  |  |  |  |
+| **F4 – Student Portal**                                       |  |  |  |  |  |  |
+| **F5 – Feedback Collection & History Storage**                |  |  |  |  |  |  |
+| **F6 – Import / Export Reporting**                            |  |  |  |  |  |  |
+| **F7 – Basic Analytics**                                      |  |  |  |  |  |  |
+| **F8 – Desktop-First Responsive UI**                          |  |  |  |  |  |  |
+| **F9 – Admin Mode**                                           |  |  |  |  |  |  |
+| **F10 – Notifications & Alerts**                              |  |  |  |  |  |  |
+| **F11 – Smart Suggestion Engine**                             |  |  |  |  |  |  |
+| **F12 – Drag-and-Drop Scheduling UI**                         |  |  |  |  |  |  |
+| **F13 – Term-to-Term Cloning**                                |  |  |  |  |  |  |
+| **F14 – Audit Trails & Reporting**                            |  |  |  |  |  |  |
+| **F15 – Onboarding & Contextual Help / FAQ**                  |  |  |  |  |  |  |
+| **F16 – Bulk Operations & Templates**                         |  |  |  |  |  |  |
+| **F17 – Document & Attachment Support**                       |  |  |  |  |  |  |
+| **F18 – Calendar Integration (iCal export)**                  |  |  |  |  |  |  |
+
