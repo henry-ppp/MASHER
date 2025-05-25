@@ -524,18 +524,78 @@ proposed changes: (Enesh)
 ---
 
 ## 13. Acceptance Criteria
-- AC1: Team charter must list team name, names of team members, mission statement, team goals, roles and responsibilities of the members, working norms and expectations, a conflict resolution plan, a decision making process, a method of maintaining accountability, and must be signed by all team members
-- AC2: The project plan must provide a justification or purpose for the project, along with measurable objectives and success criteria. Will also include functional and non functional requirements, along with the tech stack info and a milestone schedule
-- AC3: Fully functional role based authentication and access control which restricts user access and actions based on role ie TA, instructor, coordinator. 
-- AC4: Fully functional notification and alerts system.
-- AC5: Completed and fully functional web 
-- AC6: System design and architecture documentation must be completed before coding begins. This includes a UML diagram, use case diagram
-- AC7: Any necessary APIs, tokens, keys, and passwords should be documented 
-- AC8: First time walkthrough video should explain all project roles, what the role holder will be working on and team component of the role
-- AC9: An FAQ section which answers the most asked questions from users
-- AC10: A complete user manual that gives an explanation of the key features implemented
-- AC11: Maintenance documentation must keep track of maintain that has been done
-- (How will each deliverable be evaluated/approved?)
+AC1 – **Team Charter**
+- The team charter must include:
+  - A team name and the full names of all team members
+  - A concise mission statement and clearly defined team goals
+  - Roles and responsibilities assigned to each team member
+  - Agreed-upon working norms and expectations
+  - A conflict resolution strategy
+  - A structured decision-making process
+  - A method for maintaining accountability within the team
+  - Signatures (digital or physical) of all team members to confirm agreement
+
+AC2 – **Project Plan**
+- The project plan must:
+  - Clearly state the justification and purpose of the project
+  - Define measurable objectives and success criteria
+  - List and describe both functional and non-functional requirements
+  - Specify the technology stack (e.g., frontend, backend, database, hosting, tools)
+  - Include a milestone-based schedule with estimated timelines and responsibilities
+
+AC3 – **Role-Based Access Control**
+- The system must implement fully functional role-based authentication and access control:
+  - TA, Instructor, and Coordinator roles must be enforced
+  - Access to pages, data, and actions must be strictly limited by user role
+  - Unauthorized access attempts must be logged and securely handled
+
+AC4 – **Notifications and Alerts**
+- The system must provide a fully functional notification and alert system:
+  - In-app alerts for key events (e.g., assignment updates, application confirmations)
+  - Optional email notifications for important changes
+  - Notifications must be context-aware and role-specific
+
+AC5 – **Functional Web Application**
+- The web application must be:
+  - Fully developed and deployed with all required core functionalities
+  - Responsive and primarily optimized for desktop use
+  - Tested across major modern browsers and devices for compatibility
+
+AC6 – **System Design and Architecture Documentation**
+- Before development begins, the team must produce:
+  - A UML diagram showing key classes/components and their relationships
+  - A use case diagram outlining system functionality from the user perspective
+  - Documentation must be reviewed and approved before coding starts
+
+AC7 – **API and Credential Documentation**
+- All integrations and sensitive access components must be documented:
+  - List of all third-party APIs, tokens, keys, and services used
+  - Secure storage methods for keys and passwords must be outlined
+  - Instructions for regenerating or updating credentials if needed
+
+AC8 – **First-Time Walkthrough Video**
+- A walkthrough video must be created that:
+  - Introduces each team member and their project responsibilities
+  - Explains the role(s) each member focused on (frontend, backend, security, etc.)
+  - Highlights the collaborative elements and team processes followed
+
+AC9 – **Frequently Asked Questions (FAQ)**
+- The project must include an FAQ section that:
+  - Covers common questions for each user role (TA, Instructor, Coordinator)
+  - Addresses usability, access issues, common workflows, and troubleshooting
+  - Is easy to navigate and searchable if possible
+
+AC10 – **User Manual**
+- A comprehensive User Manual must be provided:
+  - Explains all major features by user role with step-by-step instructions
+  - Includes screenshots or visual aids for clarity
+  - Written in clear, non-technical language for end users
+
+AC11 – **Maintenance Documentation**
+- A Maintenance Log and Documentation must be maintained:
+  - Details all updates, bug fixes, feature enhancements, and patches
+  - Provides version history and changelog
+  - Includes procedures for future updates and system health checks
 
 
 ## 14. Summary milestone schedule
