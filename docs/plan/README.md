@@ -263,7 +263,7 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 
 - System must be compatible with various browsers including FireFox, Chrome, Safari, Microsoft Edge
 - The UI **must be fully responsive down to 1024 px and up to 4k px**, switching to a compact layout on smaller screens while preserving functionality. 
-- All accounts must be authenticated with ubs email
+- All accounts must be authenticated with ubc email
 - System must be developed following industry best practices for readability, documentation, and modularity
 - System must support English as its primary language
 - System must be available all time with no abruption
