@@ -123,6 +123,7 @@ Team based activities are generally going well as the expectations are clear dur
 | 3       | Prepare for Security Role              | WIP     | 22-05-2025   |
 | 3.2     | Practice Security Best Practices       | TODO    | 22-05-2025   |
 
+*More items to be added*
 
 <!-- ## Week 3 (27/5/2025 - 3/6/2025)
 ## Week 4 (3/6/2025 - 10/6/2025)
