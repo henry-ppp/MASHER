@@ -16,7 +16,7 @@
 - [Week 13 (5/8/2025 - 12/8/2025)](#week-13-582025---1282025)
 - [Week 14 (12/8/2025 - 15/8/2025)](#week-14-1282025---1582025) -->
 
-### This log will use the following acronyms
+### Acronyms Used
 | **Status**         | **Short Form**     | **Meaning**                                      |
 |--------------------|--------------------|--------------------------------------------------|
 | Not Started        | TODO               | Task has not been started yet                   |
