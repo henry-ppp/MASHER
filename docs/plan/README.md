@@ -231,21 +231,21 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Instructors **must be able to open a TA-request form** from “My Courses” and specify the number of TAs, total hours, and required skills for each lab or section, with inline validation.  
 - Instructors **must be able to save a TA request as draft, submit, edit, or delete it**; each action is timestamped and written to the audit log.  
 - Instructors **must be able to view a dashboard** of pending and historical TA requests, filter by term or course, and sort by status or submission date.  
-- Coordinators **must be able to view a master dashboard** listing every TA request, with sortable and filterable columns (course code, instructor, hours, status).  
-- Coordinators **must receive real-time conflict alerts** (toast + red badge) when an assignment overlaps time slots or exceeds a TA’s maximum hours.  
-- Coordinators **must be able to assign or unassign TAs** to course sections via a side-panel form that persists instantly to the database.  
-- Coordinators **must be able to drag-and-drop TA cards** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
-- Coordinators **must be able to clone last term’s allocations**, review the draft schedule, adjust assignments, and publish the new term.  
-- Coordinators **must be able to save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
-- Coordinators **must be able to import legacy allocation data via a CSV wizard** that guides column mapping, previews parsed rows, and commits on confirmation.  
-- Coordinators **must be able to export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
-- Coordinators and Instructors **must be able to bulk-upload TA requests or student applications via CSV**, receiving a row-level success/failure report.  
+- Instructors **must be able to view a master dashboard** listing every TA request, with sortable and filterable columns (course code, instructor, hours, status).  
+- Instructors **must receive real-time conflict alerts** (toast + red badge) when an assignment overlaps time slots or exceeds a TA’s maximum hours.  
+- Instructors **must be able to assign or unassign TAs** to course sections via a side-panel form that persists instantly to the database.  
+- Instructors **must be able to drag-and-drop TA cards** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
+- Instructors **must be able to clone last term’s allocations**, review the draft schedule, adjust assignments, and publish the new term.  
+- Instructors **must be able to save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
+- Instructors **must be able to import legacy allocation data via a CSV wizard** that guides column mapping, previews parsed rows, and commits on confirmation.  
+- Instructors **must be able to export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
+- Instructors and Instructors **must be able to bulk-upload TA requests or student applications via CSV**, receiving a row-level success/failure report.  
 - Users **must be able to search courses, instructors, and TAs** via an autocomplete bar that highlights partial matches.  
 - Students **must be able to browse paginated TA postings**, view full role details, and apply with a single click per posting.  
 - Students **must be able to withdraw or modify an application** until the coordinator locks the posting; status updates appear in real time.  
 - Students **must be able to view application status** (“Pending,” “Interview,” “Assigned,” “Declined”) and see an at-a-glance calendar of upcoming duties once assigned.  
 - Instructors **must be able to submit end-of-term feedback** using structured rubrics and free-text comments for each assigned TA.  
-- Coordinators **must be able to search and filter past feedback** by TA, course, or rating and view aggregate scores during new allocations.  
+- Instructors **must be able to search and filter past feedback** by TA, course, or rating and view aggregate scores during new allocations.  
 - System **must send automated email/SMS reminders** to students about application deadlines, missing documents, and upcoming TA shifts.  
 - System **must push real-time notifications** when coordinators publish allocations or instructors release feedback; notifications appear in-app and as web-push.  
 - Users **must be able to post announcements or questions** on a discussion board; replies trigger in-app and email notifications for subscribed users.  
@@ -737,11 +737,11 @@ For **experience** provide a description of a previous project that would be sim
 For **good At**, list of skills relevant to the project that you think you are good at and can contribute to the project.  These could be soft skills, such as communication, planning, project management, and presentation.  Consider different aspects: design, coding, testing, and documentation. It is not just about the code.  You can be good at multiple things. List them all! It doesn’t mean you have to do it all.  Don’t ever leave this blank! Everyone is good at something!
 
 
-|  Category  | Enesh Jakhar| Team Member 2 | Team Member 3 | Team Member 4 | Team Member 5 | Team Member 6 | 
+|  Category  | Enesh Jakhar| Rayman Sarowa | Henry Pak | Syed Saad Ali | Atahar Imtiaz | Merin Jayeson | 
 | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-|  **Experience**  | • **HelpMe AI Knowledge-Base (Directed Studies)** – React front-end, Nest/TypeORM back-end, Postgres, QA tooling.<br>• **Discord-Clone Chat App** – WebSocket channels, media uploads, channel/role moderation tools.<br>• **Advanced HCI AR Prototype** – Unreal Engine 5 C++ prototype solving the “fat-finger” selection problem.<br>• **Game of the Amazons MCTS AI** – Java, heuristic switching, SmartFox networking.<br>• **CUDA Image-Processing Lab** – GPU kernels for real-time convolution filters.  |  |  |  |  |  | 
-|  **Good At**  | • Full-stack TypeScript (React/Next, Node/Nest).<br>• Java OOP & algorithm design (MCTS, heuristics).<br>• C++ prototyping in Unreal Engine.<br>• SQL/PostgreSQL schema & query development.<br >Agile project management – sprint planning, backlog & risk tracking.<br>• Clear technical writing & sprint demos.<br>• Stakeholder communication & client presentations. |  |  |  |  |  | 
-|  **Expect to learn**  | • Deeper DevOps (CI/CD with GitHub Actions & Docker).<br>• Web & data-security hardening.<br>• Large-scale integration/regression testing pipelines.<br>• Formal UX research and statistical analysis of user studies.  | Understanding your limits is important. Where do you expect you will need help? | It may not be technical skills. You may be a good coder but never worked with people in a team. Maybe you built a web- site but not used a framework. | It may also be a theoretical concept you already learned but never applied in practice. | Think about different project aspects: design, data security, web security, IDE tools, inte- gration testing, CICD, etc. There will be something. | Don’t ever leave this blank! We are all learning. | 
+|  **Experience**  | • **HelpMe AI Knowledge-Base (Directed Studies)** – React front-end, Nest/TypeORM back-end, Postgres, QA tooling.<br>• **Discord-Clone Chat App** – WebSocket channels, media uploads, channel/role moderation tools.<br>• **Advanced HCI AR Prototype** – Unreal Engine 5 C++ prototype solving the “fat-finger” selection problem.<br>• **Game of the Amazons MCTS AI** – Java, heuristic switching, SmartFox networking.<br>• **CUDA Image-Processing Lab** – GPU kernels for real-time convolution filters.  | Has experience in python, javascript, html. Developed tasks app using flask, firebase, and html. Developed interactive applications using JS | Full stack development of discord clone with Next.js framework in typescript. Project experience in python for deep learning and computer vision projects. | Web Development, Databases, Backend Development, System Design | Full stack development of discord clone with Next.js framework in typescript. | Has some experience in the front-end using React. I worked on Java, Javascript, HTML | 
+|  **Good At**  | • Full-stack TypeScript (React/Next, Node/Nest).<br>• Java OOP & algorithm design (MCTS, heuristics).<br>• C++ prototyping in Unreal Engine.<br>• SQL/PostgreSQL schema & query development.<br >Agile project management – sprint planning, backlog & risk tracking.<br>• Clear technical writing & sprint demos.<br>• Stakeholder communication & client presentations. | Backend development, following software development process | Skilled in full-stack development with TypeScript; experienced in deep learning with Python | System Design, Backend Development, Software engineering practices | Web Development ( HTML, CSS, Javascript, PHP), Unity, SQL, Java. | Good at JavaScript and HTML. Java. | 
+|  **Expect to learn**  | • Deeper DevOps (CI/CD with GitHub Actions & Docker).<br>• Web & data-security hardening.<br>• Large-scale integration/regression testing pipelines.<br>• Formal UX research and statistical analysis of user studies.  | PostgreSQL. Dockerization and more on DevOps. Improve skills of testing and coding in javascript. Scrum methodology. Using clockify to manage and track time. | Looking to gain more hands-on experience with front-end development using React and Tailwind CSS and DevOps knowledge with Docker and other orchestration tools. I also want to practice project management throughout the process of the project. | Working knowledge in DevOps, Security, and Quality Assurance—including relevant tools—and the ability to execute related tasks collaboratively within a team. | DevOps, Security, keeping track of time during project management, Docker, Team based Scrum environment. | Learn more about Dockerization and how it works.Improve ability to write proper tests/code and better understand how PostgreSQL works. Keep a better track of time spent on the project using clockify. |
 
 ### Revised ✔-Assignment Guidelines
 
@@ -785,7 +785,7 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | **F3 – Instructor Dashboard**                                 | :heavy_check_mark: |  |  |  |  |  |
 | **F4 – Student Portal**                                       | :heavy_check_mark: |  |  |  |  |  |
 | **F5 – Feedback Collection & History Storage**                | :heavy_check_mark: |  |  |  |  |  |
-| **F6 – Import / Export Reporting**                            | :heavy_check_mark: |  |  |  |  |  |
+| **F6 – Import / Export Reporting**                            |  |  |  |  |  |  |
 | **F7 – Basic Analytics**                                      | :heavy_check_mark: |  |  |  |  |  |
 | **F8 – Desktop-First Responsive UI**                          | :heavy_check_mark: |  |  |  |  |  |
 | **F9 – Admin Mode**                                           | :heavy_check_mark: |  |  |  |  |  |
@@ -793,11 +793,11 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | **F11 – Smart Suggestion Engine**                             | :heavy_check_mark: |  |  |  |  |  |
 | **F12 – Drag-and-Drop Scheduling UI**                         | :heavy_check_mark: |  |  |  |  |  |
 | **F13 – Term-to-Term Cloning**                                | :heavy_check_mark: |  |  |  |  |  |
-| **F14 – Audit Trails & Reporting**                            | :heavy_check_mark: |  |  |  |  |  |
-| **F15 – Onboarding & Contextual Help / FAQ**                  | :heavy_check_mark: |  |  |  |  |  |
-| **F16 – Bulk Operations & Templates**                         | :heavy_check_mark: |  |  |  |  |  |
-| **F17 – Document & Attachment Support**                       | :heavy_check_mark: |  |  |  |  |  |
-| **F18 – Calendar Integration (iCal export)**                  | :heavy_check_mark: |  |  |  |  |  |
+| **F14 – Audit Trails & Reporting**                            |  |  |  |  |  |  |
+| **F15 – Onboarding & Contextual Help / FAQ**                  |  |  |  |  |  |  |
+| **F16 – Bulk Operations & Templates**                         |  |  |  |  |  |  |
+| **F17 – Document & Attachment Support**                       |  |  |  |  |  |  |
+| **F18 – Calendar Integration (iCal export)**                  |  |  |  |  |  |  |
 | **F19 - Course TA Matching System**                           | :heavy_check_mark: |  |  |  |  |  |
 
 
