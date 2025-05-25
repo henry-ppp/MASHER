@@ -768,9 +768,25 @@ For **good At**, list of skills relevant to the project that you think you are g
 |  **Good At**  | • Full-stack TypeScript (React/Next, Node/Nest).<br>• Java OOP & algorithm design (MCTS, heuristics).<br>• C++ prototyping in Unreal Engine.<br>• SQL/PostgreSQL schema & query development.<br >Agile project management – sprint planning, backlog & risk tracking.<br>• Clear technical writing & sprint demos.<br>• Stakeholder communication & client presentations. |  |  |  |  |  | 
 |  **Expect to learn**  | • Deeper DevOps (CI/CD with GitHub Actions & Docker).<br>• Web & data-security hardening.<br>• Large-scale integration/regression testing pipelines.<br>• Formal UX research and statistical analysis of user studies.  | Understanding your limits is important. Where do you expect you will need help? | It may not be technical skills. You may be a good coder but never worked with people in a team. Maybe you built a web- site but not used a framework. | It may also be a theoretical concept you already learned but never applied in practice. | Think about different project aspects: design, data security, web security, IDE tools, inte- gration testing, CICD, etc. There will be something. | Don’t ever leave this blank! We are all learning. | 
 
-Use this opportunity to discuss with your team who **may** do what in the project. Make use of everyone’s skill set and discuss each person’s role and responsibilities by considering how everyone will contribute.  Remember to identify project work (some examples are listed below at the top of the table) and course deliverables (the bottom half of the table). You might want to change the rows depending on what suits your project and team.  Understand that no one person will own a single task.  Recall that this is just an incomplete example.  Please explain how things are assigned in the caption below the table, or put the explanation into a separate paragraph so the reader understands why things are done this way and how to interpret your table.   Please note that this is just an example table and that you will need to complete this in more detail.
+### Revised ✔-Assignment Guidelines
 
-### 
+To ensure shared ownership while providing sufficient support, each row in the matrix should have **3–4 check-marks**:
+
+1. **Primary Lead (✔)**  
+   – Owns day-to-day coordination: writes tickets, merges PRs, runs demos.
+
+2. **Co-Leads (1–2 more ✔)**  
+   – Actively implement features alongside the lead, collaborate on design, and peer-review each other’s work.
+
+3. **Backup (1 ✔)**  
+   – Steps in if lead or co-leads are unavailable; reviews all deliverables for quality and completeness.
+
+4. **No more than 4 ✔ per row**  
+   – Additional teammates still contribute by reviewing PRs and testing, but don’t get a ✔.
+
+5. **Sprint Planning Confirmation**  
+   – At the start of each sprint, the team agrees on exactly which 3–4 members will receive ✔ for each task/feature.
+
 
 | **Category / Feature** | **Enesh Jakhar** | **Rayman Sarowa** | **Henry Pak** | **Syed Saad Ali** | **Merin Jayeson** | **Atahar Imtiaz** |
 |---------------------------------------------------------------|:----------:|:----------:|:----------:|:----------:|:----------:|:----------:|
@@ -779,33 +795,34 @@ Use this opportunity to discuss with your team who **may** do what in the projec
 | **System Architecture & API Design**                          | :heavy_check_mark: |  |  |  |  |  |
 | **UI / UX & Accessibility**                                   | :heavy_check_mark: |  |  |  |  |  |
 | **CSS Development**                                           | :heavy_check_mark: |  |  |  |  |  |
-| **Database Setup & Migration**                                |  |  |  |  |  |  |
+| **Database Setup & Migration**                                | :heavy_check_mark: |  |  |  |  |  |
 | **Dockerization**                                             |  |  |  |  |  |  |
-| **CI/CD**                                                     |  |  |  |  |  |  |
+| **CI/CD**                                                     | :heavy_check_mark: |  |  |  |  |  |
 | **Security**                                                  |  |  |  |  |  |  |
-| **Quality Assurance**                                         |  |  |  |  |  |  |
+| **Quality Assurance**                                         | :heavy_check_mark: |  |  |  |  |  |
 | **Presentation Preparation (slides, demo flow)**              | :heavy_check_mark: |  |  |  |  |  |
 | **Design Video – Storyboard & Capture**                       |  |  |  |  |  |  |
 | **Design Video – Editing & Post-production**                  | :heavy_check_mark: |  |  |  |  |  |
 | **Design Report**                                             | :heavy_check_mark: |  |  |  |  |  |
 | **Final Team Report / User Manual**                           | :heavy_check_mark: |  |  |  |  |  |
-| **F1 – Role-Based Authentication & Access Control**           |  |  |  |  |  |  |
-| **F2 – Instructor Request Module**                            |  |  |  |  |  |  |
-| **F3 – Coordinator Dashboard**                                |  |  |  |  |  |  |
-| **F4 – Student Portal**                                       |  |  |  |  |  |  |
-| **F5 – Feedback Collection & History Storage**                |  |  |  |  |  |  |
-| **F6 – Import / Export Reporting**                            |  |  |  |  |  |  |
-| **F7 – Basic Analytics**                                      |  |  |  |  |  |  |
-| **F8 – Desktop-First Responsive UI**                          |  |  |  |  |  |  |
-| **F9 – Admin Mode**                                           |  |  |  |  |  |  |
-| **F10 – Notifications & Alerts**                              |  |  |  |  |  |  |
-| **F11 – Smart Suggestion Engine**                             |  |  |  |  |  |  |
-| **F12 – Drag-and-Drop Scheduling UI**                         |  |  |  |  |  |  |
-| **F13 – Term-to-Term Cloning**                                |  |  |  |  |  |  |
-| **F14 – Audit Trails & Reporting**                            |  |  |  |  |  |  |
-| **F15 – Onboarding & Contextual Help / FAQ**                  |  |  |  |  |  |  |
-| **F16 – Bulk Operations & Templates**                         |  |  |  |  |  |  |
-| **F17 – Document & Attachment Support**                       |  |  |  |  |  |  |
-| **F18 – Calendar Integration (iCal export)**                  |  |  |  |  |  |  |
+| **F1 – Role-Based Authentication & Access Control**           | :heavy_check_mark: |  |  |  |  |  |
+| **F2 – Instructor Request Module**                            | :heavy_check_mark: |  |  |  |  |  |
+| **F3 – Instructor Dashboard**                                 | :heavy_check_mark: |  |  |  |  |  |
+| **F4 – Student Portal**                                       | :heavy_check_mark: |  |  |  |  |  |
+| **F5 – Feedback Collection & History Storage**                | :heavy_check_mark: |  |  |  |  |  |
+| **F6 – Import / Export Reporting**                            | :heavy_check_mark: |  |  |  |  |  |
+| **F7 – Basic Analytics**                                      | :heavy_check_mark: |  |  |  |  |  |
+| **F8 – Desktop-First Responsive UI**                          | :heavy_check_mark: |  |  |  |  |  |
+| **F9 – Admin Mode**                                           | :heavy_check_mark: |  |  |  |  |  |
+| **F10 – Notifications & Alerts**                              | :heavy_check_mark: |  |  |  |  |  |
+| **F11 – Smart Suggestion Engine**                             | :heavy_check_mark: |  |  |  |  |  |
+| **F12 – Drag-and-Drop Scheduling UI**                         | :heavy_check_mark: |  |  |  |  |  |
+| **F13 – Term-to-Term Cloning**                                | :heavy_check_mark: |  |  |  |  |  |
+| **F14 – Audit Trails & Reporting**                            | :heavy_check_mark: |  |  |  |  |  |
+| **F15 – Onboarding & Contextual Help / FAQ**                  | :heavy_check_mark: |  |  |  |  |  |
+| **F16 – Bulk Operations & Templates**                         | :heavy_check_mark: |  |  |  |  |  |
+| **F17 – Document & Attachment Support**                       | :heavy_check_mark: |  |  |  |  |  |
+| **F18 – Calendar Integration (iCal export)**                  | :heavy_check_mark: |  |  |  |  |  |
+| **F19 - Course TA Matching System**                           | :heavy_check_mark: |  |  |  |  |  |
 
 
