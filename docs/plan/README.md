@@ -770,7 +770,7 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | **Security**                                                  |  |  |  |  |  |  |
 | **Quality Assurance**                                         | :heavy_check_mark: |  |  |  |  |  |
 | **Presentation Preparation (slides, demo flow)**              | :heavy_check_mark: |  |  |  |  |  |
-| **Design Video – Storyboard & Capture**                       |  |  |  |  |  |  |
+| **Design Video – Storyboard & Capture**                       | :heavy_check_mark: |  |  |  |  |  |
 | **Design Video – Editing & Post-production**                  | :heavy_check_mark: |  |  |  |  |  |
 | **Design Report**                                             | :heavy_check_mark: |  |  |  |  |  |
 | **Final Team Report / User Manual**                           | :heavy_check_mark: |  |  |  |  |  |
