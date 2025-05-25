@@ -775,17 +775,17 @@ Use this opportunity to discuss with your team who **may** do what in the projec
 
 | **Category / Feature** | **Enesh Jakhar** | **Rayman Sarowa** | **Henry Pak** | **Syed Saad Ali** | **Merin Jayeson** | **Atahar Imtiaz** |
 |---------------------------------------------------------------|:----------:|:----------:|:----------:|:----------:|:----------:|:----------:|
-| **Project Management – Kanban / Risk Log**                    | :heavy_check_mark: |  | :heavy_check_mark: |  |  |  |
-| **Scrum Master – Sprint Facilitation & Stand-ups**            | :heavy_check_mark: |  |  | :heavy_check_mark: |  |  |
-| **System Architecture & API Design**                          |  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |  |  |
-| **UI / UX & Accessibility**                                   | :heavy_check_mark: | :heavy_check_mark: |  |  |  |  |
-| **CSS Development**                                           | :heavy_check_mark: |  |  |  |  | :heavy_check_mark: |
-| **Database Setup & Migration**                                |  |  | :heavy_check_mark: | :heavy_check_mark: |  |  |
-| **Presentation Preparation (slides, demo flow)**              | :heavy_check_mark: |  |  | :heavy_check_mark: |  |  |
-| **Design Video – Storyboard & Capture**                       |  | :heavy_check_mark: | :heavy_check_mark: |  |  |  |
-| **Design Video – Editing & Post-production**                  | :heavy_check_mark: | :heavy_check_mark: |  |  |  |  |
-| **Design Report**                                             | :heavy_check_mark: |  |  |  |  |  |
-| **Final Team Report / User Manual**                           | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| **Project Management – Kanban / Risk Log**                    | :heavy_check_mark: |  |  |  |  |  |
+| **Scrum Master – Sprint Facilitation & Stand-ups**            |  | :heavy_check_mark: |  |  |  |  |
+| **System Architecture & API Design**                          |  |  |  |  |  |  |
+| **UI / UX & Accessibility**                                   |  |  |  |  |  |  |
+| **CSS Development**                                           |  |  |  |  |  |  |
+| **Database Setup & Migration**                                |  |  |  |  |  |  |
+| **Presentation Preparation (slides, demo flow)**              |  |  |  |  |  |  |
+| **Design Video – Storyboard & Capture**                       |  |  |  |  |  |  |
+| **Design Video – Editing & Post-production**                  |  |  |  |  |  |  |
+| **Design Report**                                             |  |  |  |  |  |  |
+| **Final Team Report / User Manual**                           |  |  |  |  |  |  |
 | **F1 – Role-Based Authentication & Access Control**           |  |  |  |  |  |  |
 | **F2 – Instructor Request Module**                            |  |  |  |  |  |  |
 | **F3 – Coordinator Dashboard**                                |  |  |  |  |  |  |
