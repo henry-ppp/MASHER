@@ -500,12 +500,54 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ## 10. Assumptions and Constraints
 
 ### 10.1 Assumptions
-- A1: 
-- A2: 
+
+- **Infrastructure is available.**  
+  A suitable server/hosting environment will be ready for build, staging, and production deployments.
+
+- **Tech stack is approved.**  
+  The proposed stack (Node.js + React front-end, PostgreSQL, CI/CD pipeline) meets UBC IT policy and gains sign-off from Dr Scott and the sponsor.
+
+- **Historical data is delivered.**  
+  Clean TA-allocation CSV files (with field mappings) becomes available no later than **7 June 2025** for initial database seeding and schema validation.
+
+- **Team bandwidth is stable.**  
+  Core team members (PM, FE/BE devs, QA, UX) can devote ~20 hours/week each through **8 Aug 2025**.
+
+- **Scope is bounded.**  
+  Phase 1 excludes mobile apps, external HR/payroll integrations, and auto-scheduling algorithms.
+
+- **Authentication pathway is feasible.**  
+  Either CWL single sign-on or a custom login system can be implemented without external blockers.
+
+- **Sponsor is technically literate.**  
+  The sponsor understands the stack/workflows well enough to provide timely feedback and perform UAT.
+
 
 ### 10.2 Constraints
-- C1: 
-- C2: 
+
+- **Fixed academic timeline.**  
+  All MVP features must ship between **16 May – 15 Aug 2025** to align with the capstone schedule.
+
+- **Data-dependency window.**  
+  Late delivery of the 7 June CSV dataset will compress testing and may delay go-live.
+
+- **Environment provisioning.**  
+  Dev/stage servers, CI/CD, and DB access **must** be ready before Sprint 1; any delay stalls coding and QA.
+
+- **Policy & workflow alignment.**  
+  UI/UX and reports must conform to existing departmental TA-assignment processes and templates.
+
+- **Compliance gate.**  
+  UBCO security/privacy approval is mandatory before production data can be stored or backed up.
+
+- **Stack approval & licensing.**  
+  Only open-source, no-cost libraries pre-approved by Dr Scott may be used.
+
+- **Skill variance.**  
+  Team experience levels differ; extra ramp-up and peer review are required to maintain code quality.
+
+- **Stakeholder availability.**  
+  Sponsor and client **must** attend scheduled requirement, design, and UAT reviews; missed sessions risk timeline slippage
 
 ---
 
@@ -688,18 +730,30 @@ AC11 – **Maintenance Documentation**
 
 ## 14. Summary milestone schedule
 
-Identify the major milestones in your solution and align them to the course timeline. In particular, what will you have ready to present and/or submit for the following deadlines? List the anticipated features you will have for each milestone, and we will help you scope things out in advance and along the way. Use the table below and just fill in the appropriate text to describe what you expect to submit for each deliverable. Use the placeholder text in there to guide you on the expected length of the deliverable descriptions. You may also use bullet points to clearly identify the features associated with each milestone (which means your table will be lengthier, but that’s okay).  The dates are correct for the milestones.  
+### Deliverables & Milestones  
 
-|  Milestone  | Deliverable |
-| :-------------: | ------------- |
-| May 27th  | Project Plan Submission |
-| June 3rd  | Design Submission: Same type of description here. Aim to have a design of the project and the system architecture planned out. Use cases need to be fully developed.  The general user interface design needs to be implemented by this point (mock-ups). This includes having a consistent layout, color scheme, text fonts, etc., and showing how the user will interact with the system should be demonstrated. |
-| June 6th  |  A short video presenation decribing the design for the project.  This will be reviewed and the team will receive feedback. |
-| June 13th  | Mini-Presentations: A short description of the parts of the envisioned usage you plan to deliver for this milestone. Should not require additional explanation beyond what was already in your envisioned usage. This description should only be a few lines of text long.  This will be presented in the weekly team meeting. Remember that features also need to be tested.  |
-| July 4th  | MVP Mini-Presentations: A short description of the parts of the envisioned usage you plan to deliver for this milestone. Should not require additional explanation beyond what was already in your envisioned usage. This description should only be a few lines of text long. Feature set #1 will be completed by this milestone.  Remember that features also need to be tested. Clients will be invited to presentations.|
-| July 11th  | Peer testing and feedback: Aim to have an additional features implemented and tested by team member. As the software gets bigger, you will need to be more careful about planning your time for code reviews, integration, and regression testing. |
-| July 25th  | Test-O-Rama: Full scale system and user testing with everyone |
-| August 8th  |  Final project submission and group presentions - Feature set #2: Details to follow |
+*Weekly sprints close **every Tuesday** with an internal demo; course-level deliverables are highlighted in bold.*
+
+| Date | Milestone / Deliverable |
+|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **May 20 (Tue)** | Charter sign-off |
+| **May 27 (Tue)** | **Sprint 0 Demo + Project Plan Submission** – repo & CI/CD live; tech-stack approval; detailed scope, timeline, risk register |
+| **Jun 03 (Tue)** | **Sprint 1 Demo + Design Package Submission** – architecture diagram, use-case flows, full UI mock-ups |
+| Jun 06 (Fri) | **Design Video Presentation** – 5-min walkthrough of architecture & UI; faculty feedback |
+| **Jun 10 (Tue)** | Sprint 2 Demo – role-based auth skeleton, initial DB schema, basic instructor TA-request form |
+| **Jun 13 (Fri)** | **Mini-Presentation #1** – live demo of first envisioned-usage slice; basic tests shown |
+| **Jun 17 (Tue)** | Sprint 3 Demo – coordinator dashboard (read-only), student profile editor |
+| **Jun 24 (Tue)** | Sprint 4 Demo – coordinator can assign/unassign TAs; real-time conflict flags; email/SMS service wired |
+| **Jul 01 (Tue)** | Sprint 5 Demo – student job board (apply / withdraw); CSV import wizard; basic analytics tables & CSV export |
+| **Jul 04 (Fri)** | **MVP Mini-Presentation** – Feature Set #1 complete & tested; client review |
+| **Jul 08 (Tue)** | Sprint 6 Demo – drag-and-drop scheduler alpha; notification centre; admin console basics |
+| **Jul 15 (Tue)** | **Sprint 7 Demo + Peer Testing Kick-off** – Smart Suggestion Engine v1; document vault; begin cross-team testing |
+| **Jul 22 (Tue)** | Sprint 8 Demo – bug-fix burst, immutable audit trail, term-to-term cloning |
+| **Jul 25 (Fri)** | **Test-O-Rama** – full-scale system & user testing with all stakeholders |
+| **Jul 29 (Tue)** | Sprint 9 Demo – Release Candidate 1; performance/security hardening; deployment scripts validated |
+| **Aug 05 (Tue)** | Sprint 10 Demo – final QA sign-off, user manual & training deck frozen |
+| **Aug 08 (Fri)** | **Final Project Submission & Group Presentations** – Feature Set #2 delivered; final demo & hand-off |
+
 
 ## 15. Teamwork Planning and Anticipated Hurdles
 Based on the teamwork icebreaker survey, talk about the different types of work involved in a software development project. Start thinking about what you are good at as a way to get to know your teammates better. At the same time, know your limits so you can identify which areas you need to learn more about. These will be different for everyone. But in the end, you all have strengths and you all have areas where you can improve. Think about what those are, and think about how you can contribute to the team project. Nobody is expected to know everything, and you will be expected to learn (just some things, not everything).
