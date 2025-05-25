@@ -4,7 +4,7 @@
 - **Project Title**: TA Management System
 - **Team Name**: Masher
 - **Team Number**: 12
-- **Team Members**: Rayman Sarowa (57277535), Enesh Jakhar (84660026), Syed Saad Ali (91863621), Merin Jayeson (48450381), Henry Pak (71114029), Atahar Imtiaz (23243538)
+- **Team Members**:  Rayman Sarowa (57277535),  Enesh Jakhar (84660026),  Syed Saad Ali (91863621),  Merin Jayeson (48450381),  Henry Pak (71114029),  Atahar Imtiaz (23243538)
 - **Date**: 5/18/2025 - 8/15/2025
 - **Client/Sponsor**: Dr. Chad Davis
 
@@ -44,7 +44,7 @@ This project aims to replace the outdated system with a streamlined, transparent
 
 ## 3. Measurable Project Objectives and Success Criteria
 
-
+# To remove[
 The purpose of this project is to design and deliver a fully functional web-based TA Allocation and Management System for the CMPS department at UBCO by Friday, August 15, 2025. The system will streamline the process of assigning teaching assistants to courses, managing applications, and maintaining records for all stakeholders, including TA coordinators, professors, and students.
 The system will be considered complete and ready for sign-off when the following measurable success criteria are met:
 
@@ -55,7 +55,7 @@ The system will be considered complete and ready for sign-off when the following
 - The system supports user authentication and ensures data security.
 - All core features—including Admin Mode, schedule conflict detection, and user dashboards—are implemented, tested, and demonstrated.
 - The final product is reviewed and approved by the project stakeholder, Dr. Chad Davis.
-
+# ]
 
 > **Purpose** — The purpose of this project is to design and deliver a fully functional web-based TA Allocation and Management System for the CMPS department at UBCO by Friday, August 8, 2025. The system will streamline the process of assigning teaching assistants to courses, managing applications, and maintaining records for all stakeholders, including TA coordinators, professors, and students.
 
@@ -82,9 +82,11 @@ The system will be considered complete and ready for sign-off when the following
 ## 4. High-Level Project Description and Boundaries
 
 ## Introduction
+
 This section defines exactly **what the Teaching-Assistant Allocation System will—and will not—deliver** for its first two development phases. It merges every feature discussed so far into a single, authoritative list so all stakeholders share the same expectations.
 
 ## In Scope
+
 The following capabilities are committed for delivery (either in the MVP or the first enhancement release):
 
 - **Role-Based Authentication & Access**
@@ -131,6 +133,7 @@ The following capabilities are committed for delivery (either in the MVP or the 
   - Global settings, user-role management, maintenance utilities.
 
 ## Out of Scope
+
 These items are **explicitly excluded** from the current roadmap:
 
 1. Integration with Workday or other enterprise HR/ERP systems.  
@@ -204,11 +207,13 @@ These items are **explicitly excluded** from the current roadmap:
 ## 6. Users, Usage Scenarios and High Level Requirements 
 
 ### Users Groups:
+
 Provide a a descriotion of the primary users in the system and when their high-level goals are with the system (Hint: there is more than one group for most projects).  Proto-personas will help to identify user groups and their wants/needs. 
 
 Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Ut purus elit, vestibulum ut, placerat ac, adipiscing vitae, felis. Curabitur dictum gravida mauris. Nam arcu libero, nonummy eget, consectetuer id, vulputate a, magna. Donec vehicula augue eu neque. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Mauris ut leo. Cras viverra metus rhoncus sem. Nulla et lectus vestibulum urna fringilla ultrices. Phasellus eu tellus sit amet tortor gravida placerat. Integer sapien est, iaculis in, pretium quis, viverra ac, nunc. Praesent eget sem vel leo ultrices bibendum. Aenean faucibus. Morbi dolor nulla, malesuada eu, pulvinar at, mollis ac, nulla. Curabitur auctor semper nulla. Donec varius orci eget risus. Duis nibh mi, congue eu, accumsan eleifend, sagittis quis, diam. Duis eget orci sit amet orci dignissim rutrum.
 
 ### Envisioned Usage
+
 What can the user do with your software? If there are multiple user groups, explain it from each of their perspectives. These are what we called *user scenarios* back in COSC 341. Use subsections if needed to make things more clear. Make sure you tell a full story about how the user will use your software. An MVP is a minimal and viable, so don’t go overboard with making things fancy (to claim you’ll put in a ton of extra features and not deliver in the end), and don’t focus solely on one part of your software so that the main purpose isn’t achievable. Scope wisely.  Don't forget about journey lines to describe the user scenarios.  
 
 Lorem ipsum dolor sit amet, consectetuer adipiscing elit. 
@@ -216,6 +221,7 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ## 7. High-Level Requirements and Usage Scenarios
 
 ### 7.1 Functional Requirements
+
 - User must be able to register an account using a username, email, and password
 - User must be able to log in using their username and password
 - Professors must be able to post their courses
@@ -283,6 +289,7 @@ proposed changes: (Enesh)
 
 
 ### 7.2 Non-Functional Requirements
+
 - System must be compatible with various browsers including FireFox, Chrome, Safari, Microsoft Edge
 - System must be responsive for device with from 768 pixels to 4k screen
 - All accounts must be authenticated with ubs email
@@ -292,6 +299,7 @@ proposed changes: (Enesh)
 - System must support 250 active users using the platform concurrently at the same time without server crash or noticable server degradation 
 
 ### 7.3 Technical Requirements
+
 - **Development Environment**
   - Node.js (v18.x or higher) installed for local development
   - Docker and Docker Compose for containerized environment setup
@@ -412,11 +420,14 @@ proposed changes: (Enesh)
 - **Frontend**
   - **Next.js (React + Tailwind CSS)** – Full-stack framework for dynamic UI, SSR/SSG, and built-in routing  
   - **Tailwind CSS** – Utility-first styling for rapid, responsive design  
+
 - **Backend**:
   - **Next.js API Routes (Node.js)** – Server-side logic and API endpoints within the same codebase  
   - **Prisma ORM** – Type-safe database client for PostgreSQL 
+
 - **Database**:
   - **PostgreSQL** – Robust, open-source relational database  
+
 - **Deployment & DevOps**:
   - **Docker** – Containerization for consistent environments 
   - **GitHub Actions** – CI/CD automation for testing and deployment  
@@ -524,6 +535,7 @@ proposed changes: (Enesh)
 ---
 
 ## 13. Acceptance Criteria
+
 AC1 – **Team Charter**
 - The team charter must include:
   - A team name and the full names of all team members
