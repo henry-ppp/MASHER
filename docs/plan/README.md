@@ -255,21 +255,21 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Instructors **must be able to open a TA-request form** from “My Courses” and specify the number of TAs, total hours, and required skills for each lab or section, with inline validation.  
 - Instructors **must be able to save a TA request as draft, submit, edit, or delete it**; each action is timestamped and written to the audit log.  
 - Instructors **must be able to view a dashboard** of pending and historical TA requests, filter by term or course, and sort by status or submission date.  
-- Coordinators **must be able to view a master dashboard** listing every TA request, with sortable and filterable columns (course code, instructor, hours, status).  
-- Coordinators **must receive real-time conflict alerts** (toast + red badge) when an assignment overlaps time slots or exceeds a TA’s maximum hours.  
-- Coordinators **must be able to assign or unassign TAs** to course sections via a side-panel form that persists instantly to the database.  
-- Coordinators **must be able to drag-and-drop TA cards** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
-- Coordinators **must be able to clone last term’s allocations**, review the draft schedule, adjust assignments, and publish the new term.  
-- Coordinators **must be able to save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
-- Coordinators **must be able to import legacy allocation data via a CSV wizard** that guides column mapping, previews parsed rows, and commits on confirmation.  
-- Coordinators **must be able to export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
-- Coordinators and Instructors **must be able to bulk-upload TA requests or student applications via CSV**, receiving a row-level success/failure report.  
+- Instructors **must be able to view a master dashboard** listing every TA request, with sortable and filterable columns (course code, instructor, hours, status).  
+- Instructors **must receive real-time conflict alerts** (toast + red badge) when an assignment overlaps time slots or exceeds a TA’s maximum hours.  
+- Instructors **must be able to assign or unassign TAs** to course sections via a side-panel form that persists instantly to the database.  
+- Instructors **must be able to drag-and-drop TA cards** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
+- Instructors **must be able to clone last term’s allocations**, review the draft schedule, adjust assignments, and publish the new term.  
+- Instructors **must be able to save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
+- Instructors **must be able to import legacy allocation data via a CSV wizard** that guides column mapping, previews parsed rows, and commits on confirmation.  
+- Instructors **must be able to export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
+- Instructors and Instructors **must be able to bulk-upload TA requests or student applications via CSV**, receiving a row-level success/failure report.  
 - Users **must be able to search courses, instructors, and TAs** via an autocomplete bar that highlights partial matches.  
 - Students **must be able to browse paginated TA postings**, view full role details, and apply with a single click per posting.  
 - Students **must be able to withdraw or modify an application** until the coordinator locks the posting; status updates appear in real time.  
 - Students **must be able to view application status** (“Pending,” “Interview,” “Assigned,” “Declined”) and see an at-a-glance calendar of upcoming duties once assigned.  
 - Instructors **must be able to submit end-of-term feedback** using structured rubrics and free-text comments for each assigned TA.  
-- Coordinators **must be able to search and filter past feedback** by TA, course, or rating and view aggregate scores during new allocations.  
+- Instructors **must be able to search and filter past feedback** by TA, course, or rating and view aggregate scores during new allocations.  
 - System **must send automated email/SMS reminders** to students about application deadlines, missing documents, and upcoming TA shifts.  
 - System **must push real-time notifications** when coordinators publish allocations or instructors release feedback; notifications appear in-app and as web-push.  
 - Users **must be able to post announcements or questions** on a discussion board; replies trigger in-app and email notifications for subscribed users.  
