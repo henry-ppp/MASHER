@@ -147,6 +147,7 @@ These items are **explicitly excluded** from the current roadmap:
 ---
 
 ## 5. High-Level Risks
+
 **Risk 1: Time Requirements** 
 - Impact: Failure to complete project by required deadline
 - Mitigation: Team must be vigilent in meeting milestones to stay on track. Using time to get ahead is ideal but goal is to stay on track
@@ -240,47 +241,49 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Users must use ubc email to register for the system
 - Users must be able to search for professors and courses
 
-proposed changes: (Enesh)
+### proposed changes: (Enesh) [
 
-- **Users can register** with a verified UBC email, legal first/last name, and a password that meets complexity rules (≥ 12 chars, one uppercase, one lowercase, one digit, one symbol).  
-- **Users verify email** via a single-use link valid for 24 h; accounts remain read-only until verification succeeds.  
-- **Authenticated users can log in** with email or username plus password.  
-- **Authenticated users can log out,** which instantly clears all client-side cookies/local storage.  
-- **Authenticated users can request a password-reset email,** follow a 30-min link, and set a new password that passes the same complexity rules.  
-- **Authenticated users can change their password** in-app after re-entering the current password for confirmation.  
-- **Authenticated users can edit profile details** (preferred name, phone number, availability blocks) and receive immediate confirmation of changes.  
-- **Students can create and update a TA profile** containing skills, prior courses, weekly max-hours, and availability time blocks.  
-- **Students can upload, replace, and delete résumé or transcript PDFs** (≤ 5 MB each).
-- **Instructors can open a TA-request form** from “My Courses,” specify number of TAs, total hours, and special skills for each lab/section, with inline validation.  
-- **Instructors can save a request as draft, submit, edit, or delete it,** with each action timestamped and recorded in the audit log.  
-- **Instructors can view a dashboard** of pending and historical TA requests, filter by term/course, and sort by status or submission date.  
-- **Coordinators can open a master dashboard** listing all TA requests, with sortable and filterable columns (course code, instructor, hours, status).  
-- **Coordinators receive real-time conflict alerts** (toast + red badge) when an assignment overlaps time slots or exceeds a TA’s max-hours.  
-- **Coordinators can manually assign or unassign TAs** to course sections through a side-panel form that persists instantly to the database.  
-- **Coordinators can drag-and-drop TA “cards”** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
-- **Coordinators can clone last term’s allocations,** review the draft schedule, tweak assignments, and publish the new term.  
-- **Coordinators can save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
-- **Coordinators can import legacy allocation data** via a CSV wizard that guides column mapping, previews parsed rows, and commits on confirmation.  
-- **Coordinators can export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
-- **Users can search courses, instructors, and TAs** via an autocomplete search bar that supports partial matches with highlight.  
-- **Students can browse paginated TA postings,** view full role details, and apply to multiple postings via a single click per posting.  
-- **Students can withdraw or modify an application** until the coordinator locks the posting; status updates appear in real time.  
-- **Students can view application status** (“Pending,” “Interview,” “Assigned,” “Declined”) and an at-a-glance calendar of upcoming duties once assigned.  
-- **Instructors can submit end-of-term feedback** using structured rubrics and free-text comments for each assigned TA.  
-- **Coordinators can search and filter past feedback** by TA, course, or rating and view aggregate scores during new allocations.  
-- **System generates analytics dashboards** (e.g., TAs per course, average hours per TA, utilisation trends) and allows CSV download of the data.  
-- **System sends automated email/SMS reminders** to students about application deadlines, missing documents, and upcoming TA shifts.  
-- **System pushes real-time notifications** when coordinators publish allocations or instructors release feedback, shown in a notification centre and as web-push.  
-- **Admins can enter Admin Mode** to adjust global settings (term dates, hour caps), manage user roles/permissions, deactivate/reactivate accounts, and reset passwords.  
-- **Admins can view and export a complete audit trail** of all create/update/delete operations, including before/after values and actor metadata.  
-- **The UI is responsive** down to 1024 px, switching to a compact layout on smaller screens while preserving full functionality.  
-- **Users can launch an in-app guided tour** on first login and access a Help Centre containing quick-start docs, FAQs, and troubleshooting search.  
-- **Users can post announcements or questions** on a discussion board; replies trigger in-app and email notifications for watchers.  
-- **Users can send direct messages and create group chats** with markdown formatting and file attachments up to 10 MB.  
-- **TAs can export their personal assignment schedule** as an iCal URL, with one-click “Add to Google/Outlook” support.  
-- **Coordinators and Instructors can bulk-upload TA requests or student applications** via CSV, receiving a row-level success/failure report.  
-- **Instructors and TAs can attach documents** (syllabi, résumés, feedback PDFs) to courses, requests, or profiles; files are stored in versioned object storage.  
+- Users **must be able to register** with a verified UBC email address, their legal first and last name, and a password meeting complexity rules (≥ 12 chars, 1 uppercase, 1 lowercase, 1 digit, 1 symbol).  
+- Users **must be able to verify their email** through a single-use link valid for 24 hours; accounts remain read-only until verification succeeds.  
+- Authenticated users **must be able to log in** with either email or username plus password.  
+- Authenticated users **must be able to log out**, which immediately clears all client-side cookies and local-storage tokens.  
+- Users **must be able to request a password-reset email**, follow a 30-minute link, and set a new password that satisfies the same complexity rules.  
+- Authenticated users **must be able to change their password** in-app after re-entering the current password for confirmation.  
+- Authenticated users **must be able to edit personal profile details** (preferred name, phone number, availability blocks) and receive immediate confirmation of changes.  
+- Students **must be able to create and update a TA profile** containing skills, prior courses, weekly maximum hours, and availability time blocks.  
+- Students **must be able to upload, replace, and delete résumé or transcript PDFs** of ≤ 5 MB each.  
+- TAs **must be able to export their personal assignment schedule** as an iCal URL, with one-click “Add to Google/Outlook” support.  
+- Instructors **must be able to open a TA-request form** from “My Courses” and specify the number of TAs, total hours, and required skills for each lab or section, with inline validation.  
+- Instructors **must be able to save a TA request as draft, submit, edit, or delete it**; each action is timestamped and written to the audit log.  
+- Instructors **must be able to view a dashboard** of pending and historical TA requests, filter by term or course, and sort by status or submission date.  
+- Coordinators **must be able to view a master dashboard** listing every TA request, with sortable and filterable columns (course code, instructor, hours, status).  
+- Coordinators **must receive real-time conflict alerts** (toast + red badge) when an assignment overlaps time slots or exceeds a TA’s maximum hours.  
+- Coordinators **must be able to assign or unassign TAs** to course sections via a side-panel form that persists instantly to the database.  
+- Coordinators **must be able to drag-and-drop TA cards** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
+- Coordinators **must be able to clone last term’s allocations**, review the draft schedule, adjust assignments, and publish the new term.  
+- Coordinators **must be able to save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
+- Coordinators **must be able to import legacy allocation data via a CSV wizard** that guides column mapping, previews parsed rows, and commits on confirmation.  
+- Coordinators **must be able to export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
+- Coordinators and Instructors **must be able to bulk-upload TA requests or student applications via CSV**, receiving a row-level success/failure report.  
+- Users **must be able to search courses, instructors, and TAs** via an autocomplete bar that highlights partial matches.  
+- Students **must be able to browse paginated TA postings**, view full role details, and apply with a single click per posting.  
+- Students **must be able to withdraw or modify an application** until the coordinator locks the posting; status updates appear in real time.  
+- Students **must be able to view application status** (“Pending,” “Interview,” “Assigned,” “Declined”) and see an at-a-glance calendar of upcoming duties once assigned.  
+- Instructors **must be able to submit end-of-term feedback** using structured rubrics and free-text comments for each assigned TA.  
+- Coordinators **must be able to search and filter past feedback** by TA, course, or rating and view aggregate scores during new allocations.  
+- System **must send automated email/SMS reminders** to students about application deadlines, missing documents, and upcoming TA shifts.  
+- System **must push real-time notifications** when coordinators publish allocations or instructors release feedback; notifications appear in-app and as web-push.  
+- Users **must be able to post announcements or questions** on a discussion board; replies trigger in-app and email notifications for subscribed users.  
+- Users **must be able to send direct messages and create group chats** with markdown formatting and file attachments up to 10 MB.  
+- System **must generate analytics dashboards** (e.g., TAs per course, average hours per TA, utilisation trends) visible to coordinators and admins.  
+- Users with permission **must be able to download dashboard data as CSV**.  
+- Admins **must be able to enter Admin Mode** to adjust global settings (term dates, hour caps), manage user roles/permissions, deactivate or reactivate accounts, and reset passwords.  
+- Admins **must be able to view and export a complete audit trail** of all create, update, and delete operations, including before/after values and actor metadata.  
+- Instructors and TAs **must be able to attach documents** (syllabi, résumés, feedback PDFs) to courses, requests, or profiles; files are stored in versioned object storage.  
+- The UI **must be fully responsive down to 1024 px**, switching to a compact layout on smaller screens while preserving functionality.  
+- Users **must be able to launch an in-app guided tour** on first login and access a Help Centre with quick-start docs, FAQs, and troubleshooting search.  
 
+### ]
 
 
 ### 7.2 Non-Functional Requirements
