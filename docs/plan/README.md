@@ -781,6 +781,10 @@ Use this opportunity to discuss with your team who **may** do what in the projec
 | **UI / UX & Accessibility**                                   | :heavy_check_mark: |  |  |  |  |  |
 | **CSS Development**                                           | :heavy_check_mark: |  |  |  |  |  |
 | **Database Setup & Migration**                                |  |  |  |  |  |  |
+| **Dockerization**                                             |  |  |  |  |  |  |
+| **CI/CD**                                                     |  |  |  |  |  |  |
+| **Security**                                                  |  |  |  |  |  |  |
+| **Quality Assurance**                                         |  |  |  |  |  |  |
 | **Presentation Preparation (slides, demo flow)**              | :heavy_check_mark: |  |  |  |  |  |
 | **Design Video – Storyboard & Capture**                       |  |  |  |  |  |  |
 | **Design Video – Editing & Post-production**                  | :heavy_check_mark: |  |  |  |  |  |
@@ -804,4 +808,5 @@ Use this opportunity to discuss with your team who **may** do what in the projec
 | **F16 – Bulk Operations & Templates**                         |  |  |  |  |  |  |
 | **F17 – Document & Attachment Support**                       |  |  |  |  |  |  |
 | **F18 – Calendar Integration (iCal export)**                  |  |  |  |  |  |  |
+
 
