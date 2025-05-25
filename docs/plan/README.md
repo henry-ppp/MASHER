@@ -156,43 +156,36 @@ These items are **explicitly excluded** from the current roadmap:
 - **Impact:** Failure to meet all functional and usability requirements could result in an incomplete or rejected project.  
 - **Mitigation:** Clearly define scope in early stages. Prioritize core features in MVP, and track progress through sprint checklists and stakeholder reviews.
 
----
 
 **Risk 3: Skill Discrepancy**  
 - **Impact:** Varying skill levels among developers may lead to slower progress or uneven code quality.  
 - **Mitigation:** Assign roles based on strengths but promote skill-sharing through code reviews and paired programming. 
 
----
 
 **Risk 4: Technological Limitations**  
 - **Impact:** Rejection of proposed tech stack by supervisor may delay development or require rework.  
 - **Mitigation:** Confirm approval from Dr. Scott early. Choose widely-used, open-source tools that align with functional goals and academic guidelines.
 
----
 
 **Risk 5: Team Availability**  
 - **Impact:** Inconsistent availability of team members may slow progress or cause missed deadlines.  
 - **Mitigation:** Require commitment of 18 hours minimum per team member across the project duration. Use work logs to track each members contribution.
 
----
 
 **Risk 6: Incomplete or Unstable Feature Delivery**  
 - **Impact:** Poor code quality or untested features may break existing functionality or prevent deployment.  
 - **Mitigation:** Implement CI/CD with automated tests. Enforce peer reviews and linting rules before merging.
 
----
 
 **Risk 7: Miscommunication Between Team Members**  
 - **Impact:** Misunderstandings can lead to duplicated work, delays, or broken features.  
 - **Mitigation:** Hold regular stand-ups (2–3 times/week). Use GitHub Projects, group chats, and shared documentation to maintain alignment.
 
----
 
 **Risk 8: System Overload During Peak Usage**  
 - **Impact:** Site crashes or slows down when many users apply or log in at the same time.  
 - **Mitigation:** Perform load testing with tools like Locust or k6. Optimize database queries and server performance.
 
----
 
 **Risk 9: Data Loss or Corruption**  
 - **Impact:** Loss of TA applications or assignment records would damage user trust and project credibility.  
