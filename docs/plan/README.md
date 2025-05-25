@@ -254,8 +254,7 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Users with permission **must be able to download dashboard data as CSV**.  
 - Admins **must be able to enter Admin Mode** to adjust global settings (term dates, hour caps), manage user roles/permissions, deactivate or reactivate accounts, and reset passwords.  
 - Admins **must be able to view and export a complete audit trail** of all create, update, and delete operations, including before/after values and actor metadata.  
-- Instructors and TAs **must be able to attach documents** (syllabi, résumés, feedback PDFs) to courses, requests, or profiles; files are stored in versioned object storage.  
-- The UI **must be fully responsive down to 1024 px**, switching to a compact layout on smaller screens while preserving functionality.  
+- Instructors and TAs **must be able to attach documents** (syllabi, résumés, feedback PDFs) to courses, requests, or profiles; files are stored in versioned object storage.   
 - Users **must be able to launch an in-app guided tour** on first login and access a Help Centre with quick-start docs, FAQs, and troubleshooting search.  
 
 
@@ -263,7 +262,7 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ### 7.2 Non-Functional Requirements
 
 - System must be compatible with various browsers including FireFox, Chrome, Safari, Microsoft Edge
-- System must be responsive for device with from 768 pixels to 4k screen
+- The UI **must be fully responsive down to 1024 px and up to 4k px**, switching to a compact layout on smaller screens while preserving functionality. 
 - All accounts must be authenticated with ubs email
 - System must be developed following industry best practices for readability, documentation, and modularity
 - System must support English as its primary language
