@@ -29,6 +29,11 @@
 | Backlog            | BL                 | Task is in the backlog, not prioritized yet     |
 
 ## Week 1 (13/5/2025 - 20/5/2025)
+
+### 🕒 Time Worked
+
+Approximately 18 hours
+
 ### 📋 Task Tracker
 
 | Task ID | Description                            | Status  | Last Updated |
@@ -96,6 +101,10 @@ Team based activities are generally going well as the expectations are clear dur
   * Gain a working knowledge of Docker, DevOps, and Security for a seemless team development experience
 
 ## Week 2 (20/5/2025 - 27/5/2025)
+
+### 🕒 Time Worked
+
+![alt text](./images/week2.png)
 
 ### 📈 Progress Update (since 24/5/2024) 
 

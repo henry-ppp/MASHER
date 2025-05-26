@@ -21,6 +21,8 @@
 
 ## Week 1 (DD/MM/YYYY - DD/MM/YYYY)
 
+### 🕒 Time Worked
+
 ### 📈 Progress Update
 _A brief summary of what you worked on this week, breakthroughs, blockers, and key decisions._
 - Example: Finalized team charter and began Docker setup. Struggled a bit with CI/CD workflows, will focus on it next week.
