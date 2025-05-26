@@ -1,8 +1,8 @@
 # Merin's Personal Log
 
 ## Table of Contents
-* > [Tuesday May 13th - May 20th:](#tuesday-135--205)
-* > [Tuesday May 20th - May 27th:](#tuesday-205---275)
+* [Tuesday May 13th - May 20th:](#tuesday-135--205)
+* [Tuesday May 20th - May 27th:](#tuesday-205---275)
 
 
 
