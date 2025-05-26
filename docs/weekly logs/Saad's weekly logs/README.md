@@ -123,14 +123,16 @@ Team based activities are generally going well as the expectations are clear dur
     - Studied OWASP Top 10 and applied it to our system.
     - Focused on insecure design patterns, default config risks, and package vulnerabilities.
     - Outlined long-term maintenance steps (e.g., dependency audits, version tracking).
+  ### (since 25/5/2024) 
+  4. Collaborated with team to revise project plan
 
 
   ### 📋 Task Tracker
 | Task ID | Description                            | Status  | Last Updated |
 |--------:|----------------------------------------|---------|--------------|
-| 1       | Review and Revise Project Plan         | WIP     | 24-05-2025   |
-| 1.2     | Ensure consistency                     | WIP     | 24-05-2025   |
-| 1.3     | Integrate feedback                     | WIP     | 24-05-2025   |
+| 1       | Review and Revise Project Plan         | WIP     | 25-05-2025   |
+| 1.2     | Ensure consistency                     | WIP     | 25-05-2025   |
+| 1.3     | Integrate feedback                     | WIP     | 25-05-2025   |
 | 2       | Prepare for DevOps Role                | DONE    | 23-05-2025   |
 | 2.1     | Review Docker fundamentals             | DONE    | 23-05-2025   |
 | 2.2     | Dockerize backend practice             | DONE    | 24-05-2025   |
