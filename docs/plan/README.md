@@ -331,7 +331,6 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Users **must be able to launch an in-app guided tour** on first login and access a Help Centre with quick-start docs, FAQs, and troubleshooting search.  
 
 
-
 ### 7.2 Non-Functional Requirements
 
 - System must be compatible with various browsers including FireFox, Chrome, Safari, Microsoft Edge
@@ -831,10 +830,10 @@ To ensure shared ownership while providing sufficient support, each row in the m
 
 | Category of Work/Features                                     | Enesh Jakhar | Henry Pak | Syed Saad Ali | Rayman Sarowa | Atahar Imtiaz | Merin Jayeson |
 |---------------------------------------------------------------|--------------|-----------|----------------|----------------|----------------|----------------|
-| Project Management: Kanban Board Maintenance                 | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             |                |
+| Project Management: Kanban Board Maintenance                 | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             |               |
 | System Architecture Design                                   | ✔️           | ✔️        | ✔️             |                |                |                |
 | User Interface Design                                        | ✔️           | ✔️        |                | ✔️             | ✔️             | ✔️             |
-| CSS Development                                              | ✔️           |           |                | ✔️             | ✔️             |                |
+| CSS Development                                              | ✔️           |           |                | ✔️             | ✔️             |    ✔️           |
 | Dockerization                                                | ✔️           |           | ✔️             | ✔️             | ✔️             | ✔️             |
 | CI/CD                                                        | ✔️           |           | ✔️             | ✔️             |                |                |
 | Security                                                     |              |           | ✔️             |                | ✔️             |                |
@@ -842,7 +841,7 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | Database setup                                               | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
 | Database management                                          | ✔️           | ✔️        |                | ✔️             |                |                |
 | Presentation Preparation                                     | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
-| Design Video Creation                                        | ✔️             | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Design Video Creation                                        | ✔️             | ✔️        | ✔️             | ✔️             | ✔️             | ✔️           |
 | Design Video Editing                                         | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
 | Design Report                                                | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
 | Final Team Report                                            | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
@@ -853,17 +852,17 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | F5 – Feedback Collection & History Storage                   | ✔️           |           | ✔️             | ✔️             |                |                |
 | F6 – Import / Export Files                                   |              | ✔️        | ✔️             | ✔️             |                |                |
 | F7 – Basic Analytics                                         | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
-| F8 – Desktop-First Responsive UI                             | ✔️           | ✔️        | ✔️             |                | ✔️             |                |
+| F8 – Desktop-First Responsive UI                             | ✔️           | ✔️        | ✔️             |                | ✔️             |     ✔️        |
 | F9 – Admin Dashboard                                         | ✔️           | ✔️        | ✔️             |                | ✔️             |                |
 | F10 – Notifications & Alerts                                 | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
 | F11 – Course TA Matching System                              | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
-| F12 – Smart Suggestion Engine                                | ✔️           | ✔️        | ✔️             |                |                |                |
+| F12 – Smart Suggestion Engine                                | ✔️           | ✔️        | ✔️             |                |                |       ✔️       |
 | F13 – Drag-and-Drop Scheduling UI                            | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
-| F14 – Term-to-Term Cloning                                   | ✔️           |           | ✔️             |                | ✔️             |                |
+| F14 – Term-to-Term Cloning                                   | ✔️           |           | ✔️             |                | ✔️             |       ✔️       |
 | F15 – Audit Trails & Reporting                               |              |           | ✔️             |                | ✔️             |                |
 | F16 – Onboarding & Contextual Help / FAQ                     |              |           |                |                | ✔️             | ✔️             |
-| F17 – Bulk Operations & Templates                            |              | ✔️        |                |                | ✔️             |                |
-| F18 – Document & Attachment Support                          |              | ✔️        | ✔️             |                |                |                |
+| F17 – Bulk Operations & Templates                            |              | ✔️        |                |                | ✔️             |       ✔️       |
+| F18 – Document & Attachment Support                          |              | ✔️        | ✔️             |                |                |        ✔️      |
 | F19 – Calendar Integration (iCal export)                     |              | ✔️        | ✔️             |                | ✔️             |                |
 
 
