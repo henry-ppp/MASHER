@@ -123,8 +123,22 @@ Team based activities are generally going well as the expectations are clear dur
     - Studied OWASP Top 10 and applied it to our system.
     - Focused on insecure design patterns, default config risks, and package vulnerabilities.
     - Outlined long-term maintenance steps (e.g., dependency audits, version tracking).
-  ### (since 25/5/2024) 
-  4. Collaborated with team to revise project plan
+  ### (25/5/2024) 
+  Collaborated with team to revise project plan
+
+  ### (May 26, 2025)
+  DevOps Log — CI & Linting Setup 
+
+- Initialized Node.js project on devOps branch and configured ESLint
+- Created `.github/workflows/ci.yml` via GitHub UI
+- Implemented CI to run `npm run lint` on push/PR to `dev`
+- Started working linting pipeline, needs to be completed. Must install ESlint 
+- Verified workflow logic by testing pass/fail cases
+- Encountered token scope issue; resolved using web editor
+- Learned best practice: avoid editing workflows directly on `dev`
+
+**Next:** Add unit tests with Jest, consider pre-commit hooks, expand CI to include Docker
+
 
 
   ### 📋 Task Tracker
@@ -136,7 +150,7 @@ Team based activities are generally going well as the expectations are clear dur
 | 2       | Prepare for DevOps Role                | DONE    | 23-05-2025   |
 | 2.1     | Review Docker fundamentals             | DONE    | 23-05-2025   |
 | 2.2     | Dockerize backend practice             | DONE    | 24-05-2025   |
-| 2.3     | CI/CD with GitHub Actions              | TODO    | —            |
+| 2.3     | CI/CD with GitHub Actions              | WIP     | 26-05-2025   |
 | 3       | Prepare for Security Role              | WIP     | 24-05-2025   |
 | 3.1     | Study OWASP10                          | WIP     | 24-05-2025   |
 | 3.2     | Practice Security Best Practices       | TODO    | 24-05-2025   |
