@@ -1,10 +1,12 @@
 # Merin's Personal Log
 
 ## Table of Contents
-[May 13th - May 20th, Tuesday's Work](#tuesday-135--205)
+* > [Tuesday May 13th - May 20th:](#tuesday-135--205)
+* > [Tuesday May 20th - May 27th:](#tuesday-205---275)
 
 
-## Tuesday (13/5 - 20/5)
+
+## 📅 Tuesday (13/5 - 20/5)
 
 ### Timesheet
 10 hours. (Not used clockify)
@@ -57,7 +59,7 @@
   * Work on completing section(6: User Groups and Usage Scenarios) of the project plan. We will have a Sunday 12 pm meeting to discuss the teamwork section. 
   * Start thinking about the design document.
 
-## Tuesday (20/5 - 27/5)
+## 📅 Tuesday (20/5 - 27/5)
 
 ### Timesheet
 16 hours (Not used clockify)
