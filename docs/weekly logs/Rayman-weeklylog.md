@@ -48,4 +48,58 @@ I, alongside the rest of the team, were able to successfully complete task A, th
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * Complete the project plan along with the rest of the team, in particular section 12, which is acceptance criteria
   * Complete the teamwork section (15) of the project plan, along with the rest of the team, during a meetup (either Sunday online or Wednesday in person) 
-  * Get started on the project design document, first need to discuss this with the team 
+  * Get started on the project design document, first need to discuss this with the team
+
+## Tuesday (20/5- 27/5)
+
+### Timesheet
+Clockify report
+![alt text](image_url_here)
+
+### Current Tasks (Provide sufficient detail)
+  * #1: Project Plan, completed as we have sections 1-15 filled out with sufficient detail and scope. This was done in a meeting held on Sunday, May 25th from 12:00 - 2:00. Here we completed the 14th second of the project plan where we selected which features we would work on, reflected on our strengths, and wrote down what we would learn through this project
+  * #2: Task 2
+  * #3: Task 3
+
+### Progress Update (since 21/5/2025) 
+<table>
+    <tr>
+        <td><strong>TASK/ISSUE #</strong>
+        </td>
+        <td><strong>STATUS</strong>
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task A
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task B
+        </td>
+        <!-- Status -->
+        <td>In Progress
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task C
+        </td>
+        <!-- Status -->
+        <td>In Progress
+        </td>
+    </tr>
+</table>
+
+### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
+The first task, project plan, has been completed by the team. 
+
+### Next Cycle Goals (What are you going to accomplish during the next cycle)
+  * Complete the use case diagrams and data flow diagrams
+  * reflect on tuesday 27th meeting with professor and TA
+  * prepare for devOps role (will be working under lead Saad Ali) 
+
