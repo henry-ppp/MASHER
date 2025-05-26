@@ -1,7 +1,13 @@
+# Rayman Sarowa's personal log
+## Table of Contents
+
+- [Tuesday (13/5 - 20/5)](#Tuesday-135---205)
+- [Tuesday (20/5 - 27/5)](#Tuesday-205---275)
+  
 ## Tuesday (13/5- 20/5)
 
 ### Timesheet
-need to add hours worked here
+17 hours worked
 
 ### Current Tasks (Provide sufficient detail)
   * #1: Finished off team charter with the rest of the team in meetings held on May 18, Sunday, which lasted from 1:00pm to 4:00pm, also worked with the team in a discord meeting which lasted an hour and half and allowed us to create the foundation of the team charter. The charter was signed by everyone on Monday, May 19, but we had to resign it on May 21 because we had received the proper dates and needed to update them   
@@ -53,13 +59,12 @@ I, alongside the rest of the team, were able to successfully complete task A, th
 ## Tuesday (20/5- 27/5)
 
 ### Timesheet
-Clockify report
-![alt text](image_url_here)
+16 hours worked
 
 ### Current Tasks (Provide sufficient detail)
   * #1: Project Plan, completed as we have sections 1-15 filled out with sufficient detail and scope. This was done in a meeting held on Sunday, May 25th from 12:00 - 2:00. Here we completed the 14th second of the project plan where we selected which features we would work on, reflected on our strengths, and wrote down what we would learn through this project
-  * #2: Task 2
-  * #3: Task 3
+  * #2: Section 13 of the project plan has now been completed. This was important because we need to know how to measure the success of our progress
+  * #3: Preparing for DevOps role where I am working under Saad Ali. This has been less successful because I have been focused on other things. Need to learn about dockerization and learn CI/CD
 
 ### Progress Update (since 21/5/2025) 
 <table>
@@ -82,7 +87,7 @@ Clockify report
         <td>Task B
         </td>
         <!-- Status -->
-        <td>In Progress
+        <td>Complete
         </td>
     </tr>
     <tr>
@@ -96,7 +101,7 @@ Clockify report
 </table>
 
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
-The first task, project plan, has been completed by the team. 
+The first task, project plan, has been completed by the team. Task 2 has also been completed as it is a part of a greater task 1. Now I need to focus on task 3, I will do this by reviewing the information sent to me by Saad Ali on discord. Also need to use clockify to properly log time
 
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * Complete the use case diagrams and data flow diagrams
