@@ -449,7 +449,7 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - As an authenticated user, I can request a password reset link via email.  
 - As an authenticated user, I can change my password when logged in.  
 - As an authenticated user, I can edit my profile details (name, contact info).  
-- As a student, I can upload documents (résumé, transcripts) to my profile.  
+- As a authenticated user(student), I can upload documents (résumé, transcripts) to my profile.  
 - As an instructor, I can access the TA request form.  
 - As an instructor, I can specify number of TAs, hours, and skills in a request.  
 - As an instructor, I can save a TA request draft.  
@@ -458,23 +458,21 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - As an instructor, I can view historical TA requests.  
 - As an instructor, I can edit submitted TA requests.  
 - As an instructor, I can delete TA requests.  
-- As the coordinator, I can access the coordinator dashboard.  
-- As the coordinator, I can sort and filter TA requests.  
-- As the coordinator, I can view conflict alerts for overlapping assignments.  
-- As the coordinator, I can manually assign a TA to a course section.  
-- As the coordinator, I can unassign a TA from a course.  
-- As the coordinator, I can drag-and-drop TA cards on a calendar view.  
-- As the coordinator, I can clone last term’s allocations.  
-- As the coordinator, I can save and reuse allocation templates.  
-- As the coordinator, I can export allocations to CSV.  
-- As the coordinator, I can export allocations to PDF.  
+- As the instructor, I can access the instructor dashboard.  
+- As the instructor, I can sort and filter TA requests.  
+- As the instructor, I can view conflict alerts for overlapping assignments.  
+- As the instructor, I can manually assign a TA to a course section.  
+- As the instructor, I can unassign a TA from a course.  
+- As the instructor, I can drag-and-drop TA cards on a calendar view.  
+- As the instructor, I can export allocations to CSV.  
+- As the instructor, I can export allocations to PDF.  
 - As a student, I can browse open TA positions.  
 - As a student, I can apply to a TA position.  
 - As a student, I can withdraw a TA application.  
 - As a student, I can view my application status.  
 - As an instructor, I can fill out end-of-term feedback forms.  
 - As an instructor, I can submit feedback ratings and comments.  
-- As the coordinator, I can search and view past feedback.  
+- As the instructor, I can search and view past feedback.  
 - As an admin, I can import legacy allocation data via CSV with field-mapping.  
 - As an admin, I can map CSV fields during import.  
 - As an admin, I can export application and feedback data to CSV.  
@@ -484,10 +482,6 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - As an authenticated user, I can receive automated email reminders for deadlines.  
 - As an authenticated user, I can receive push notifications when allocations or feedback are published.  
 - As the coordinator, I can view smart TA assignment suggestions.  
-- As an authenticated user, I can access an interactive onboarding tour.  
-- As an authenticated user, I can consult a FAQ/knowledge-base.  
-- As the coordinator or instructor, I can bulk-upload TA requests via CSV.  
-- As the coordinator or instructor, I can bulk-upload student applications via CSV.  
 - As the coordinator, I can save allocation templates.  
 - As an authenticated user, I can attach documents to courses or applications.  
 - As a TA, I can export my assignment schedule as an iCal file.  
