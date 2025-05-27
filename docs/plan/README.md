@@ -204,9 +204,82 @@ These items are **explicitly excluded** from the current roadmap:
 
 ### Users Groups:
 
-Provide a a descriotion of the primary users in the system and when their high-level goals are with the system (Hint: there is more than one group for most projects).  Proto-personas will help to identify user groups and their wants/needs. 
+#### 1. Administrator  
+- **Who they are:** Institutional sponsor or IT staff who oversee system-wide configuration and compliance.  
+- **When they use the system:** During initial rollout, quarterly audits, and when adjusting term dates or policies.  
+- **High-level goals:**  
+  - Configure global parameters (terms, hour caps).  
+  - Manage roles/permissions and review audit logs.  
+  - Export compliance and usage reports for governance.
 
-Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Ut purus elit, vestibulum ut, placerat ac, adipiscing vitae, felis. Curabitur dictum gravida mauris. Nam arcu libero, nonummy eget, consectetuer id, vulputate a, magna. Donec vehicula augue eu neque. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Mauris ut leo. Cras viverra metus rhoncus sem. Nulla et lectus vestibulum urna fringilla ultrices. Phasellus eu tellus sit amet tortor gravida placerat. Integer sapien est, iaculis in, pretium quis, viverra ac, nunc. Praesent eget sem vel leo ultrices bibendum. Aenean faucibus. Morbi dolor nulla, malesuada eu, pulvinar at, mollis ac, nulla. Curabitur auctor semper nulla. Donec varius orci eget risus. Duis nibh mi, congue eu, accumsan eleifend, sagittis quis, diam. Duis eget orci sit amet orci dignissim rutrum.
+**Proto-Persona**  
+| Attribute         | Description                                                                                 |
+|-------------------|---------------------------------------------------------------------------------------------|
+| **Name**          | Pat Smith                                                                                   |
+| **Age**           | 48                                                                                          |
+| **Role**          | IT Systems Manager / Sponsor                                                                |
+| **Tech Comfort**  | High – regularly configures enterprise tools and security settings                          |
+| **Goals & Needs** | Secure, auditable system; minimal downtime; clear reporting metrics                         |
+| **Pain Points**   | Lack of visibility into user activities; manual policy enforcement; late data delivery      |
+| **Quote**         | “I need bullet-proof audit trails and easy exports so I can demonstrate compliance.”       |
+
+#### 2. Professor (Instructor / Course Coordinator)  
+- **Who they are:** Faculty members requesting TA support for their courses.  
+- **When they use the system:** At term start to publish positions, mid-term to review applications, end-term to give feedback.  
+- **High-level goals:**  
+  - Publish TA positions with course details, hours, and required skills.  
+  - Shortlist and assign qualified TAs.  
+  - Provide structured end-of-term evaluations.
+
+**Proto-Persona**  
+| Attribute         | Description                                                                                 |
+|-------------------|---------------------------------------------------------------------------------------------|
+| **Name**          | Dr. Alice Nguyen                                                                           |
+| **Age**           | 37                                                                                          |
+| **Role**          | Associate Professor, Computer Science                                                       |
+| **Tech Comfort**  | Medium – uses learning-management and research tools but prefers clear UI workflows         |
+| **Goals & Needs** | Quick position setup; transparent applicant tracking; hassle-free feedback submission       |
+| **Pain Points**   | Juggling multiple courses; manual spreadsheets; unclear application statuses                |
+| **Quote**         | “I want to spend time teaching, not wrestling with spreadsheets and emails.”                |
+
+#### 3. TA Coordinator  
+- **Who they are:** A volunteer TA (senior student) who helps manage communications and logistics.  
+- **When they use the system:** Continuously through the term to send reminders and coordinate the TA team.  
+- **High-level goals:**  
+  - View assigned TAs and their schedules.  
+  - Send group or individual reminders via text/in-app messages.  
+  - Serve as liaison between professor and TAs.
+
+**Proto-Persona**  
+| Attribute         | Description                                                                                 |
+|-------------------|---------------------------------------------------------------------------------------------|
+| **Name**          | Jordan Chen                                                                                |
+| **Age**           | 22                                                                                          |
+| **Role**          | Senior TA & Team Liaison                                                                   |
+| **Tech Comfort**  | High – active on messaging apps and uses multiple productivity tools                        |
+| **Goals & Needs** | Simple roster view; one-click reminders; minimal data entry                                 |
+| **Pain Points**   | Wasting time copying emails; unclear who has confirmed shifts; juggling ad-hoc questions    |
+| **Quote**         | “I just want to ping everyone at once, not copy-paste dozens of emails.”                    |
+
+#### 4. TA / Student Applicant  
+- **Who they are:** Undergraduate or graduate students applying for TA positions.  
+- **When they use the system:** When building profiles, searching/applying for positions, and tracking assignments.  
+- **High-level goals:**  
+  - Create a compelling TA profile (skills, résumé, availability).  
+  - Discover and apply to relevant TA openings.  
+  - Receive clear status updates and calendar invites.
+
+**Proto-Persona**  
+| Attribute         | Description                                                                                 |
+|-------------------|---------------------------------------------------------------------------------------------|
+| **Name**          | Priya Singh                                                                                |
+| **Age**           | 20                                                                                          |
+| **Role**          | Third-Year CS Student / TA Applicant                                                        |
+| **Tech Comfort**  | High – comfortable with web forms, calendars, and notifications                             |
+| **Goals & Needs** | Effortless application process; timely status updates; auto-added calendar invites         |
+| **Pain Points**   | Forgetting deadlines; lost in long email threads; manual schedule tracking                  |
+| **Quote**         | “I need one place to manage applications, schedules, and reminders—without missing a beat.” |
+
 
 ### Envisioned Usage
 
@@ -256,7 +329,6 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Admins **must be able to view and export a complete audit trail** of all create, update, and delete operations, including before/after values and actor metadata.  
 - Instructors and TAs **must be able to attach documents** (syllabi, résumés, feedback PDFs) to courses, requests, or profiles; files are stored in versioned object storage.   
 - Users **must be able to launch an in-app guided tour** on first login and access a Help Centre with quick-start docs, FAQs, and troubleshooting search.  
-
 
 
 ### 7.2 Non-Functional Requirements
@@ -756,41 +828,42 @@ To ensure shared ownership while providing sufficient support, each row in the m
    – At the start of each sprint, the team agrees on exactly which 3–4 members will receive ✔ for each task/feature.
 
 
-| **Category / Feature** | **Enesh Jakhar** | **Rayman Sarowa** | **Henry Pak** | **Syed Saad Ali** | **Merin Jayeson** | **Atahar Imtiaz** |
-|---------------------------------------------------------------|:----------:|:----------:|:----------:|:----------:|:----------:|:----------:|
-| **Project Management – Kanban / Risk Log**                    | :heavy_check_mark: |  |  |  |  |  |
-| **Scrum Master – Sprint Facilitation & Stand-ups**            |  | :heavy_check_mark: |  |  |  |  |
-| **System Architecture & API Design**                          | :heavy_check_mark: |  |  |  |  |  |
-| **UI / UX & Accessibility**                                   | :heavy_check_mark: |  |  |  |  |  |
-| **CSS Development**                                           | :heavy_check_mark: |  |  |  |  |  |
-| **Database Setup & Migration**                                | :heavy_check_mark: |  |  |  |  |  |
-| **Dockerization**                                             |  |  |  |  |  |  |
-| **CI/CD**                                                     | :heavy_check_mark: |  |  |  |  |  |
-| **Security**                                                  |  |  |  |  |  |  |
-| **Quality Assurance**                                         | :heavy_check_mark: |  |  |  |  |  |
-| **Presentation Preparation (slides, demo flow)**              | :heavy_check_mark: |  |  |  |  |  |
-| **Design Video – Storyboard & Capture**                       |  |  |  |  |  |  |
-| **Design Video – Editing & Post-production**                  | :heavy_check_mark: |  |  |  |  |  |
-| **Design Report**                                             | :heavy_check_mark: |  |  |  |  |  |
-| **Final Team Report / User Manual**                           | :heavy_check_mark: |  |  |  |  |  |
-| **F1 – Role-Based Authentication & Access Control**           | :heavy_check_mark: |  |  |  |  |  |
-| **F2 – Instructor Request Module**                            | :heavy_check_mark: |  |  |  |  |  |
-| **F3 – Instructor Dashboard**                                 | :heavy_check_mark: |  |  |  |  |  |
-| **F4 – Student Portal**                                       | :heavy_check_mark: |  |  |  |  |  |
-| **F5 – Feedback Collection & History Storage**                | :heavy_check_mark: |  |  |  |  |  |
-| **F6 – Import / Export Reporting**                            |  |  |  |  |  |  |
-| **F7 – Basic Analytics**                                      | :heavy_check_mark: |  |  |  |  |  |
-| **F8 – Desktop-First Responsive UI**                          | :heavy_check_mark: |  |  |  |  |  |
-| **F9 – Admin Mode**                                           | :heavy_check_mark: |  |  |  |  |  |
-| **F10 – Notifications & Alerts**                              | :heavy_check_mark: |  |  |  |  |  |
-| **F11 – Smart Suggestion Engine**                             | :heavy_check_mark: |  |  |  |  |  |
-| **F12 – Drag-and-Drop Scheduling UI**                         | :heavy_check_mark: |  |  |  |  |  |
-| **F13 – Term-to-Term Cloning**                                | :heavy_check_mark: |  |  |  |  |  |
-| **F14 – Audit Trails & Reporting**                            |  |  |  |  |  |  |
-| **F15 – Onboarding & Contextual Help / FAQ**                  |  |  |  |  |  |  |
-| **F16 – Bulk Operations & Templates**                         |  |  |  |  |  |  |
-| **F17 – Document & Attachment Support**                       |  |  |  |  |  |  |
-| **F18 – Calendar Integration (iCal export)**                  |  |  |  |  |  |  |
-| **F19 - Course TA Matching System**                           | :heavy_check_mark: |  |  |  |  |  |
+| Category of Work/Features                                     | Enesh Jakhar | Henry Pak | Syed Saad Ali | Rayman Sarowa | Atahar Imtiaz | Merin Jayeson |
+|---------------------------------------------------------------|--------------|-----------|----------------|----------------|----------------|----------------|
+| Project Management: Kanban Board Maintenance                 | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             |               |
+| System Architecture Design                                   | ✔️           | ✔️        | ✔️             |                |                |                |
+| User Interface Design                                        | ✔️           | ✔️        |                | ✔️             | ✔️             | ✔️             |
+| CSS Development                                              | ✔️           |           |                | ✔️             | ✔️             |    ✔️           |
+| Dockerization                                                | ✔️           |           | ✔️             | ✔️             | ✔️             | ✔️             |
+| CI/CD                                                        | ✔️           |           | ✔️             | ✔️             |                |                |
+| Security                                                     |              |           | ✔️             |                | ✔️             |                |
+| Quality Assurance                                            | ✔️           |           | ✔️             |                | ✔️             |                |
+| Database setup                                               | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
+| Database management                                          | ✔️           | ✔️        |                | ✔️             |                |                |
+| Presentation Preparation                                     | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Design Video Creation                                        | ✔️             | ✔️        | ✔️             | ✔️             | ✔️             | ✔️           |
+| Design Video Editing                                         | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Design Report                                                | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| Final Team Report                                            | ✔️           | ✔️        | ✔️             | ✔️             | ✔️             | ✔️             |
+| F1 – Role-Based Authentication & Access Control              | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
+| F2 – Instructor Request Module                               | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
+| F3 – Instructor Dashboard                                    | ✔️           | ✔️        | ✔️             |                | ✔️             |                |
+| F4 – Student Dashboard                                       | ✔️           |           | ✔️             | ✔️             |                | ✔️             |
+| F5 – Feedback Collection & History Storage                   | ✔️           |           | ✔️             | ✔️             |                |                |
+| F6 – Import / Export Files                                   |              | ✔️        | ✔️             | ✔️             |                |                |
+| F7 – Basic Analytics                                         | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
+| F8 – Desktop-First Responsive UI                             | ✔️           | ✔️        | ✔️             |                | ✔️             |     ✔️        |
+| F9 – Admin Dashboard                                         | ✔️           | ✔️        | ✔️             |                | ✔️             |                |
+| F10 – Notifications & Alerts                                 | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
+| F11 – Course TA Matching System                              | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
+| F12 – Smart Suggestion Engine                                | ✔️           | ✔️        | ✔️             |                |                |       ✔️       |
+| F13 – Drag-and-Drop Scheduling UI                            | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
+| F14 – Term-to-Term Cloning                                   | ✔️           |           | ✔️             |                | ✔️             |       ✔️       |
+| F15 – Audit Trails & Reporting                               |              |           | ✔️             |                | ✔️             |                |
+| F16 – Onboarding & Contextual Help / FAQ                     |              |           |                |                | ✔️             | ✔️             |
+| F17 – Bulk Operations & Templates                            |              | ✔️        |                |                | ✔️             |       ✔️       |
+| F18 – Document & Attachment Support                          |              | ✔️        | ✔️             |                |                |        ✔️      |
+| F19 – Calendar Integration (iCal export)                     |              | ✔️        | ✔️             |                | ✔️             |                |
+
 
 
