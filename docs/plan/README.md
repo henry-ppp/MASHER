@@ -625,14 +625,6 @@ Elden needs to request TAs for his courses for the upcoming term and later provi
 - **Audit Trails & Reporting**  
   - Immutable change log showing **who changed what, when** for compliance and rollbacks.
 
-- **Onboarding & Contextual Help**  
-  - First-time walkthrough (“tour”) with tooltips and inline help.  
-  - FAQ / knowledge-base for common questions (optional).
-
-- **Bulk Operations & Templates**  
-  - CSV-based bulk upload for new course requests or student applications.  
-  - Saveable allocation templates (e.g., identical lab staffing) reusable across courses.
-
 - **Document & Attachment Support**  
   - Upload supplementary files (course syllabi, TA résumés, feedback PDFs) tied to courses or assignments.
 
@@ -869,12 +861,6 @@ AC8 – **First-Time Walkthrough Video**
   - Introduces each team member and their project responsibilities
   - Explains the role(s) each member focused on (frontend, backend, security, etc.)
   - Highlights the collaborative elements and team processes followed
-
-AC9 – **Frequently Asked Questions (FAQ)**
-- The project must include an FAQ section that:
-  - Covers common questions for each user role (TA, Instructor, Coordinator)
-  - Addresses usability, access issues, common workflows, and troubleshooting
-  - Is easy to navigate and searchable if possible
 
 AC10 – **User Manual**
 - A comprehensive User Manual must be provided:
