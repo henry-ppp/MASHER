@@ -859,13 +859,7 @@ AC8 – **First-Time Walkthrough Video**
   - Explains the role(s) each member focused on (frontend, backend, security, etc.)
   - Highlights the collaborative elements and team processes followed
 
-AC10 – **User Manual**
-- A comprehensive User Manual must be provided:
-  - Explains all major features by user role with step-by-step instructions
-  - Includes screenshots or visual aids for clarity
-  - Written in clear, non-technical language for end users
-
-AC11 – **Maintenance Documentation**
+AC9 – **Maintenance Documentation**
 - A Maintenance Log and Documentation must be maintained:
   - Details all updates, bug fixes, feature enhancements, and patches
   - Provides version history and changelog
