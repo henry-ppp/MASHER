@@ -204,10 +204,6 @@ These items are **explicitly excluded** from the current roadmap:
 
 ### Users Groups:
 
-# Primary Users
-
----
-
 ## Administrator
 
 **Who they are:**  
