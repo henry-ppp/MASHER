@@ -575,7 +575,7 @@ Alice, the department administrator, receives a request from an instructor who c
 
 ### Normal Flow of Events (Journey Line)
 1. Alice logs into the system using her UBC email (Role-Based Authentication & Access Control).
-2. She navigates to Admin Node and updates the instructor’s role permissions, enabling them to post TA requests.
+2. She navigates to Admin Mode and updates the instructor’s role permissions, enabling them to post TA requests.
 3. While logged in, Alice sees an email from a student who forgot their password.
 4. She sends a password reset email to the student and confirms the change.
 5. Before logging out, Alice reviews the audit trail for recent user modifications, confirming all timestamps.
@@ -583,8 +583,8 @@ Alice, the department administrator, receives a request from an instructor who c
 7. Satisfied that all tasks are complete, Alice logs out.
 
 ### What Can Go Wrong
-- If Alice tries to update permissions for a non-existent user:The system displays an error and prevents the change.
-- If the password reset email fails to send:Alice receives a notification and can retry or contact assistance.
+- If Alice tries to update permissions for a non-existent user: The system displays an error and prevents the change.
+- If the password reset email fails to send: Alice receives a notification and can retry or contact assistance.
 - If the audit log export fails due to a network issue:The system prompts Alice to retry.
 
 ### Other Activities at the Same Time
