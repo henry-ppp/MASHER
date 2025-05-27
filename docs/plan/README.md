@@ -957,15 +957,12 @@ To ensure shared ownership while providing sufficient support, each row in the m
 | F8 – Desktop-First Responsive UI                             | ✔️           | ✔️        | ✔️             |                | ✔️             |     ✔️        |
 | F9 – Admin Dashboard                                         | ✔️           | ✔️        | ✔️             |                | ✔️             |                |
 | F10 – Notifications & Alerts                                 | ✔️           | ✔️        | ✔️             | ✔️             |                |                |
-| F11 – Course TA Matching System                              | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
-| F12 – Smart Suggestion Engine                                | ✔️           | ✔️        | ✔️             |                |                |       ✔️       |
-| F13 – Drag-and-Drop Scheduling UI                            | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
-| F14 – Term-to-Term Cloning                                   | ✔️           |           | ✔️             |                | ✔️             |       ✔️       |
-| F15 – Audit Trails & Reporting                               |              |           | ✔️             |                | ✔️             |                |
-| F16 – Onboarding & Contextual Help / FAQ                     |              |           |                |                | ✔️             | ✔️             |
-| F17 – Bulk Operations & Templates                            |              | ✔️        |                |                | ✔️             |       ✔️       |
-| F18 – Document & Attachment Support                          |              | ✔️        | ✔️             |                |                |        ✔️      |
-| F19 – Calendar Integration (iCal export)                     |              | ✔️        | ✔️             |                | ✔️             |                |
+| F11 – Smart Suggestion Engine                                | ✔️           | ✔️        | ✔️             |                |                |       ✔️       |
+| F12 – Drag-and-Drop Scheduling UI                            | ✔️           | ✔️        |                | ✔️             | ✔️             |                |
+| F13 – Term-to-Term Cloning                                   | ✔️           |           | ✔️             |                | ✔️             |       ✔️       |
+| F14 – Audit Trails & Reporting                               |              |           | ✔️             |                | ✔️             |                |
+| F15 – Document & Attachment Support                          |              | ✔️        | ✔️             |                |                |        ✔️      |
+| F16 – Calendar Integration (iCal export)                     |              | ✔️        | ✔️             |                | ✔️             |                |
 
 
 
