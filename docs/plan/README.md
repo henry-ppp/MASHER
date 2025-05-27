@@ -204,81 +204,138 @@ These items are **explicitly excluded** from the current roadmap:
 
 ### Users Groups:
 
-#### 1. Administrator  
-- **Who they are:** Institutional sponsor or IT staff who oversee system-wide configuration and compliance.  
-- **When they use the system:** During initial rollout, quarterly audits, and when adjusting term dates or policies.  
-- **High-level goals:**  
-  - Configure global parameters (terms, hour caps).  
-  - Manage roles/permissions and review audit logs.  
-  - Export compliance and usage reports for governance.
+# Primary Users
 
-**Proto-Persona**  
-| Attribute         | Description                                                                                 |
-|-------------------|---------------------------------------------------------------------------------------------|
-| **Name**          | Pat Smith                                                                                   |
-| **Age**           | 48                                                                                          |
-| **Role**          | IT Systems Manager / Sponsor                                                                |
-| **Tech Comfort**  | High – regularly configures enterprise tools and security settings                          |
-| **Goals & Needs** | Secure, auditable system; minimal downtime; clear reporting metrics                         |
-| **Pain Points**   | Lack of visibility into user activities; manual policy enforcement; late data delivery      |
-| **Quote**         | “I need bullet-proof audit trails and easy exports so I can demonstrate compliance.”       |
+---
 
-#### 2. Professor (Instructor / Course Coordinator)  
-- **Who they are:** Faculty members requesting TA support for their courses.  
-- **When they use the system:** At term start to publish positions, mid-term to review applications, end-term to give feedback.  
-- **High-level goals:**  
-  - Publish TA positions with course details, hours, and required skills.  
-  - Shortlist and assign qualified TAs.  
-  - Provide structured end-of-term evaluations.
+## Administrator
 
-**Proto-Persona**  
-| Attribute         | Description                                                                                 |
-|-------------------|---------------------------------------------------------------------------------------------|
-| **Name**          | Dr. Alice Nguyen                                                                           |
-| **Age**           | 37                                                                                          |
-| **Role**          | Associate Professor, Computer Science                                                       |
-| **Tech Comfort**  | Medium – uses learning-management and research tools but prefers clear UI workflows         |
-| **Goals & Needs** | Quick position setup; transparent applicant tracking; hassle-free feedback submission       |
-| **Pain Points**   | Juggling multiple courses; manual spreadsheets; unclear application statuses                |
-| **Quote**         | “I want to spend time teaching, not wrestling with spreadsheets and emails.”                |
+**Who they are:**  
+An IT staff or organisation’s designated sponsor in charge of managing overall system settings, ensuring security and managing user access.
 
-#### 3. TA Coordinator  
-- **Who they are:** A volunteer TA (senior student) who helps manage communications and logistics.  
-- **When they use the system:** Continuously through the term to send reminders and coordinate the TA team.  
-- **High-level goals:**  
-  - View assigned TAs and their schedules.  
-  - Send group or individual reminders via text/in-app messages.  
-  - Serve as liaison between professor and TAs.
+**When they use the system:**
+- During initial setup and each term’s configuration (1–2 times per year).
+- Periodically for maintenance, audits, and troubleshooting.
 
-**Proto-Persona**  
-| Attribute         | Description                                                                                 |
-|-------------------|---------------------------------------------------------------------------------------------|
-| **Name**          | Jordan Chen                                                                                |
-| **Age**           | 22                                                                                          |
-| **Role**          | Senior TA & Team Liaison                                                                   |
-| **Tech Comfort**  | High – active on messaging apps and uses multiple productivity tools                        |
-| **Goals & Needs** | Simple roster view; one-click reminders; minimal data entry                                 |
-| **Pain Points**   | Wasting time copying emails; unclear who has confirmed shifts; juggling ad-hoc questions    |
-| **Quote**         | “I just want to ping everyone at once, not copy-paste dozens of emails.”                    |
+**High-Level Goals:**
+- Manage user roles, permissions, user security and accessibility.
+- Configure global system settings (term, hours caps) to ensure system performance and efficiency.
+- Monitor system integrity by using immutable change log.
+- Ensure a reliable and secure system for use.
 
-#### 4. TA / Student Applicant  
-- **Who they are:** Undergraduate or graduate students applying for TA positions.  
-- **When they use the system:** When building profiles, searching/applying for positions, and tracking assignments.  
-- **High-level goals:**  
-  - Create a compelling TA profile (skills, résumé, availability).  
-  - Discover and apply to relevant TA openings.  
-  - Receive clear status updates and calendar invites.
+### Proto-Persona
 
-**Proto-Persona**  
-| Attribute         | Description                                                                                 |
-|-------------------|---------------------------------------------------------------------------------------------|
-| **Name**          | Priya Singh                                                                                |
-| **Age**           | 20                                                                                          |
-| **Role**          | Third-Year CS Student / TA Applicant                                                        |
-| **Tech Comfort**  | High – comfortable with web forms, calendars, and notifications                             |
-| **Goals & Needs** | Effortless application process; timely status updates; auto-added calendar invites         |
-| **Pain Points**   | Forgetting deadlines; lost in long email threads; manual schedule tracking                  |
-| **Quote**         | “I need one place to manage applications, schedules, and reminders—without missing a beat.” |
+| Attribute       | Description |
+|----------------|-------------|
+| **Name**       | Alice Brandt |
+| **Age**        | 30 |
+| **Role**       | System Administrator |
+| **Tech Comfort** | High – Due to regular monitoring of system |
+| **Characteristics** | - Detail-Oriented<br>- Proactive when faced with problems<br>- Process-driven |
+| **Behaviour**  | - Regularly monitors system permissions and user accounts<br>- Frequently imports data<br>- Troubleshoots technical issues like password resets |
+| **Preferences** | - Centralized, intuitive dashboard<br>- Immutable change logs showing user’s audit trails<br>- Intuitive global settings |
+| **Goals & Needs** | Streamlined control for user roles/management; reliable import/export system; view full, complete audit trails |
+| **Pain Points** | - Lack of clear, comprehensive view of TA course management<br>- Lack of proper audit trails<br>- Outdated system |
+| **Quote** | *“I need a secure, intuitive system that allows me to view and export complete audit trails”* |
+
+---
+
+## Instructor
+
+**Who they are:**  
+Professors/Instructors part of the CMPS department who desire extra support from TAs for their courses.
+
+**When they use the system:**
+- At the beginning of each term to submit TA requests.
+- Mid-term to track and communicate with TAs.
+- End-of-term for feedback and future TA allocations.
+
+**High-Level Goals:**
+- Submit TA requests with specified hours, skills, and requirements.
+- Assign competent TAs using student profiles and heuristic recommendations.
+- Track TA performance using rubrics and comments.
+- Receive real-time conflict alerts.
+- Accurately track allocation history.
+
+### Proto-Persona
+
+| Attribute       | Description |
+|----------------|-------------|
+| **Name**       | Elden Hatfield |
+| **Age**        | 39 |
+| **Role**       | Professor |
+| **Tech Comfort** | Moderate – Familiar with grading tools but not with managing multiple workflows |
+| **Characteristics** | - Organized<br>- Strong communication<br>- Likes intuitive tools |
+| **Behaviour**  | - Posts/updates course details<br>- Uploads and overrides courses<br>- Edits TA requirements<br>- Provides feedback |
+| **Preferences** | - User-friendly TA request forms<br>- Dashboard showing request status/history<br>- Automated alerts<br>- Easy document uploads |
+| **Goals & Needs** | Draft, edit, manage TA request form; View TA assignments; Access past allocation data; Receive real-time alerts; Submit structured feedback |
+| **Pain Points** | - Delays and uncertainty due to lack of historical data<br>- Limited visibility into TA applicants<br>- Scheduling conflicts<br>- No structured feedback |
+| **Quote** | *“I want to more comfortably find qualified students to be my TAs and make sure assignments are transparent”* |
+
+---
+
+## TA Coordinator
+
+**Who they are:**  
+A senior student serving as a volunteer TA responsible for coordinating communications and handling logistical tasks related to TA assignments.
+
+**When they use the system:**  
+Throughout the term, especially during assignments and when handling updates, reminders, and conflicts.
+
+**High-Level Goals:**
+- Track assigned TAs and their schedules.
+- Centralized access to TA information.
+- Load analytics and download reports in CSV/PDF format.
+- Send notifications via email/SMS.
+
+### Proto-Persona
+
+| Attribute       | Description |
+|----------------|-------------|
+| **Name**       | Nina Tran |
+| **Age**        | 28 |
+| **Role**       | TA Coordinator |
+| **Tech Comfort** | High – Regularly manages tasks and coordinates with instructors/students |
+| **Characteristics** | - Disciplined with deadlines<br>- Strong communicator<br>- Process-focused |
+| **Behaviour**  | - Monitors assignments<br>- Exports summaries<br>- Resolves conflicts<br>- Communicates directly |
+| **Preferences** | - Centralized dashboard<br>- Immutable change logs<br>- CSV/PDF export with filters<br>- Reusable templates |
+| **Goals & Needs** | Dashboard showing TA data; Smart suggestions; Import/export tools; Audit trail; Simplified access management |
+| **Pain Points** | - Insufficient schedule visibility<br>- Hard to track history<br>- Lack of structured reporting data |
+| **Quote** | *“I need a system that gives me quick access to view TA schedules and ensuring seamless reporting”* |
+
+---
+
+## Student / TA Applicant
+
+**Who they are:**  
+Undergraduate/Graduate students applying to be TAs.
+
+**When they use the system:**
+- Building and modifying their profile.
+- Searching and applying for TA positions.
+- Tracking their applications and assignments.
+- Receiving reminders and reviewing feedback.
+
+**High-Level Goals:**
+- Search/apply for TA roles without needing help.
+- Receive alerts about openings.
+- Use an intuitive interface.
+
+### Proto-Persona
+
+| Attribute       | Description |
+|----------------|-------------|
+| **Name**       | Brendon Gonzalez |
+| **Age**        | 21 |
+| **Role**       | Computer Science Student |
+| **Tech Comfort** | High – Used to digital application systems |
+| **Characteristics** | - Ambitious<br>- Detail-oriented<br>- Team player |
+| **Behaviour**  | - Searches for openings<br>- Creates and submits applications<br>- Monitors status |
+| **Preferences** | - Simple registration<br>- Transparent process<br>- Real-time notifications<br>- Document management<br>- Application tracking |
+| **Goals & Needs** | Verified signup; Upload/manage documents; Search/filter openings; Apply to multiple postings; Receive automated alerts; Export schedule |
+| **Pain Points** | - No transparency in selection<br>- Unclear application process<br>- Poor visibility of openings |
+| **Quote** | *“I need to find and apply for available TA positions without confusion”* |
+
 
 
 ### Envisioned Usage
