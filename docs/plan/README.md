@@ -628,7 +628,7 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 ### 10.2 Constraints
 
 - **Fixed academic timeline.**  
-  All MVP features must ship between **16 May – 15 Aug 2025** to align with the capstone schedule.
+  All MVP features must ship between **16th May – 8th Aug 2025** to align with the capstone schedule.
 
 - **Data-dependency window.**  
   Late delivery of the 7 June CSV dataset will compress testing and may delay go-live.
