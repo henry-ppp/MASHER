@@ -362,10 +362,8 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Instructors **must be able to assign or unassign TAs** to course sections via a side-panel form that persists instantly to the database.  
 - Instructors **must be able to drag-and-drop TA cards** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
 - Instructors **must be able to clone last term’s allocations**, review the draft schedule, adjust assignments, and publish the new term.  
-- Instructors **must be able to save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
-- Instructors **must be able to import legacy allocation data via a CSV wizard** that guides column mapping, previews parsed rows, and commits on confirmation.  
+- Instructors **must be able to import legacy allocation data** that guides column mapping, previews parsed rows, and commits on confirmation.  
 - Instructors **must be able to export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
-- Instructors and Instructors **must be able to bulk-upload TA requests or student applications via CSV**, receiving a row-level success/failure report.  
 - Users **must be able to search courses, instructors, and TAs** via an autocomplete bar that highlights partial matches.  
 - Students **must be able to browse paginated TA postings**, view full role details, and apply with a single click per posting.  
 - Students **must be able to withdraw or modify an application** until the coordinator locks the posting; status updates appear in real time.  
@@ -381,7 +379,6 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - Admins **must be able to enter Admin Mode** to adjust global settings (term dates, hour caps), manage user roles/permissions, deactivate or reactivate accounts, and reset passwords.  
 - Admins **must be able to view and export a complete audit trail** of all create, update, and delete operations, including before/after values and actor metadata.  
 - Instructors and TAs **must be able to attach documents** (syllabi, résumés, feedback PDFs) to courses, requests, or profiles; files are stored in versioned object storage.   
-- Users **must be able to launch an in-app guided tour** on first login and access a Help Centre with quick-start docs, FAQs, and troubleshooting search.  
 
 
 ### 7.2 Non-Functional Requirements
