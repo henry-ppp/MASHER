@@ -106,7 +106,7 @@ The following capabilities are committed for delivery (either in the MVP or the 
   - Sortable/filterable table of courses, TAs, and status.
   - Drag-and-drop calendar/grid for manual assignments.
   - Conflict checker for time overlaps and hour limits.
-  - Term-to-term cloning, reusable templates, bulk actions.
+  - Term-to-term cloning.
 
 - **Feedback & Performance Tracking**
   - End-of-term instructor feedback forms.
@@ -125,11 +125,8 @@ The following capabilities are committed for delivery (either in the MVP or the 
 - **Document & Attachment Support**
   - File uploads (e.g., syllabi, résumés) linked to courses or profiles.
 
-- **Onboarding & Help**
-  - First-time guided tour per role; FAQ/knowledge-base.
-
 - **Desktop-First Responsive UI**
-  - Optimised for large screens; graceful degradation on smaller devices.
+  - Optimised for large screens.
 
 - **Admin Mode**
   - Global settings, user-role management, maintenance utilities.
@@ -442,10 +439,8 @@ The student, Brendon, registers with his UBC email and password, verifies his ac
 - Instructors **must be able to assign or unassign TAs** to course sections via a side-panel form that persists instantly to the database.  
 - Instructors **must be able to drag-and-drop TA cards** onto a graphical calendar/grid; the server validates the drop and refreshes the UI.  
 - Instructors **must be able to clone last term’s allocations**, review the draft schedule, adjust assignments, and publish the new term.  
-- Instructors **must be able to save reusable allocation templates** (e.g., “3 lab TAs + 1 marker”) and apply them to courses with one click.  
-- Instructors **must be able to import legacy allocation data via a CSV wizard** that guides column mapping, previews parsed rows, and commits on confirmation.  
+- Instructors **must be able to import legacy allocation data** that guides column mapping, previews parsed rows, and commits on confirmation.  
 - Instructors **must be able to export allocations, student applications, and feedback** as CSV or PDF; exports are generated server-side and streamed to the browser.  
-- Instructors and Instructors **must be able to bulk-upload TA requests or student applications via CSV**, receiving a row-level success/failure report.  
 - Users **must be able to search courses, instructors, and TAs** via an autocomplete bar that highlights partial matches.  
 - Students **must be able to browse paginated TA postings**, view full role details, and apply with a single click per posting.  
 - Students **must be able to withdraw or modify an application** until the coordinator locks the posting; status updates appear in real time.  
@@ -461,7 +456,6 @@ The student, Brendon, registers with his UBC email and password, verifies his ac
 - Admins **must be able to enter Admin Mode** to adjust global settings (term dates, hour caps), manage user roles/permissions, deactivate or reactivate accounts, and reset passwords.  
 - Admins **must be able to view and export a complete audit trail** of all create, update, and delete operations, including before/after values and actor metadata.  
 - Instructors and TAs **must be able to attach documents** (syllabi, résumés, feedback PDFs) to courses, requests, or profiles; files are stored in versioned object storage.   
-- Users **must be able to launch an in-app guided tour** on first login and access a Help Centre with quick-start docs, FAQs, and troubleshooting search.  
 
 
 ### 7.2 Non-Functional Requirements
@@ -529,7 +523,7 @@ The student, Brendon, registers with his UBC email and password, verifies his ac
 - As an authenticated user, I can request a password reset link via email.  
 - As an authenticated user, I can change my password when logged in.  
 - As an authenticated user, I can edit my profile details (name, contact info).  
-- As a student, I can upload documents (résumé, transcripts) to my profile.  
+- As a authenticated user(student), I can upload documents (résumé, transcripts) to my profile.  
 - As an instructor, I can access the TA request form.  
 - As an instructor, I can specify number of TAs, hours, and skills in a request.  
 - As an instructor, I can save a TA request draft.  
@@ -538,23 +532,21 @@ The student, Brendon, registers with his UBC email and password, verifies his ac
 - As an instructor, I can view historical TA requests.  
 - As an instructor, I can edit submitted TA requests.  
 - As an instructor, I can delete TA requests.  
-- As the coordinator, I can access the coordinator dashboard.  
-- As the coordinator, I can sort and filter TA requests.  
-- As the coordinator, I can view conflict alerts for overlapping assignments.  
-- As the coordinator, I can manually assign a TA to a course section.  
-- As the coordinator, I can unassign a TA from a course.  
-- As the coordinator, I can drag-and-drop TA cards on a calendar view.  
-- As the coordinator, I can clone last term’s allocations.  
-- As the coordinator, I can save and reuse allocation templates.  
-- As the coordinator, I can export allocations to CSV.  
-- As the coordinator, I can export allocations to PDF.  
+- As the instructor, I can access the instructor dashboard.  
+- As the instructor, I can sort and filter TA requests.  
+- As the instructor, I can view conflict alerts for overlapping assignments.  
+- As the instructor, I can manually assign a TA to a course section.  
+- As the instructor, I can unassign a TA from a course.  
+- As the instructor, I can drag-and-drop TA cards on a calendar view.  
+- As the instructor, I can export allocations to CSV.  
+- As the instructor, I can export allocations to PDF.  
 - As a student, I can browse open TA positions.  
 - As a student, I can apply to a TA position.  
 - As a student, I can withdraw a TA application.  
 - As a student, I can view my application status.  
 - As an instructor, I can fill out end-of-term feedback forms.  
 - As an instructor, I can submit feedback ratings and comments.  
-- As the coordinator, I can search and view past feedback.  
+- As the instructor, I can search and view past feedback.  
 - As an admin, I can import legacy allocation data via CSV with field-mapping.  
 - As an admin, I can map CSV fields during import.  
 - As an admin, I can export application and feedback data to CSV.  
@@ -564,10 +556,6 @@ The student, Brendon, registers with his UBC email and password, verifies his ac
 - As an authenticated user, I can receive automated email reminders for deadlines.  
 - As an authenticated user, I can receive push notifications when allocations or feedback are published.  
 - As the coordinator, I can view smart TA assignment suggestions.  
-- As an authenticated user, I can access an interactive onboarding tour.  
-- As an authenticated user, I can consult a FAQ/knowledge-base.  
-- As the coordinator or instructor, I can bulk-upload TA requests via CSV.  
-- As the coordinator or instructor, I can bulk-upload student applications via CSV.  
 - As the coordinator, I can save allocation templates.  
 - As an authenticated user, I can attach documents to courses or applications.  
 - As a TA, I can export my assignment schedule as an iCal file.  
@@ -870,8 +858,7 @@ Elden needs to request TAs for his courses for the upcoming term and later provi
 - D7: Any necessary APIs Token, Keys and their passwords
 - D8: First-time walkthrough (“tour”) video for each role, with tooltips and inline help.
 - D9: FAQ/knowledge-base section/ document for common questions (e.g. “How do I reassign a TA?”). (optional)
-- D10: User Manual and maintenance
-- D11: Maintenance Documentation
+- D10: Maintenance Documentation
 
 ### 12.2 Exclusions
 - Not included in this project:
