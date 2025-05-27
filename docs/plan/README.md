@@ -562,10 +562,6 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 - **Audit Trails & Reporting**  
   - Immutable change log showing **who changed what, when** for compliance and rollbacks.
 
-- **Onboarding & Contextual Help**  
-  - First-time walkthrough (“tour”) with tooltips and inline help.  
-  - FAQ / knowledge-base for common questions (optional).
-
 - **Document & Attachment Support**  
   - Upload supplementary files (course syllabi, TA résumés, feedback PDFs) tied to courses or assignments.
 
