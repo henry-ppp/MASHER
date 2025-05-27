@@ -790,8 +790,7 @@ Elden needs to request TAs for his courses for the upcoming term and later provi
 - D7: Any necessary APIs Token, Keys and their passwords
 - D8: First-time walkthrough (“tour”) video for each role, with tooltips and inline help.
 - D9: FAQ/knowledge-base section/ document for common questions (e.g. “How do I reassign a TA?”). (optional)
-- D10: User Manual and maintenance
-- D11: Maintenance Documentation
+- D10: Maintenance Documentation
 
 ### 12.2 Exclusions
 - Not included in this project:
