@@ -566,10 +566,6 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
   - First-time walkthrough (“tour”) with tooltips and inline help.  
   - FAQ / knowledge-base for common questions (optional).
 
-- **Bulk Operations & Templates**  
-  - CSV-based bulk upload for new course requests or student applications.  
-  - Saveable allocation templates (e.g., identical lab staffing) reusable across courses.
-
 - **Document & Attachment Support**  
   - Upload supplementary files (course syllabi, TA résumés, feedback PDFs) tied to courses or assignments.
 
