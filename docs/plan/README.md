@@ -335,10 +335,90 @@ Undergraduate/Graduate students applying to be TAs.
 
 
 ### Envisioned Usage
+## Administrator  
+**Journey Line:** Alice Brandt
 
-What can the user do with your software? If there are multiple user groups, explain it from each of their perspectives. These are what we called *user scenarios* back in COSC 341. Use subsections if needed to make things more clear. Make sure you tell a full story about how the user will use your software. An MVP is a minimal and viable, so don’t go overboard with making things fancy (to claim you’ll put in a ton of extra features and not deliver in the end), and don’t focus solely on one part of your software so that the main purpose isn’t achievable. Scope wisely.  Don't forget about journey lines to describe the user scenarios.  
+### Journey Line
+- Registers with UBC email  
+- Verifies account  
+- Logs in and enters admin mode  
+- Manages all users  
+- Configures global system settings: term dates, hour caps, roles, and permissions  
+- Manages all user accounts  
+- Imports necessary legacy data via CSV with field mapping  
+- Reviews mapped fields and corrects any errors before confirmation  
+- Reviews audit log  
+- Sets up automated notifications  
+- Exports data in CSV/PDF formats  
+- Views analytics dashboards  
+- Downloads any analytics reports  
+- Reviews system security  
+- Logs out
 
-Lorem ipsum dolor sit amet, consectetuer adipiscing elit. 
+### Description
+The administrator logs using their UBC email and enters the admin mode. Here, she helps to adjust global settings, manages all user roles/permissions, deactivate/reactivate accounts and reset passwords if needed. She at the very beginning of the term, will import all the necessary legacy TA allocation data with field-mapping, review mapped fields and does any error correction before proceeding. During the working term, she makes sure to examine the audit logs for any recent changes and ensure automated notifications are correctly set up. She then checks exports data in CSV/PDF and downloads the reports. Just before signing out of system, she looks at security to ensure proper working condition.
+
+---
+
+## Instructor  
+**Journey Line:** Elden Hatfield
+
+### Journey Line
+- Logs in with verified UBC email  
+- Accesses Instructor Request Module from dashboard  
+- Submits a new TA request with number of TAs, required hours, and skill set  
+- Attaches necessary documents (e.g., course syllabus)  
+- Submits TA request or saves as draft  
+- Views pending and historical requests  
+- Monitors dashboard for applications  
+- Assigns appropriate TAs with real-time conflict alerts  
+- Rates TA performance and adds text comments  
+- Exports TA allocation and feedback as CSV/PDF  
+- Logs out
+
+### Description
+Elden uploads the syllabus and submits the request, which is then tracked in his dashboard. Throughout the term, he reviews the student profiles and assigns them as TAs, with the system alerting if there are any conflict issues. At the end of the term, Elden completes structured feedback forms for each TA, helping inform future allocations and supporting departmental records.
+
+## TA Coordinator  
+**Journey Line:** Nina Tran
+
+### Journey Line
+- Logs in and accesses the Coordinator Dashboard  
+- Reviews a sortable/filterable list of assigned TAs and their schedules  
+- Tracks scheduling updates or conflicts  
+- Sends individual/group reminders about deadlines  
+- Acts as liaison between professors and students  
+- Resolves communication issues  
+- Generates and exports reports on assignments and schedules  
+- Logs out
+
+### Description
+Nina logs into the system using her UBC email and password, gaining access to the Coordinator Dashboard. Then, she looks at a sortable and filterable list of assigned TAs and their schedules, ensuring she has a clear overview of upcoming tasks. She actively monitors scheduling updates and potential conflicts, stepping in to resolve issues and communicate changes when needed. To keep students informed, she sends out individual and group reminders about key deadlines. Throughout the term, Nina serves as the bridge between professors and students making sure there is smooth communication, and all concerns are dealt with accordingly. She can also generate and export reports on TA assignments and schedules for reference in meetings or departmental tracking. Once her work is complete, she securely logs out of the system.
+
+---
+
+
+## Student / TA Applicant  
+**Journey Line:** Brendon Gonzalez
+
+### Journey Line
+- Registers and verifies UBC email  
+- Logs in  
+- Creates/Edits TA profile  
+- Uploads résumé and transcript  
+- Browses open TA positions  
+- Applies to multiple TA listings  
+- Modifies or withdraws application before deadlines  
+- Tracks application status: "Pending", "Interview", "Assigned", “Declined”  
+- Receives confirmation upon assignment  
+- Communicates with instructor and coordinator  
+- Submits optional end-of-term feedback  
+- Exports personal TA schedule as iCal  
+- Logs out
+
+### Description
+The student, Brendon, registers with his UBC email and password, verifies his account, and sets up his TA profile by entering skills, relevant courses, and availability. He uploads his résumé and transcript, then browses open TA postings. Brendon applies to multiple positions and can track the status of each application from his dashboard. He receives automated reminders about deadlines and notifications when his application status changes. Once assigned to a course, Brendon exports his TA schedule to his personal calendar, ensuring he can manage his commitments effectively.
+
 
 ## 7. High-Level Requirements and Usage Scenarios
 
