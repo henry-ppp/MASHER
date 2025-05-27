@@ -499,8 +499,71 @@ Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
 
 
 ### 7.5 Usage Scenarios
-- Scenario 1: 
-- Scenario 2:
+
+## Administrator: Alice
+
+### Specific Situation
+Alice, the department administrator, receives a request from an instructor who cannot post a TA request due to insufficient permissions. At the same time, a student submits a support request about a forgotten password.
+
+### Normal Flow of Events (Journey Line)
+1. Alice logs into the system using her UBC email (Role-Based Authentication & Access Control).
+2. She navigates to Admin Node and updates the instructor’s role permissions, enabling them to post TA requests.
+3. While logged in, Alice sees an email from a student who forgot their password.
+4. She sends a password reset email to the student and confirms the change.
+5. Before logging out, Alice reviews the audit trail for recent user modifications, confirming all timestamps.
+6. She exports the audit log and schedules system reports.
+7. Satisfied that all tasks are complete, Alice logs out.
+
+### What Can Go Wrong
+- If Alice tries to update permissions for a non-existent user:The system displays an error and prevents the change.
+- If the password reset email fails to send:Alice receives a notification and can retry or contact assistance.
+- If the audit log export fails due to a network issue:The system prompts Alice to retry.
+
+### Other Activities at the Same Time
+- Instructors are submitting TA requests and reviewing applications.
+- Students are updating profiles and applying for positions.
+- The TA Coordinator is checking schedules to prepare reminders.
+
+### Ending State
+- Instructor’s permissions are updated.
+- Student’s password issue is resolved.
+- Audit logs are reviewed and exported.
+- Alice logs out successfully.
+
+## Instructor: Elden
+
+### Starting Situation
+Elden needs to request TAs for his courses for the upcoming term and later provide feedback on their performance.
+
+### Normal Flow of Events (Journey Line)
+1. Elden logs into the system using his UBC email and password.
+2. He opens the “My Courses” section and selects a course.
+3. He fills out the TA request form: number of TAs, required hours, skills, and attaches the syllabus.
+4. He submits the request and monitors the dashboard for updates.
+5. As student applications arrive, Elden reviews profiles and attached résumés.
+6. He assigns the most suitable TAs. If a conflict or hour cap issue arises, the system provides a real-time alert and blocks the assignment.
+7. At the end of term, he completes structured feedback forms for each TA.
+8. He exports TA allocation and feedback summaries as CSV/PDF for departmental records.
+9. Elden logs out.
+
+### What Can Go Wrong
+- If Elden submits a TA request with incomplete details:  
+  → The system highlights missing fields and prevents submission.
+- If the syllabus is uploaded in an unsupported format:  
+  → The system prompts him to upload a valid file.
+- If he assigns a student already scheduled elsewhere:  
+  → A conflict alert is shown and the assignment is blocked.
+
+### Other Activities at the Same Time
+- Students are applying for TA positions and updating profiles.
+- The TA Coordinator is sending reminders about deadlines.
+- The Administrator is updating settings and running reports.
+
+### Ending State
+- All TA requests are submitted and processed.
+- Assignments are made without conflicts.
+- Feedback is recorded.
+- Important records are downloaded.
 
 ---
 
