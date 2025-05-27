@@ -799,12 +799,6 @@ AC8 – **First-Time Walkthrough Video**
   - Explains the role(s) each member focused on (frontend, backend, security, etc.)
   - Highlights the collaborative elements and team processes followed
 
-AC9 – **Frequently Asked Questions (FAQ)**
-- The project must include an FAQ section that:
-  - Covers common questions for each user role (TA, Instructor, Coordinator)
-  - Addresses usability, access issues, common workflows, and troubleshooting
-  - Is easy to navigate and searchable if possible
-
 AC10 – **User Manual**
 - A comprehensive User Manual must be provided:
   - Explains all major features by user role with step-by-step instructions
