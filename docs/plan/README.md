@@ -11,7 +11,7 @@
   Merin Jayeson (48450381),  
   Henry Pak (71114029),  
   Atahar Imtiaz (23243538)
-- **Date**: 5/18/2025 - 8/15/2025
+- **Date**: 5/18/2025 - 8/8/2025
 - **Client/Sponsor**: Dr. Chad Davis
 
 ---
