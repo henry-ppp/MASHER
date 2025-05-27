@@ -547,12 +547,9 @@ Elden needs to request TAs for his courses for the upcoming term and later provi
 9. Elden logs out.
 
 ### What Can Go Wrong
-- If Elden submits a TA request with incomplete details:  
-  → The system highlights missing fields and prevents submission.
-- If the syllabus is uploaded in an unsupported format:  
-  → The system prompts him to upload a valid file.
-- If he assigns a student already scheduled elsewhere:  
-  → A conflict alert is shown and the assignment is blocked.
+- If Elden submits a TA request with incomplete details:The system highlights missing fields and prevents submission.
+- If the syllabus is uploaded in an unsupported format:The system prompts him to upload a valid file.
+- If he assigns a student already scheduled elsewhere:A conflict alert is shown and the assignment is blocked.
 
 ### Other Activities at the Same Time
 - Students are applying for TA positions and updating profiles.
