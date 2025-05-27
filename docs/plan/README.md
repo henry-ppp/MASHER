@@ -888,7 +888,7 @@ AC9 – **Maintenance Documentation**
 | **Jul 01 (Tue)** | Sprint 5 Demo – student job board (apply / withdraw); CSV import wizard; basic analytics tables & CSV export |
 | **Jul 04 (Fri)** | **MVP Mini-Presentation** – Feature Set #1 complete & tested; client review |
 | **Jul 08 (Tue)** | Sprint 6 Demo – drag-and-drop scheduler alpha; notification centre; admin console basics |
-| **Jul 15 (Tue)** | **Sprint 7 Demo + Peer Testing Kick-off** – Smart Suggestion Engine v1; document vault; begin cross-team testing |
+| **Jul 15 (Tue)** | **Sprint 7 Demo + Peer Testing Kick-off** – Smart Suggestion Engine v1; begin cross-team testing |
 | **Jul 22 (Tue)** | Sprint 8 Demo – bug-fix burst, immutable audit trail, term-to-term cloning |
 | **Jul 25 (Fri)** | **Test-O-Rama** – full-scale system & user testing with all stakeholders |
 | **Jul 29 (Tue)** | Sprint 9 Demo – Release Candidate 1; performance/security hardening; deployment scripts validated |
