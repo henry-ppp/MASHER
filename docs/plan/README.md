@@ -106,7 +106,7 @@ The following capabilities are committed for delivery (either in the MVP or the 
   - Sortable/filterable table of courses, TAs, and status.
   - Drag-and-drop calendar/grid for manual assignments.
   - Conflict checker for time overlaps and hour limits.
-  - Term-to-term cloning, reusable templates, bulk actions.
+  - Term-to-term cloning.
 
 - **Feedback & Performance Tracking**
   - End-of-term instructor feedback forms.
@@ -125,11 +125,8 @@ The following capabilities are committed for delivery (either in the MVP or the 
 - **Document & Attachment Support**
   - File uploads (e.g., syllabi, résumés) linked to courses or profiles.
 
-- **Onboarding & Help**
-  - First-time guided tour per role; FAQ/knowledge-base.
-
 - **Desktop-First Responsive UI**
-  - Optimised for large screens; graceful degradation on smaller devices.
+  - Optimised for large screens.
 
 - **Admin Mode**
   - Global settings, user-role management, maintenance utilities.
