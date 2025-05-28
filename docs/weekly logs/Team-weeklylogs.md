@@ -96,6 +96,17 @@
 N/A – documentation & environment setup only (no executable code to test yet).
 
 ---
+## Overview
+
+Week 1 was a **foundational planning sprint**:
+
+- **Personal Charter** – Each section (Project Background through Approvals) was drafted, peer-reviewed, and marked complete (PC-01 → PC-12).  
+- **Team Charter** – All structural pieces (mission, goals, roles, norms, conflict plan, decision process) were written, refined, and signed off (TC-01 → TC-12).  
+- **Collaboration** – Two long in-person sessions (Sun 18 May & Wed 21 May) plus Discord follow-ups established the cadence and tooling (GitHub Projects, Discord, Clockify).  
+- **Hours logged** – 101 team-hours invested, mostly on writing, discussion, and consensus-building.  
+- **Next focus** – Convert the personal / team charters into a fully-fledged **Project Plan** (Sections 1–15) and spin up Clockify for granular time-tracking.
+
+---
 
 # Week 2 (20 / 5 / 2025 – 27 / 5 / 2025)
 
