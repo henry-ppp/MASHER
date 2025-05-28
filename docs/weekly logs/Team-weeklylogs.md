@@ -165,7 +165,7 @@ Week 1 was a **foundational planning sprint**:
 | **PP-15** | Section 14/15 – Milestones & Hurdles             | Project Plan   | Whole Team                       | ✔︎    |
 | **PP-16** | Final formatting + PR merge                      | Project Plan   | Whole Team                       | ✔︎    |
 | **PP-17** | Section 8 – Feature List                         | Project Plan   | Enesh                            | ✔︎    |
-| **PP-18** | Section 9 – Proposed Tech Stack                  | Project Plan   | Henry → Team Input + review      | ✔︎    |
+| **PP-18** | Section 9 – Proposed Tech Stack                  | Project Plan   | Saad + Henry → Team Input + review| ✔︎    |
 | **PP-19** | Section 10 – Assumptions & Constraints           | Project Plan   | Enesh → Team review              | ✔︎    |
 | **CI-01** | ESLint lint workflow on GitHub Actions           | DevOps         | Syed                             | ✔︎    |
 | **Docker-P** | Backend runs in Docker container locally      | DevOps         | Syed                             | ✔︎    |
