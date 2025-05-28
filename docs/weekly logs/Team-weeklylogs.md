@@ -152,6 +152,8 @@ Week 1 was a **foundational planning sprint**:
 | **PP-16** | Final formatting + PR merge                      | Project Plan   | Whole Team                       | Done    |
 | **CI-01** | ESLint lint workflow on GitHub Actions           | DevOps         | Syed                             | Done    |
 | **Docker-P** | Backend runs in Docker container locally      | DevOps         | Syed                             | Done    |
+| **TS-01** | Compare  tech stacks (Django + Postgres, Spring + MySQL, MERN, Next/Prisma/Postgres) and make final choice | Architecture / DevOps | Whole Team | Complete |
+
 
 ---
 
@@ -176,6 +178,7 @@ Week 1 was a **foundational planning sprint**:
 | **Docker-P**        | Local Docker environment validation.                             |
 | **CI-01**           | Lint job green on every push/PR.                                 |
 | **SEC-Prep**        | OWASP Top-10 review + first threat-model draft.                  |
+| **TS-01**           | Tech-stack decision matrix produced; team adopted **Next.js + Prisma + PostgreSQL + Docker** unanimously. |
 
 ---
 
@@ -217,5 +220,7 @@ N/A – documentation & environment setup only (no executable code to test yet).
 
 ## Overview
 
-Week 2 was dedicated to **finishing the entire Project Plan**. Each section (Identification through Acceptance Criteria and Milestone Schedule) was drafted, peer-reviewed, formatted, and merged into `main`.   
-Next sprint focuses on **design artefacts** (architecture + DFDs + UI mock-ups).
+- Week 2 was dedicated to **finishing the entire Project Plan**. Each section (Identification through Acceptance Criteria and Milestone Schedule) was drafted, peer-reviewed and formatted to adhere to the directions provided by professor.   
+- Next sprint focuses on **design artefacts** (architecture + DFDs + UI mock-ups). 
+- **Tech-Stack Decision** – A structured comparison session (Mon 26 May) weighed four candidate stacks; the team selected **Next.js (React) + Prisma + PostgreSQL, containerised with Docker** for its learning curve, free tier hosting, and strong TypeScript ecosystem. A decision matrix with pros/cons is checked into the repo.
+
