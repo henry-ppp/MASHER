@@ -222,5 +222,4 @@ N/A – documentation & environment setup only (no executable code to test yet).
 
 - Week 2 was dedicated to **finishing the entire Project Plan**. Each section (Identification through Acceptance Criteria and Milestone Schedule) was drafted, peer-reviewed and formatted to adhere to the directions provided by professor.   
 - Next sprint focuses on **design artefacts** (architecture + DFDs + UI mock-ups). 
-- **Tech-Stack Decision** – A structured comparison session (Mon 26 May) weighed four candidate stacks; the team selected **Next.js (React) + Prisma + PostgreSQL, containerised with Docker** for its learning curve, free tier hosting, and strong TypeScript ecosystem. A decision matrix with pros/cons is checked into the repo.
-
+- **Tech-Stack Decision** – A structured comparison session (Wedneday 21 May) weighed candidate Tech stacks; the team selected **Next.js (React) + Prisma + PostgreSQL, containerised with Docker** for its learning curve, free tier hosting, and strong TypeScript ecosystem. A decision matrix with pros/cons was used to come to this conclusion.
