@@ -187,7 +187,6 @@ Week 1 was a **foundational planning sprint**:
 | Task ID | Description                                        | Owner(s)       | Target ETA |
 |---------|----------------------------------------------------|----------------|------------|
 | **DFD-01** | Draft & polish Level 0/1 Data-Flow Diagrams        | Rayman + Atahar| 03 Jun 2025 |
-| **DES-01** | Produce architecture & sequence diagrams           | Henry, Enesh   | 03 Jun 2025 |
 | **DES-01** |  architecture                                      | Henry + Enesh  | 03 Jun 2025 |
 | **DES-02** |  Database Design                                   | Henry + Enesh  | 03 Jun 2025 |
 | **DES-03** |  sequence diagrams                                 | Henry + Enesh  | 03 Jun 2025 |
