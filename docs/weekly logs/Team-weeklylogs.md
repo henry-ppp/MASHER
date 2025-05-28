@@ -159,10 +159,12 @@ N/A – documentation & environment setup only (no executable code to test yet).
 
 ## Completed Tasks
 
-| Task ID(s)        | Deliverable / Outcome                                                                  |
-|-------------------|----------------------------------------------------------------------------------------|
-| **PP-01 → PP-16** | **Full Project-Plan package** – all 16 sections drafted, peer-reviewed and formatted   |
-| **SEC-Prep**      | OWASP Top-10 review completed;                                                         |
+| Task ID(s)          | Outcome                                                          |
+|---------------------|------------------------------------------------------------------|
+| **PP-01 → PP-16**   | Full Project Plan merged to `main`.                              |
+| **Docker-P**        | Local Docker environment validation.                             |
+| **CI-01**           | Lint job green on every push/PR.                                 |
+| **SEC-Prep**        | OWASP Top-10 review + first threat-model draft.                  |
 
 ---
 
