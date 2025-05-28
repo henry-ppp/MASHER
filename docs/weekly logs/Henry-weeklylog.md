@@ -14,45 +14,47 @@
 - **#3: Negotiated on terms related to Conflict Resolution Plan.**  
   Engaged in dialogue with team members to develop a fair and constructive Conflict Resolution Plan. Proposed a tiered approach involving open discussion, mediation, and escalation protocols. Contributed to finalizing language that promotes psychological safety, encourages transparency, and ensures timely resolution of disagreements.
 
-### Progress Update (since 5/13/2025) 
-<table>
-    <tr>
-        <td><strong>TASK/ISSUE #</strong>
-        </td>
-        <td><strong>STATUS</strong>
-        </td>
-    </tr>
-    <tr>
-        <!-- Task/Issue # -->
-        <td>Task 1
-        </td>
-        <!-- Status -->
-        <td>Complete
-        </td>
-    </tr>
-    <tr>
-        <!-- Task/Issue # -->
-        <td>Task 2
-        </td>
-        <!-- Status -->
-        <td>Complete
-        </td>
-    </tr>
-    <tr>
-        <!-- Task/Issue # -->
-        <td>Task 3
-        </td>
-        <!-- Status -->
-        <td>Complete
-        </td>
-    </tr>
-</table>
+## Tuesday (5/20–5/27)
 
-### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
-I completed all three tasks as planned. Further review on team charter content could have been instrumental, but due to the time restriction I had to spend time more effectively.
+### Timesheet
+**Total Hours:** 21 hours dedicated to the project
 
-### Next Cycle Goals (What are you going to accomplish during the next cycle)
-  * Goal 1: Discuss and write Project Plan Requirment Engineering Section
-  * Goal 2: Discuss and write Project Plan Teamwork Planning Section
-  * Goal 3: Discuss and finish rest of the Project Plan 
+### Current Tasks
 
+- **#1: Developed Teamwork Planning Document**  
+  Collaborated with the team during a detailed meeting to outline the project’s teamwork planning. This included defining roles, responsibilities, and communication protocols to ensure a streamlined workflow.
+
+- **#2: Created Functional Requirements Document**  
+  Worked closely with the team to identify and document all funtional requirements based on project objectives. These include features and capabilities the system must provide to meet stakeholder needs.
+
+- **#3: Created Non-Functional Requirements Document**  
+  Collaborated with team members to define non-functional aspects such as performance benchmarks, usability standards, reliability, and scalability expectations.
+
+- **#4: Evaluated and Updated Technology stack**  
+  Held discussions to assess the suitability of various tools and technologies. Finalized an updated tech stack that aligns with both project needs and team expertise.
+
+- **#5: Revised Teamwork Plan and Identified Potential Hurdles**  
+  Revisited the teamwork planning document to reflect any updates. Also conducted a team-wide brainstorming session to anticipate possible challenges and proposed mitigation strategies.
+
+### Progress Update (since 5/20/2025)
+
+| **TASK/ISSUE #** | **DESCRIPTION**                                                                 | **STATUS**  |
+|------------------|----------------------------------------------------------------------------------|-------------|
+| Task 1           | Teamwork planning finalized after in-depth team discussion                      | ✅ Complete |
+| Task 2           | Functional requirements defined and documented with team input                  | ✅ Complete |
+| Task 3           | Non-functional requirements outlined, focusing on performance, usability, etc.  | ✅ Complete |
+| Task 4           | Tech stack reviewed and updated based on project needs and team skills          | ✅ Complete |
+| Task 5           | Updated planning document and identified anticipated risks and challenges       | ✅ Complete |
+
+### Cycle Goal Review  
+**Reflection:**  
+Successfully completed all planned tasks for the cycle. Team collaboration and communication were effective throughout. Although the non-functional requirements are solid, additional iterations may be needed as the project matures.
+
+**Retrospective:**  
+The current planning and requirements phase went smoothly. Clear ownership of tasks, combined with focused meetings, contributed to steady progress. Going forward, we’ll continue refining our documentation to ensure alignment across all areas.
+
+### Next Cycle Goals
+
+- **Goal 1:** Design the system’s Architectural Diagram and create supporting documentation.
+- **Goal 2:** Develop the initial Database Design and acompanying documentation
+- **Goal 3:** Conduct discussions and begin prototyping the system's initial UI layout.
