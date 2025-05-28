@@ -47,7 +47,7 @@
 ### Cycle Goal Review
 > I finished all Charter-related tasks on time, but enabling Clockify and syncing the new milestone dates with the professor took longer than expected.  
 > The timeline update in the Project-Plan repo forced a same-day PR rewrite, which was handled successfully, yet highlighting the need for mandatory attentivess from Day 1.
-> Captured Work done by each member, to make sure the project is on track and everything will be up-to-date for the weekly teamlog.
+> Captured Work done by each member, to make sure the project is on track and everything will be up-to-date for the weekly teamlog by the end of the week.
 
 ### 🎯 Next-Cycle Goals
 1. Create **Project Plan** and assign PP-01 → PP-15 owners.  
@@ -74,7 +74,9 @@
 | PP-15   | Draft **Milestone Schedule**                          | ✅     | 26-05-25     |
 | PP-16   | Final formatting & PR merge                           | 🚧     | 27-05-25     |
 | TS-01   | Plan **Tech-Stack Decision Matrix** Meeting           | ✅     | 26-05-25     |
-| DES-01→03 | architecture / DB / sequence diagrams               | ⏳     | 27-05-25     |
+| DES-01  | architecture                                          | ⏳     | 27-05-25     |
+| DES-02  | DB Setup                                              | ⏳     | 27-05-25     |
+| DES-03  | Sequence diagrams                                     | ⏳     | 27-05-25     |
 
 ### 📝 Highlights
 * **Project Plan closed** — 16 sections completed successfully by the whole team. 
@@ -93,4 +95,3 @@
 
 ---
 
-> *Log generated 29 May 2025 — reflects commits through `f0e3c9c` on the `dev` branch.*
