@@ -109,13 +109,13 @@ N/A – documentation & environment setup only (no executable code to test yet).
 
 | Team Member      | Logged Hours* |
 |------------------|--------------:|
-| Enesh Jakhar     | 20 hrs        |
+| Enesh Jakhar     | 22 hrs        |
 | Rayman Sarowa    | 16 hrs        |
 | Merin Jayeson    | 16 hrs        |
 | Henry Pak        | 21 hrs        |
 | Syed Saad Ali    | 18 hrs        |
 | Atahar Imtiaz    | 17 hrs        |
-| **Total**        | **108 hrs**   |
+| **Total**        | **110 hrs**   |
 
 ---
 
