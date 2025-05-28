@@ -46,7 +46,7 @@
 | TC-04   | Write **Collaboration Goals**                 | Team Charter    | Henry                                | Complete  |
 | TC-05   | Compile **Deliverables & Milestones**         | Team Charter    | Enesh                                | Complete  |
 | TC-06   | Define **Roles & Responsibilities**           | Team Charter    | Enesh → Team input and review        | Complete  |
-| TC-07   | Document **Working Norms & Expectations**     | Team Charter    | Enesh + saad                         | Complete  |
+| TC-07   | Document **Working Norms & Expectations**     | Team Charter    | Enesh + Team input and review        | Complete  |
 | TC-08   | Draft **Conflict Resolution Plan**            | Team Charter    | Entire Team                          | Complete  |
 | TC-09   | Specify **Decision-Making Process**           | Team Charter    | Enesh → Team input and review        | Complete  |
 | TC-10   | Draft **Accountability & Commitment** section | Team Charter    | Henry → Team input and review        | Complete  |
