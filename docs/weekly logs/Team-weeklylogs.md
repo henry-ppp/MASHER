@@ -120,26 +120,27 @@ N/A – documentation & environment setup only (no executable code to test yet).
 ---
 
 ## Associated Tasks from Project Board  
-*“PP-##” = individual sections of the Project Plan finished during Week 2.*
 
-| Task ID | Description                                                | Feature / Area | Assigned To                            | Status |
-|---------|------------------------------------------------------------|----------------|----------------------------------------|--------|
-| **PP-01** | Section 1 – Identification                               | Project Plan   | Saad                            | Complete   |
-| **PP-02** | Section 2 – Project Purpose / UVP                        | Project Plan   | Rayman (draft) → Enesh (refine)        | Complete   |
-| **PP-03** | Section 3 – Objectives & Success Criteria                | Project Plan   | Rayman  + Enesh                | Complete   |
-| **PP-04** | Section 4 – High-Level Description & Boundaries          | Project Plan   | Enesh                                  | Complete   |
-| **PP-05** | Section 5 – High-Level Risks                             | Project Plan   | Atahar  → Team input and review        | Complete   |
-| **PP-06** | Section 6 – Users, Usage Scenarios                      | Project Plan   | Merin  → Rayman + Saad + Enesh        | Complete   |
-| **PP-07** | Section 7.1 – Functional Requirements                    | Project Plan   | Henry → Enesh (refine) → Team input and review        | Complete   |
-| **PP-08** | Section 7.2 – Non-Functional Requirements               | Project Plan   | Entire Team                                  | Complete   |
-| **PP-09** | Section 7.3 – Technical Requirements                     | Project Plan   | Syed                                   | Complete   |
-| **PP-10** | Section 7.4 – User Requirements                          | Project Plan   | Enesh                                 | Complete   |
-| **PP-11** | Section 7.5 – Detailed Usage Scenarios                   | Project Plan   | Merin                                  | Complete   |
-| **PP-12** | Section 11 – Teamwork Planning                           | Project Plan   | Enesh  → Team review             | Complete   |
-| **PP-13** | Section 12 – Project Scope (Deliverables / Exclusions)   | Project Plan   | Enesh                                  | Complete   |
-| **PP-14** | Section 13 – Acceptance Criteria                         | Project Plan   | Rayman + Atahar                        | Complete   |
-| **PP-15** | Section 14 & 15 – Milestone Schedule             | Project Plan   | Entire Team                         | Complete   |
-| **PP-16** | Formatting & final pull-request into `main`              | Project Plan   | Whole Team review        | Complete   |
+| Task ID | Description                                        | Feature / Area | Assigned To                     | Status  |
+|---------|----------------------------------------------------|----------------|---------------------------------|---------|
+| **PP-01** | Section 1 – Identification                       | Project Plan   | Saad                             | Done    |
+| **PP-02** | Section 2 – Purpose / UVP                        | Project Plan   | Rayman → Enesh                   | Done    |
+| **PP-03** | Section 3 – Objectives & Success Criteria        | Project Plan   | Rayman + Enesh                   | Done    |
+| **PP-04** | Section 4 – High-Level Boundaries                | Project Plan   | Enesh                            | Done    |
+| **PP-05** | Section 5 – Risks                                | Project Plan   | Atahar → Team review             | Done    |
+| **PP-06** | Section 6 – Users & Scenarios                    | Project Plan   | Merin → Rayman + Saad + Enesh    | Done    |
+| **PP-07** | Section 7.1 – Functional Reqs                    | Project Plan   | Henry → Enesh                    | Done    |
+| **PP-08** | Section 7.2 – Non-Functional Reqs                | Project Plan   | Entire Team                      | Done    |
+| **PP-09** | Section 7.3 – Technical Reqs                     | Project Plan   | Syed                             | Done    |
+| **PP-10** | Section 7.4 – User Reqs                          | Project Plan   | Enesh                            | Done    |
+| **PP-11** | Section 7.5 – Usage Scenarios                    | Project Plan   | Merin                            | Done    |
+| **PP-12** | Section 11 – Teamwork Planning                   | Project Plan   | Enesh → Team review              | Done    |
+| **PP-13** | Section 12 – Scope                               | Project Plan   | Enesh                            | Done    |
+| **PP-14** | Section 13 – Acceptance Criteria                 | Project Plan   | Rayman + Atahar                  | Done    |
+| **PP-15** | Section 14/15 – Milestones & Hurdles             | Project Plan   | Whole Team                       | Done    |
+| **PP-16** | Final formatting + PR merge                      | Project Plan   | Whole Team                       | Done    |
+| **CI-01** | ESLint lint workflow on GitHub Actions           | DevOps         | Syed                             | Done    |
+| **Docker-P** | Backend runs in Docker container locally      | DevOps         | Syed                             | Done    |
 
 ---
 
