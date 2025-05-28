@@ -156,7 +156,7 @@ Week 1 was a **foundational planning sprint**:
 | **PP-06** | Section 6 – Users & Scenarios                    | Project Plan   | Merin → Rayman + Saad + Enesh    | ✔︎    |
 | **PP-07** | Section 7.1 – Functional Reqs                    | Project Plan   | Henry → Enesh                    | ✔︎    |
 | **PP-08** | Section 7.2 – Non-Functional Reqs                | Project Plan   | Entire Team                      | ✔︎    |
-| **PP-09** | Section 7.3 – Technical Reqs                     | Project Plan   | Syed                             | ✔︎    |
+| **PP-09** | Section 7.3 – Technical Reqs                     | Project Plan   | Henry                            | ✔︎    |
 | **PP-10** | Section 7.4 – User Reqs                          | Project Plan   | Enesh                            | ✔︎    |
 | **PP-11** | Section 7.5 – Usage Scenarios                    | Project Plan   | Merin                            | ✔︎    |
 | **PP-12** | Section 11 – Teamwork Planning                   | Project Plan   | Enesh → Team review              | ✔︎    |
