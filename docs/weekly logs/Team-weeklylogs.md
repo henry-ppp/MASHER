@@ -159,11 +159,14 @@ Week 1 was a **foundational planning sprint**:
 | **PP-09** | Section 7.3 – Technical Reqs                     | Project Plan   | Henry                            | ✔︎    |
 | **PP-10** | Section 7.4 – User Reqs                          | Project Plan   | Enesh                            | ✔︎    |
 | **PP-11** | Section 7.5 – Usage Scenarios                    | Project Plan   | Merin                            | ✔︎    |
-| **PP-12** | Section 11 – Teamwork Planning                   | Project Plan   | Enesh → Team review              | ✔︎    |
+| **PP-12** | Section 11 – Teamwork Planning                   | Project Plan   | Atahar → Team review             | ✔︎    |
 | **PP-13** | Section 12 – Scope                               | Project Plan   | Enesh                            | ✔︎    |
-| **PP-14** | Section 13 – Acceptance Criteria                 | Project Plan   | Rayman + Atahar                  | ✔︎    |
+| **PP-14** | Section 13 – Acceptance Criteria                 | Project Plan   | Rayman                           | ✔︎    |
 | **PP-15** | Section 14/15 – Milestones & Hurdles             | Project Plan   | Whole Team                       | ✔︎    |
 | **PP-16** | Final formatting + PR merge                      | Project Plan   | Whole Team                       | ✔︎    |
+| **PP-17** | Section 8 – Feature List                         | Project Plan   | Enesh                            | ✔︎    |
+| **PP-18** | Section 9 – Proposed Tech Stack                  | Project Plan   | Henry → Team Input + review      | ✔︎    |
+| **PP-19** | Section 10 – Assumptions & Constraints           | Project Plan   | Enesh → Team review              | ✔︎    |
 | **CI-01** | ESLint lint workflow on GitHub Actions           | DevOps         | Syed                             | ✔︎    |
 | **Docker-P** | Backend runs in Docker container locally      | DevOps         | Syed                             | ✔︎    |
 | **TS-01** | Compare  tech stacks (Django + Postgres, Spring + MySQL, MERN, Next/Prisma/Postgres) and make final choice | Architecture / DevOps | Whole Team | ✔︎ |
