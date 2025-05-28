@@ -1,5 +1,19 @@
 # Weekly Team Log
 
+---
+
+### Status-Emoji Legend 
+| Abbrev. | Long Meaning          | Emoji |  Snippet |
+|:-------:|-----------------------|:----:|---------------------|
+| **DONE**| Task / deliverable is finished & merged | ✅ | `✅`  |
+| **WIP** | Work in progress (actively being worked) | ⚠️ | `⚠️ (WIP)` |
+| **TODO**| Planned / not started yet                | ❌ | `❌ (TODO)` |
+| **BLK** | Blocked — waiting on external dependency | 🚫 | `🚫 (Blocked)` |
+| **REV** | In peer-review (PR open)                 | 🔍 | `🔍 (Review)` |
+| **RFT** | Ready-for-testing                        | 🧪 | `🧪 (RFT)` |
+
+---
+
 # Week 1 (13/5/2025 – 20/5/2025)
 
 ## Date Range:
