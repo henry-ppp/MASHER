@@ -40,9 +40,9 @@
 ### B. Team Charter Drafting & Publication (18–20 May)
 | Task ID | Description                                   | Feature         | Assigned To                          | Status    |
 |---------|-----------------------------------------------|-----------------|--------------------------------------|-----------|
-| TC-01   | Build **Team Members Table**                  | Team Charter    | Enesh, Saad, Rayman                  | Complete  |
+| TC-01   | Build **Team Members Table**                  | Team Charter    | Enesh + Saad + Rayman                | Complete  |
 | TC-02   | Draft **Mission Statement / Project Goal**    | Team Charter    | Rayman → Whole Team (refine)         | Complete  |
-| TC-03   | Write **Academic Goals**                      | Team Charter    | Merin                                | Complete  |
+| TC-03   | Write **Academic Goals**                      | Team Charter    | Henry + Merin                        | Complete  |
 | TC-04   | Write **Collaboration Goals**                 | Team Charter    | Henry                                | Complete  |
 | TC-05   | Compile **Deliverables & Milestones**         | Team Charter    | Enesh                                | Complete  |
 | TC-06   | Define **Roles & Responsibilities**           | Team Charter    | Enesh → Team input and review        | Complete  |
