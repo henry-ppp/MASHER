@@ -29,6 +29,11 @@
 | Backlog            | BL                 | Task is in the backlog, not prioritized yet     |
 
 ## Week 1 (13/5/2025 - 20/5/2025)
+
+### 🕒 Time Worked
+
+Approximately 18 hours
+
 ### 📋 Task Tracker
 
 | Task ID | Description                            | Status  | Last Updated |
@@ -97,7 +102,12 @@ Team based activities are generally going well as the expectations are clear dur
 
 ## Week 2 (20/5/2025 - 27/5/2025)
 
-### 📈 Progress Update (since 23/5/2024) 
+### 🕒 Time Worked
+
+![alt text](./images/week2.png)
+
+### 📈 Progress Update (since 24/5/2024) 
+
 1. **Complete team charter**
   - 1.1 Collaborate with team members to complete
     - 1.1.1 Mission Statement
@@ -108,22 +118,45 @@ Team based activities are generally going well as the expectations are clear dur
     - 1.2.1 UVP
     - 1.2.2 Identification section
     - 1.2.3 etc
-3. **Reviewing DevOps and Security fundamentals**
+
+3. **Reviewing DevOps and Security Fundamentals**
+    - Studied OWASP Top 10 and applied it to our system.
+    - Focused on insecure design patterns, default config risks, and package vulnerabilities.
+    - Outlined long-term maintenance steps (e.g., dependency audits, version tracking).
+  ### (25/5/2024) 
+  Collaborated with team to revise project plan
+
+  ### (May 26, 2025)
+  DevOps Log — CI & Linting Setup 
+
+- Initialized Node.js project on devOps branch and configured ESLint
+- Created `.github/workflows/ci.yml` via GitHub UI
+- Implemented CI to run `npm run lint` on push/PR to `dev`
+- Started working linting pipeline, needs to be completed. Must install ESlint 
+- Verified workflow logic by testing pass/fail cases
+- Encountered token scope issue; resolved using web editor
+- Learned best practice: avoid editing workflows directly on `dev`
+
+**Next:** Add unit tests with Jest, consider pre-commit hooks, expand CI to include Docker
+
+
 
   ### 📋 Task Tracker
 | Task ID | Description                            | Status  | Last Updated |
 |--------:|----------------------------------------|---------|--------------|
-| 1       | Review and Revise Project Plan         | WIP     | 24-05-2025   |
-| 1.2     | Ensure consistency                     | WIP     | 24-05-2025   |
-| 1.3     | Integrate feedback                     | WIP     | 24-05-2025   |
+| 1       | Review and Revise Project Plan         | WIP     | 25-05-2025   |
+| 1.2     | Ensure consistency                     | WIP     | 25-05-2025   |
+| 1.3     | Integrate feedback                     | WIP     | 25-05-2025   |
 | 2       | Prepare for DevOps Role                | DONE    | 23-05-2025   |
 | 2.1     | Review Docker fundamentals             | DONE    | 23-05-2025   |
 | 2.2     | Dockerize backend practice             | DONE    | 24-05-2025   |
-| 2.3     | CI/CD with GitHub Actions              | TODO    | —            |
-| 3       | Prepare for Security Role              | WIP     | 22-05-2025   |
-| 3.2     | Practice Security Best Practices       | TODO    | 22-05-2025   |
+| 2.3     | CI/CD with GitHub Actions              | WIP     | 26-05-2025   |
+| 3       | Prepare for Security Role              | WIP     | 24-05-2025   |
+| 3.1     | Study OWASP10                          | WIP     | 24-05-2025   |
+| 3.2     | Practice Security Best Practices       | TODO    | 24-05-2025   |
 
 *More items to be added*
+
 
 <!-- ## Week 3 (27/5/2025 - 3/6/2025)
 ## Week 4 (3/6/2025 - 10/6/2025)
