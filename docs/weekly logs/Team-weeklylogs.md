@@ -27,35 +27,35 @@
 
 | Task ID | Description                       | Feature          | Assigned To                 | Status    |
 |---------|-----------------------------------|------------------|-----------------------------|-----------|
-| PC-01   | Draft **Project Background**      | Project Charter Draft  | Syed, Rayman               | Complete  |
-| PC-02   | Draft + refine **Project Purpose**| Project Charter Draft | Rayman → Enesh (refine)    | Complete  |
-| PC-03   | Draft **Business Needs**          | Project Charter Draft | Syed, Rayman               | Complete  |
-| PC-04   | Define **Scope** (in/out)         | Project Charter Draft | Enesh                      | Complete  |
-| PC-05   | Write **Project Completion Statement** | Project Charter Draft | Enesh                      | Complete  |
-| PC-06   | List **Major Milestones**         | Project Charter Draft | Henry, Merin               | Complete  |
-| PC-07   | Define **Project Budget**       | Project Charter Draft | Enesh                      | Complete  |
-| PC-08   | Draft **Project Assumptions**     | Project Charter Draft | Enesh → Team (refine)        | Complete  |
-| PC-09   | Draft **Project Constraints**     | Project Charter Draft | Atahar                     | Complete  |
-| PC-10   | Draft + refine **Dependencies**   | Project Charter Draft | Enesh → Henry, Syed (refine) | Complete  |
-| PC-11   | Compile **Stakeholder Summary**   | Project Charter Draft | Henry                      | Complete  |
-| PC-12   | Final **Team Approvals & Sign-off**| Project Charter Draft | Entire Team               | Complete  |
+| PC-01   | Draft **Project Background**      | Project Charter Draft  | Syed, Rayman               | ✔︎  |
+| PC-02   | Draft + refine **Project Purpose**| Project Charter Draft | Rayman → Enesh (refine)    | ✔︎  |
+| PC-03   | Draft **Business Needs**          | Project Charter Draft | Syed, Rayman               | ✔︎  |
+| PC-04   | Define **Scope** (in/out)         | Project Charter Draft | Enesh                      | ✔︎  |
+| PC-05   | Write **Project Completion Statement** | Project Charter Draft | Enesh                      | ✔︎  |
+| PC-06   | List **Major Milestones**         | Project Charter Draft | Henry, Merin               | ✔︎  |
+| PC-07   | Define **Project Budget**       | Project Charter Draft | Enesh                      | ✔︎  |
+| PC-08   | Draft **Project Assumptions**     | Project Charter Draft | Enesh → Team (refine)        | ✔︎  |
+| PC-09   | Draft **Project Constraints**     | Project Charter Draft | Atahar                     | ✔︎  |
+| PC-10   | Draft + refine **Dependencies**   | Project Charter Draft | Enesh → Henry, Syed (refine) | ✔︎  |
+| PC-11   | Compile **Stakeholder Summary**   | Project Charter Draft | Henry                      | ✔︎  |
+| PC-12   | Final **Team Approvals & Sign-off**| Project Charter Draft | Entire Team               | ✔︎  |
 
 
 ### B. Team Charter Drafting & Publication (18–20 May)
 | Task ID | Description                                   | Feature         | Assigned To                          | Status    |
 |---------|-----------------------------------------------|-----------------|--------------------------------------|-----------|
-| TC-01   | Build **Team Members Table**                  | Team Charter    | Enesh + Saad + Rayman                | Complete  |
-| TC-02   | Draft **Mission Statement / Project Goal**    | Team Charter    | Rayman → Whole Team (refine)         | Complete  |
-| TC-03   | Write **Academic Goals**                      | Team Charter    | Henry + Merin                        | Complete  |
-| TC-04   | Write **Collaboration Goals**                 | Team Charter    | Henry                                | Complete  |
-| TC-05   | Compile **Deliverables & Milestones**         | Team Charter    | Enesh                                | Complete  |
-| TC-06   | Define **Roles & Responsibilities**           | Team Charter    | Enesh → Team input and review        | Complete  |
-| TC-07   | Document **Working Norms & Expectations**     | Team Charter    | Enesh + Team input and review        | Complete  |
-| TC-08   | Draft **Conflict Resolution Plan**            | Team Charter    | Entire Team                          | Complete  |
-| TC-09   | Specify **Decision-Making Process**           | Team Charter    | Enesh → Team input and review        | Complete  |
-| TC-10   | Draft **Accountability & Commitment** section | Team Charter    | Henry → Team input and review        | Complete  |
-| TC-11   | Set **Review & Revision Schedule**            | Team Charter    | Enesh → Team input and review        | Complete  |
-| TC-12   | **Final Approval & GitHub PR**                | Team Charter    | Entire Team (collaborative sign-off) | Complete  |
+| TC-01   | Build **Team Members Table**                  | Team Charter    | Enesh + Saad + Rayman                | ✔︎  |
+| TC-02   | Draft **Mission Statement / Project Goal**    | Team Charter    | Rayman → Whole Team (refine)         | ✔︎  |
+| TC-03   | Write **Academic Goals**                      | Team Charter    | Henry + Merin                        | ✔︎  |
+| TC-04   | Write **Collaboration Goals**                 | Team Charter    | Henry                                | ✔︎  |
+| TC-05   | Compile **Deliverables & Milestones**         | Team Charter    | Enesh                                | ✔︎  |
+| TC-06   | Define **Roles & Responsibilities**           | Team Charter    | Enesh → Team input and review        | ✔︎  |
+| TC-07   | Document **Working Norms & Expectations**     | Team Charter    | Enesh + Team input and review        | ✔︎  |
+| TC-08   | Draft **Conflict Resolution Plan**            | Team Charter    | Entire Team                          | ✔︎  |
+| TC-09   | Specify **Decision-Making Process**           | Team Charter    | Enesh → Team input and review        | ✔︎  |
+| TC-10   | Draft **Accountability & Commitment** section | Team Charter    | Henry → Team input and review        | ✔︎  |
+| TC-11   | Set **Review & Revision Schedule**            | Team Charter    | Enesh → Team input and review        | ✔︎  |
+| TC-12   | **Final Approval & GitHub PR**                | Team Charter    | Entire Team (collaborative sign-off) | ✔︎  |
 
 
 ---
@@ -84,7 +84,7 @@
 ## Next Cycle Goals (20/5 – 27/5)
 
 1. **Finalize Project Charter** – minor edits, confirm formatting, lock in `main` branch.  
-2. **Complete Project Plan Sections 1–15** – focus on User Groups, Usage Scenarios, High-Level Requirements.  
+2. **✔︎ Project Plan Sections 1–15** – focus on User Groups, Usage Scenarios, High-Level Requirements.  
 3. **Design Kickoff Meeting** – draft architecture & UI mock-ups .  
 4. **Enable Clockify** – configure and train team on time-logging.  
 5. **Assign Sprint Leads** – designate 3–4 leads per feature (F1–F5) in roles matrix.  
@@ -100,11 +100,11 @@ N/A – documentation & environment setup only (no executable code to test yet).
 
 Week 1 was a **foundational planning sprint**:
 
-- **Personal Charter** – Each section (Project Background through Approvals) was drafted, peer-reviewed, and marked complete (PC-01 → PC-12).  
-- **Team Charter** – All structural pieces (mission, goals, roles, norms, conflict plan, decision process) were written, refined, and signed off (TC-01 → TC-12).  
-- **Collaboration** – Two long in-person sessions (Sun 18 May & Wed 21 May) plus Discord follow-ups established the cadence and tooling (GitHub Projects, Discord, Clockify).  
-- **Hours logged** – 101 team-hours invested, mostly on writing, discussion, and consensus-building.  
-- **Next focus** – Convert the personal / team charters into a fully-fledged **Project Plan** (Sections 1–15) and spin up Clockify for granular time-tracking.
+- ✔︎ **Personal Charter** – Each section (Project Background through Approvals) was drafted, peer-reviewed, and marked complete (PC-01 → PC-12).  
+- ✔︎ **Team Charter** – All structural pieces (mission, goals, roles, norms, conflict plan, decision process) were written, refined, and signed off (TC-01 → TC-12).  
+- ✔︎ **Collaboration** – Two long in-person sessions (Sun 18 May & Wed 21 May) plus Discord follow-ups established the cadence and tooling (GitHub Projects, Discord, Clockify).  
+- ✔︎ **Hours logged** – 101 team-hours invested, mostly on writing, discussion, and consensus-building.  
+- ↗ **Next focus** – Convert the personal / team charters into a fully-fledged **Project Plan** (Sections 1–15) and spin up Clockify for granular time-tracking.
 
 ---
 
@@ -134,25 +134,25 @@ Week 1 was a **foundational planning sprint**:
 
 | Task ID | Description                                        | Feature / Area | Assigned To                     | Status  |
 |---------|----------------------------------------------------|----------------|---------------------------------|---------|
-| **PP-01** | Section 1 – Identification                       | Project Plan   | Saad                             | Done    |
-| **PP-02** | Section 2 – Purpose / UVP                        | Project Plan   | Rayman → Enesh                   | Done    |
-| **PP-03** | Section 3 – Objectives & Success Criteria        | Project Plan   | Rayman + Enesh                   | Done    |
-| **PP-04** | Section 4 – High-Level Boundaries                | Project Plan   | Enesh                            | Done    |
-| **PP-05** | Section 5 – Risks                                | Project Plan   | Atahar → Team review             | Done    |
-| **PP-06** | Section 6 – Users & Scenarios                    | Project Plan   | Merin → Rayman + Saad + Enesh    | Done    |
-| **PP-07** | Section 7.1 – Functional Reqs                    | Project Plan   | Henry → Enesh                    | Done    |
-| **PP-08** | Section 7.2 – Non-Functional Reqs                | Project Plan   | Entire Team                      | Done    |
-| **PP-09** | Section 7.3 – Technical Reqs                     | Project Plan   | Syed                             | Done    |
-| **PP-10** | Section 7.4 – User Reqs                          | Project Plan   | Enesh                            | Done    |
-| **PP-11** | Section 7.5 – Usage Scenarios                    | Project Plan   | Merin                            | Done    |
-| **PP-12** | Section 11 – Teamwork Planning                   | Project Plan   | Enesh → Team review              | Done    |
-| **PP-13** | Section 12 – Scope                               | Project Plan   | Enesh                            | Done    |
-| **PP-14** | Section 13 – Acceptance Criteria                 | Project Plan   | Rayman + Atahar                  | Done    |
-| **PP-15** | Section 14/15 – Milestones & Hurdles             | Project Plan   | Whole Team                       | Done    |
-| **PP-16** | Final formatting + PR merge                      | Project Plan   | Whole Team                       | Done    |
-| **CI-01** | ESLint lint workflow on GitHub Actions           | DevOps         | Syed                             | Done    |
-| **Docker-P** | Backend runs in Docker container locally      | DevOps         | Syed                             | Done    |
-| **TS-01** | Compare  tech stacks (Django + Postgres, Spring + MySQL, MERN, Next/Prisma/Postgres) and make final choice | Architecture / DevOps | Whole Team | Complete |
+| **PP-01** | Section 1 – Identification                       | Project Plan   | Saad                             | ✔︎    |
+| **PP-02** | Section 2 – Purpose / UVP                        | Project Plan   | Rayman → Enesh                   | ✔︎    |
+| **PP-03** | Section 3 – Objectives & Success Criteria        | Project Plan   | Rayman + Enesh                   | ✔︎    |
+| **PP-04** | Section 4 – High-Level Boundaries                | Project Plan   | Enesh                            | ✔︎    |
+| **PP-05** | Section 5 – Risks                                | Project Plan   | Atahar → Team review             | ✔︎    |
+| **PP-06** | Section 6 – Users & Scenarios                    | Project Plan   | Merin → Rayman + Saad + Enesh    | ✔︎    |
+| **PP-07** | Section 7.1 – Functional Reqs                    | Project Plan   | Henry → Enesh                    | ✔︎    |
+| **PP-08** | Section 7.2 – Non-Functional Reqs                | Project Plan   | Entire Team                      | ✔︎    |
+| **PP-09** | Section 7.3 – Technical Reqs                     | Project Plan   | Syed                             | ✔︎    |
+| **PP-10** | Section 7.4 – User Reqs                          | Project Plan   | Enesh                            | ✔︎    |
+| **PP-11** | Section 7.5 – Usage Scenarios                    | Project Plan   | Merin                            | ✔︎    |
+| **PP-12** | Section 11 – Teamwork Planning                   | Project Plan   | Enesh → Team review              | ✔︎    |
+| **PP-13** | Section 12 – Scope                               | Project Plan   | Enesh                            | ✔︎    |
+| **PP-14** | Section 13 – Acceptance Criteria                 | Project Plan   | Rayman + Atahar                  | ✔︎    |
+| **PP-15** | Section 14/15 – Milestones & Hurdles             | Project Plan   | Whole Team                       | ✔︎    |
+| **PP-16** | Final formatting + PR merge                      | Project Plan   | Whole Team                       | ✔︎    |
+| **CI-01** | ESLint lint workflow on GitHub Actions           | DevOps         | Syed                             | ✔︎    |
+| **Docker-P** | Backend runs in Docker container locally      | DevOps         | Syed                             | ✔︎    |
+| **TS-01** | Compare  tech stacks (Django + Postgres, Spring + MySQL, MERN, Next/Prisma/Postgres) and make final choice | Architecture / DevOps | Whole Team | ✔︎ |
 
 
 ---
@@ -219,6 +219,6 @@ N/A – documentation & environment setup only (no executable code to test yet).
 
 ## Overview
 
-- Week 2 was dedicated to **finishing the entire Project Plan**. Each section (Identification through Acceptance Criteria and Milestone Schedule) was drafted, peer-reviewed and formatted to adhere to the directions provided by professor.   
-- Next sprint focuses on **design artefacts** (architecture + DFDs + UI mock-ups). 
-- **Tech-Stack Decision** – A structured comparison session (Wedneday 21 May) weighed candidate Tech stacks; the team selected **Next.js (React) + Prisma + PostgreSQL, containerised with Docker** for its learning curve, free tier hosting, and strong TypeScript ecosystem. A decision matrix with pros/cons was used to come to this conclusion.
+- ✔︎ Week 2 was dedicated to **finishing the entire Project Plan**. Each section (Identification through Acceptance Criteria and Milestone Schedule) was drafted, peer-reviewed and formatted to adhere to the directions provided by professor.   
+- ↗ Next sprint focuses on **design artefacts** (architecture + DFDs + UI mock-ups). 
+- ✔︎ **Tech-Stack Decision** – A structured comparison session (Wedneday 21 May) weighed candidate Tech stacks; the team selected **Next.js (React) + Prisma + PostgreSQL, containerised with Docker** for its learning curve, free tier hosting, and strong TypeScript ecosystem. A decision matrix with pros/cons was used to come to this conclusion.
