@@ -152,7 +152,7 @@ Week 1 was a **foundational planning sprint**:
 | **PP-02** | Section 2 – Purpose / UVP                        | Project Plan   | Rayman → Enesh                   | ✔︎    |
 | **PP-03** | Section 3 – Objectives & Success Criteria        | Project Plan   | Rayman + Enesh                   | ✔︎    |
 | **PP-04** | Section 4 – High-Level Boundaries                | Project Plan   | Enesh                            | ✔︎    |
-| **PP-05** | Section 5 – Risks                                | Project Plan   | Atahar → Team review             | ✔︎    |
+| **PP-05** | Section 5 – Risks                                | Project Plan   | Saad + Atahar → Team review      | ✔︎    |
 | **PP-06** | Section 6 – Users & Scenarios                    | Project Plan   | Merin → Rayman + Saad + Enesh    | ✔︎    |
 | **PP-07** | Section 7.1 – Functional Reqs                    | Project Plan   | Henry → Enesh                    | ✔︎    |
 | **PP-08** | Section 7.2 – Non-Functional Reqs                | Project Plan   | Entire Team                      | ✔︎    |
