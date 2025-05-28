@@ -292,7 +292,7 @@ Throughout the term, especially during assignments and when handling updates, re
 | **Characteristics** | - Disciplined with deadlines<br>- Strong communicator<br>- Process-focused |
 | **Behaviour**  | - Monitors assignments<br>- Exports summaries<br>- Resolves conflicts<br>- Communicates directly |
 | **Preferences** | - Centralized dashboard<br>- Immutable change logs<br>- CSV/PDF export with filters<br>- Reusable templates |
-| **Goals & Needs** | Dashboard showing TA data; Smart suggestions; Import/export tools; Audit trail; Simplified access management |
+| **Goals & Needs** | Dashboard showing TA data; Import/export tools; Audit trail; Simplified access management |
 | **Pain Points** | - Insufficient schedule visibility<br>- Hard to track history<br>- Lack of structured reporting data |
 | **Quote** | *“I need a system that gives me quick access to view TA schedules and ensuring seamless reporting”* |
 
@@ -368,13 +368,13 @@ The administrator logs using their UBC email and enters the admin mode. Here, sh
 - Submits TA request or saves as draft  
 - Views pending and historical requests  
 - Monitors dashboard for applications  
-- Assigns appropriate TAs with real-time conflict alerts  
+- Assigns appropriate TAs  
 - Rates TA performance and adds text comments  
 - Exports TA allocation and feedback as CSV/PDF  
 - Logs out
 
 ### Description
-Elden uploads the syllabus and submits the request, which is then tracked in his dashboard. Throughout the term, he reviews the student profiles and assigns them as TAs, with the system alerting if there are any conflict issues. At the end of the term, Elden completes structured feedback forms for each TA, helping inform future allocations and supporting departmental records.
+Elden logs into the system with verified UBC email and enters the Instructor Request Module. He uploads the syllabus and any other important document tied to the course and submits the request. This is tracked in his dashboard. Throughout the term, he reviews the student profiles and assigns them as TAs. At the end of the term, Elden completes structured feedback forms for each TA, helping inform future allocations and supporting departmental records.
 
 ## TA Coordinator  
 **Journey Line:** Nina Tran
@@ -390,7 +390,7 @@ Elden uploads the syllabus and submits the request, which is then tracked in his
 - Logs out
 
 ### Description
-Nina logs into the system using her UBC email and password, gaining access to the Coordinator Dashboard. Then, she looks at a sortable and filterable list of assigned TAs and their schedules, ensuring she has a clear overview of upcoming tasks. She actively monitors scheduling updates and potential conflicts, stepping in to resolve issues and communicate changes when needed. To keep students informed, she sends out individual and group reminders about key deadlines. Throughout the term, Nina serves as the bridge between professors and students making sure there is smooth communication, and all concerns are dealt with accordingly. She can also generate and export reports on TA assignments and schedules for reference in meetings or departmental tracking. Once her work is complete, she securely logs out of the system.
+Nina logs into the system using her UBC email and password, gaining access to the Coordinator Dashboard. Then, she looks at a sortable and filterable list of assigned students and their schedules, ensuring she has a clear overview of upcoming tasks. She actively monitors scheduling updates and potential conflicts, stepping in to resolve issues and communicate changes when needed. To keep students informed, she sends out individual and group reminders about key deadlines. Throughout the term, Nina serves as the bridge between professors and students making sure there is smooth communication, and all concerns are dealt with accordingly. She can also generate and export reports on TA assignments and schedules for reference in meetings or departmental tracking. Once her work is complete, she securely logs out of the system.
 
 ---
 
@@ -630,7 +630,38 @@ Elden needs to request TAs for his courses for the upcoming term and later provi
 - Feedback is recorded.
 - Important records are downloaded.
 
----
+
+## TA Coordinator: Nina
+
+### Starting Situation
+Nina, a senior TA Coordinator is preparing for mid-term check-in meeting with department head. She needs to review current TA assignments, gather analytics and send out reminders to ensure everyone is aware of the upcoming meeting. 
+
+## Normal Flow of Events (Journey Line)
+1. Nina logs into the system using her UBC email. 
+2. She accesses the Coordinator Dashboard to view all current student assignments and their schedules.
+3. Nina applies dashboard filters to quickly spot students with heavy workloads or those assigned to multiple courses.
+4. Nina performs some basic analytics to present a report displaying the average assignment load per student and overall student allocation trends for the term.
+5.  She then exports that report and the current assignment list as a PDF and CSV files, which can be used to share with the department at her meeting.
+6. Nina uses the system to send an automated group email reminder to all students about the upcoming meeting and includes the exported schedule as an attachment.
+7. She monitors feedback submitted for students, stating any issues like commitment that need to be discussed during the meeting.
+8. After confirming all reminders are sent and reports are exported, schedules are current, and feedback reviewed, Nina logs out of system.
+
+## What Can Go Wrong
+- If student email is invalid: The system informs Nina that the reminder could not be released.
+- If the analytics report or export fails: The system prompts Nina to retry or download in another workable format which is mentioned.
+- If the dashboard data is out of date: Nina would contact the administrator for extra technical support.
+
+## Other Activities at the Same Time
+- Instructors are submitting their mid-term feedback about their TAs (students).
+- Students are updating their availability or checking their assignments in the student portal.
+- The administrator is updating user permissions or running an audit.
+
+## Ending State
+- Nina has reviewed all current student assignments and analytics, exported reports, and sent reminders about the meeting.
+- She has a list of key feedback items to deliberate.
+- All students and the department head are informed and prepared for the mid-term review.
+- Nina logs out since everything is well organized for the meeting.
+-------------
 
 ## 8  Feature List
 
