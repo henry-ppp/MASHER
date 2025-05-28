@@ -2,7 +2,11 @@
 
 # Week 1 (13/5/2025 – 20/5/2025)
 
-## Timesheet
+## Date Range:
+
+- **2025-05-13 – 2025-05-20**
+
+## Times for Team / Individual
 
 | Team Member           | Hours Worked |
 |-----------------------|-------------:|
@@ -16,7 +20,7 @@
 
 ---
 
-## Activities & Tasks
+## Associated Tasks from Project Board 
 
 ### A. Personal Charter Draft (For planning and personal use) (13–18 May)
 
@@ -56,14 +60,11 @@
 
 ---
 
-## Progress Update
+## In-Progress / Next-Sprint Backlog  
+| Description                                        | Owner(s)       | Target ETA |
+|----------------------------------------------------|----------------|------------|
+|  Project Plan                                  | Entire Team | 27 May 2025 |
 
-| Deliverable                       | Status   |
-|-----------------------------------|:--------:|
-| Personal Charter Draft            | Complete |
-| Team Charter Draft                | Complete |
-| Charter PR merged into `main`     | Complete |
-| Project Plan                      | TODO     |
 
 ---
 
@@ -87,3 +88,120 @@
 3. **Design Kickoff Meeting** – draft architecture & UI mock-ups .  
 4. **Enable Clockify** – configure and train team on time-logging.  
 5. **Assign Sprint Leads** – designate 3–4 leads per feature (F1–F5) in roles matrix.  
+
+---
+
+## Test Report / Testing Status
+
+N/A – documentation & environment setup only (no executable code to test yet).
+
+---
+
+# Week 2 (20 / 5 / 2025 – 27 / 5 / 2025)
+
+## Date Range:
+
+- **2025-05-20 – 2025-05-27**
+
+---
+
+## Times for Team / Individual
+
+| Team Member      | Logged Hours* |
+|------------------|--------------:|
+| Enesh Jakhar     | 20 hrs        |
+| Rayman Sarowa    | 16 hrs        |
+| Merin Jayeson    | 16 hrs        |
+| Henry Pak        | 21 hrs        |
+| Syed Saad Ali    | 18 hrs        |
+| Atahar Imtiaz    | 17 hrs        |
+| **Total**        | **108 hrs**   |
+
+---
+
+## Associated Tasks from Project Board  
+*“PP-##” = individual sections of the Project Plan finished during Week 2.*
+
+| Task ID | Description                                                | Feature / Area | Assigned To                            | Status |
+|---------|------------------------------------------------------------|----------------|----------------------------------------|--------|
+| **PP-01** | Section 1 – Identification                               | Project Plan   | Saad                            | Complete   |
+| **PP-02** | Section 2 – Project Purpose / UVP                        | Project Plan   | Rayman (draft) → Enesh (refine)        | Complete   |
+| **PP-03** | Section 3 – Objectives & Success Criteria                | Project Plan   | Rayman  + Enesh                | Complete   |
+| **PP-04** | Section 4 – High-Level Description & Boundaries          | Project Plan   | Enesh                                  | Complete   |
+| **PP-05** | Section 5 – High-Level Risks                             | Project Plan   | Atahar  → Team input and review        | Complete   |
+| **PP-06** | Section 6 – Users, Usage Scenarios                      | Project Plan   | Merin  → Rayman + Saad + Enesh        | Complete   |
+| **PP-07** | Section 7.1 – Functional Requirements                    | Project Plan   | Henry → Enesh (refine) → Team input and review        | Complete   |
+| **PP-08** | Section 7.2 – Non-Functional Requirements               | Project Plan   | Entire Team                                  | Complete   |
+| **PP-09** | Section 7.3 – Technical Requirements                     | Project Plan   | Syed                                   | Complete   |
+| **PP-10** | Section 7.4 – User Requirements                          | Project Plan   | Enesh                                 | Complete   |
+| **PP-11** | Section 7.5 – Detailed Usage Scenarios                   | Project Plan   | Merin                                  | Complete   |
+| **PP-12** | Section 11 – Teamwork Planning                           | Project Plan   | Enesh  → Team review             | Complete   |
+| **PP-13** | Section 12 – Project Scope (Deliverables / Exclusions)   | Project Plan   | Enesh                                  | Complete   |
+| **PP-14** | Section 13 – Acceptance Criteria                         | Project Plan   | Rayman + Atahar                        | Complete   |
+| **PP-15** | Section 14 & 15 – Milestone Schedule             | Project Plan   | Entire Team                         | Complete   |
+| **PP-16** | Formatting & final pull-request into `main`              | Project Plan   | Whole Team review        | Complete   |
+
+---
+
+## Tasks for Next Cycle (start **Week 3**, 27 May → 03 Jun)
+
+| Task ID | Description                                              | Est. Time (hrs) | Assigned To          |
+|---------|----------------------------------------------------------|-----------------|----------------------|
+| **DFD-01** | Draft & polish Level 0/1 Data-Flow Diagrams            | 8               | Rayman + Atahar      |
+| **DES-01** |  architecture                                          | 3               | Henry + Enesh        |
+| **DES-02** |  Database Design                                       | 4               | Enesh + Henry        |
+| **DES-03** |  sequence diagrams                                     | 4               | Saad + Rayman        |
+| **UI-01**  | Create high-fidelity UI mock-ups                       | 24              | Entire Team          |
+| **CI-02**  | Add Docker build & push step in CI pipeline            | 4               | Syed + Rayman        |
+
+---
+
+## Completed Tasks
+
+| Task ID(s)        | Deliverable / Outcome                                                                  |
+|-------------------|----------------------------------------------------------------------------------------|
+| **PP-01 → PP-16** | **Full Project-Plan package** – all 16 sections drafted, peer-reviewed and formatted   |
+| **SEC-Prep**      | OWASP Top-10 review completed;                                                         |
+
+---
+
+## In-Progress / Next-Sprint Backlog  
+
+| Task ID | Description                                        | Owner(s)       | Target ETA |
+|---------|----------------------------------------------------|----------------|------------|
+| **DFD-01** | Draft & polish Level 0/1 Data-Flow Diagrams        | Rayman + Atahar| 03 Jun 2025 |
+| **DES-01** | Produce architecture & sequence diagrams           | Henry, Enesh   | 03 Jun 2025 |
+| **DES-01** |  architecture                                      | Henry + Enesh  | 03 Jun 2025 |
+| **DES-02** |  Database Design                                   | Henry + Enesh  | 03 Jun 2025 |
+| **DES-03** |  sequence diagrams                                 | Henry + Enesh  | 03 Jun 2025 |
+| **UI-01**  | Create high-fidelity UI mock-ups                   | Entire Team    | 03 Jun 2025 |
+| **CI-02**  | Add Docker build & push step in CI pipeline        | Syed + Rayman  | 03 Jun 2025 |
+
+---
+
+## Test Report / Testing Status
+
+N/A – documentation & environment setup only (no executable code to test yet).
+
+---
+
+## Reflections & Retrospective 
+
+### What went well  
+- **Project-Plan ** – Every section (PP-01 → PP-16) had a named owner (Rayman, Merin, Henry, Atahar, Syed, Enesh).  All drafts were finished and reviewed.  
+- **High-Energy Meetings** – Sunday (25 May) and multiple Discord sessions let the team close Sections 14-15 and finalise Project Plan; members consistently mention smooth collaboration.  
+- **Early DevOps** – Syed’s Docker backend and first GitHub-Actions lint run (logs 2.1 & 2.2 DONE) confirmed the stack works; Rayman started CI/CD under Syed’s guidance.  
+- **Security** – Syed completed an OWASP Top-10 review and drafted the initial threat model, giving the project a security baseline before coding.  
+- **Initial Design Documentation** – Atahar produced Level 0/1 DFD sketches; Henry & Enesh scheduled the architecture-diagram development.  
+
+### What could improve  
+- **Clockify Discipline** – Rayman, Merin, and Syed note they “haven’t used Clockify yet.”  Mandatory full adoption starts Week 3.   
+- **Design Lag** – User-groups / usage-scenario write-ups still need polishing (Merin’s log) and architecture diagrams are not started—design tasks must be front-loaded next week.  
+- **DevOps On-Ramp** – Rayman cites limited progress on Docker/CI; we need pair-programming sessions to spread expertise and hit sprint targets.  
+
+---
+
+## Overview
+
+Week 2 was dedicated to **finishing the entire Project Plan**. Each section (Identification through Acceptance Criteria and Milestone Schedule) was drafted, peer-reviewed, formatted, and merged into `main`.   
+Next sprint focuses on **design artefacts** (architecture + DFDs + UI mock-ups).
