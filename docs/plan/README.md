@@ -661,6 +661,38 @@ Nina, a senior TA Coordinator is preparing for mid-term check-in meeting with de
 - She has a list of key feedback items to deliberate.
 - All students and the department head are informed and prepared for the mid-term review.
 - Nina logs out since everything is well organized for the meeting.
+
+## Student: Brendon
+
+### Starting Situation
+Brendon, an undergraduate student, is seeking a TA position for the upcoming term and wants to track his application status and assignments.
+
+## Normal Flow of Events (Journey Line)
+1. Brendon registers with his UBC email, verifies his account, and logs into the system.
+2. He updates his TA profile, adding prior courses, weekly availability, and total working hours.
+3. He uploads his résumé and transcript in PDF format.
+4. Brendon looks at the available TA postings and applies to several courses using the student portal.
+5. He checks his application dashboard daily to track the status of each application.
+6. When an instructor assigns him to a course, Brendon receives a notification and sees the assignment appear in his dashboard.
+7. He exports his TA schedule information to iCal for integration with his personal calendar.
+8. At the end of term, Brendon receives feedback from instructors in his profile.
+9. With the process all finished, Brendon logs out.
+
+## What Can Go Wrong
+- If Brendon uploads a résumé over the file size limit: The system rejects the file and prompts him to upload one that follows the size restriction. 
+- If he tries to apply to a course after the deadline: The system blocks the application and notifies him.
+- If his profile is incomplete: The system sends a reminder and prevents him from submitting applications until all required areas are filled.
+
+## Other Activities at the Same Time
+- Instructors are reviewing applications and making assignments.
+- The TA Coordinator is sending reminders about deadlines.
+- The administrator is importing new data or updating user accounts.
+
+## Ending State
+- Brendon’s applications is submitted and soon he gets assigned to a course.
+- Brendon’s schedule is up to date and exported, and he has received feedback from instructors about his performance.
+
+
 -------------
 
 ## 8  Feature List
