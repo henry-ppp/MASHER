@@ -573,7 +573,7 @@ The student, Brendon, registers with his UBC email and password, verifies his ac
 ### Specific Situation
 Alice, the department administrator, receives a request from an instructor who cannot post a TA request due to insufficient permissions. At the same time, a student submits a support request about a forgotten password.
 
-### Normal Flow of Events (Journey Line)
+## Normal Flow of Events (Journey Line)
 1. Alice logs into the system using her UBC email (Role-Based Authentication & Access Control).
 2. She navigates to Admin Mode and updates the instructor’s role permissions, enabling them to post TA requests.
 3. While logged in, Alice sees an email from a student who forgot their password.
@@ -600,10 +600,10 @@ Alice, the department administrator, receives a request from an instructor who c
 
 ## Instructor: Elden
 
-### Starting Situation
+### Specific Situation
 Elden needs to request TAs for his courses for the upcoming term and later provide feedback on their performance.
 
-### Normal Flow of Events (Journey Line)
+## Normal Flow of Events (Journey Line)
 1. Elden logs into the system using his UBC email and password.
 2. He opens the “My Courses” section and selects a course.
 3. He fills out the TA request form: number of TAs, required hours, skills, and attaches the syllabus.
@@ -633,7 +633,7 @@ Elden needs to request TAs for his courses for the upcoming term and later provi
 
 ## TA Coordinator: Nina
 
-### Starting Situation
+### Specific Situation
 Nina, a senior TA Coordinator is preparing for mid-term check-in meeting with department head. She needs to review current TA assignments, gather analytics and send out reminders to ensure everyone is aware of the upcoming meeting. 
 
 ## Normal Flow of Events (Journey Line)
@@ -664,7 +664,7 @@ Nina, a senior TA Coordinator is preparing for mid-term check-in meeting with de
 
 ## Student: Brendon
 
-### Starting Situation
+### Specific Situation
 Brendon, an undergraduate student, is seeking a TA position for the upcoming term and wants to track his application status and assignments.
 
 ## Normal Flow of Events (Journey Line)
