@@ -26,22 +26,12 @@ This layer is responsible for everything the user sees and interacts with.
 
 | Component             | Role |
 |------------------------|------|
-| **Next.js API Routes** | Handles server-side logic, validates data, and connects to the database. |
-| **Prisma ORM**         | Interfaces with the database using type-safe queries. |
+| **Next.js API Routes** | Handles server-side logic, processes requests, and implements application logic. |
+| **Prisma ORM**         | Provides type-safe access to the database. |
+| **PostgreSQL DB**      | Stores persistent application data such as users, TAs, courses, and assignments. |
 
 Why here:  
-This layer contains core application logic and coordinates between frontend and database.
-
----
-
-### Database Layer
-
-| Component         | Role |
-|-------------------|------|
-| **PostgreSQL DB** | Stores persistent data such as users, TAs, courses, and assignments. |
-
-Why here:  
-Dedicated to long-term data storage, isolated from UI and logic layers.
+The backend layer includes both business logic and data management. The database is accessed exclusively through the backend and is tightly integrated via Prisma ORM.
 
 ---
 
