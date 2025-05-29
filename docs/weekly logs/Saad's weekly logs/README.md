@@ -4,7 +4,7 @@
 - [Week 1 (11/5/2025 - 18/5/2025)](#week-1-1152025---1852025)
 - [Week 2 (18/5/2025 - 25/5/2025)](#week-2-1852025---2552025)
 - [Week 3 (25/5/2025 - 1/6/2025)](#week-3-2552025---162025)
-- [Week 4 (1/6/2025 - 8/6/2025)](#week-4-162025---862025)
+<!-- - [Week 4 (1/6/2025 - 8/6/2025)](#week-4-162025---862025)
 - [Week 5 (8/6/2025 - 15/6/2025)](#week-5-862025---1562025)
 - [Week 6 (15/6/2025 - 22/6/2025)](#week-6-1562025---2262025)
 - [Week 7 (22/6/2025 - 29/6/2025)](#week-7-2262025---2962025)
@@ -14,7 +14,7 @@
 - [Week 11 (20/7/2025 - 27/7/2025)](#week-11-2072025---2772025)
 - [Week 12 (27/7/2025 - 3/8/2025)](#week-12-2772025---382025)
 - [Week 13 (3/8/2025 - 10/8/2025)](#week-13-382025---1082025)
-- [Week 14 (10/8/2025 - 13/8/2025)](#week-14-1082025---1382025)
+- [Week 14 (10/8/2025 - 13/8/2025)](#week-14-1082025---1382025) -->
 
 ### 🔑 Status Key
 | **Status**         | **Short Form**     | **Meaning**                                      |
@@ -155,11 +155,56 @@ Team based activities are generally going well as the expectations are clear dur
 | 3.1     | Study OWASP10                          | WIP     | 24-05-2025   |
 | 3.2     | Practice Security Best Practices       | TODO    | 24-05-2025   |
 
-*More items to be added*
+## Week 3 (25/5/2025 - 1/6/2025)
+
+### 🕒 Time Worked
+
+*To be added*
+
+### 📈 Progress Update
+- Finalized project plan with team and reviewed relevant sections.
+- Conducted PR's for team members weekly logs, ensuring correctness and clarity.
+- Initiated collaborative ideation for system UI and Dataflow diagram by guiding discussions through targeted questions.
+- Currently working on issue #11, automating the code linting process
 
 
-<!-- ## Week 3 (25/5/2025 - 1/6/2025)
-## Week 4 (1/6/2025 - 8/6/2025)
+---
+
+### 📋 Task Tracker
+
+| Issue # | Description                            | Status  | Last Updated     |
+|--------:|----------------------------------------|---------|------------------|
+| 17      | Project Plan                           | DONE    | 27-05-2025       |
+| 8       | UI Design                              | WIP     | 28-05-2025       |
+| 7       | DFD                                    | WIP     | 28-05-2025       |
+| 11      | CI/CD Linting                          | WIP     | 26-05-2025       |
+| 10      | Docker setup                           | TODO    | -                |
+
+---
+
+### 📝 Notes
+
+#### 1. **[Task Group Title]**
+- 1.1 Subtask 1
+- 1.2 Subtask 2
+- ...
+
+#### 2. **[Another Task Group]**
+- Description of steps, learning goals, tools, etc.
+
+---
+
+### 🔄 Cycle Goal Review
+_Reflection: What went well? What got done? What didn't?_
+- ...
+
+---
+
+### 🎯 Next Cycle Goals
+_What do you aim to complete next week?_
+- ...
+
+<!-- ## Week 4 (1/6/2025 - 8/6/2025)
 ## Week 5 (8/6/2025 - 15/6/2025)
 ## Week 6 (15/6/2025 - 22/6/2025)
 ## Week 7 (22/6/2025 - 29/6/2025)
