@@ -3,6 +3,7 @@
 
 - [Tuesday (13/5 - 20/5)](#Tuesday-135---205)
 - [Tuesday (20/5 - 27/5)](#Tuesday-205---275)
+- [Tuesday (27/5 - 03/6)](#Tuesday-275---036)
   
 ## Tuesday (13/5- 20/5)
 
@@ -106,5 +107,58 @@ The first task, project plan, has been completed by the team. Task 2 has also be
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * Complete the use case diagrams and data flow diagrams
   * reflect on tuesday 27th meeting with professor and TA
-  * prepare for devOps role (will be working under lead Saad Ali) 
+  * prepare for devOps role (will be working under lead Saad Ali)
+
+## Tuesday (27/5- 3/6)
+
+### Timesheet
+Clockify report
+![alt text](image_url_here)
+
+### Current Tasks (Provide sufficient detail)
+  * #1: The project plan has now been completed and merged to the dev branch. Every member reviewed the branch before it was merged
+  * #2: DfD diagrams level 0 and level 1 are almost complete. Will create a branch and PR after meeting on friday
+  * #3: UML diagram is complete, might need to reorganize and move stuff around. Samething in relation to a PR as DfDs
+
+### Progress Update (since 27/5/2025) 
+<table>
+    <tr>
+        <td><strong>TASK/ISSUE #</strong>
+        </td>
+        <td><strong>STATUS</strong>
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task A
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task B
+        </td>
+        <!-- Status -->
+        <td>In Progress
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task C
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+</table>
+
+### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
+I completed Task A as planned, but Task B and C is taking longer than expected due to complexity in testing. 
+
+### Next Cycle Goals (What are you going to accomplish during the next cycle)
+  * Work on dockerization along with Saad Ali
+  * Goal 2
+  * Goal 3
 
