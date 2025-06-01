@@ -175,8 +175,8 @@ Team based activities are generally going well as the expectations are clear dur
 | Issue # | Description                            | Status  | Last Updated     |
 |--------:|----------------------------------------|---------|------------------|
 | 17      | Project Plan                           | DONE    | 27-05-2025       |
-| 8       | UI Design                              | WIP     | 28-05-2025       |
-| 7       | DFD                                    | WIP     | 28-05-2025       |
+| 8       | UI Design                              | WIP     | 31-05-2025       |
+| 7       | DFD                                    | WIP     | 31-05-2025       |
 | 11      | CI/CD Linting                          | WIP     | 26-05-2025       |
 | 10      | Docker setup                           | TODO    | -                |
 
