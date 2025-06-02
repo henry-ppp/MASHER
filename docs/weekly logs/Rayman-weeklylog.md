@@ -113,7 +113,7 @@ The first task, project plan, has been completed by the team. Task 2 has also be
 
 ### Timesheet
 Clockify report
-![alt text]()
+![alt text](pictures/week3log.png)
 
 ### Current Tasks (Provide sufficient detail)
   * #1: The project plan has now been completed and merged to the dev branch. Every member reviewed the branch before it was merged
