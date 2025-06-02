@@ -117,7 +117,6 @@ The first task of the meeting is finished. The project plan is nearly done, just
 ## 📅 Tuesday (27/6 - 3/6)
 
 ### Timesheet
-51 hours(time included breaks as well)- information from may 27th - May 31rst + 6 hours(June 1rst)
 
 ![Timestamp1](<from may 27 to may 31.png>)![Timestamp2](<June 1st.png>)
 
