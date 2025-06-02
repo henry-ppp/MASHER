@@ -159,7 +159,8 @@ Team based activities are generally going well as the expectations are clear dur
 
 ### 🕒 Time Worked
 
-*To be added*
+![20 hours](./images/week3.png)
+20 hours
 
 ### 📈 Progress Update
 - Finalized project plan with team and reviewed relevant sections.
