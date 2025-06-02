@@ -113,7 +113,7 @@ The first task, project plan, has been completed by the team. Task 2 has also be
 
 ### Timesheet
 Clockify report
-![alt text](image_url_here)
+![alt text]()
 
 ### Current Tasks (Provide sufficient detail)
   * #1: The project plan has now been completed and merged to the dev branch. Every member reviewed the branch before it was merged
@@ -165,10 +165,10 @@ Clockify report
 </table>
 
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
-I completed Task A as planned, but Task B and C is taking longer than expected due to complexity in testing. 
+Tasks A, B, and C have been completed and PRs were created for all of them. Task A was reviewed by everyone and merged to dev. Tasks B and C still need to be reviewed by the rest of the team and merged to docs. Still need to get work done on the UI, will likely need to ask the rest of the team for help on it and work late at night on it myself. Other obiligations reduced working time so I will need to take things into account for the future
 
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * Work on dockerization along with Saad Ali
-  * Goal 2
-  * Goal 3
+  * Make the design document video before June 6, Friday
+  * Edit the design document video before June 6, Friday night
 
