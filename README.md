@@ -1,23 +1,111 @@
-[![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=19555164&assignment_repo_type=AssignmentRepo)
-# Project-Starter
+# 🐳 Dockerized Setup – TA Allocation System
 
-Please use the provided folder structure for your docs (project plan, design documenation, communications log, weekly logs and final documentation), source code, tesing, etc.    You are free to organize any additional internal folder structure as required by the project.  The team **MUST** use a branching workflow and once an item is ready, do remember to issue a PR, review and merge in into the master brach.
-```
-.
-├── docs                    # Documentation files (alternatively `doc`)
-│   ├── TOC.md              # Table of contents
-│   ├── plan                # Scope and Charter
-│   ├── design              # Getting started guide
-│   ├── final               # Getting started guide
-│   ├── logs                # Team Logs
-│   └── ...
-├── build                   # Compiled files (alternatively `dist`))    
-├── app                     # Source files (alternatively `lib` or `src`)
-├── test                    # Automated tests (alternatively `spec` or `tests`)
-├── tools                   # Tools and utilities
-├── LICENSE                 # The license for this project 
-└── README.md
-```
-You can find additional information on folder structure convetions [here](https://github.com/kriasoft/Folder-Structure-Conventions). 
+This project uses Docker to containerize both the **Next.js full-stack application** and **PostgreSQL database**. The setup ensures consistent environments across all team members' machines.
 
-Also, update your README.md file with the team and client/project information.  You can find details on writing GitHub Markdown [here](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) as well as a [handy cheatsheet](https://enterprise.github.com/downloads/en/markdown-cheatsheet.pdf).   
+---
+
+## 📦 Tech Stack
+- **Frontend + Backend**: Next.js (React, API Routes)
+- **Database**: PostgreSQL
+- **ORM**: Prisma
+- **DevOps**: Docker, Docker Compose
+
+---
+
+## ⚙️ Setup Instructions
+
+### Assumptions
+
+- Repository is cloned
+
+---
+
+### 1. Create a `.env` File
+
+Create a `.env` file in the root (next to `docker-compose.yml`) with:
+
+
+```env
+# If port 3000 is busy, change this to 3001, 3002, etc.
+HOST_PORT=3000
+```
+ If port 3000 is already in use (e.g. by another app), Docker will fail to start.
+ To check if it's in use:
+```
+- Windows: run `netstat -ano | findstr :3000`
+```
+```
+- macOS/Linux: run `lsof -i :3000` 
+```
+
+# If it is, change HOST_PORT to 3001, 3002, etc.
+HOST_PORT=3000
+
+
+> ✅ Refer to `.env.example` for the template.
+
+---
+
+### 2. Start the Containers
+
+```bash
+docker-compose up --build
+```
+
+The app will be available at:
+```
+http://localhost:<HOST_PORT>
+```
+
+---
+
+## 🧪 Test the Setup
+
+- ✅ Open the browser → `http://localhost:<HOST_PORT>`
+- ✅ You should see: `"Hello from Dockerized Next.js!"`
+
+To test DB:
+```bash
+docker exec -it team-12-capstone-masher-db-1 psql -U postgres
+```
+
+---
+
+## 🧱 Prisma + Database Setup
+
+1. Define models in `app/prisma/schema.prisma`
+2. Apply migrations:
+
+```bash
+docker-compose exec app npx prisma migrate dev --name init
+```
+
+3. Optional: open Prisma Studio
+
+```bash
+docker-compose exec app npx prisma studio
+```
+
+---
+
+## 🧼 Tear Down
+
+To stop and clean up containers:
+
+```bash
+docker-compose down
+```
+
+Data is persisted in a Docker volume (`pgdata`) and won’t be lost.
+
+---
+
+## 💡 Tips
+
+- If port `3000` is busy, just change `HOST_PORT` in `.env`
+- Don’t commit your personal `.env`; only `.env.example` is versioned
+- Use `docker-compose logs -f` to stream logs
+
+---
+
+For help, reach out to @Syed
