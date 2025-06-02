@@ -2,6 +2,10 @@
 
 ---
 
+![ER Diagram](images/DB_TA.png)
+
+---
+
 ## 1  Logical Domains
 
 | Zone                     | Tables                                                                                           | Purpose                                                                                                   |
