@@ -110,3 +110,59 @@ The first task of the meeting is finished. The project plan is nearly done, just
   * Collaborate and establish the expectations/plan for tests and front-end development
   * Reflect on Professor meeting for Tuesday May 27th
   * Need to start using clockify to better track
+
+
+## 📅 Tuesday (27/6 - 3/6)
+
+### Timesheet
+51 hours(time included breaks as well)- information from may 27th - May 31rst + 6 hours(June 1rst)
+
+![Timestamp1](<from may 27 to may 31.png>)![Timestamp2](<June 1st.png>)
+
+### Current Tasks (Provide sufficient detail)
+  * #1: Finished the project-plan and merged it to our dev branch. This can be edited as the course progresses and details are clarified.
+  * #2: DFD diagram and UML diagram PR are both now issued.
+  * #3: Need to work on the Figma UI for the design document. This was addressed in our team meeting on Saturday May 31st from 1 - 4:30pm
+  
+  ### Progress Update (since 02/6/2025) 
+<table>
+    <tr>
+        <td><strong>TASK/ISSUE #</strong>
+        </td>
+        <td><strong>STATUS</strong>
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task A
+        </td>
+        <!-- Status -->
+        <td>Complete ✅
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task B
+        </td>
+        <!-- Status -->
+        <td>Needs to be PR reviewed 📝
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task C
+        </td>
+        <!-- Status -->
+        <td>In Progress ⏳
+        </td>
+    </tr>
+</table>
+
+### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
+The first task is finished and merged into the dev branch. In our meeting with the professor, we discussed the need to create a new branch for merging all our documentation. As a result, the docs branch was created.
+Our team meetings provide a space to address any uncertainties we may have; however, keeping up with the number of tasks has been challenging.
+
+### Next Cycle Goals (What are you going to accomplish during the next cycle)
+  * Finish the Figma UI for the design document
+  * Reflect on Professor meeting for Tuesday June 3rd
+  * Have Docker environment running on laptop and look into the criteria of the design video presentation.
