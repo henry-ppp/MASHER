@@ -20,7 +20,7 @@
 
 ## 2  Entity Detail
 
-### 2.1  Identitification & Security
+### 2.1  Identification & Security
 
 | Entity | PK | Key columns / rules |
 |--------|----|--------------------|
