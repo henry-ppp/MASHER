@@ -166,7 +166,7 @@ Team based activities are generally going well as the expectations are clear dur
 - Conducted PR's for team members weekly logs, ensuring correctness and clarity.
 - Initiated collaborative ideation for system UI and Dataflow diagram by guiding discussions through targeted questions.
 - Currently working on issue #11, automating the code linting process
-
+- Docker setup is almost ready to be deployed and ready for PR.
 
 ---
 
@@ -178,32 +178,28 @@ Team based activities are generally going well as the expectations are clear dur
 | 8       | UI Design                              | WIP     | 31-05-2025       |
 | 7       | DFD                                    | WIP     | 31-05-2025       |
 | 11      | CI/CD Linting                          | WIP     | 26-05-2025       |
-| 10      | Docker setup                           | TODO    | -                |
+| 10      | Docker setup                           | TODO    | 01-06-2025       |
 
 ---
 
 ### 📝 Notes
 
-#### 1. **[Task Group Title]**
-- 1.1 Subtask 1
-- 1.2 Subtask 2
-- ...
-
-#### 2. **[Another Task Group]**
-- Description of steps, learning goals, tools, etc.
-
----
 
 ### 🔄 Cycle Goal Review
 _Reflection: What went well? What got done? What didn't?_
-- ...
+#### What went well
+- Team meeting in person are very productive as communication is quick.
+- Almost all diagrams are completed
+#### What didn't
+- There seems to be an overwhelming number of tasks to accomplish and its hard to balance it all together.
+- Productivity drops after a meeting
 
 ---
 
 ### 🎯 Next Cycle Goals
 _What do you aim to complete next week?_
-- ...
-
+- Dockerization completed. All members have docker environment running on their machines
+- Linting workflow ready for use
 <!-- ## Week 4 (1/6/2025 - 8/6/2025)
 ## Week 5 (8/6/2025 - 15/6/2025)
 ## Week 6 (15/6/2025 - 22/6/2025)
