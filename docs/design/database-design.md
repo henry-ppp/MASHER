@@ -2,7 +2,7 @@
 
 ---
 
-![ER Diagram](docs/images/DB_TA.png)
+![ER Diagram](DB_TA.png)
 
 ---
 
