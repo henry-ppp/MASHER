@@ -311,17 +311,49 @@ Includes:
 
 ### 2.2 Specify Request Form
 - **Actor**: Instructor  
-- **Description**: Adds TA needs (skills, hours).  
-- **Preconditions**: Logged in.  
-- **Postconditions**: Request updated.  
-- **Exceptions**: Incomplete form.
+- **Description**: Specifies the requirements for TA support, including number of TAs, hours needed, qualifications, and skills.  
+- **Preconditions**: Instructor is logged in and has access to the TA request form.  
+- **Postconditions**: Request form is updated and ready for saving or submission.  
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. Instructor opens the TA request form.  
+2. Enters details such as:  
+   - Number of TAs required  
+   - Total and per-TA hours  
+   - Required qualifications or skills  
+   - Preferred course experience  
+3. Clicks "Update" or "Save."  
+4. System validates inputs and stores the information.
+
+**Exceptions**  
+- Required fields left blank: system displays a warning.  
+- Entered hours exceed limits: system prompts correction.  
+- Save fails due to server or network error.
+
+---
 
 ### 2.3 Upload Documents
 - **Actor**: TA  
-- **Description**: Uploads résumé and transcripts.  
-- **Preconditions**: Authenticated TA.  
-- **Postconditions**: Files stored.  
-- **Exceptions**: Unsupported file format or size.
+- **Description**: Allows TAs to upload required documents such as résumés and transcripts to support their applications.  
+- **Preconditions**: User is authenticated as a TA.  
+- **Postconditions**: Documents are stored and linked to the TA's profile.  
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA logs in and navigates to the document upload section.  
+2. Selects files (e.g., résumé, transcript).  
+3. System checks file type and size.  
+4. TA clicks "Upload."  
+5. System stores documents and updates the TA's profile.  
+
+**Exceptions**  
+- Unsupported file format (e.g., .exe): system rejects file and shows an error.  
+- File size exceeds limit: system prompts user to reduce size.  
+- Upload fails due to network issue: user asked to retry.
+
 
 ---
 
