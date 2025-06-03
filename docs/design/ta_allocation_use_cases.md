@@ -992,8 +992,42 @@ The system sends real-time notifications to users regarding TA allocations or fe
 ---
 
 ## 9. View Smart TA Suggestions
-- **Actor**: Instructor  
-- **Description**: System-recommended TAs based on history, skills.
+## Use Case 9: View Smart TA Suggestions
+
+**Actor:**  
+Instructor
+
+**Brief Description:**  
+The system recommends TAs to the instructor based on historical performance, relevant skills, and availability.
+
+**Preconditions:**  
+- The instructor is logged into the system.  
+- TA application and performance data are available.  
+- The system's suggestion algorithm is enabled and trained.
+
+**Postconditions:**  
+- The instructor sees a ranked list of recommended TAs.  
+- No allocation is made until the instructor takes further action.
+
+**Main Success Scenario (Flow of Events):**
+1. The instructor navigates to the TA suggestion section.  
+2. The system fetches relevant course and TA data.  
+3. The system analyzes TA applications, history, and skillsets.  
+4. A ranked list of recommended TAs is displayed to the instructor.  
+5. The instructor reviews and may select candidates for allocation.
+
+**Alternative Scenarios:**
+
+- *Insufficient Data:*  
+  The system displays a message that suggestions are not available due to missing data.
+
+- *Algorithm Failure:*  
+  The system displays an error message and logs the issue.
+
+**Notes:**  
+- Suggestions may include justifications (e.g., “TA previously performed well in this course”).  
+- Instructors can override or ignore recommendations.
+
 
 ---
 
