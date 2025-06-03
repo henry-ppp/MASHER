@@ -198,23 +198,116 @@ Includes:
 
 ---
 
-
 ## 2. TA Registration
 
 ### 2.1 Access TA Request Form
-- **Actor**: Instructor  
-- **Description**: Opens the form for TA request.  
-- **Preconditions**: Logged in.  
-- **Postconditions**: Form displayed.
+- **Actor**: TA, Instructor  
+- **Description**: Opens the form to create, manage, and view TA requests for their course.  
+- **Preconditions**: Instructor is logged in.  
+- **Postconditions**: TA request form interface is displayed.
 
-Includes:
-- **2.1.1 Save TA Request Draft**  
-- **2.1.2 Submit TA Request**  
-- **2.1.3 Delete TA Request**  
-- **2.1.4 Filter/Sort Requests**  
-- **2.1.5 View TA Requests**
-  - **2.1.5.1 Historical**
-  - **2.1.5.2 Current**
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. Instructor logs in to the system.  
+2. Instructor navigates to the TA Request section.  
+3. System retrieves current and previous TA request data.  
+4. System displays the request form interface with options to create, edit, or view requests.
+
+**Exceptions**  
+- Failed to load form due to server or data issues.  
+- Instructor lacks permission (e.g., not assigned to a course).  
+
+---
+
+### 2.1.1 Save TA Request Draft  
+- **Actor**: TA, Instructor  
+- **Description**: Saves partially completed TA request without submitting.  
+- **Preconditions**: Form is at least partially filled.  
+- **Postconditions**: Draft saved and accessible for future editing.  
+
+**Flow of Events**  
+1. Instructor enters initial request data (e.g., number of TAs, preferred skills).  
+2. Clicks “Save as Draft.”  
+3. System validates and stores the draft.  
+
+**Exceptions**  
+- Required fields missing (warning but allows save).  
+- Save failed due to network issues.
+
+---
+
+### 2.1.2 Submit TA Request  
+- **Actor**: TA, Instructor  
+- **Description**: Submits completed TA request for administrative review.  
+- **Preconditions**: All required fields are filled.  
+- **Postconditions**: Request moves to “submitted” state.  
+
+**Flow of Events**  
+1. Instructor completes the form.  
+2. Clicks “Submit Request.”  
+3. System validates the input.  
+4. System updates the request status and stores it for review.  
+
+**Exceptions**  
+- Required fields missing.  
+- Duplicate submission.  
+- Submission fails due to server error.
+
+---
+
+### 2.1.3 Delete TA Request  
+- **Actor**: TA, Instructor  
+- **Description**: Removes a previously created TA request.  
+- **Preconditions**: Request exists and is not yet processed.  
+- **Postconditions**: Request permanently deleted.  
+
+**Flow of Events**  
+1. Instructor opens TA request list.  
+2. Selects a request and clicks “Delete.”  
+3. System asks for confirmation.  
+4. Upon confirmation, system deletes the record.  
+
+**Exceptions**  
+- Request already in progress (cannot delete).  
+- Server error during deletion.
+
+---
+
+### 2.1.4 Filter/Sort Requests  
+- **Actor**: TA, Instructor  
+- **Description**: Filters or sorts TA requests based on criteria like course, term, or status.  
+- **Preconditions**: At least one request exists.  
+- **Postconditions**: Filtered/sorted list displayed.  
+
+**Flow of Events**  
+1. Instructor selects filter or sort options.  
+2. System applies filters and refreshes the list.  
+
+**Exceptions**  
+- Invalid filter criteria.  
+- No matching results.
+
+---
+
+### 2.1.5 View TA Requests  
+- **Actor**: Instructor  
+- **Description**: Displays all current and historical TA requests.  
+- **Preconditions**: Requests exist.  
+- **Postconditions**: Requests shown with detailed view option.
+
+#### 2.1.5.1 View Historical Requests  
+- **Description**: Displays past TA requests.  
+- **Postconditions**: Historical data visible in read-only mode.
+
+#### 2.1.5.2 View Current Requests  
+- **Description**: Displays active and editable TA requests.  
+- **Postconditions**: User can continue editing or tracking these requests.
+
+**Exceptions**  
+- No requests found.  
+- Permissions issue viewing a request.
+
 
 ### 2.2 Specify Request Form
 - **Actor**: Instructor  
