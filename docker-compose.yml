@@ -7,8 +7,12 @@ services:
       - "${HOST_PORT:-3000}:3000"
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb
+      #Check what your permissions are (read access vs write access)
     depends_on:
       - db
+    # restart always makes it persistent
+
+    # consider writing a health check
 
   db:
     image: postgres:16
@@ -24,3 +28,5 @@ services:
 
 volumes:
   pgdata:
+
+# consider writing a development image 
