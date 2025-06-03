@@ -1,0 +1,475 @@
+# TA Allocation and Management System
+
+## Comprehensive Use Case Documentation with UML Overview
+
+---
+
+## UML Overview
+
+> The system supports five primary actors:
+
+- **User** (generic, becomes authenticated after login)
+- **Student/TA**
+- **Instructor**
+- **TA Coordinator**
+- **Admin**
+
+*(Add actual UML diagram image or reference here)*
+
+---
+
+## 1. Account Management
+
+### 1.1 Register Account
+- **Actor**: TA, Instructor  
+- **Description**: A user creates a new account by providing necessary credentials.  
+- **Preconditions**: User is not already registered.  
+- **Postconditions**: User account is created and verification email is sent.  
+- **Normal Flow**:
+  1. User enters email and password.
+  2. System validates inputs and stores credentials.
+  3. System sends verification email.
+- **Exceptions**:
+  - Email already registered.
+  - Invalid email/password format.
+
+  
+### 1.2 Login
+- **Actor**: TA, Instructor  
+- **Description**: Authenticates user access.  
+- **Preconditions**: Verified user account.  
+- **Postconditions**: User directed to dashboard. 
+- **Normal Flow**:
+  1. User navigates to the login page.  
+  2. User enters email and password.  
+  3. System validates the email format and password structure.  
+  4. System checks if the email exists in the database.  
+  5. System verifies the password matches the stored hash for that email.  
+  6. System checks if the email has been verified.  
+  7. If all checks pass:  
+      - System creates a session or token.  
+      - System redirects the user to their respective dashboard (TA or Instructor).  
+      - System logs the login timestamp.  
+- **Alternate Flow – Unverified Account**  
+  - Step 6: If the email is not verified:  
+    - System displays a message: “Please verify your email before logging in.”  
+    - Option to resend verification email is presented.  
+
+  **Alternate Flow – Invalid Credentials**  
+  - Step 5: If the password does not match:  
+    - System displays an error message: “Incorrect email or password.”  
+    - User may retry or click "Forgot Password."  
+
+- **Exception Flow**  
+  - **Database unavailable**:  
+    - System displays: “Login service is temporarily unavailable. Please try again later.”  
+  - **Too many failed attempts**:  
+    - System temporarily locks the account and displays: “Too many failed attempts. Please try again in 10 minutes.”  
+--- 
+### 1.3 Manage Profile  
+Includes:
+- **1.3.1 Request Reset Password**  
+- **1.3.2 Reset Password**  
+- **1.3.3 Verify Email**  
+- **1.3.4 Change Password**  
+- **1.3.5 Edit Details**  
+
+#### 1.3.1 Request Reset Password  
+- **Actor**: TA, Instructor  
+- **Description**: User initiates a password reset by providing their email.  
+- **Preconditions**: User is registered.  
+- **Postconditions**: Password reset link is sent to user's email.  
+
+**Flow of Events**  
+1. User navigates to "Forgot Password" page.  
+2. User enters registered email.  
+3. System verifies if the email exists.  
+4. System sends a secure reset link to the user's email.  
+
+**Exceptions**  
+- Email not registered.  
+- Email delivery failed.
+
+---
+
+#### 1.3.2 Reset Password  
+- **Actor**: TA, Instructor  
+- **Description**: User resets password via link.  
+- **Preconditions**: User has received valid reset link.  
+- **Postconditions**: Password updated and account unlocked.  
+
+**Flow of Events**  
+1. User clicks reset link in email.  
+2. User is directed to password reset form.  
+3. User enters and confirms a new password.  
+4. System validates and stores new hashed password.  
+
+**Exceptions**  
+- Link expired or already used.  
+- Weak password (policy violation).
+
+---
+
+#### 1.3.3 Verify Email  
+- **Actor**: TA, Instructor  
+- **Description**: Confirms user ownership of email address.  
+- **Preconditions**: User has registered but not yet verified.  
+- **Postconditions**: Email is verified and user gains full access.  
+
+**Flow of Events**  
+1. User receives a verification link after registration.  
+2. User clicks the link.  
+3. System verifies the token and activates the account.  
+
+**Exceptions**  
+- Token invalid or expired.  
+- Email server failure.
+
+---
+
+#### 1.3.4 Change Password  
+- **Actor**: TA, Instructor  
+- **Description**: Authenticated user changes their password.  
+- **Preconditions**: User is logged in.  
+- **Postconditions**: Password updated.  
+
+**Flow of Events**  
+1. User opens profile settings.  
+2. User enters current and new password.  
+3. System verifies current password.  
+4. New password is validated and updated.  
+
+**Exceptions**  
+- Current password incorrect.  
+- New password violates policy.
+
+---
+
+#### 1.3.5 Edit Details  
+- **Actor**: TA, Instructor  
+- **Description**: User updates personal details like name or contact info.  
+- **Preconditions**: User is authenticated.  
+- **Postconditions**: Updated profile is saved.  
+
+**Flow of Events**  
+1. User navigates to profile page.  
+2. User edits name, phone, etc.  
+3. System validates and saves changes.  
+
+**Exceptions**  
+- Invalid input format.  
+- Server error on update.
+---
+### 1.4 Create TA Profile
+- **Actor**: TA  
+- **Description**: Adds qualifications and preferences such as academic background, availability, and skills.  
+- **Preconditions**: Authenticated as TA.  
+- **Postconditions**: Profile saved and linked to TA account.  
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA logs into the system.  
+2. TA navigates to the "Create Profile" or "My Profile" section.  
+3. TA fills in required information (e.g., program of study, year, courses taken, availability, skills).  
+4. TA optionally uploads supporting documents (e.g., résumé, transcript).  
+5. TA submits the form.  
+6. System validates all required fields.  
+7. System saves the profile and confirms successful creation.  
+
+**Alternate Flow – Partial Information**  
+- If optional fields (e.g., documents) are missing:
+  - System still saves the profile but flags it as incomplete.
+  - TA receives a reminder to upload missing information later.
+
+**Exception Flow**  
+- **Missing required fields**:  
+  - System displays an error indicating which fields are incomplete.  
+- **Invalid file upload**:  
+  - System rejects unsupported file types or files exceeding size limit.  
+- **Session timeout**:  
+  - Unsaved data is lost; user must re-authenticate and re-enter information.  
+
+- **Exceptions**:  
+  - Missing required fields.  
+  - Invalid document upload.  
+  - System/server error during submission.
+
+
+---
+
+## 2. TA Registration
+
+### 2.1 Access TA Request Form
+- **Actor**: TA, Instructor  
+- **Description**: Opens the form to create, manage, and view TA requests for their course.  
+- **Preconditions**: Instructor is logged in.  
+- **Postconditions**: TA request form interface is displayed.
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. Instructor logs in to the system.  
+2. Instructor navigates to the TA Request section.  
+3. System retrieves current and previous TA request data.  
+4. System displays the request form interface with options to create, edit, or view requests.
+
+**Exceptions**  
+- Failed to load form due to server or data issues.  
+- Instructor lacks permission (e.g., not assigned to a course).  
+
+---
+
+### 2.1.1 Save TA Request Draft  
+- **Actor**: TA, Instructor  
+- **Description**: Saves partially completed TA request without submitting.  
+- **Preconditions**: Form is at least partially filled.  
+- **Postconditions**: Draft saved and accessible for future editing.  
+
+**Flow of Events**  
+1. Instructor enters initial request data (e.g., number of TAs, preferred skills).  
+2. Clicks “Save as Draft.”  
+3. System validates and stores the draft.  
+
+**Exceptions**  
+- Required fields missing (warning but allows save).  
+- Save failed due to network issues.
+
+---
+
+### 2.1.2 Submit TA Request  
+- **Actor**: TA, Instructor  
+- **Description**: Submits completed TA request for administrative review.  
+- **Preconditions**: All required fields are filled.  
+- **Postconditions**: Request moves to “submitted” state.  
+
+**Flow of Events**  
+1. Instructor completes the form.  
+2. Clicks “Submit Request.”  
+3. System validates the input.  
+4. System updates the request status and stores it for review.  
+
+**Exceptions**  
+- Required fields missing.  
+- Duplicate submission.  
+- Submission fails due to server error.
+
+---
+
+### 2.1.3 Delete TA Request  
+- **Actor**: TA, Instructor  
+- **Description**: Removes a previously created TA request.  
+- **Preconditions**: Request exists and is not yet processed.  
+- **Postconditions**: Request permanently deleted.  
+
+**Flow of Events**  
+1. Instructor opens TA request list.  
+2. Selects a request and clicks “Delete.”  
+3. System asks for confirmation.  
+4. Upon confirmation, system deletes the record.  
+
+**Exceptions**  
+- Request already in progress (cannot delete).  
+- Server error during deletion.
+
+---
+
+### 2.1.4 Filter/Sort Requests  
+- **Actor**: TA, Instructor  
+- **Description**: Filters or sorts TA requests based on criteria like course, term, or status.  
+- **Preconditions**: At least one request exists.  
+- **Postconditions**: Filtered/sorted list displayed.  
+
+**Flow of Events**  
+1. Instructor selects filter or sort options.  
+2. System applies filters and refreshes the list.  
+
+**Exceptions**  
+- Invalid filter criteria.  
+- No matching results.
+
+---
+
+### 2.1.5 View TA Requests  
+- **Actor**: Instructor  
+- **Description**: Displays all current and historical TA requests.  
+- **Preconditions**: Requests exist.  
+- **Postconditions**: Requests shown with detailed view option.
+
+#### 2.1.5.1 View Historical Requests  
+- **Description**: Displays past TA requests.  
+- **Postconditions**: Historical data visible in read-only mode.
+
+#### 2.1.5.2 View Current Requests  
+- **Description**: Displays active and editable TA requests.  
+- **Postconditions**: User can continue editing or tracking these requests.
+
+**Exceptions**  
+- No requests found.  
+- Permissions issue viewing a request.
+
+
+### 2.2 Specify Request Form
+- **Actor**: Instructor  
+- **Description**: Specifies the requirements for TA support, including number of TAs, hours needed, qualifications, and skills.  
+- **Preconditions**: Instructor is logged in and has access to the TA request form.  
+- **Postconditions**: Request form is updated and ready for saving or submission.  
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. Instructor opens the TA request form.  
+2. Enters details such as:  
+   - Number of TAs required  
+   - Total and per-TA hours  
+   - Required qualifications or skills  
+   - Preferred course experience  
+3. Clicks "Update" or "Save."  
+4. System validates inputs and stores the information.
+
+**Exceptions**  
+- Required fields left blank: system displays a warning.  
+- Entered hours exceed limits: system prompts correction.  
+- Save fails due to server or network error.
+
+---
+
+### 2.3 Upload Documents
+- **Actor**: TA  
+- **Description**: Allows TAs to upload required documents such as résumés and transcripts to support their applications.  
+- **Preconditions**: User is authenticated as a TA.  
+- **Postconditions**: Documents are stored and linked to the TA's profile.  
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA logs in and navigates to the document upload section.  
+2. Selects files (e.g., résumé, transcript).  
+3. System checks file type and size.  
+4. TA clicks "Upload."  
+5. System stores documents and updates the TA's profile.  
+
+**Exceptions**  
+- Unsupported file format (e.g., .exe): system rejects file and shows an error.  
+- File size exceeds limit: system prompts user to reduce size.  
+- Upload fails due to network issue: user asked to retry.
+
+
+---
+
+## 3. TA Allocation
+
+### 3.1 View Assignment Conflicts
+- **Actor**: TA Scheduler  
+- **Description**: View overlaps in TA schedules.  
+- **Postconditions**: Conflicts shown.
+
+### 3.2 TA Assignment
+- **Actor**: TA Scheduler  
+- **Description**: Assign/remove TAs.  
+- **Preconditions**: Course and TA exist.  
+- **Postconditions**: Allocation updated.  
+- **Exceptions**: TA overbooked.
+
+### 3.3 Place TA Cards on Calendar
+- **Description**: Drag-and-drop scheduling.  
+- **Postconditions**: Visual calendar updated.
+
+### 3.4 Export Allocations
+- **Options**: CSV, PDF  
+- **Description**: Export finalized TA schedules.  
+- **Postconditions**: File generated.
+---
+
+## Use Case 4: Password Management
+
+### 4.1 View Openings
+- **Actor**: TA  
+- **Description**: See available courses.  
+
+### 4.2 Apply to Openings
+- **Actor**: TA  
+- **Description**: Submit application.  
+Includes:
+- **4.2.1 Withdraw Application**
+- **4.2.2 View Application Status**
+
+---
+
+## Use Case 5: Edit Profile
+
+### 5.1 Fill Out End-of-Term Forms
+- **Actor**: Instructor  
+- **Description**: Provide structured TA feedback.  
+
+### 5.2 Submit Ratings
+- **Actor**: Instructor  
+- **Description**: Assign numerical rating.  
+
+### 5.3 Make Comments
+- **Description**: Qualitative feedback.  
+
+### 5.4 Search Past Feedback
+- **Includes**:
+  - **5.4.1 View Past Feedback**
+
+
+---
+
+## Use Case 6: Upload Documents
+
+### 6.1 Import Legacy Allocation Data
+- **Actor**: Admin  
+- **Description**: Upload past allocations via CSV.  
+- **Includes**: 6.1.1 Map CSV Fields  
+
+### 6.2 Export Application/Feedback Data
+- **Formats**: CSV, PDF  
+
+### 6.3 Configure Global Settings
+- **Actor**: Admin  
+- **Description**: Set deadlines, policies.
+
+### 6.4 Manage User Roles/Permissions
+- **Actor**: Admin  
+- **Description**: Grant/restrict access.
+
+### 6.5 View Audit Trail
+- **Actor**: Admin  
+- **Description**: Track user actions.
+
+---
+
+## 7. Analytics
+
+### 7.1 View Dashboard
+- **Actor**: Admin  
+- **Description**: View key stats and trends.
+
+### 7.2 Download Analytics Data
+- **Formats**: CSV, PDF
+
+---
+
+## 8. Notifications
+
+### 8.1 Update Notification Preferences
+- **Actors**: TA, Instructor  
+
+### 8.2 Receive Automated Deadline Emails
+- **Description**: Email reminders.
+
+### 8.3 Allocation/Feedback Notifications
+- **Description**: System alerts.
+
+---
+
+## 9. View Smart TA Suggestions
+- **Actor**: Instructor  
+- **Description**: System-recommended TAs based on history, skills.
+
+---
+
+## 10. Save Allocation Templates
+- **Actor**: TA Scheduler  
+- **Description**: Save course assignments as reusable templates.
