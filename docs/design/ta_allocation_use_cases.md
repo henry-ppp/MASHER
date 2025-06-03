@@ -65,7 +65,7 @@
     - System displays: “Login service is temporarily unavailable. Please try again later.”  
   - **Too many failed attempts**:  
     - System temporarily locks the account and displays: “Too many failed attempts. Please try again in 10 minutes.”  
-
+--- 
 ### 1.3 Manage Profile  
 Includes:
 - **1.3.1 Request Reset Password**  
@@ -74,6 +74,92 @@ Includes:
 - **1.3.4 Change Password**  
 - **1.3.5 Edit Details**  
 
+#### 1.3.1 Request Reset Password  
+- **Actor**: TA, Instructor  
+- **Description**: User initiates a password reset by providing their email.  
+- **Preconditions**: User is registered.  
+- **Postconditions**: Password reset link is sent to user's email.  
+
+**Flow of Events**  
+1. User navigates to "Forgot Password" page.  
+2. User enters registered email.  
+3. System verifies if the email exists.  
+4. System sends a secure reset link to the user's email.  
+
+**Exceptions**  
+- Email not registered.  
+- Email delivery failed.
+
+---
+
+#### 1.3.2 Reset Password  
+- **Actor**: TA, Instructor  
+- **Description**: User resets password via link.  
+- **Preconditions**: User has received valid reset link.  
+- **Postconditions**: Password updated and account unlocked.  
+
+**Flow of Events**  
+1. User clicks reset link in email.  
+2. User is directed to password reset form.  
+3. User enters and confirms a new password.  
+4. System validates and stores new hashed password.  
+
+**Exceptions**  
+- Link expired or already used.  
+- Weak password (policy violation).
+
+---
+
+#### 1.3.3 Verify Email  
+- **Actor**: TA, Instructor  
+- **Description**: Confirms user ownership of email address.  
+- **Preconditions**: User has registered but not yet verified.  
+- **Postconditions**: Email is verified and user gains full access.  
+
+**Flow of Events**  
+1. User receives a verification link after registration.  
+2. User clicks the link.  
+3. System verifies the token and activates the account.  
+
+**Exceptions**  
+- Token invalid or expired.  
+- Email server failure.
+
+---
+
+#### 1.3.4 Change Password  
+- **Actor**: TA, Instructor  
+- **Description**: Authenticated user changes their password.  
+- **Preconditions**: User is logged in.  
+- **Postconditions**: Password updated.  
+
+**Flow of Events**  
+1. User opens profile settings.  
+2. User enters current and new password.  
+3. System verifies current password.  
+4. New password is validated and updated.  
+
+**Exceptions**  
+- Current password incorrect.  
+- New password violates policy.
+
+---
+
+#### 1.3.5 Edit Details  
+- **Actor**: TA, Instructor  
+- **Description**: User updates personal details like name or contact info.  
+- **Preconditions**: User is authenticated.  
+- **Postconditions**: Updated profile is saved.  
+
+**Flow of Events**  
+1. User navigates to profile page.  
+2. User edits name, phone, etc.  
+3. System validates and saves changes.  
+
+**Exceptions**  
+- Invalid input format.  
+- Server error on update.
+---
 ### 1.4 Create TA Profile
 - **Actor**: TA  
 - **Description**: Adds qualifications and preferences.  
