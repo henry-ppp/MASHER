@@ -1032,5 +1032,36 @@ The system recommends TAs to the instructor based on historical performance, rel
 ---
 
 ## 10. Save Allocation Templates
-- **Actor**: TA Scheduler  
-- **Description**: Save course assignments as reusable templates.
+
+**Actor:**  
+TA Scheduler
+
+**Brief Description:**  
+The TA Scheduler saves course-to-TA assignment configurations as templates for reuse in future terms or similar courses.
+
+**Preconditions:**  
+- The TA Scheduler is logged into the system.  
+- An allocation has been completed or is in progress.
+
+**Postconditions:**  
+- A template is saved and available for future allocation periods.
+
+**Main Success Scenario (Flow of Events):**
+1. The TA Scheduler navigates to the current allocation view.  
+2. The Scheduler selects the option to save as a template.  
+3. The system prompts for a template name and optional notes.  
+4. The Scheduler confirms and saves the template.  
+5. The system stores the template in a reusable format.
+
+**Alternative Scenarios:**
+
+- *Template Name Conflict:*  
+  The system prompts the user to choose a unique name.
+
+- *Save Failure:*  
+  The system shows an error message and logs the issue.
+
+**Notes:**  
+- Templates can include TA-course mappings, assigned hours, and preferences.  
+- Useful for recurring course structures or similar semester planning.
+
