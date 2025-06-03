@@ -14,6 +14,8 @@ Recall the system architecture slides and tell us which architecture pattern you
 ## Use Case Models
 
 Extending from your requirements, the team will need to develop a set of usage scenarios for each user group documented as properly dressed use cases  (including diagrams following the UML syntax and descriptions as presented in class).   You may also want to include journey lines with some use cases. 
+### UML diagram
+![alt text](images/TA-allocation-and-Management-UML-diagram.png)
 
 ## Database Design 
 
@@ -22,6 +24,11 @@ Provide an ER diagram of the entities and relationships you anticipate having in
 ## Data Flow Diagram (Level 0/Level 1)
 
 The team is required to create comprehensive Level 0 and Level 1 Data Flow Diagrams (DFDs) to visually represent the system’s data flow, including key processes, data stores, and data movements.  The deliverables will include a high-level context diagram, a detailed Level 1 DFD, and supporting documentation to facilitate the understanding of data movement within the system.   Remember that within a L1 DFD, the same general level of abstraction should apply to all processes (review 310 notes for guidance),
+### Data flow diagram level 0
+![alt text](images/TA-allocation-and-Management-level-0.png)
+
+### Data flow diagram level 1
+![alt text](images/TA-allocation-and-Management-dfd-level-1.png)
 
 ## User Interface (UI) Design
 
