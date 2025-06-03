@@ -116,10 +116,10 @@ Clockify report
 ![alt text](pictures/week3log.png)
 
 ### Current Tasks (Provide sufficient detail)
-  * #1: The project plan has now been completed and merged to the dev branch. Every member reviewed the branch before it was merged
-  * #2: DfD diagrams level 0 and level 1 are almost complete. Will create a branch and PR after meeting on friday. DfD diagrams are now complete and PR has been issued
-  * #3: UML diagram is complete, might need to reorganize and move stuff around. Samething in relation to a PR as DfDs. UML diagram PR has been issued
-  * #4: Need to complete the UI using figma. Worked on this during team meeting but lots of work still needs to be done. Needs to be done before Tuesday so need to get stuff done 
+  * #1: The project plan has now been completed and merged to the dev branch. Every member reviewed the branch before it was merged. Issue #17
+  * #2: DfD diagrams level 0 and level 1 are almost complete. Will create a branch and PR after meeting on friday. DfD diagrams are now complete and PR has been issued. Issue #5
+  * #3: UML diagram is complete, might need to reorganize and move stuff around. Samething in relation to a PR as DfDs. UML diagram PR has been issued. Issue #7
+  * #4: Need to complete the UI using figma. Worked on this during team meeting but lots of work still needs to be done. Needs to be done before Tuesday so need to get stuff done. Issue #8
 
 ### Progress Update (since 27/5/2025) 
 <table>
