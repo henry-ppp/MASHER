@@ -84,6 +84,64 @@ This Level 0 diagram represents the context-level Data Flow Diagram (DFD) of the
 
 ### Data flow diagram level 1
 ![alt text](images/TA-allocation-and-Management-dfd-level-1.png)
+#### Overview
+
+This Level 1 Data Flow Diagram expands on the Level 0 context by detailing the internal processes of the **TA Allocation and Management System**, showing sub-processes, data stores, and interactions between users (TA/Applicants, Instructors, Admin) and the system components.
+
+#### External Entities
+
+- **TA/Applicant**
+  - Registers account
+  - Requests and provides information
+  - Verifies email
+  - Interacts with login, logout, password recovery, alerts, and analytics modules
+
+- **Instructor**
+  - Logs in and logs out
+  - Requests access to analytics
+  - Receives notifications
+  - Imports/exports CSV data
+
+- **Admin**
+  - Manages instructor registration
+  - Issues notification changes
+
+#### Internal Processes
+
+| No. | Process Name         | Description |
+|-----|----------------------|-------------|
+| 1   | Creating Account     | Handles registration and email verification |
+| 2   | Login                | Validates JWT tokens for secure access |
+| 3   | Forgot Password      | Manages password reset requests |
+| 4   | Logout               | Terminates sessions |
+| 5   | Alerts               | Sends notifications and handles notification change requests |
+| 6   | Analytics            | Provides TA analytics to users |
+| 7   | Import CSV           | Allows instructors to import TA data |
+| 8   | Export CSV           | Allows instructors to export TA data |
+| 9   | Course Schedule      | Provides scheduling information related to TA allocation |
+
+#### Data Stores
+
+- **D1: User Database**  
+  Stores TA/applicant information and login credentials.
+
+- **D2: Analytic Database**  
+  Stores and serves TA-related analytics.
+
+- **D3: Instructor Database**  
+  Contains instructor details, used during registration and access control.
+
+####  Interactions with External Systems
+
+- **TA Scheduler**  
+  Interfaces with the system to handle TA allocation data based on scheduling needs.
+
+####  Data Flows
+
+- **Data exchange** between users and internal processes (e.g., login requests, password reset, analytics requests)
+- **Storage updates** in databases following user actions (e.g., registration, imports/exports)
+- **Notifications** managed and routed via the Alerts module
+- **Course schedule and TA allocation** are handled through integration with the TA Scheduler and internal logic
 
 ## User Interface (UI) Design
 
