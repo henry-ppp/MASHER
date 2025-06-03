@@ -361,24 +361,96 @@ Includes:
 
 ### 3.1 View Assignment Conflicts
 - **Actor**: TA Scheduler  
-- **Description**: View overlaps in TA schedules.  
-- **Postconditions**: Conflicts shown.
+- **Description**: Identifies and displays schedule conflicts when assigning TAs to multiple courses.  
+- **Postconditions**: Any overlapping assignments or availability issues are displayed.
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA Scheduler accesses the allocation dashboard.  
+2. Scheduler selects a TA or a course assignment.  
+3. System scans TA availability, course schedules, and existing assignments.  
+4. If conflicts are detected, system highlights conflicting time slots or workloads.  
+
+**Exceptions**  
+- TA has not declared availability: system shows "no availability data."  
+- System fails to fetch current schedule due to backend issue.
+
+---
 
 ### 3.2 TA Assignment
 - **Actor**: TA Scheduler  
-- **Description**: Assign/remove TAs.  
-- **Preconditions**: Course and TA exist.  
-- **Postconditions**: Allocation updated.  
-- **Exceptions**: TA overbooked.
+- **Description**: Assigns or removes TAs from specific courses.  
+- **Preconditions**: TA profile exists and course is active.  
+- **Postconditions**: Allocation records are updated in the system.  
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. Scheduler opens the assignment interface.  
+2. Selects a course and available TA.  
+3. System displays course needs and TA workload.  
+4. Scheduler confirms assignment.  
+5. System updates allocation database and reflects the change in the schedule.  
+
+**Alternate Flow – Remove TA from Course**  
+1. Scheduler selects assigned TA.  
+2. Clicks “Remove from Course.”  
+3. System confirms removal and updates the assignment records.
+
+**Exceptions**  
+- TA already exceeds allowable hours: system blocks assignment.  
+- Course or TA not found: system shows error message.  
+- Database update fails: system reverts changes and logs the error.
+
 
 ### 3.3 Place TA Cards on Calendar
-- **Description**: Drag-and-drop scheduling.  
-- **Postconditions**: Visual calendar updated.
+- **Actor**: TA Scheduler  
+- **Description**: Allows the TA Scheduler to assign TAs to time slots by dragging and dropping their cards onto a visual calendar.  
+- **Preconditions**: TA assignments exist; scheduler is authenticated.  
+- **Postconditions**: Calendar view is updated with scheduled TA sessions.
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA Scheduler opens the visual calendar interface.  
+2. TA assignment cards (with names, roles, course codes) are displayed in a sidebar.  
+3. Scheduler drags a TA card to a time slot on the calendar.  
+4. System checks for availability conflicts and maximum hour limits.  
+5. If valid, system confirms the placement and updates the calendar.  
+
+**Alternate Flow – Modify Placement**  
+- Scheduler drags an existing card to a different time slot.  
+- System updates the calendar accordingly.
+
+**Exceptions**  
+- TA not available during selected time: system shows conflict warning.  
+- TA card overlaps with existing assignment: system prevents drop.  
+- Drag-and-drop fails due to UI or browser issue: system reloads interface and prompts retry.
+
 
 ### 3.4 Export Allocations
-- **Options**: CSV, PDF  
-- **Description**: Export finalized TA schedules.  
-- **Postconditions**: File generated.
+- **Actor**: TA Scheduler  
+- **Options**: CSV  
+- **Description**: Allows the TA Scheduler to export finalized TA allocation data into downloadable files for reporting, sharing, or archival purposes.  
+- **Preconditions**: Finalized TA allocation data exists.  
+- **Postconditions**: Exported file is generated and made available for download.
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA Scheduler navigates to the allocation export section.    
+2. Optionally filters data (e.g., by course, term, TA).  
+3. Clicks “Export.”  
+4. System gathers and formats the data.  
+5. System generates the export file.  
+6. System provides a link or download prompt for the file.
+
+**Exceptions**  
+- No data available: system shows "Nothing to export" message.  
+- File generation failure: system shows error and logs the issue.  
+- Download interrupted due to network issue: system prompts retry.
+
 ---
 
 ## Use Case 4: Password Management
