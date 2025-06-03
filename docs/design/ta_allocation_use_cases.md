@@ -554,27 +554,198 @@ Includes:
 
 ## Use Case 6: Upload Documents
 
-### 6.1 Import Legacy Allocation Data
-- **Actor**: Admin  
-- **Description**: Upload past allocations via CSV.  
-- **Includes**: 6.1.1 Map CSV Fields  
+### Use Case 6.1: Import Legacy Allocation Data
 
-### 6.2 Export Application/Feedback Data
-- **Formats**: CSV, PDF  
+**Actor:**  
+Admin
 
-### 6.3 Configure Global Settings
-- **Actor**: Admin  
-- **Description**: Set deadlines, policies.
+**Brief Description:**  
+An administrator uploads past TA allocation data using a CSV file and maps the file's fields to the system's internal structure.
 
-### 6.4 Manage User Roles/Permissions
-- **Actor**: Admin  
-- **Description**: Grant/restrict access.
+**Preconditions:**  
+- The admin is logged into the system.  
+- A properly formatted CSV file is available.
 
-### 6.5 View Audit Trail
-- **Actor**: Admin  
-- **Description**: Track user actions.
+**Postconditions:**  
+- Legacy allocation data is imported into the system.  
+- A confirmation message is displayed.  
+- Any errors are logged and displayed to the admin.
+
+**Main Success Scenario (Flow of Events):**
+1. The admin navigates to the "Import Legacy Data" page.  
+2. The admin selects and uploads a CSV file.  
+3. The system reads the file and prompts the admin to map the CSV fields to system fields.  
+4. The admin maps the required fields (e.g., Course ID, TA Name, Term).  
+5. The admin confirms the field mappings.  
+6. The system validates the data.  
+7. The system imports valid entries and displays a summary of imported and failed rows.  
+8. The system logs the import in the audit trail.
+
+**Alternative Scenarios:**
+
+- *Invalid File Format:*  
+  The system displays an error message and cancels the upload if the file is not a valid CSV.
+
+- *Field Mapping Missing Required Fields:*  
+  The system blocks submission and displays a warning until required fields are mapped.
+
+- *Data Validation Errors:*  
+  Invalid or incomplete rows are skipped, and the system shows an error report.
+
+**Notes:**  
+- Field mapping (Use Case 6.1.1) must be completed before importing.  
+- Admin can retry failed records later.
 
 ---
+
+### Use Case 6.2: Export Application/Feedback Data
+
+**Actor:**  
+Admin
+
+**Brief Description:**  
+An administrator exports application or feedback data in CSV or PDF format.
+
+**Preconditions:**  
+- The admin is logged into the system.  
+- Data to export exists.
+
+**Postconditions:**  
+- The file is downloaded in the selected format.  
+- The export action is logged.
+
+**Main Success Scenario (Flow of Events):**
+1. The admin navigates to the export section.  
+2. The admin selects the data type (application or feedback).  
+3. The admin applies optional filters.  
+4. The admin chooses the format (CSV or PDF).  
+5. The admin confirms the export.  
+6. The system generates the file.  
+7. The admin downloads the file.
+
+**Alternative Scenarios:**
+
+- *No Data Found:*  
+  The system informs the admin and cancels the export.
+
+- *Export Failure:*  
+  The system displays an error and logs the failure.
+
+**Notes:**  
+- PDF is for presentation; CSV is for processing.  
+- Large datasets may take more time.
+
+---
+
+### Use Case 6.3: Configure Global Settings
+
+**Actor:**  
+Admin
+
+**Brief Description:**  
+The admin updates global settings like deadlines, term dates, and policies.
+
+**Preconditions:**  
+- The admin is logged in.  
+- Global settings exist in the system.
+
+**Postconditions:**  
+- Settings are saved and applied.  
+- The change is logged.
+
+**Main Success Scenario (Flow of Events):**
+1. The admin opens the global settings page.  
+2. The admin modifies values (e.g., deadlines, term start).  
+3. The admin reviews and confirms changes.  
+4. The system saves updates.  
+5. The system confirms the changes.
+
+**Alternative Scenarios:**
+
+- *Invalid Input:*  
+  The system highlights issues and blocks submission.
+
+- *Settings Conflict:*  
+  The system warns the admin if changes conflict with existing data.
+
+**Notes:**  
+- Changes may affect user workflows.  
+- Notify users of important updates.
+
+---
+
+### Use Case 6.4: Manage User Roles/Permissions
+
+**Actor:**  
+Admin
+
+**Brief Description:**  
+An admin changes user roles and permissions to manage access levels.
+
+**Preconditions:**  
+- The admin is logged in.  
+- Target user exists.
+
+**Postconditions:**  
+- Role/permissions are updated.  
+- Action is recorded in the audit log.
+
+**Main Success Scenario (Flow of Events):**
+1. The admin goes to the user management section.  
+2. The admin searches for a user.  
+3. The current roles/permissions are displayed.  
+4. The admin modifies the user’s role or permissions.  
+5. The admin confirms the changes.  
+6. The system updates the user record.
+
+**Alternative Scenarios:**
+
+- *Unauthorized Change Attempt:*  
+  The system blocks the action and shows a warning.
+
+- *Nonexistent User:*  
+  The system shows a “User not found” message.
+
+**Notes:**  
+- Changes take effect immediately.  
+- Roles include Admin, Professor, TA, Reviewer, etc.
+
+---
+
+### Use Case 6.5: View Audit Trail
+
+**Actor:**  
+Admin
+
+**Brief Description:**  
+The admin reviews logs of system actions for security and accountability.
+
+**Preconditions:**  
+- The admin is logged in.  
+- Audit logging is active.
+
+**Postconditions:**  
+- Logs are displayed or exported.  
+- No system state is changed.
+
+**Main Success Scenario (Flow of Events):**
+1. The admin navigates to the audit trail section.  
+2. The admin applies filters (e.g., user, date, action).  
+3. Logs are shown based on the filters.  
+4. The admin reviews or exports the logs.
+
+**Alternative Scenarios:**
+
+- *No Logs Found:*  
+  The system shows a message for no results.
+
+- *Export Failure:*  
+  The system displays an error and allows retry.
+
+**Notes:**  
+- Actions logged include login, updates, deletions, role changes.  
+- Supports audits and transparency.
+
 
 ## 7. Analytics
 
