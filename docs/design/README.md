@@ -30,9 +30,118 @@ Provide an ER diagram of the entities and relationships you anticipate having in
 The team is required to create comprehensive Level 0 and Level 1 Data Flow Diagrams (DFDs) to visually represent the system’s data flow, including key processes, data stores, and data movements.  The deliverables will include a high-level context diagram, a detailed Level 1 DFD, and supporting documentation to facilitate the understanding of data movement within the system.   Remember that within a L1 DFD, the same general level of abstraction should apply to all processes (review 310 notes for guidance),
 ### Data flow diagram level 0
 ![alt text](images/TA-allocation-and-Management-level-0.png)
+#### Overview
+
+This Level 0 diagram represents the context-level Data Flow Diagram (DFD) of the **TA Allocation and Management System**. It outlines the main external entities interacting with the system, the major data flows, and the core system functionality at a high level.
+
+#### External Entities
+
+- **TA/Applicant**
+  - Interacts with the system to:
+    - Register an account
+    - Login/Logout
+    - Request a job
+    - Verify email
+    - Receive notifications and analytics
+
+- **Instructor**
+  - Interacts with the system to:
+    - Request a TA
+    - Import/export data
+    - Verify email
+    - Receive notifications and analytics
+
+#### ⚙️ Main System Process
+
+- **Process 0: TA Allocation and Management System**
+  - Acts as the central process that handles communication between the TA/Applicant and the Instructor.
+  - Manages account registration, email verification, job and TA requests, data import/export, and notifications.
+
+#### Data Flows
+
+- **From TA/Applicant to System:**
+  - Register account
+  - Login
+  - Request Job
+  - Logout
+  - Email Verification
+
+- **From System to TA/Applicant:**
+  - Verified Email
+  - Notifications
+  - Analytics
+
+- **From Instructor to System:**
+  - Request TA
+  - Email Verification
+  - Import
+
+- **From System to Instructor:**
+  - Verified Email
+  - Notifications
+  - Export
+  - Analytics
 
 ### Data flow diagram level 1
 ![alt text](images/TA-allocation-and-Management-dfd-level-1.png)
+#### Overview
+
+This Level 1 Data Flow Diagram expands on the Level 0 context by detailing the internal processes of the **TA Allocation and Management System**, showing sub-processes, data stores, and interactions between users (TA/Applicants, Instructors, Admin) and the system components.
+
+#### External Entities
+
+- **TA/Applicant**
+  - Registers account
+  - Requests and provides information
+  - Verifies email
+  - Interacts with login, logout, password recovery, alerts, and analytics modules
+
+- **Instructor**
+  - Logs in and logs out
+  - Requests access to analytics
+  - Receives notifications
+  - Imports/exports CSV data
+
+- **Admin**
+  - Manages instructor registration
+  - Issues notification changes
+
+#### Internal Processes
+
+| No. | Process Name         | Description |
+|-----|----------------------|-------------|
+| 1   | Creating Account     | Handles registration and email verification |
+| 2   | Login                | Validates JWT tokens for secure access |
+| 3   | Forgot Password      | Manages password reset requests |
+| 4   | Logout               | Terminates sessions |
+| 5   | Alerts               | Sends notifications and handles notification change requests |
+| 6   | Analytics            | Provides TA analytics to users |
+| 7   | Import CSV           | Allows instructors to import TA data |
+| 8   | Export CSV           | Allows instructors to export TA data |
+| 9   | Course Schedule      | Provides scheduling information related to TA allocation |
+
+#### Data Stores
+
+- **D1: User Database**  
+  Stores TA/applicant information and login credentials.
+
+- **D2: Analytic Database**  
+  Stores and serves TA-related analytics.
+
+- **D3: Instructor Database**  
+  Contains instructor details, used during registration and access control.
+
+####  Interactions with External Systems
+
+- **TA Scheduler**  
+  Interfaces with the system to handle TA allocation data based on scheduling needs.
+
+####  Data Flows
+
+- **Data exchange** between users and internal processes (e.g., login requests, password reset, analytics requests)
+- **Storage updates** in databases following user actions (e.g., registration, imports/exports)
+- **Notifications** managed and routed via the Alerts module
+- **Course schedule and TA allocation** are handled through integration with the TA Scheduler and internal logic
 
 ## User Interface (UI) Design
 
