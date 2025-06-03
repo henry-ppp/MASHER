@@ -453,18 +453,82 @@ Includes:
 
 ---
 
-## Use Case 4: Password Management
+## Use Case 4: TA Application
 
 ### 4.1 View Openings
 - **Actor**: TA  
-- **Description**: See available courses.  
+- **Description**: Allows TAs to browse available TA positions across courses and terms.  
+- **Preconditions**: TA is logged in and has a complete profile.  
+- **Postconditions**: List of available openings is displayed.
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA logs into the system.  
+2. Navigates to “Open Positions” or “Apply for TA Roles.”  
+3. System displays a list of open TA positions with filters (e.g., by department, course, term).  
+4. TA can click on any listing to see details.  
+
+**Exceptions**  
+- No available openings: system shows a message with refresh suggestion.  
+- Filter returns no results: prompt to reset filters.  
+
+---
 
 ### 4.2 Apply to Openings
 - **Actor**: TA  
-- **Description**: Submit application.  
-Includes:
-- **4.2.1 Withdraw Application**
-- **4.2.2 View Application Status**
+- **Description**: Submit an application for a selected TA opening.  
+- **Preconditions**: TA has viewed openings and selected one.  
+- **Postconditions**: Application is submitted and logged in the system.
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA views an opening and clicks “Apply.”  
+2. System checks if required documents are uploaded.  
+3. TA completes the application form (if needed).  
+4. TA confirms and submits the application.  
+5. System stores the application and sends confirmation.
+
+**Exceptions**  
+- Required documents missing: system blocks application and prompts upload.  
+- Duplicate application for the same role: system shows warning.  
+- Submission fails due to server error: retry option shown.
+
+---
+
+### 4.2.1 Withdraw Application
+- **Actor**: TA  
+- **Description**: Allows a TA to cancel a previously submitted application.  
+- **Preconditions**: Application has been submitted and is still under review.  
+- **Postconditions**: Application is marked as withdrawn.
+
+**Flow of Events**  
+1. TA navigates to “My Applications.”  
+2. Clicks “Withdraw” on the desired application.  
+3. System confirms action.  
+4. Application status updates to “Withdrawn.”
+
+**Exceptions**  
+- Application already processed: system prevents withdrawal.  
+- Server error: system fails to update status and logs issue.
+
+---
+
+### 4.2.2 View Application Status
+- **Actor**: TA  
+- **Description**: View the current status of all submitted applications.  
+- **Preconditions**: TA has submitted one or more applications.  
+- **Postconditions**: Statuses are shown (e.g., Under Review, Accepted, Rejected, Withdrawn).
+
+**Flow of Events**  
+1. TA navigates to the “Application Status” page.  
+2. System fetches application records.  
+3. Displays current status for each role applied.  
+
+**Exceptions**  
+- Application data not found: system shows “No records available.”  
+- Load failure: retry prompt shown.
 
 ---
 
