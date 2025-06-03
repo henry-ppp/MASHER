@@ -1,5 +1,5 @@
 ## System Architecture Design
-![Architecture diagram](https://github.com/UBCO-COSC499-S2025/team-12-capstone-masher/blob/architecture-design/docs/design/architecture-design-diagram.png)
+![Architecture diagram](image/architecture-design-diagram.png)
 ### Why We Chose This Architecture
 
 We chose the **Layered Architecture Pattern** for the following reasons:
@@ -17,8 +17,17 @@ We chose the **Layered Architecture Pattern** for the following reasons:
 | **Next.js App** | Handles UI rendering (SSR/SSG), routing, and user interaction. |
 | **API Calls**   | Communicates with backend API routes using HTTP. |
 
-Why here:  
 This layer is responsible for everything the user sees and interacts with.
+
+---
+
+### Reverse Proxy Layer
+
+| Component | Role |
+|-----------|------|
+| **Nginx** | Acts as a reverse proxy to route incoming HTTP/HTTPS requests to the appropriate container (Frontend or Backend). Handles SSL termination, static asset caching, and request forwarding. |
+
+This layer decouples external user access from internal service architecture. It provides a unified entry point to the system, improves performance via caching, and enhances security through request filtering and SSL termination. It also simplifies container-to-container communication by abstracting internal ports and hostnames from the public interface.
 
 ---
 
@@ -27,10 +36,9 @@ This layer is responsible for everything the user sees and interacts with.
 | Component             | Role |
 |------------------------|------|
 | **Next.js API Routes** | Handles server-side logic, processes requests, and implements application logic. |
-| **Prisma ORM**         | Provides type-safe access to the database. |
+| **Drizzle ORM**         | Provides type-safe access to the database. |
 | **PostgreSQL DB**      | Stores persistent application data such as users, TAs, courses, and assignments. |
 
-Why here:  
 The backend layer includes both business logic and data management. The database is accessed exclusively through the backend and is tightly integrated via Prisma ORM.
 
 ---
@@ -42,7 +50,6 @@ The backend layer includes both business logic and data management. The database
 | **GitHub Actions**| Automates testing and deployment workflows. |
 | **Docker**        | Packages the application for consistent deployment. |
 
-Why here:  
 Supports continuous integration, testing, and reliable deployment across environments.
 
 ---
