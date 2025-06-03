@@ -880,14 +880,114 @@ An administrator downloads analytics data in CSV or PDF format for reporting or 
 
 ## 8. Notifications
 
-### 8.1 Update Notification Preferences
-- **Actors**: TA, Instructor  
+### Use Case 8.1: Update Notification Preferences
 
-### 8.2 Receive Automated Deadline Emails
-- **Description**: Email reminders.
+**Actors:**  
+TA, Instructor
 
-### 8.3 Allocation/Feedback Notifications
-- **Description**: System alerts.
+**Brief Description:**  
+TAs and Instructors update their notification settings to control how and when they receive system alerts and emails.
+
+**Preconditions:**  
+- The user (TA or Instructor) is logged into the system.  
+- Notification preferences are available for editing.
+
+**Postconditions:**  
+- Preferences are saved and applied.  
+- System uses updated preferences for future notifications.
+
+**Main Success Scenario (Flow of Events):**
+1. The user navigates to the notification settings page.  
+2. The system displays current preferences.  
+3. The user modifies notification types, frequency, and channels (e.g., email, in-app).  
+4. The user saves the changes.  
+5. The system confirms the update.
+
+**Alternative Scenarios:**
+
+- *Settings Not Saved:*  
+  The system displays an error and retains previous preferences.
+
+- *Invalid Input:*  
+  The system highlights issues (e.g., unsupported email format).
+
+**Notes:**  
+- Preferences can be adjusted per event type (e.g., allocation, feedback).
+
+---
+
+### Use Case 8.2: Receive Automated Deadline Emails
+
+**Actor:**  
+System (Automated action)
+
+**Brief Description:**  
+The system sends email reminders to users about upcoming deadlines such as application submissions or feedback due dates.
+
+**Preconditions:**  
+- The deadline is configured in the system.  
+- Users have valid email addresses.  
+- Email service is functional.
+
+**Postconditions:**  
+- Emails are delivered to appropriate users.  
+- Logs are updated with send status.
+
+**Main Success Scenario (Flow of Events):**
+1. The system checks upcoming deadlines on a scheduled basis.  
+2. The system identifies relevant users.  
+3. The system generates reminder content.  
+4. The system sends out the email reminders.  
+5. Delivery status is logged.
+
+**Alternative Scenarios:**
+
+- *Email Delivery Failure:*  
+  The system logs the failure and retries later.
+
+- *User Opted Out:*  
+  The system skips users who have disabled email reminders.
+
+**Notes:**  
+- Emails include key information and deadlines.  
+- Can be customized by admin.
+
+---
+
+### Use Case 8.3: Allocation/Feedback Notifications
+
+**Actor:**  
+System
+
+**Brief Description:**  
+The system sends real-time notifications to users regarding TA allocations or feedback updates.
+
+**Preconditions:**  
+- A triggering event occurs (e.g., feedback posted, TA assigned).  
+- Notifications are enabled for the user.
+
+**Postconditions:**  
+- The user receives a notification (in-app and/or email).  
+- Notification is logged and marked as unread.
+
+**Main Success Scenario (Flow of Events):**
+1. A feedback or allocation event occurs.  
+2. The system identifies the affected user.  
+3. The system creates a notification entry.  
+4. The user receives the alert via preferred channels.
+
+**Alternative Scenarios:**
+
+- *User Has Disabled Notifications:*  
+  The system skips the notification.
+
+- *Notification Delivery Failure:*  
+  The system retries or logs failure.
+
+**Notes:**  
+- Users can view a history of notifications in their dashboard.  
+- Admins can configure notification templates.
+
 
 ---
 
