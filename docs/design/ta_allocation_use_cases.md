@@ -162,10 +162,39 @@ Includes:
 ---
 ### 1.4 Create TA Profile
 - **Actor**: TA  
-- **Description**: Adds qualifications and preferences.  
+- **Description**: Adds qualifications and preferences such as academic background, availability, and skills.  
 - **Preconditions**: Authenticated as TA.  
-- **Postconditions**: Profile saved.  
-- **Exceptions**: Missing required fields.
+- **Postconditions**: Profile saved and linked to TA account.  
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. TA logs into the system.  
+2. TA navigates to the "Create Profile" or "My Profile" section.  
+3. TA fills in required information (e.g., program of study, year, courses taken, availability, skills).  
+4. TA optionally uploads supporting documents (e.g., résumé, transcript).  
+5. TA submits the form.  
+6. System validates all required fields.  
+7. System saves the profile and confirms successful creation.  
+
+**Alternate Flow – Partial Information**  
+- If optional fields (e.g., documents) are missing:
+  - System still saves the profile but flags it as incomplete.
+  - TA receives a reminder to upload missing information later.
+
+**Exception Flow**  
+- **Missing required fields**:  
+  - System displays an error indicating which fields are incomplete.  
+- **Invalid file upload**:  
+  - System rejects unsupported file types or files exceeding size limit.  
+- **Session timeout**:  
+  - Unsaved data is lost; user must re-authenticate and re-enter information.  
+
+- **Exceptions**:  
+  - Missing required fields.  
+  - Invalid document upload.  
+  - System/server error during submission.
+
 
 ---
 
