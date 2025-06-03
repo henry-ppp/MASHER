@@ -72,9 +72,9 @@ Clockify report
 ![Week 3 Clockify](Week%203.png)
 
 ### Past Tasks (Provide sufficient detail)
-  * #1: Task 1 Completed DFD Level 0 and Level 1 diagrams. Refined UML diagrams to clearly indicate the direction of interaction between users and use cases.
-  * #2: Task 2 Collaborated with the team to finalize the database schema. Structured the database according to PostgreSQL standards and aligned with system requirements.
-  * #3: Task 3 Developed the Figma-based UI design for the full website layout. Design process is ongoing with key pages and user flows still being iterated.
+  * #7: Task 1 Completed DFD Level 0 and Level 1 diagrams. Refined UML diagrams to clearly indicate the direction of interaction between users and use cases.
+  * #74: Task 2 Collaborated with the team to finalize the database schema. Structured the database according to PostgreSQL standards and aligned with system requirements.
+  * #8: Task 3 Developed the Figma-based UI design for the full website layout. Design process is ongoing with key pages and user flows still being iterated.
 
 ### Progress Update (since 5/27/2025) 
 <table>
@@ -86,7 +86,7 @@ Clockify report
     </tr>
     <tr>
         <!-- Task/Issue # -->
-        <td>Task A
+        <td>Task 1
         </td>
         <!-- Status -->
         <td>Complete
@@ -94,7 +94,7 @@ Clockify report
     </tr>
     <tr>
         <!-- Task/Issue # -->
-        <td>Task B
+        <td>Task 2
         </td>
         <!-- Status -->
         <td>Complete
@@ -102,7 +102,7 @@ Clockify report
     </tr>
     <tr>
         <!-- Task/Issue # -->
-        <td>Task C
+        <td>Task 3
         </td>
         <!-- Status -->
         <td>In Progress
