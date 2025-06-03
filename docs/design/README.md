@@ -3,7 +3,8 @@ The home for your design documentation.
 
 ## Introduction
 
-Start with a brief introduction of **what** you are building, reminding the reader of the high-level usage scenarios (project purpose).   Complete each section with the required components.  Don't forget that you can include [images in your markdown](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#images).  
+This file is the design document for TA Allocation and Management System which covers architecture design, use case models, database design, level 0 and level 1 data flow diagram along with the UI design of the system. The goal of the TA allocation and Management System, which is a web application, is to create a simpler and more effective method for the allocation of TAs to courses and the management of those TAs as well. The system will also deal with TA feedback. The allocation and management is conducted by the CMPS department which will require the TA scheduler and staff to be able to receive up to date information on professor needs, courses, and past data on previous allocations. This system addresses widespread concerns about the inefficiency of the current process—professors often struggle to find suitable TAs, and students face confusion about application timelines and procedures. Overall, the new system aims to make TA allocation more transparent, accessible, and efficient for all parties involved.
+
 
 Start each section with a lead-in, detailing what it is.  Also, do not just have a collection of images.   Each diagram must be explained clearly. **Do not assume that the reader understands the intentions of your designs**.
 
