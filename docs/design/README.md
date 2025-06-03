@@ -30,6 +30,57 @@ Provide an ER diagram of the entities and relationships you anticipate having in
 The team is required to create comprehensive Level 0 and Level 1 Data Flow Diagrams (DFDs) to visually represent the system’s data flow, including key processes, data stores, and data movements.  The deliverables will include a high-level context diagram, a detailed Level 1 DFD, and supporting documentation to facilitate the understanding of data movement within the system.   Remember that within a L1 DFD, the same general level of abstraction should apply to all processes (review 310 notes for guidance),
 ### Data flow diagram level 0
 ![alt text](images/TA-allocation-and-Management-level-0.png)
+#### Overview
+
+This Level 0 diagram represents the context-level Data Flow Diagram (DFD) of the **TA Allocation and Management System**. It outlines the main external entities interacting with the system, the major data flows, and the core system functionality at a high level.
+
+#### External Entities
+
+- **TA/Applicant**
+  - Interacts with the system to:
+    - Register an account
+    - Login/Logout
+    - Request a job
+    - Verify email
+    - Receive notifications and analytics
+
+- **Instructor**
+  - Interacts with the system to:
+    - Request a TA
+    - Import/export data
+    - Verify email
+    - Receive notifications and analytics
+
+#### ⚙️ Main System Process
+
+- **Process 0: TA Allocation and Management System**
+  - Acts as the central process that handles communication between the TA/Applicant and the Instructor.
+  - Manages account registration, email verification, job and TA requests, data import/export, and notifications.
+
+#### Data Flows
+
+- **From TA/Applicant to System:**
+  - Register account
+  - Login
+  - Request Job
+  - Logout
+  - Email Verification
+
+- **From System to TA/Applicant:**
+  - Verified Email
+  - Notifications
+  - Analytics
+
+- **From Instructor to System:**
+  - Request TA
+  - Email Verification
+  - Import
+
+- **From System to Instructor:**
+  - Verified Email
+  - Notifications
+  - Export
+  - Analytics
 
 ### Data flow diagram level 1
 ![alt text](images/TA-allocation-and-Management-dfd-level-1.png)
