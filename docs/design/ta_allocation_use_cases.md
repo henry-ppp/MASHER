@@ -8,13 +8,12 @@
 
 > The system supports five primary actors:
 
-- **User** (generic, becomes authenticated after login)
+- **User** 
 - **Student/TA**
 - **Instructor**
 - **TA Coordinator**
 - **Admin**
 
-*(Add actual UML diagram image or reference here)*
 
 ---
 
@@ -648,9 +647,6 @@ An administrator uploads past TA allocation data using a CSV file and maps the f
 - *Data Validation Errors:*  
   Invalid or incomplete rows are skipped, and the system shows an error report.
 
-**Notes:**  
-- Field mapping (Use Case 6.1.1) must be completed before importing.  
-- Admin can retry failed records later.
 
 ---
 
@@ -687,9 +683,6 @@ An administrator exports application or feedback data in CSV or PDF format.
 - *Export Failure:*  
   The system displays an error and logs the failure.
 
-**Notes:**  
-- PDF is for presentation; CSV is for processing.  
-- Large datasets may take more time.
 
 ---
 
@@ -724,9 +717,6 @@ The admin updates global settings like deadlines, term dates, and policies.
 - *Settings Conflict:*  
   The system warns the admin if changes conflict with existing data.
 
-**Notes:**  
-- Changes may affect user workflows.  
-- Notify users of important updates.
 
 ---
 
@@ -762,9 +752,6 @@ An admin changes user roles and permissions to manage access levels.
 - *Nonexistent User:*  
   The system shows a “User not found” message.
 
-**Notes:**  
-- Changes take effect immediately.  
-- Roles include Admin, Professor, TA, Reviewer, etc.
 
 ---
 
@@ -798,9 +785,6 @@ The admin reviews logs of system actions for security and accountability.
 - *Export Failure:*  
   The system displays an error and allows retry.
 
-**Notes:**  
-- Actions logged include login, updates, deletions, role changes.  
-- Supports audits and transparency.
 
 ---
 ## 7. Analytics
@@ -836,9 +820,6 @@ An administrator views the analytics dashboard to monitor key statistics and tre
 - *Dashboard Load Error:*  
   The system displays an error message and logs the issue.
 
-**Notes:**  
-- Charts may include application volume, feedback ratings, allocation fulfillment rates, etc.  
-- Real-time updates depend on backend data sync.
 
 ---
 
@@ -873,9 +854,6 @@ An administrator downloads analytics data in CSV or PDF format for reporting or 
 - *No Data Found for Selected Range:*  
   The system informs the admin and cancels the download.
 
-**Notes:**  
-- CSV is ideal for further analysis; PDF is suitable for sharing with stakeholders.  
-- Export includes filters applied to the dashboard.
 ---
 
 ## 8. Notifications
@@ -911,8 +889,6 @@ TAs and Instructors update their notification settings to control how and when t
 - *Invalid Input:*  
   The system highlights issues (e.g., unsupported email format).
 
-**Notes:**  
-- Preferences can be adjusted per event type (e.g., allocation, feedback).
 
 ---
 
@@ -948,9 +924,6 @@ The system sends email reminders to users about upcoming deadlines such as appli
 - *User Opted Out:*  
   The system skips users who have disabled email reminders.
 
-**Notes:**  
-- Emails include key information and deadlines.  
-- Can be customized by admin.
 
 ---
 
@@ -984,9 +957,6 @@ The system sends real-time notifications to users regarding TA allocations or fe
 - *Notification Delivery Failure:*  
   The system retries or logs failure.
 
-**Notes:**  
-- Users can view a history of notifications in their dashboard.  
-- Admins can configure notification templates.
 
 
 ---
@@ -1024,13 +994,39 @@ The system recommends TAs to the instructor based on historical performance, rel
 - *Algorithm Failure:*  
   The system displays an error message and logs the issue.
 
-**Notes:**  
-- Suggestions may include justifications (e.g., “TA previously performed well in this course”).  
-- Instructors can override or ignore recommendations.
 
 
 ---
 
 ## 10. Save Allocation Templates
-- **Actor**: TA Scheduler  
-- **Description**: Save course assignments as reusable templates.
+
+**Actor:**  
+TA Scheduler
+
+**Brief Description:**  
+The TA Scheduler saves course-to-TA assignment configurations as templates for reuse in future terms or similar courses.
+
+**Preconditions:**  
+- The TA Scheduler is logged into the system.  
+- An allocation has been completed or is in progress.
+
+**Postconditions:**  
+- A template is saved and available for future allocation periods.
+
+**Main Success Scenario (Flow of Events):**
+1. The TA Scheduler navigates to the current allocation view.  
+2. The Scheduler selects the option to save as a template.  
+3. The system prompts for a template name and optional notes.  
+4. The Scheduler confirms and saves the template.  
+5. The system stores the template in a reusable format.
+
+**Alternative Scenarios:**
+
+- *Template Name Conflict:*  
+  The system prompts the user to choose a unique name.
+
+- *Save Failure:*  
+  The system shows an error message and logs the issue.
+
+
+
