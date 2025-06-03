@@ -746,16 +746,80 @@ The admin reviews logs of system actions for security and accountability.
 - Actions logged include login, updates, deletions, role changes.  
 - Supports audits and transparency.
 
-
+---
 ## 7. Analytics
 
-### 7.1 View Dashboard
-- **Actor**: Admin  
-- **Description**: View key stats and trends.
+### Use Case 7.1: View Dashboard
 
-### 7.2 Download Analytics Data
-- **Formats**: CSV, PDF
+**Actor:**  
+Admin
 
+**Brief Description:**  
+An administrator views the analytics dashboard to monitor key statistics and trends, such as allocation performance, feedback scores, and application rates.
+
+**Preconditions:**  
+- The admin is logged into the system.  
+- Analytics data is available and up to date.
+
+**Postconditions:**  
+- The dashboard is displayed with current data visualizations.  
+- No data is altered.
+
+**Main Success Scenario (Flow of Events):**
+1. The admin navigates to the analytics section.  
+2. The system loads the dashboard with real-time data.  
+3. The admin views visualizations like charts, graphs, and key metrics.  
+4. The admin can filter or drill down into specific data (e.g., by term or department).  
+5. The system updates the dashboard based on filters.
+
+**Alternative Scenarios:**
+
+- *No Data Available:*  
+  The system displays a message indicating no analytics data exists yet.
+
+- *Dashboard Load Error:*  
+  The system displays an error message and logs the issue.
+
+**Notes:**  
+- Charts may include application volume, feedback ratings, allocation fulfillment rates, etc.  
+- Real-time updates depend on backend data sync.
+
+---
+
+### Use Case 7.2: Download Analytics Data
+
+**Actor:**  
+Admin
+
+**Brief Description:**  
+An administrator downloads analytics data in CSV or PDF format for reporting or archival purposes.
+
+**Preconditions:**  
+- The admin is logged into the system.  
+- Analytics data is available.
+
+**Postconditions:**  
+- A CSV or PDF file is downloaded.  
+- The download action is logged.
+
+**Main Success Scenario (Flow of Events):**
+1. The admin opens the analytics download section.  
+2. The admin selects the data type or report category.  
+3. The admin chooses the file format (CSV or PDF).  
+4. The admin confirms the download.  
+5. The system generates and delivers the file.
+
+**Alternative Scenarios:**
+
+- *Export Failure:*  
+  The system displays an error message and provides a retry option.
+
+- *No Data Found for Selected Range:*  
+  The system informs the admin and cancels the download.
+
+**Notes:**  
+- CSV is ideal for further analysis; PDF is suitable for sharing with stakeholders.  
+- Export includes filters applied to the dashboard.
 ---
 
 ## 8. Notifications
