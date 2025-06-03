@@ -532,22 +532,78 @@ Includes:
 
 ---
 
-## Use Case 5: Edit Profile
+## Use Case 5: TA Feedback
 
 ### 5.1 Fill Out End-of-Term Forms
 - **Actor**: Instructor  
-- **Description**: Provide structured TA feedback.  
+- **Description**: Instructors complete structured feedback forms about their assigned TAs at the end of the term.  
+- **Preconditions**: Term has ended; TA was assigned to the course.  
+- **Postconditions**: Feedback form is submitted and stored.
 
-### 5.2 Submit Ratings
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. Instructor logs into the system and navigates to “TA Feedback.”  
+2. System displays a list of TAs assigned to the instructor's courses.  
+3. Instructor selects a TA and opens the end-of-term form.  
+4. Completes structured fields (e.g., professionalism, communication, punctuality).  
+5. Submits the form.  
+6. System saves the feedback and confirms submission.
+
+**Exceptions**  
+- Form not available yet: system informs instructor to wait for term completion.  
+- Submission failure due to server error: system logs issue and prompts retry.
+
+---
+
+### 5.2 Make Comments
 - **Actor**: Instructor  
-- **Description**: Assign numerical rating.  
+- **Description**: Allows instructors to provide qualitative, open-ended feedback on a TA’s performance.  
+- **Preconditions**: Instructor is assigned a TA and has access to the feedback module.  
+- **Postconditions**: Comments are saved and linked to the TA’s record.
 
-### 5.3 Make Comments
-- **Description**: Qualitative feedback.  
+#### Flow of Events
 
-### 5.4 Search Past Feedback
-- **Includes**:
-  - **5.4.1 View Past Feedback**
+**Main Flow (Success Scenario)**  
+1. Instructor navigates to the feedback section.  
+2. Selects a TA from the list.  
+3. Enters qualitative comments describing the TA’s strengths, areas for improvement, or notable contributions.  
+4. Clicks “Submit.”  
+5. System stores the comments in the TA’s feedback history.
+
+**Exceptions**  
+- Empty comment submission: system prompts the user to enter text.  
+- Save fails due to server or connection issue: system notifies and retries.
+
+---
+
+### 5.3 Search Past Feedback
+- **Actor**: Instructor, Admin  
+- **Description**: Enables users to search historical TA feedback records.  
+- **Preconditions**: Feedback data exists.  
+- **Postconditions**: List of relevant feedback entries is displayed.
+
+#### Flow of Events
+
+**Main Flow (Success Scenario)**  
+1. User accesses the feedback archive.  
+2. Enters search criteria (e.g., TA name, term, rating range).  
+3. System filters and displays matching records.
+
+**Exceptions**  
+- No records match search: system displays “No results found.”  
+- Search fails due to backend error: system prompts retry.
+
+##### 5.3.1 View Past Feedback
+- **Description**: Allows viewing of detailed feedback entries from previous terms.  
+- **Postconditions**: Full feedback entries (ratings, comments, timestamps) are displayed in read-only mode.
+
+**Flow of Events**  
+1. User selects a specific entry from search results.  
+2. System displays full feedback details.
+
+**Exceptions**  
+- Feedback entry not found or access denied: system shows error message.
 
 
 ---
