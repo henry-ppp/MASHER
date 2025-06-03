@@ -18,55 +18,104 @@
 
 ---
 
-## Use Case 1: Register Account
+## 1. Account Management
 
-- **Actor**: User  
-- **Description**: User provides email and password to create a new account.  
+### 1.1 Register Account
+- **Actor**: TA, Instructor  
+- **Description**: A user creates a new account by providing necessary credentials.  
 - **Preconditions**: User is not already registered.  
-- **Postconditions**: Account is created; verification email is sent.  
-- **Flow**:  
-  1. Navigate to registration page.  
-  2. Enter email and password.  
-  3. Submit form.  
-  4. Receive confirmation email.  
-- **Exceptions**:  
-  - Email already in use.  
-  - Password does not meet complexity requirements.
+- **Postconditions**: User account is created and verification email is sent.  
+- **Normal Flow**:
+  1. User enters email and password.
+  2. System validates inputs and stores credentials.
+  3. System sends verification email.
+- **Exceptions**:
+  - Email already registered.
+  - Invalid email/password format.
+
+  
+### 1.2 Login
+- **Actor**: TA, Instructor  
+- **Description**: Authenticates user access.  
+- **Preconditions**: Verified user account.  
+- **Postconditions**: User directed to dashboard.  
+- **Exceptions**:
+  - Invalid credentials.
+  - Account not verified.
+
+### 1.3 Manage Profile  
+Includes:
+- **1.3.1 Request Reset Password**  
+- **1.3.2 Reset Password**  
+- **1.3.3 Verify Email**  
+- **1.3.4 Change Password**  
+- **1.3.5 Edit Details**  
+
+### 1.4 Create TA Profile
+- **Actor**: TA  
+- **Description**: Adds qualifications and preferences.  
+- **Preconditions**: Authenticated as TA.  
+- **Postconditions**: Profile saved.  
+- **Exceptions**: Missing required fields.
 
 ---
 
-## Use Case 2: Verify Email
 
-- **Actor**: User  
-- **Description**: User confirms email by clicking a link.  
-- **Preconditions**: User is registered but not verified.  
-- **Postconditions**: Email is marked as verified.  
-- **Flow**:  
-  1. User opens their email.  
-  2. Clicks on the verification link.  
-  3. System confirms and marks the email as verified.  
-- **Exceptions**:  
-  - Verification link expired.  
-  - Invalid or already used link.
+## 2. TA Registration
+
+### 2.1 Access TA Request Form
+- **Actor**: Instructor  
+- **Description**: Opens the form for TA request.  
+- **Preconditions**: Logged in.  
+- **Postconditions**: Form displayed.
+
+Includes:
+- **2.1.1 Save TA Request Draft**  
+- **2.1.2 Submit TA Request**  
+- **2.1.3 Delete TA Request**  
+- **2.1.4 Filter/Sort Requests**  
+- **2.1.5 View TA Requests**
+  - **2.1.5.1 Historical**
+  - **2.1.5.2 Current**
+
+### 2.2 Specify Request Form
+- **Actor**: Instructor  
+- **Description**: Adds TA needs (skills, hours).  
+- **Preconditions**: Logged in.  
+- **Postconditions**: Request updated.  
+- **Exceptions**: Incomplete form.
+
+### 2.3 Upload Documents
+- **Actor**: TA  
+- **Description**: Uploads résumé and transcripts.  
+- **Preconditions**: Authenticated TA.  
+- **Postconditions**: Files stored.  
+- **Exceptions**: Unsupported file format or size.
 
 ---
 
-## Use Case 3: Login
+## 3. TA Allocation
 
-- **Actor**: User  
-- **Description**: Authenticated login using email and password.  
-- **Preconditions**: Account exists and email is verified.  
-- **Postconditions**: User session is initiated.  
-- **Flow**:  
-  1. Navigate to login page.  
-  2. Enter credentials.  
-  3. Submit form.  
-  4. System authenticates and redirects to dashboard.  
-- **Exceptions**:  
-  - Incorrect email or password.  
-  - Account is not verified.  
-  - Account is locked due to too many failed attempts.
+### 3.1 View Assignment Conflicts
+- **Actor**: TA Scheduler  
+- **Description**: View overlaps in TA schedules.  
+- **Postconditions**: Conflicts shown.
 
+### 3.2 TA Assignment
+- **Actor**: TA Scheduler  
+- **Description**: Assign/remove TAs.  
+- **Preconditions**: Course and TA exist.  
+- **Postconditions**: Allocation updated.  
+- **Exceptions**: TA overbooked.
+
+### 3.3 Place TA Cards on Calendar
+- **Description**: Drag-and-drop scheduling.  
+- **Postconditions**: Visual calendar updated.
+
+### 3.4 Export Allocations
+- **Options**: CSV, PDF  
+- **Description**: Export finalized TA schedules.  
+- **Postconditions**: File generated.
 ---
 
 ## Use Case 4: Password Management
