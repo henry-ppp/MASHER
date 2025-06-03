@@ -38,10 +38,33 @@
 - **Actor**: TA, Instructor  
 - **Description**: Authenticates user access.  
 - **Preconditions**: Verified user account.  
-- **Postconditions**: User directed to dashboard.  
-- **Exceptions**:
-  - Invalid credentials.
-  - Account not verified.
+- **Postconditions**: User directed to dashboard. 
+- **Normal Flow**:
+  1. User navigates to the login page.  
+  2. User enters email and password.  
+  3. System validates the email format and password structure.  
+  4. System checks if the email exists in the database.  
+  5. System verifies the password matches the stored hash for that email.  
+  6. System checks if the email has been verified.  
+  7. If all checks pass:  
+      - System creates a session or token.  
+      - System redirects the user to their respective dashboard (TA or Instructor).  
+      - System logs the login timestamp.  
+- **Alternate Flow – Unverified Account**  
+  - Step 6: If the email is not verified:  
+    - System displays a message: “Please verify your email before logging in.”  
+    - Option to resend verification email is presented.  
+
+  **Alternate Flow – Invalid Credentials**  
+  - Step 5: If the password does not match:  
+    - System displays an error message: “Incorrect email or password.”  
+    - User may retry or click "Forgot Password."  
+
+- **Exception Flow**  
+  - **Database unavailable**:  
+    - System displays: “Login service is temporarily unavailable. Please try again later.”  
+  - **Too many failed attempts**:  
+    - System temporarily locks the account and displays: “Too many failed attempts. Please try again in 10 minutes.”  
 
 ### 1.3 Manage Profile  
 Includes:
