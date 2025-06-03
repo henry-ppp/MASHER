@@ -58,3 +58,46 @@ The current planning and requirements phase went smoothly. Clear ownership of ta
 - **Goal 1:** Design the system’s Architectural Diagram and create supporting documentation.
 - **Goal 2:** Develop the initial Database Design and acompanying documentation
 - **Goal 3:** Conduct discussions and begin prototyping the system's initial UI layout.
+
+## Tuesday (5/27–6/3)
+
+### Timesheet
+**Total Hours:** 24 hours (20 + 4 hours that hasn't tracked on the clockify) dedicated to the project
+![dashboard](images/dashboard_Henry_week3.png)
+### Current Tasks
+
+- **#1: Developed System Architecture Design**  
+  Developet the System Architecture Design with the decided tech stack. The design has gone through four iterations based on the feedback from team and professor, and now the architecture design is set with the architecture diagram with the corresponding documentation in the design document.
+
+- **#2: Collaborated with the Database Design**  
+  Upon having Enesh's database schema, I initially developed the database ER diagram. However, this design is replace with the Enesh's lastest design upon discussion in the group.
+
+- **#3: Collaborated with UI Design**  
+  Collaborated with team members to develop the UI design under the instruction of Marin, who is the UI lead. Mostly focused on different component's layout and styling. Currently some pages are still under development.
+
+- **#4: General communication and collaboration in the team**  
+  Held multiple discussions with different teammates to report and communicate the progress and provide feedback on other design document developement.
+
+
+### Progress Update (since 5/20/2025)
+
+| **TASK/ISSUE #** | **DESCRIPTION**                                                                 | **STATUS**  |
+|------------------|----------------------------------------------------------------------------------|-------------|
+| Task 1           | Developed System Architecture Design                      | ✅ Complete |
+| Task 2           | Collaborated with the Database Design                  | In Progress |
+| Task 3           | Collaborated with UI Design.  | In Progress |
+| Task 4           | General communication and collaboration in the team          | ✅ Complete |
+
+
+### Cycle Goal Review  
+**Reflection:**  
+Successfully completed all planned tasks for the cycle besides for the UI Design and Database Design. Team collaboration and communication were effective throughout. Although the estimation for the workload for UI part is heavily underestimated before. This will need more attention in the future.
+
+**Retrospective:**  
+The current planning and requirements phase went smoothly, estimation of the workload could be improved in the future sessions.
+
+### Next Cycle Goals
+
+- **Goal 1:** Finish the Database Design.
+- **Goal 2:** Develop and finish the UI Design.
+- **Goal 3:** Finish the Design Video.
