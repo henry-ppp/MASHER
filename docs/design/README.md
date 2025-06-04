@@ -271,6 +271,6 @@ This Level 1 Data Flow Diagram introduces **process-level granularity** and an a
 
 ## User Interface (UI) Design
 
-[View UI Mockup Designs](./UI%20Mockup%20Designs.pdf)
+[View UI Mockup Designs](docs/design/UI-mockup-designs.pdf)
 
 
