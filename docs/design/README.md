@@ -6,7 +6,7 @@ This file is the design document for TA Allocation and Management System which c
 
 
 ## System Architecture Design
-![Architecture diagram](image/architecture-design-diagram.png)
+![Please view images folder](image/architecture-design-diagram.png)
 ### Why We Chose This Architecture
 
 We chose the **Layered Architecture Pattern** for the following reasons:
@@ -65,7 +65,7 @@ Supports continuous integration, testing, and reliable deployment across environ
 [View TA Allocation Use Cases](./ta_allocation_use_cases.md)
 
 ### UML diagram
-![alt text](images/TA-allocation-and-Management-UML-diagram.png)
+![Please view images folder](images/TA-allocation-and-Management-UML-diagram.png)
 
 ## Database Design 
 
@@ -127,7 +127,7 @@ This foundation supports efficient, transparent TA allocation and long-term mana
 ## Data Flow Diagram (Level 0/Level 1)
 
 ### Data flow diagram level 0
-![alt text](images/TA-allocation-and-Management-level-0.png)
+![Please view images folder](images/TA-allocation-and-Management-level-0.png)
 #### Overview
 
 This Level 0 diagram represents the context-level Data Flow Diagram (DFD) of the **TA Allocation and Management System**. It outlines the main external entities interacting with the system, the major data flows, and the core system functionality at a high level.
@@ -181,7 +181,7 @@ This Level 0 diagram represents the context-level Data Flow Diagram (DFD) of the
   - Analytics
 
 ### Data flow diagram level 1
-![alt text](images/TA-allocation-and-Management-dfd-level-1.png)
+![Please view images folder](images/TA-allocation-and-Management-dfd-level-1.png)
 #### Overview
 
 This Level 1 Data Flow Diagram introduces **process-level granularity** and an additional messaging feature. It shows the flow of data between internal processes, external entities (TA/Applicant, Instructor, Admin), data stores, and a newly added forum system.
