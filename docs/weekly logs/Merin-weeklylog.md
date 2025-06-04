@@ -118,24 +118,25 @@ The first task of the meeting is finished. The project plan is nearly done, just
 
 ### Timesheet
 
-![Timestamp1](<from may 27 to may 31.png>)![Timestamp2](<June 1st.png>)
+![Timestamp](<week 3 clockify.png>)
 
-### Current Tasks (Provide sufficient detail)
-  * #1: Finished the project-plan and merged it to our dev branch. This can be edited as the course progresses and details are clarified.
-  * #2: My teammates finished the DFD diagram and UML diagrams. It is now needing a PR review.
-  * #3: I along with rest of the team need to work on finishing the Figma UI for the design document. This was addressed in our team meeting on Saturday May 31st from 1 - 4:30pm
+
+### Current Tasks/Issue (Provide sufficient detail)
+  * #Issue 17: Finished the project-plan and merged it to our dev branch. This can be edited as the course progresses and details are clarified.
+  * #Issue 7: My teammates finished the DFD diagram and UML diagrams. It is now needing a PR review.
+  * #Issue 8: I along with rest of the team need to work on finishing the Figma UI for the design document. This was addressed in our team meeting on Saturday May 31st from 1 - 4:30pm
   
-  ### Progress Update (since 02/6/2025) 
+  ### Progress Update (since 03/6/2025) 
 <table>
     <tr>
-        <td><strong>TASK/ISSUE #</strong>
+        <td><strong>TASK/ISSUE</strong>
         </td>
         <td><strong>STATUS</strong>
         </td>
     </tr>
     <tr>
-        <!-- Task/Issue # -->
-        <td>Task A
+        <!-- Task/Issue-->
+        <td>Issue 17
         </td>
         <!-- Status -->
         <td>Complete ✅
@@ -143,7 +144,7 @@ The first task of the meeting is finished. The project plan is nearly done, just
     </tr>
     <tr>
         <!-- Task/Issue # -->
-        <td>Task B
+        <td>Issue 7
         </td>
         <!-- Status -->
         <td>Needs to be PR reviewed 📝
@@ -151,7 +152,7 @@ The first task of the meeting is finished. The project plan is nearly done, just
     </tr>
     <tr>
         <!-- Task/Issue # -->
-        <td>Task C
+        <td>Issue 8
         </td>
         <!-- Status -->
         <td>In Progress ⏳
