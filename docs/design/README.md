@@ -5,8 +5,6 @@
 This file is the design document for TA Allocation and Management System which covers architecture design, use case models, database design, level 0 and level 1 data flow diagram along with the UI design of the system. The goal of the TA allocation and Management System, which is a web application, is to create a simpler and more effective method for the allocation of TAs to courses and the management of those TAs as well. The system will also deal with TA feedback. The allocation and management is conducted by the CMPS department which will require the TA scheduler and staff to be able to receive up to date information on professor needs, courses, and past data on previous allocations. This system addresses widespread concerns about the inefficiency of the current process—professors often struggle to find suitable TAs, and students face confusion about application timelines and procedures. Overall, the new system aims to make TA allocation more transparent, accessible, and efficient for all parties involved.
 
 
-Start each section with a lead-in, detailing what it is.  Also, do not just have a collection of images.   Each diagram must be explained clearly. **Do not assume that the reader understands the intentions of your designs**.
-
 ## System Architecture Design
 ![Architecture diagram](image/architecture-design-diagram.png)
 ### Why We Chose This Architecture
@@ -64,8 +62,6 @@ Supports continuous integration, testing, and reliable deployment across environ
 ---
 ## Use Case Models
 
-Extending from your requirements, the team will need to develop a set of usage scenarios for each user group documented as properly dressed use cases  (including diagrams following the UML syntax and descriptions as presented in class).   You may also want to include journey lines with some use cases. 
-
 [View TA Allocation Use Cases](./ta_allocation_use_cases.md)
 
 ### UML diagram
@@ -77,7 +73,6 @@ Provide an ER diagram of the entities and relationships you anticipate having in
 
 ## Data Flow Diagram (Level 0/Level 1)
 
-The team is required to create comprehensive Level 0 and Level 1 Data Flow Diagrams (DFDs) to visually represent the system’s data flow, including key processes, data stores, and data movements.  The deliverables will include a high-level context diagram, a detailed Level 1 DFD, and supporting documentation to facilitate the understanding of data movement within the system.   Remember that within a L1 DFD, the same general level of abstraction should apply to all processes (review 310 notes for guidance),
 ### Data flow diagram level 0
 ![alt text](images/TA-allocation-and-Management-level-0.png)
 #### Overview
@@ -136,7 +131,7 @@ This Level 0 diagram represents the context-level Data Flow Diagram (DFD) of the
 ![alt text](images/TA-allocation-and-Management-dfd-level-1.png)
 #### Overview
 
-This updated Level 1 Data Flow Diagram introduces **process-level granularity** and an additional messaging feature. It shows the flow of data between internal processes, external entities (TA/Applicant, Instructor, Admin), data stores, and a newly added forum system.
+This Level 1 Data Flow Diagram introduces **process-level granularity** and an additional messaging feature. It shows the flow of data between internal processes, external entities (TA/Applicant, Instructor, Admin), data stores, and a newly added forum system.
 
 ---
 
