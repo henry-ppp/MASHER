@@ -71,6 +71,59 @@ Supports continuous integration, testing, and reliable deployment across environ
 
 Provide an ER diagram of the entities and relationships you anticipate having in your system (this will most likely change, but you need a starting point).  In a few sentences, explain why the data is modelled this way and what is the purpose of each table/attribute.  For this part, you only need to have ONE diagram and an explanation.
 
+
+### Entity-Relationship Diagram Explanation
+
+This ER diagram models the core entities and relationships in the **TA Allocation and Management System**, focusing on user roles, application workflows, TA assignments, and feedback collection.
+
+### Key Entities and Their Purpose
+
+- **User**  
+  Stores common attributes for all users (e.g., name, email, role). It acts as the base entity for authentication and access control.
+
+- **Student / Instructor / Scheduler**  
+  Specialized user roles with additional attributes.  
+  - *Instructor* is linked to course creation and TA requests.  
+  - *Student* can apply for TA positions.  
+  - *Scheduler* manages assignments and oversees the system.
+
+- **Course**  
+  Represents a university course. Each course is linked to an instructor and associated with TA requests and allocations.
+
+- **TA_Request**  
+  Captures instructor-submitted requests specifying the number of TAs, required skills, and hours. Forms the basis for student applications.
+
+- **Application**  
+  Represents a TA application submitted by a student in response to a request. Tracks status, ranking, and submission timestamps.
+
+- **Assignment**  
+  Records the final assignment of a TA to a course. Links approved applications to courses, allowing many-to-one relationships.
+
+- **Feedback**  
+  Captures end-of-term performance evaluations submitted by instructors. Includes rating scores, comments, and submission dates.
+
+- **Document**  
+  Stores uploaded files such as résumés and transcripts tied to student profiles for application purposes.
+
+- **Notification**  
+  Delivers system alerts and updates to users (e.g., application status, request approvals).
+
+- **DiscussionBoard / Message**  
+  Supports communication among users—especially between instructors, schedulers, and TAs—for collaboration and clarification.
+
+### Why This Modeling Works
+
+The data model is:
+- **Modular and normalized**, ensuring clean separation of responsibilities.
+- **Role-specific**, allowing customized workflows for students, instructors, and schedulers.
+- **Relationally consistent**, supporting clear links between requests, applications, assignments, and feedback.
+- **Scalable and extensible**, with optional modules like messaging and notifications.
+- **Trackable**, using timestamps and status fields to support historical and audit needs.
+
+This foundation supports efficient, transparent TA allocation and long-term management capabilities.
+
+![Please view images folder](images/Database_Design.png)
+
 ## Data Flow Diagram (Level 0/Level 1)
 
 ### Data flow diagram level 0
