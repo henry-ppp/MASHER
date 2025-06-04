@@ -101,7 +101,7 @@ This Level 0 diagram represents the context-level Data Flow Diagram (DFD) of the
     - Verify email
     - Receive notifications and analytics
 
-#### ⚙️ Main System Process
+#### Main System Process
 
 - **Process 0: TA Allocation and Management System**
   - Acts as the central process that handles communication between the TA/Applicant and the Instructor.
@@ -136,62 +136,90 @@ This Level 0 diagram represents the context-level Data Flow Diagram (DFD) of the
 ![alt text](images/TA-allocation-and-Management-dfd-level-1.png)
 #### Overview
 
-This Level 1 Data Flow Diagram expands on the Level 0 context by detailing the internal processes of the **TA Allocation and Management System**, showing sub-processes, data stores, and interactions between users (TA/Applicants, Instructors, Admin) and the system components.
+This updated Level 1 Data Flow Diagram introduces **process-level granularity** and an additional messaging feature. It shows the flow of data between internal processes, external entities (TA/Applicant, Instructor, Admin), data stores, and a newly added forum system.
+
+---
 
 #### External Entities
 
 - **TA/Applicant**
-  - Registers account
-  - Requests and provides information
-  - Verifies email
-  - Interacts with login, logout, password recovery, alerts, and analytics modules
+  - Registers and logs into the system
+  - Sends and receives messages
+  - Resets password, views analytics, and receives alerts
+  - Interacts with TA scheduling and course information
 
 - **Instructor**
-  - Logs in and logs out
-  - Requests access to analytics
-  - Receives notifications
-  - Imports/exports CSV data
+  - Logs in/out
+  - Imports/exports data
+  - Requests TA analytics and receives alerts
+  - Sends and receives messages via the messaging system
 
 - **Admin**
-  - Manages instructor registration
-  - Issues notification changes
+  - Registers instructors
+  - Sends system-wide notification changes
+  - Interacts with the forum/message system
+
+---
 
 #### Internal Processes
 
-| No. | Process Name         | Description |
-|-----|----------------------|-------------|
-| 1   | Creating Account     | Handles registration and email verification |
-| 2   | Login                | Validates JWT tokens for secure access |
-| 3   | Forgot Password      | Manages password reset requests |
-| 4   | Logout               | Terminates sessions |
-| 5   | Alerts               | Sends notifications and handles notification change requests |
-| 6   | Analytics            | Provides TA analytics to users |
-| 7   | Import CSV           | Allows instructors to import TA data |
-| 8   | Export CSV           | Allows instructors to export TA data |
-| 9   | Course Schedule      | Provides scheduling information related to TA allocation |
+| ID  | Process Name          | Description |
+|-----|------------------------|-------------|
+| 1   | Creating Account       | Handles user registration and email verification |
+| 2   | Login                  | Manages authentication via JWT |
+| 3   | Forgot Password        | Allows users to reset passwords |
+| 4   | Logout                 | Ends user sessions |
+| 5   | Alerts                 | Sends and updates notifications to users |
+| 6   | Analytics              | Provides TA-related performance and assignment data |
+| 7   | Import CSV             | Enables instructors to import course or TA data |
+| 8   | Export CSV             | Enables instructors to export data |
+| 9   | Course Schedule        | Displays TA allocation and schedules |
+| 10  | Register Instructor    | Admin registers new instructors |
+| 11  | Process Message        | Handles message exchange via the forum system |
+
+---
 
 #### Data Stores
 
 - **D1: User Database**  
-  Stores TA/applicant information and login credentials.
+  Stores user credentials and profile information.
 
 - **D2: Analytic Database**  
-  Stores and serves TA-related analytics.
+  Holds TA performance data and other analytics.
 
 - **D3: Instructor Database**  
-  Contains instructor details, used during registration and access control.
+  Maintains instructor registration and account info.
 
-####  Interactions with External Systems
+- **D4: Forum Database**  
+  New addition for managing messages exchanged between users and Admins.
+
+---
+
+#### System Interactions
 
 - **TA Scheduler**  
-  Interfaces with the system to handle TA allocation data based on scheduling needs.
+  External system that assists with allocating TAs based on course needs.
 
-####  Data Flows
+- **Forum System (D4)**  
+  Introduced to facilitate message exchange between users and Admin.
 
-- **Data exchange** between users and internal processes (e.g., login requests, password reset, analytics requests)
-- **Storage updates** in databases following user actions (e.g., registration, imports/exports)
-- **Notifications** managed and routed via the Alerts module
-- **Course schedule and TA allocation** are handled through integration with the TA Scheduler and internal logic
+---
+
+#### Data Flows
+
+- **TA/Applicants and Instructors**:
+  - Login, Logout, Register, Reset Password
+  - Send/receive messages (via Process 11)
+  - Receive Alerts
+  - View Analytics
+  - Import/Export data (Instructors)
+
+- **Admin**:
+  - Registers instructors
+  - Sends notifications and messages
+
+- **System**:
+  - Inter-process communication connects internal logic to databases and scheduling services.
 
 ## User Interface (UI) Design
 
