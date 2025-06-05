@@ -210,11 +210,10 @@ _What do you aim to complete next week?_
 20 hours
 
 ### 📈 Progress Update
-- Finalized project plan with team and reviewed relevant sections.
+- Finalized design document with the team, documenting Use Case diagrams, Dataflow Diagrams, UI etc.
 - Conducted PR's for team members weekly logs, ensuring correctness and clarity.
-- Initiated collaborative ideation for system UI and Dataflow diagram by guiding discussions through targeted questions.
-- Currently working on issue #11, automating the code linting process
-- Docker setup is almost ready to be deployed and ready for PR.
+- Attended docker workshop, learning fundamental skills and challenges.
+
 
 ---
 
