@@ -221,15 +221,14 @@ _What do you aim to complete next week?_
 
 | Issue # | Description                            | Status  | Last Updated     |
 |--------:|----------------------------------------|---------|------------------|
-| 17      | Project Plan                           | DONE    | 27-05-2025       |
 | 8       | UI Design                              | DONE    | 01-06-2025       |
 | 7       | DFD                                    | DONE    | 01-06-2025       |
+| 81      | Design Doc intro                       | DONE    | 01-06-2025       |
+| 5       | Use Case                               | DONE    | 01-06-2025       |
 | 11      | CI/CD Linting                          | WIP     | 26-05-2025       |
 | 10      | Docker setup                           | WIP     | 05-06-2025       |
 
 ---
-
-### 📝 Notes
 
 
 ### 🔄 Cycle Goal Review
