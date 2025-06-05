@@ -7,7 +7,7 @@ This project uses Docker to containerize both the **Next.js full-stack applicati
 ## 📦 Tech Stack
 - **Frontend + Backend**: Next.js (React, API Routes)
 - **Database**: PostgreSQL
-- **ORM**: Prisma
+- **ORM**: Drizzle
 - **DevOps**: Docker, Docker Compose
 
 ---
