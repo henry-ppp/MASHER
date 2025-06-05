@@ -4,8 +4,8 @@
 - [Week 1 (11/5/2025 - 18/5/2025)](#week-1-1152025---1852025)
 - [Week 2 (18/5/2025 - 25/5/2025)](#week-2-1852025---2552025)
 - [Week 3 (25/5/2025 - 1/6/2025)](#week-3-2552025---162025)
-<!-- - [Week 4 (1/6/2025 - 8/6/2025)](#week-4-162025---862025)
-- [Week 5 (8/6/2025 - 15/6/2025)](#week-5-862025---1562025)
+- [Week 4 (1/6/2025 - 8/6/2025)](#week-4-162025---862025)
+<!-- - [Week 5 (8/6/2025 - 15/6/2025)](#week-5-862025---1562025)
 - [Week 6 (15/6/2025 - 22/6/2025)](#week-6-1562025---2262025)
 - [Week 7 (22/6/2025 - 29/6/2025)](#week-7-2262025---2962025)
 - [Week 8 (29/6/2025 - 6/7/2025)](#week-8-2962025---672025)
@@ -201,8 +201,55 @@ _Reflection: What went well? What got done? What didn't?_
 _What do you aim to complete next week?_
 - Dockerization completed. All members have docker environment running on their machines
 - Linting workflow ready for use
-<!-- ## Week 4 (1/6/2025 - 8/6/2025)
-## Week 5 (8/6/2025 - 15/6/2025)
+
+## Week 4 (1/6/2025 - 8/6/2025)
+
+### 🕒 Time Worked
+
+![20 hours](./images/week4.png)
+20 hours
+
+### 📈 Progress Update
+- Finalized project plan with team and reviewed relevant sections.
+- Conducted PR's for team members weekly logs, ensuring correctness and clarity.
+- Initiated collaborative ideation for system UI and Dataflow diagram by guiding discussions through targeted questions.
+- Currently working on issue #11, automating the code linting process
+- Docker setup is almost ready to be deployed and ready for PR.
+
+---
+
+### 📋 Task Tracker
+
+| Issue # | Description                            | Status  | Last Updated     |
+|--------:|----------------------------------------|---------|------------------|
+| 17      | Project Plan                           | DONE    | 27-05-2025       |
+| 8       | UI Design                              | WIP     | 31-05-2025       |
+| 7       | DFD                                    | WIP     | 31-05-2025       |
+| 11      | CI/CD Linting                          | WIP     | 26-05-2025       |
+| 10      | Docker setup                           | TODO    | 01-06-2025       |
+
+---
+
+### 📝 Notes
+
+
+### 🔄 Cycle Goal Review
+_Reflection: What went well? What got done? What didn't?_
+#### What went well
+- Team meeting in person are very productive as communication is quick.
+- Almost all diagrams are completed
+#### What didn't
+- There seems to be an overwhelming number of tasks to accomplish and its hard to balance it all together.
+- Productivity drops after a meeting
+
+---
+
+### 🎯 Next Cycle Goals
+_What do you aim to complete next week?_
+- Dockerization completed. All members have docker environment running on their machines
+- Linting workflow ready for use
+
+<!-- ## Week 5 (8/6/2025 - 15/6/2025)
 ## Week 6 (15/6/2025 - 22/6/2025)
 ## Week 7 (22/6/2025 - 29/6/2025)
 ## Week 8 (29/6/2025 - 6/7/2025)
