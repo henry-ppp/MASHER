@@ -234,11 +234,9 @@ _What do you aim to complete next week?_
 ### 🔄 Cycle Goal Review
 _Reflection: What went well? What got done? What didn't?_
 #### What went well
-- Team meeting in person are very productive as communication is quick.
-- Almost all diagrams are completed
+- Team is highly responsive in times of need.
 #### What didn't
-- There seems to be an overwhelming number of tasks to accomplish and its hard to balance it all together.
-- Productivity drops after a meeting
+- Work goes overtime at times 
 
 ---
 
