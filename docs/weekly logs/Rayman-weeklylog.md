@@ -4,6 +4,7 @@
 - [Tuesday (13/5 - 20/5)](#Tuesday-135---205)
 - [Tuesday (20/5 - 27/5)](#Tuesday-205---275)
 - [Tuesday (27/5 - 03/6)](#Tuesday-275---036)
+- [Tuesday (03/6 - 10/6)](#Tuesday-036---106)
   
 ## Tuesday (13/5- 20/5)
 
@@ -171,4 +172,57 @@ Tasks A, B, and C have been completed and PRs were created for all of them. Task
   * Work on dockerization along with Saad Ali
   * Make the design document video before June 6, Friday
   * Edit the design document video before June 6, Friday night
+
+## Tuesday (3/6- 10/6)
+
+### Timesheet
+Clockify report
+![alt text](image_url_here)
+
+### Current Tasks (Provide sufficient detail)
+  * #1: Design document, this has been completed and its branch has been merged to docs. I worked on the use cases and UML diagram section, the dfd diagrams, the intro, and the UI as well. 
+  * #2: Filming Design document video, this has also been completed and I recorded the introduction and use case/UML diagram section. Here I spoke on 2 significant use cases. 
+  * #3: Editing the design document video. I will preform this task using an editting software known as CapCut. This involves combining all the seperate sections into one video
+
+### Progress Update (since 3/6/2025) 
+<table>
+    <tr>
+        <td><strong>TASK/ISSUE #</strong>
+        </td>
+        <td><strong>STATUS</strong>
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Issue #
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Issue #87
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Issue #88
+        </td>
+        <!-- Status -->
+        <td>In Progress
+        </td>
+    </tr>
+</table>
+
+### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
+I completed Task A as planned, but Task B and C is taking longer than expected due to complexity in testing. 
+
+### Next Cycle Goals (What are you going to accomplish during the next cycle)
+  * have docker running on my machine as well as having every other team member running docker on their machines
+  * Goal 2
+  * Goal 3
 
