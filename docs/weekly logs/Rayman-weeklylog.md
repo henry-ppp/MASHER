@@ -177,7 +177,9 @@ Tasks A, B, and C have been completed and PRs were created for all of them. Task
 
 ### Timesheet
 Clockify report
-![alt text](image_url_here)
+![alt text](pictures/week4part1.png)
+![alt text](pictures/week4part2.png)
+![alt text](pictures/oldweek4.png)
 
 ### Current Tasks (Provide sufficient detail)
   * #1: Design document, this has been completed and its branch has been merged to docs. I worked on the use cases and UML diagram section, the dfd diagrams, the intro, and the UI as well. This involved multiple issues, one I worked on were #7, #8, #5
