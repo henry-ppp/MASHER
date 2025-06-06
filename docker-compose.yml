@@ -1,8 +1,8 @@
 services:
   frontend:
     build:
-      context: ./app/docker/frontend/
-      dockerfile: Dockerfile
+      context: ./app/frontend  
+      dockerfile: ../docker/frontend/Dockerfile  
     ports:
       - "${HOST_PORT:-3000}:3000"
     depends_on:
@@ -12,15 +12,15 @@ services:
 
   backend:
     build:
-      context: ./app/docker/backend/
-      dockerfile: Dockerfile
+      context: ./app/backend  
+      dockerfile: ../docker/backend/Dockerfile  
     ports:
-      - "${BACKEND_PORT:-3001}:3001"
+      - "${BACKEND_PORT:-3001}:3001"  
     depends_on:
       - db
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb
-
+# consider changing the "db" name to the name of the container
   db:
     image: postgres:16
     restart: always
