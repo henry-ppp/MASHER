@@ -223,6 +223,6 @@ I completed was able to complete the design document along with the rest of the 
 
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * have docker running on my machine as well as having every other team member running docker on their machines
-  * Goal 2
-  * Goal 3
+  * Add all of the features from the project plan to the kanban board
+  * Start working on the features I am assigned to
 
