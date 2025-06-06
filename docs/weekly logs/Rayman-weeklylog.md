@@ -180,9 +180,9 @@ Clockify report
 ![alt text](image_url_here)
 
 ### Current Tasks (Provide sufficient detail)
-  * #1: Design document, this has been completed and its branch has been merged to docs. I worked on the use cases and UML diagram section, the dfd diagrams, the intro, and the UI as well. 
-  * #2: Filming Design document video, this has also been completed and I recorded the introduction and use case/UML diagram section. Here I spoke on 2 significant use cases. 
-  * #3: Editing the design document video. I will preform this task using an editting software known as CapCut. This involves combining all the seperate sections into one video
+  * #1: Design document, this has been completed and its branch has been merged to docs. I worked on the use cases and UML diagram section, the dfd diagrams, the intro, and the UI as well. This involved multiple issues, one I worked on were #7, #8, #5
+  * #2: Filming Design document video, this has also been completed and I recorded the introduction and use case/UML diagram section. Here I spoke on 2 significant use cases. Issue #87
+  * #3: Editing the design document video. I will preform this task using an editting software known as CapCut. This involves combining all the seperate sections into one video. Issue #88
 
 ### Progress Update (since 3/6/2025) 
 <table>
@@ -194,7 +194,7 @@ Clockify report
     </tr>
     <tr>
         <!-- Task/Issue # -->
-        <td>Issue #
+        <td>Issue #7
         </td>
         <!-- Status -->
         <td>Complete
@@ -219,7 +219,7 @@ Clockify report
 </table>
 
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
-I completed Task A as planned, but Task B and C is taking longer than expected due to complexity in testing. 
+I completed was able to complete the design document along with the rest of the time just on time. It was merged at the very last second so maybe we should give ourselves more time in the future. Issue #87 did not take much effort, we were able to complete it all during our team meeting on Thursday, June 8th. Issue #88 still needs to be completed but it will not take very long.  
 
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * have docker running on my machine as well as having every other team member running docker on their machines
