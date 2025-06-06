@@ -17,10 +17,10 @@ RUN npm install
 COPY . .
 
 # Build backend (e.g., compile TypeScript)
-RUN npm run build
+#RUN npm run build
 
 # Expose backend API port
 EXPOSE 3001
 
 # Start backend server
-CMD ["node", "dist/server.js"]
+CMD ["node", "app/index.js"]
