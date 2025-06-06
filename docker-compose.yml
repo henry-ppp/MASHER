@@ -1,18 +1,27 @@
+version: "3.8"
+
 services:
-  app:
+  frontend:
     build:
-      context: ./app        # This is where your source code and Dockerfile are
-      dockerfile: Dockerfile
+      context: ./app/frontend
+      dockerfile: ../../docker/frontend/Dockerfile
     ports:
       - "${HOST_PORT:-3000}:3000"
+    depends_on:
+      - backend
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb
-      #Check what your permissions are (read access vs write access)
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+
+  backend:
+    build:
+      context: ./app/backend
+      dockerfile: ../../docker/backend/Dockerfile
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
     depends_on:
       - db
-    # restart always makes it persistent
-
-    # consider writing a health check
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb
 
   db:
     image: postgres:16
@@ -24,9 +33,23 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
+  nginx:
+    image: nginx:latest
+    ports:
+      - "80:80"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - backend
+
 
 volumes:
   pgdata:
 
-# consider writing a development image 
+# Notes
+    # restart always makes it persistent
+    # consider writing a development image 
+    # For database Check what your permissions are (read access vs write access)
+    # consider writing a health check
