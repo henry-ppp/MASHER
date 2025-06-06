@@ -3,6 +3,7 @@
 
 - [Tuesday (13/5 - 20/5)](#Tuesday-135---205)
 - [Tuesday (20/5 - 27/5)](#Tuesday-205---275)
+- [Tuesday (27/5 - 03/6)](#Tuesday-275---036)
   
 ## Tuesday (13/5- 20/5)
 
@@ -106,5 +107,68 @@ The first task, project plan, has been completed by the team. Task 2 has also be
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * Complete the use case diagrams and data flow diagrams
   * reflect on tuesday 27th meeting with professor and TA
-  * prepare for devOps role (will be working under lead Saad Ali) 
+  * prepare for devOps role (will be working under lead Saad Ali)
+
+## Tuesday (27/5- 3/6)
+
+### Timesheet
+Clockify report
+![alt text](pictures/week3log.png)
+
+### Current Tasks (Provide sufficient detail)
+  * #1: The project plan has now been completed and merged to the dev branch. Every member reviewed the branch before it was merged. Issue #17
+  * #2: DfD diagrams level 0 and level 1 are almost complete. Will create a branch and PR after meeting on friday. DfD diagrams are now complete and PR has been issued. Issue #5
+  * #3: UML diagram is complete, might need to reorganize and move stuff around. Samething in relation to a PR as DfDs. UML diagram PR has been issued. Issue #7
+  * #4: Need to complete the UI using figma. Worked on this during team meeting but lots of work still needs to be done. Needs to be done before Tuesday so need to get stuff done. Issue #8
+
+### Progress Update (since 27/5/2025) 
+<table>
+    <tr>
+        <td><strong>TASK/ISSUE #</strong>
+        </td>
+        <td><strong>STATUS</strong>
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task A
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task B
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task C
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+  </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Task D
+        </td>
+        <!-- Status -->
+        <td>In Progress
+        </td>
+    </tr>
+</table>
+
+### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
+Tasks A, B, and C have been completed and PRs were created for all of them. Task A was reviewed by everyone and merged to dev. Tasks B and C still need to be reviewed by the rest of the team and merged to docs. Still need to get work done on the UI, will likely need to ask the rest of the team for help on it and work late at night on it myself. Other obiligations reduced working time so I will need to take things into account for the future
+
+### Next Cycle Goals (What are you going to accomplish during the next cycle)
+  * Work on dockerization along with Saad Ali
+  * Make the design document video before June 6, Friday
+  * Edit the design document video before June 6, Friday night
 
