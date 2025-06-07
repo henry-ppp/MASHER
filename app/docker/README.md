@@ -113,23 +113,26 @@ For help, reach out to Saad
 ### File structure
 ```
 .
+├── docker-compose.yml
+├── .env.example
 ├── app/
-│   ├── frontend/
-│   │   ├── components/
-│   │   ├── lib/
-│   │   ├── pages/
-│   │   └── public/
 │   ├── backend/
 │   │   ├── app/
-│   │   ├── lib/
-│   │   ├── prisma/
+│   │   │   └── index.js
+│   │   ├── drizzle/
+│   │   ├── package.json
+│   │   ├── package-lock.json
 │   │   └── public/
-├── db/
-│   └── init.sql
-├── nginx/
-│   └── nginx.conf
-├── docker-compose.yml
-├── .env
-├── README.md
-└── Dockerfile  
+│   ├── frontend/
+│   │   ├── pages/
+│   │   ├── public/
+│   │   ├── package.json
+│   │   ├── package-lock.json
+│   ├── docker/
+│   │   ├── backend/Dockerfile
+│   │   ├── frontend/Dockerfile
+│   │   └── nginx/nginx.conf
+│   └── db/
+│       └── init.sql 
+
 ```
