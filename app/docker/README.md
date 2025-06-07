@@ -47,30 +47,38 @@ docker-compose up --build
 This command builds the Docker images (if needed) and starts the containers. You should see dependencies being installed and logs from each service (frontend, backend, database) in your terminal.
 
 ## 3. Test the Setup
+### Frontend
 Go to your local browser and search the following
-- Frontend
 
 ```
 http://localhost:3000
 ```
+- You should see: "Hello from Dockerized Next.js!"
 
-- Backend
+### Backend
 ```
 http://localhost:3001
-
 ```
+- You should see: "Hello from Dockerized backend!"
 
 *If you changed the port number for any in your .env file then use that portnumber instead.*
 
-- You should see: "Hello from Dockerized Next.js/backend!"
 
-To test DB:
-
+### Database:
 ``` 
-docker exec -it team-12-capstone-masher-db-1 psql -U postgres
+docker exec -it postgres_db psql -U postgres
 ```
+- You should be able to access the postgres interactive shell
 
-
+Sample commands to try:
+    List databases
+    ```
+    \l
+    ```
+    , List all tables: 
+    ```
+    \dt
+    ```
 
 ---
 
