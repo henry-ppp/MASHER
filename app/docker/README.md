@@ -1,6 +1,6 @@
 # 🐳 Dockerized Setup – TA Allocation System
 
-This project uses Docker to containerize both the **Next.js full-stack application** and **PostgreSQL database**. The setup ensures consistent environments across all team members' machines.
+This document is a comprehensive guide to set up your Docker environment to containerize both the **Next.js full-stack application** and **PostgreSQL database**. The setup ensures consistent environments across all team members' machines.
 
 ---
 
@@ -14,60 +14,63 @@ This project uses Docker to containerize both the **Next.js full-stack applicati
 
 ## ⚙️ Setup Instructions
 
-### Assumptions
-
-- Repository is cloned
-
----
 
 ### 1. Create a `.env` File
 
-Create a `.env` file in the root (next to `docker-compose.yml`) with:
+Make a copy of the `.env.example` file in the root directory and rename it to `.env`.
 
+**Ensure that you add this file to .gitignore if its not already there.**
+
+This file contains the port numbers and other environment variables for each service (frontend, backend, and database). Each service runs on a unique port on your local machine.  
+If any port is unavailable, the respective service will fail to start. To fix this, increment the port number by one and try again.
 
 ```env
-# If port 3000 is busy, change this to 3001, 3002, etc.
-HOST_PORT=3000
+# If port 3000 is busy, change this to 3001 and try again.
+FRONTEND_PORT=3000
 ```
  If port 3000 is already in use (e.g. by another app), Docker will fail to start.
- To check if it's in use:
+ To check if any one port in use, run the following command on your terminal.
+ - Windows
 ```
-- Windows: run `netstat -ano | findstr :3000`
+ netstat -ano | findstr :[PORT_NUMBER]
 ```
+- macOS/Linux:
 ```
-- macOS/Linux: run `lsof -i :3000` 
+lsof -i :[PORT_NUMBER]
 ```
-
-# If it is, change HOST_PORT to 3001, 3002, etc.
-HOST_PORT=3000
-
-
-> ✅ Refer to `.env.example` for the template.
-
----
 
 ### 2. Start the Containers
-
+Run the following command on your terminal
 ```bash
 docker-compose up --build
 ```
+This command builds the Docker images (if needed) and starts the containers. You should see dependencies being installed and logs from each service (frontend, backend, database) in your terminal.
 
-The app will be available at:
+## 3. Test the Setup
+Go to your local browser and search the following
+- Frontend
+
 ```
-http://localhost:<HOST_PORT>
+http://localhost:3000
 ```
 
----
+- Backend
+```
+http://localhost:3001
 
-## 🧪 Test the Setup
+```
 
-- ✅ Open the browser → `http://localhost:<HOST_PORT>`
-- ✅ You should see: `"Hello from Dockerized Next.js!"`
+*If you changed the port number for any in your .env file then use that portnumber instead.*
+
+- You should see: "Hello from Dockerized Next.js/backend!"
 
 To test DB:
-```bash
+
+``` 
 docker exec -it team-12-capstone-masher-db-1 psql -U postgres
 ```
+
+
 
 ---
 
