@@ -39,7 +39,9 @@ FRONTEND_PORT=3000
 lsof -i :[PORT_NUMBER]
 ```
 
-### 2. Start the Containers
+### 2. Start the Containers 
+might need to change docker file name from DockerFile to Dockerfile before this
+
 Run the following command on your terminal
 ```bash
 docker-compose up --build
