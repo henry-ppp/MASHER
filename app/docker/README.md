@@ -40,7 +40,9 @@ lsof -i :[PORT_NUMBER]
 ```
 
 ### 2. Start the Containers 
-might need to change docker file name from DockerFile to Dockerfile before this
+Ensure Dockerfile is Dockerfile and not DockerFile
+\app\docker\backend\Dockerfile
+
 
 Run the following command on your terminal
 ```bash
@@ -84,20 +86,8 @@ Sample commands to try:
 
 ---
 
-## 🧱 Prisma + Database Setup
+#### If you got to this part then congrats, dockerization is working well.
 
-1. Define models in `app/prisma/schema.prisma`
-2. Apply migrations:
-
-```bash
-docker-compose exec app npx prisma migrate dev --name init
-```
-
-3. Optional: open Prisma Studio
-
-```bash
-docker-compose exec app npx prisma studio
-```
 
 ---
 
