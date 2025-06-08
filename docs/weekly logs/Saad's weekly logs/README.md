@@ -206,13 +206,14 @@ _What do you aim to complete next week?_
 
 ### 🕒 Time Worked
 
-![20 hours](./images/week4.png)
-20 hours
+![20 hours, 28 minutes](./images/week4.png)
 
 ### 📈 Progress Update
 - Finalized design document with the team, documenting Use Case diagrams, Dataflow Diagrams, UI etc.
 - Conducted PR's for team members weekly logs, ensuring correctness and clarity.
 - Attended docker workshop, learning fundamental skills and challenges.
+- Collaborated with the team to present system architecture and design diagrams.
+- Created Dockerfiles based on our system architecture and resolved bugs during development. Work was reviewed and approved by the team. 
 
 
 ---
@@ -224,9 +225,13 @@ _What do you aim to complete next week?_
 | 8       | UI Design                              | DONE    | 01-06-2025       |
 | 7       | DFD                                    | DONE    | 01-06-2025       |
 | 81      | Design Doc intro                       | DONE    | 01-06-2025       |
+| 87      | Design Doc video                       | DONE    | 06-06-2025       |
 | 5       | Use Case                               | DONE    | 01-06-2025       |
 | 11      | CI/CD Linting                          | WIP     | 26-05-2025       |
-| 10      | Docker setup                           | WIP     | 05-06-2025       |
+| 10      | Docker setup                           | REV     | 05-06-2025       |
+| 71      | Backend dockerize                      | REV     | 08-06-2025       |
+| 72      | Frontend dockerize                     | REV     | 08-06-2025       |
+| 73      | Server side dockerize                  | REV     | 08-06-2025       |
 
 ---
 
@@ -234,15 +239,20 @@ _What do you aim to complete next week?_
 ### 🔄 Cycle Goal Review
 _Reflection: What went well? What got done? What didn't?_
 #### What went well
-- Team is highly responsive in times of need.
+- The team was highly responsive and supportive when needed.
+- We effectively divided tasks and collaborated efficiently.
+- I felt more productive and focused throughout the week.
+- Gained a strong foundational understanding of Docker and developed a deeper appreciation for its role in system design. 
 #### What didn't
-- Work goes overtime at times 
+- Tasks occasionally went overtime, impacting schedule balance. 
+- I faced difficulty explaining technical Docker concepts to the team; I’ll need to prepare more thoroughly before future presentations.
+- Troubleshooting Docker-related bugs proved to be time-consuming and mentally taxing. Since this effort isn’t always visible during team updates, I plan to document development bugs to provide better transparency. 
 
 ---
 
 ### 🎯 Next Cycle Goals
 _What do you aim to complete next week?_
-- Dockerization completed. All members have docker environment running on their machines
+- We are starting development soon so I would like to do research on related security practices.
 - Linting workflow ready for use
 
 <!-- ## Week 5 (8/6/2025 - 15/6/2025)
