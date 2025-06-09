@@ -4,6 +4,7 @@
 - [Tuesday (13/5 - 20/5)](#Tuesday-135---205)
 - [Tuesday (20/5 - 27/5)](#Tuesday-205---275)
 - [Tuesday (27/5 - 03/6)](#Tuesday-275---036)
+- [Tuesday (03/6 - 10/6)](#Tuesday-036---106)
   
 ## Tuesday (13/5- 20/5)
 
@@ -159,16 +160,79 @@ Clockify report
         <td>Task D
         </td>
         <!-- Status -->
-        <td>In Progress
+        <td>Complete
         </td>
     </tr>
 </table>
 
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
-Tasks A, B, and C have been completed and PRs were created for all of them. Task A was reviewed by everyone and merged to dev. Tasks B and C still need to be reviewed by the rest of the team and merged to docs. Still need to get work done on the UI, will likely need to ask the rest of the team for help on it and work late at night on it myself. Other obiligations reduced working time so I will need to take things into account for the future
+Tasks A, B, and C have been completed and PRs were created for all of them. Task A was reviewed by everyone and merged to dev. Tasks B and C still need to be reviewed by the rest of the team and merged to docs. Still need to get work done on the UI, will likely need to ask the rest of the team for help on it and work late at night on it myself. Other obiligations reduced working time so I will need to take things into account for the future. 
 
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
   * Work on dockerization along with Saad Ali
   * Make the design document video before June 6, Friday
   * Edit the design document video before June 6, Friday night
+
+## Tuesday (3/6- 10/6)
+
+### Timesheet
+Clockify report
+![alt text](pictures/week4part1.png)
+![alt text](pictures/week4part2.png)
+![alt text](pictures/oldweek4.png)
+
+### Current Tasks (Provide sufficient detail)
+  * #1: Design document, this has been completed and its branch has been merged to docs. I worked on the use cases and UML diagram section, the dfd diagrams, the intro, and the UI as well. This involved multiple issues, one I worked on were #7, #8, #5
+  * #2: Filming Design document video, this has also been completed and I recorded the introduction and use case/UML diagram section. Here I spoke on 2 significant use cases. Issue #87
+  * #3: Editing the design document video. I have preformed this task using an editing software known as CapCut. This involved combining all the seperate sections into one video. Issue #88
+  * #4: Set up docker on my device. This is done and I have reviewed the PR for the docker-setup branch. Issue #3 #71 #72 #73
+
+### Progress Update (since 3/6/2025) 
+<table>
+    <tr>
+        <td><strong>TASK/ISSUE #</strong>
+        </td>
+        <td><strong>STATUS</strong>
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Issue #7
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Issue #87
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Issue #88
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+  <tr>
+        <!-- Task/Issue # -->
+        <td>Issue #3, #71, #72, #73
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
+</table>
+
+### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
+I completed was able to complete the design document along with the rest of the time just on time. It was merged at the very last second so maybe we should give ourselves more time in the future. Issue #87 did not take much effort, we were able to complete it all during our team meeting on Thursday, June 8th. Issue #88 has also been completed and it did not take very long. The docker was easy to set up because everything I needed was in the readme of the branch
+
+### Next Cycle Goals (What are you going to accomplish during the next cycle)
+  * Add all of the features from the project plan to the kanban board
+  * Start working on the features I am assigned to
 
