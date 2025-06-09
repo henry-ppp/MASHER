@@ -89,6 +89,25 @@ docker compose down -v
 docker compose up --build
 ```
 
+## ⚠️ WIP Issue 7: NGINX Reverse Proxy Not Serving Frontend/Backend
+
+**Symptoms:**  
+- `http://localhost/` showed default “Welcome to nginx!” page instead of frontend.  
+- `http://localhost/api/health` returned `404` or `502 Bad Gateway`.  
+- `nginx.conf` reverted to default despite template and entrypoint script setup.
+
+**Suspected Cause:**  
+NGINX did not apply the `nginx.conf.template` after `envsubst`. Entrypoint may have been overridden or build context misconfigured. Possible that `Dockerfile` ENTRYPOINT clashed with `docker-compose.yml` entrypoint.
+
+**Status:**  
+🚧 Still being debugged. Temporary workaround: disabling reverse proxy and directly accessing frontend/backend on ports 3000/3001.
+
+**Next Steps:**  
+- Isolate and validate NGINX image separately.  
+- Reconfirm template substitution and mount correctness.  
+- Reintroduce after fixing `nginx.conf` generation inside container.
+
+
 ---
 
 ## ✅ Other Improvements Made
