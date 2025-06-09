@@ -4,7 +4,7 @@
 * [Tuesday May 13th - May 20th:](#tuesday-135--205)
 * [Tuesday May 20th - May 27th:](#tuesday-205---275)
 * [Tuesday May 27th - June 3th:](#-tuesday-276---36)
-
+* [Tuesday June 3rd - June 10th:](#-tuesday-36---106)
 
 
 
@@ -168,3 +168,57 @@ Our team meetings provide a space to address any uncertainties we may have; howe
   * Finish the Figma UI for the design document
   * Reflect on Professor meeting for Tuesday June 3rd
   * Have Docker environment running on laptop and look into the criteria of the design video presentation.
+
+  
+## 📅 Tuesday (3/6 - 10/6)
+
+### Timesheet
+![Week 4 Images ongoing](<Images_starting_from_week4/week 4 till current date.png>)
+
+### Current Tasks/Issue (Provide sufficient detail)
+  * #Issues 5, 7, 4, 74, 8: The team collaborated to edit and finalize the design document. My primary focus was on the UI design section.
+  * #Issue 87: We began filming the design document video, which is now complete. I, along with a team member, contributed by discussing the UI design.
+  * #Issue 88: The next step is editing the design document video, which is being handled by one of my teammates. This involves assembling all the different segments into a cohesive final version.
+
+  ### Progress Update (since 05/6/2025) 
+<table>
+    <tr>
+        <td><strong>TASK/ISSUE</strong>
+        </td>
+        <td><strong>STATUS</strong>
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue-->
+        <td>Issues 5, 7, 4, 74, 8
+        </td>
+        <!-- Status -->
+        <td>Complete ✅
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Issue 87
+        </td>
+        <!-- Status -->
+        <td>Complete ✅
+        </td>
+    </tr>
+    <tr>
+        <!-- Task/Issue # -->
+        <td>Issue 88
+        </td>
+        <!-- Status -->
+        <td>In Progress ⏳
+        </td>
+    </tr>
+</table>
+
+### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
+The first issue was completed with the help of the entire team. For the second issue, we had a team meeting today, June 5th from 2-4pm, to discuss how the design video will work and what parts each of us will handle. The last issue is still in progress and needs to be completed before the midnight deadline tomorrow.
+The collaborative approach of our team works well for us, as we can always refer to each other if questions arise. However, it is very important that we are all aware of the deadlines and try to avoid rushing at the last minute.
+
+### Next Cycle Goals (What are you going to accomplish during the next cycle)
+  * Make sure the Docker environment set up in my laptop correctly. This goes the same for all of my team members.
+  * Reflect on Professor meeting for Tuesday June 6th.
+  * Start thinking about the next steps involving development of the app.
