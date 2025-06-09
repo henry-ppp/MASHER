@@ -1,0 +1,56 @@
+services:
+  frontend:
+    build:
+      context: ./app/frontend  
+      dockerfile: ../docker/frontend/Dockerfile  
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost/api
+
+  backend:
+    build:
+      context: ./app/backend  
+      dockerfile: ../docker/backend/Dockerfile  
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"  
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb
+# consider changing the "db" name to the name of the container
+  db:
+    container_name: postgres_db
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mydb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT:-5432}:5432"
+
+  nginx:
+    build:
+      context: ./app/docker/nginx
+    ports:
+      - "80:80"
+    environment:
+      - FRONTEND_PORT=${FRONTEND_PORT}
+      - BACKEND_PORT=${BACKEND_PORT}
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  pgdata:
+
+# Notes
+    # restart always makes it persistent
+    # consider writing a development image 
+    # For database Check what your permissions are (read access vs write access)
+    # consider writing a health check
