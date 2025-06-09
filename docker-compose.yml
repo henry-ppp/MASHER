@@ -35,19 +35,16 @@ services:
       - "${DB_PORT:-5432}:5432"
 
   nginx:
-    image: nginx:latest
+    build:
+      context: ./app/docker/nginx
     ports:
       - "80:80"
-    volumes:
-      - ./app/docker/nginx/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
-      - ./app/docker/nginx/entrypoint.sh:/entrypoint.sh:ro
     environment:
       - FRONTEND_PORT=${FRONTEND_PORT}
       - BACKEND_PORT=${BACKEND_PORT}
     depends_on:
       - frontend
       - backend
-    entrypoint: ["/bin/sh", "/entrypoint.sh"]
 
 volumes:
   pgdata:
