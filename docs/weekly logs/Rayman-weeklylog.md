@@ -185,6 +185,7 @@ Clockify report
   * #1: Design document, this has been completed and its branch has been merged to docs. I worked on the use cases and UML diagram section, the dfd diagrams, the intro, and the UI as well. This involved multiple issues, one I worked on were #7, #8, #5
   * #2: Filming Design document video, this has also been completed and I recorded the introduction and use case/UML diagram section. Here I spoke on 2 significant use cases. Issue #87
   * #3: Editing the design document video. I have preformed this task using an editing software known as CapCut. This involved combining all the seperate sections into one video. Issue #88
+  * #4: Set up docker on my device. This is done and I have reviewed the PR for the docker-setup branch. Issue #3 #71 #72 #73
 
 ### Progress Update (since 3/6/2025) 
 <table>
@@ -218,13 +219,20 @@ Clockify report
         <td>Complete
         </td>
     </tr>
+  <tr>
+        <!-- Task/Issue # -->
+        <td>Issue #3, #71, #72, #73
+        </td>
+        <!-- Status -->
+        <td>Complete
+        </td>
+    </tr>
 </table>
 
 ### Cycle Goal Review (Reflection: what went well, what was done, what didn't; Retrospective: how is the process going and why?)
-I completed was able to complete the design document along with the rest of the time just on time. It was merged at the very last second so maybe we should give ourselves more time in the future. Issue #87 did not take much effort, we were able to complete it all during our team meeting on Thursday, June 8th. Issue #88 has also been completed and it did not take very long.  
+I completed was able to complete the design document along with the rest of the time just on time. It was merged at the very last second so maybe we should give ourselves more time in the future. Issue #87 did not take much effort, we were able to complete it all during our team meeting on Thursday, June 8th. Issue #88 has also been completed and it did not take very long. The docker was easy to set up because everything I needed was in the readme of the branch
 
 ### Next Cycle Goals (What are you going to accomplish during the next cycle)
-  * have docker running on my machine as well as having every other team member running docker on their machines
   * Add all of the features from the project plan to the kanban board
   * Start working on the features I am assigned to
 
