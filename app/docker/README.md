@@ -121,21 +121,21 @@ For help, reach out to Saad
 ├── app/
 │   ├── backend/
 │   │   ├── app/
-│   │   │   └── index.js
-│   │   ├── drizzle/
 │   │   ├── package.json
-│   │   ├── package-lock.json
-│   │   └── public/
+│   │   └── package-lock.json
 │   ├── frontend/
 │   │   ├── pages/
 │   │   ├── public/
 │   │   ├── package.json
-│   │   ├── package-lock.json
+│   │   └── package-lock.json
 │   ├── docker/
 │   │   ├── backend/Dockerfile
 │   │   ├── frontend/Dockerfile
-│   │   └── nginx/nginx.conf
+│   │   └── nginx/
+│   │       ├── Dockerfile
+│   │       ├── nginx.conf.template
+│   │       └── entrypoint.sh
 │   └── db/
-│       └── init.sql 
+│       └── init.sql
 
 ```
