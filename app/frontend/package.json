@@ -1,23 +1,15 @@
 {
-  "name": "app",
+  "name": "drizzle-migrations",
   "version": "1.0.0",
-  "description": "Frontend for TA Allocation System",
-  "main": "./pages/index.js",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "generate": "drizzle-kit generate:pg",
+    "push": "drizzle-kit push"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "devDependencies": {
+    "drizzle-kit": "^0.20.0"
+  },
   "dependencies": {
-    "autoprefixer": "^10.4.21",
-    "next": "^15.3.3",
-    "postcss": "^8.5.4",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "tailwindcss": "^4.1.8"
+    "drizzle-orm": "^0.30.0",
+    "pg": "^8.11.3"
   }
 }
