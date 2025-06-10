@@ -20,7 +20,6 @@ services:
       - db
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb
-# consider changing the "db" name to the name of the container
   db:
     container_name: postgres_db
     image: postgres:16
@@ -48,8 +47,8 @@ services:
 
   drizzle:
     build:
-      context: ./app/drizzle
-      dockerfile: ../docker/drizzle/Dockerfile
+      context: ./drizzle
+      dockerfile: ../app/docker/drizzle/Dockerfile
     depends_on:
       - db
     environment:

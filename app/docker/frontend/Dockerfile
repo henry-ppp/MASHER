@@ -15,9 +15,6 @@ RUN npm install
 # Copy the rest of the application code
 COPY . .
 
-# OPTIONAL: Run Drizzle migration to best tested
-# RUN npx drizzle-kit push
-
 # Build the Next.js application
 RUN npm run build
 

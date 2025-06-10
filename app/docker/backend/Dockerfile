@@ -10,9 +10,6 @@ COPY package.json package-lock.json ./
 # Install dependencies
 RUN npm install
 
-# Optional: Generate Drizzle client 
-# RUN npm run drizzle:generate
-
 # Copy backend source code
 COPY . .
 
