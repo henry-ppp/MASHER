@@ -1,5 +1,5 @@
 
-## Tuesday (5/13- 5/20)
+## Week 1 (5/13- 5/20)
 
 ### Timesheet
 18 hours spent on the project
@@ -14,7 +14,7 @@
 - **#3: Negotiated on terms related to Conflict Resolution Plan.**  
   Engaged in dialogue with team members to develop a fair and constructive Conflict Resolution Plan. Proposed a tiered approach involving open discussion, mediation, and escalation protocols. Contributed to finalizing language that promotes psychological safety, encourages transparency, and ensures timely resolution of disagreements.
 
-## Tuesday (5/20–5/27)
+## Week 2 (5/20–5/27)
 
 ### Timesheet
 **Total Hours:** 21 hours dedicated to the project
@@ -59,7 +59,7 @@ The current planning and requirements phase went smoothly. Clear ownership of ta
 - **Goal 2:** Develop the initial Database Design and acompanying documentation
 - **Goal 3:** Conduct discussions and begin prototyping the system's initial UI layout.
 
-## Tuesday (5/27–6/3)
+## Week 3 (5/27–6/3)
 
 ### Timesheet
 **Total Hours:** 24 hours (20 + 4 hours that hasn't tracked on the clockify) dedicated to the project
@@ -101,3 +101,55 @@ The current planning and requirements phase went smoothly, estimation of the wor
 - **Goal 1:** Finish the Database Design.
 - **Goal 2:** Develop and finish the UI Design.
 - **Goal 3:** Finish the Design Video.
+
+## Week 4 (6/3 – 6/9)
+
+### Timesheet
+**Total Hours:** ~18 hours
+![dashboard](images/dashboard_Henry_week4.png)
+### Current Tasks
+
+- **#1: Developed and finalized the UI design in figma with the team**  
+Completed collaborative UI design sessions in Figma, iterated on prototypes, and reached consensus on the final visual direction for the appointment system interface.
+
+- **#2: Developed and finalized the design document with the team**  
+Worked with the team to develop and finalized the design document. The design document was reviewed and approved by all members.
+
+- **#3: Make the slides and record the voice-over for Architecture Design Part for Design Document**  
+Prepared a slide deck summarizing the architecture and key design decisions. Recorded a detailed voice-over explaining the rationale, component structure, and integration points for the appointment system.
+
+- **#4: Tested Docker on local machine with Saad's Docker setup**  
+Set up Docker on the local environment using Saad's configuration. Verified that containers build and run, and began troubleshooting in case there are any minor environment-specific issues. Testing is ongoing.
+
+- **#5: Developing calendar component**
+Currently implementing the calendar feature with different libraries. The calendar supports course creation, editing, and deletion, with plans to integrate different views for various user roles.
+
+
+
+### Progress Update (since 5/20/2025)
+
+| **TASK/ISSUE #** | **DESCRIPTION**                                                                 | **STATUS**  |
+|------------------|----------------------------------------------------------------------------------|-------------|
+| Task 1           | UI design in figma with the team                    | ✅ Complete |
+| Task 2           | design document with the team                  | ✅ Complete |
+| Task 3           | slides and voice-over for Architecture Design Part for Design Document  | ✅ Complete |
+| Task 4           | docker deployment on local machine          |  In Progress |
+
+
+### Cycle Goal Review  
+**Reflection:**  
+The team successfully completed the design and documentation phase, ensuring all members had input on the UI and system architecture. Communication and collaboration were strong, which helped finalize key deliverables efficiently. Early testing with Docker revealed no issues thanks to Saad's contribution.
+
+**Retrospective:**  
+What went well: Team collaboration on Figma and documentation was effective, and architectural decisions were clearly communicated in the recorded presentation.
+What could be improved: There were a few delayed communication in the team. However, overall communication was strong. 
+
+
+### Next Cycle Goals
+
+- **Goal 1:** test and implement the basic calendar component
+- **Goal 2:** test and implement the Modal UI for calendar component
+- **Goal 3:** test and implement the different calendar view for TA, instructors, admins and TA scheduler
+
+
+
