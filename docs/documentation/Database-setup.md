@@ -16,18 +16,31 @@ git checkout <branch-name>
 
 ---
 
-## 🛠️ Step 2: Install Project Dependencies
+## 🛠️ Step 2: Initialize and Install Project Dependencies
 
-Make sure all dependencies are installed:
+If you do not have a `package.json` file, initialize the project first:
+
+```bash
+npm init -y
+```
+
+Then install the required dependencies:
 
 ```bash
 npm install
 ```
 
+Install specific dependencies:
+
+```bash
+npm install dotenv
+npm install drizzle-orm drizzle-kit pg
+```
+
 or, if using yarn:
 
 ```bash
-yarn install
+yarn add dotenv drizzle-orm drizzle-kit pg
 ```
 
 ---
@@ -45,13 +58,13 @@ Example `.env` content:
 ```env
 FRONTEND_PORT=3005
 BACKEND_PORT=3006
-DB_PORT=5500
+DB_PORT=5432
 
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=postgres
 POSTGRES_DB=mydb
 
-DATABASE_URL=postgresql://postgres:postgres@localhost:5500/mydb
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mydb
 ```
 
 Ensure the port (`DB_PORT`) matches your database configuration.
@@ -65,11 +78,7 @@ Ensure the port (`DB_PORT`) matches your database configuration.
 Run PostgreSQL using Docker:
 
 ```bash
-docker run --name postgres-db \
--e POSTGRES_USER=postgres \
--e POSTGRES_PASSWORD=postgres \
--e POSTGRES_DB=mydb \
--p 5500:5432 -d postgres
+docker run --name postgres-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=mydb -p 5500:5432 -d postgres
 ```
 
 **Using Docker Compose (`docker-compose.yml`):**
