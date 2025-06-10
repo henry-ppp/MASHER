@@ -46,6 +46,15 @@ services:
       - frontend
       - backend
 
+  drizzle:
+    build:
+      context: ./app/drizzle
+      dockerfile: ../docker/drizzle/Dockerfile
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/mydb
+
 volumes:
   pgdata:
 
