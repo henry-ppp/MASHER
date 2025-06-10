@@ -52,7 +52,7 @@ services:
     depends_on:
       - db
     environment:
-      - DATABASE_URL=postgres://postgres:postgres@db:5432/mydb
+    - DATABASE_URL=${DATABASE_URL}
 
 volumes:
   pgdata:
