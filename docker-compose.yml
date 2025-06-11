@@ -1,25 +1,15 @@
 services:
-  frontend:
+  web:
     build:
-      context: ./app/frontend  
-      dockerfile: ../docker/frontend/Dockerfile  
+      context: ./app/fullstack
+      dockerfile: Dockerfile
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
-      - backend
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost/api
-
-  backend:
-    build:
-      context: ./app/backend  
-      dockerfile: ../docker/backend/Dockerfile  
-    ports:
-      - "${BACKEND_PORT:-3001}:3001"  
-    depends_on:
       - db
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb
+      - DATABASE_URL=${DATABASE_URL_DOCKER}
+
   db:
     container_name: postgres_db
     image: postgres:16
@@ -35,27 +25,17 @@ services:
 
   nginx:
     build:
-      context: ./app/docker/nginx
+      context: ./docker/nginx
     ports:
       - "80:80"
     environment:
       - FRONTEND_PORT=${FRONTEND_PORT}
-      - BACKEND_PORT=${BACKEND_PORT}
     depends_on:
-      - frontend
-      - backend
-
-  drizzle:
-    build:
-      context: ./drizzle
-      dockerfile: ../app/docker/drizzle/Dockerfile
-    depends_on:
-      - db
-    environment:
-    - DATABASE_URL=${DATABASE_URL_DOCKER}
+      - web
 
 volumes:
   pgdata:
+
 
 # Notes
     # restart always makes it persistent
