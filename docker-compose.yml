@@ -2,7 +2,7 @@ services:
   web:
     build:
       context: ./app/fullstack
-      dockerfile: Dockerfile
+      dockerfile: ../Dockerfile
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
