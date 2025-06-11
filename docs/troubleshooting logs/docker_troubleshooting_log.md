@@ -109,6 +109,34 @@ NGINX did not apply the `nginx.conf.template` after `envsubst`. Entrypoint may h
 
 
 ---
+## ❌ Issue 8: Drizzle ORM Failing to Connect to PostgreSQL
+
+**Symptoms:**  
+- `npx drizzle-kit push` threw errors like `getaddrinfo ENOTFOUND db` or `The server does not support SSL connections`.  
+- Later, `ZodError` complaints about missing `dialect` and improperly set `driver`.  
+- CLI could not locate the correct `drizzle.config.ts` due to incorrect paths or missing env values.
+
+**Root Causes:**  
+- Missing `dialect` field in `drizzle.config.ts` (`postgresql` required).  
+- `.env` file lacked explicit DB credentials (`DB_HOST`, `DB_USER`, etc.) needed when using individual fields instead of a single `DATABASE_URL`.  
+- Running Drizzle CLI from host instead of within Docker, so `db` hostname was undefined (`db` works inside Docker network, not from host machine).  
+- SSL default mismatch between Drizzle and local Postgres (Docker).
+
+**Fixes Applied:**  
+- Added `dialect: 'postgresql'` to `drizzle.config.ts`.  
+- Introduced `.env` keys: `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`.  
+- Ran `drizzle-kit push` from inside the `drizzle` container to ensure Docker DNS resolves `db`.  
+- Updated `.env.example` to reflect new required values.  
+- Disabled SSL in local development to match Docker’s default Postgres config.
+
+**Status:**  
+✅ Confirmed working after applying schema and running migrations. CLI outputs `[✓] Pulling schema from database...` and `[i] No changes detected`.
+
+**Notes:**  
+- Future migration plans should use Dockerized CLI or set `DB_HOST=localhost` for local runs.  
+- Use `DATABASE_URL_DOCKER` for internal container operations.
+
+---
 
 ## ✅ Other Improvements Made
 
