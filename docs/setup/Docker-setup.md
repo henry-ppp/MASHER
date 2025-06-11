@@ -1,141 +1,151 @@
 # 🐳 Dockerized Setup – TA Allocation System
-
-This document is a comprehensive guide to set up your Docker environment to containerize both the **Next.js full-stack application** and **PostgreSQL database**. The setup ensures consistent environments across all team members' machines.
+This document is a comprehensive guide to set up your Docker environment to containerize the **Next.js full-stack application**, **PostgreSQL database**, and **Drizzle ORM setup**. The setup ensures consistent environments across all team members' machines.
 
 ---
 
 ## 📦 Tech Stack
-- **Frontend + Backend**: Next.js (React, API Routes)
+
+- **Fullstack App**: Next.js (React + API Routes + Tailwind CSS)
 - **Database**: PostgreSQL
 - **ORM**: Drizzle
-- **DevOps**: Docker, Docker Compose
+- **DevOps**: Docker, Docker Compose, GitHub Actions
 
 ---
 
 ## ⚙️ Setup Instructions
 
-
 ### 1. Create a `.env` File
 
 Make a copy of the `.env.example` file in the root directory and rename it to `.env`.
 
-**Ensure that you add this file to .gitignore if its not already there.**
+**Ensure that you add this file to **gitignore** if it isn't already there.**
 
-This file contains the port numbers and other environment variables for each service (frontend, backend, and database). Each service runs on a unique port on your local machine.  
-If any port is unavailable, the respective service will fail to start. To fix this, increment the port number by one and try again.
+This file contains port numbers and credentials for the database and application. Each service runs on a unique port.
 
 ```env
-# If port 3000 is busy, change this to 3001 and try again.
-FRONTEND_PORT=3000
-```
- If port 3000 is already in use (e.g. by another app), Docker will fail to start.
- To check if any one port in use, run the following command on your terminal.
- - Windows
-```
- netstat -ano | findstr :[PORT_NUMBER]
-```
-- macOS/Linux:
-```
-lsof -i :[PORT_NUMBER]
+HOST_PORT=3000
+DB_PORT=5432
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=mydb
+DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb
+DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:5432/mydb
+DB_HOST=localhost
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_NAME=mydb
 ```
 
-### 2. Start the Containers 
-Ensure Dockerfile is Dockerfile and not DockerFile
-\app\docker\backend\Dockerfile
+If port any is already in use, Docker will fail to start. Change the port number in you .env file
 
 
-Run the following command on your terminal
+
+### 2. Start the Containers
+
+Run the following in the project root:
+
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
-This command builds the Docker images (if needed) and starts the containers. You should see dependencies being installed and logs from each service (frontend, backend, database) in your terminal.
 
-## 3. Test the Setup
-### Frontend
-Go to your local browser and search the following
+You should see output from PostgreSQL, web, and nginx containers.
+
+---
+
+## 📊 Test the Setup
+
+### ✅ Fullstack App
+
+Go to:
 
 ```
 http://localhost:3000
 ```
-- You should see: "Hello from Dockerized Next.js!"
+_Or if you changed the HOST_PORT use that instead_
 
-### Backend
+You should see: `Hello from Dockerized Next.js!`
+
+### ✅ Database
+
+Run:
+
+```bash
+docker exec -it postgres_db psql -U postgres -d mydb
 ```
-http://localhost:3001
+
+Then try:
+
+```sql
+\dt  -- list tables
+\l   -- list databases
 ```
-- You should see: "Hello from Dockerized backend!"
 
-*If you changed the port number for any in your .env file then use that portnumber instead.*
+### ✅ Drizzle ORM
 
+To push your schema changes to the database:
 
-### Database:
-``` 
-docker exec -it postgres_db psql -U postgres
+```bash
+cd app/drizzle
+npx drizzle-kit push --config=drizzle.config.ts
 ```
-- You should be able to access the postgres interactive shell
 
-Sample commands to try:
-    List databases
-    ```
-    \l
-    ```
-    , List all tables: 
-    ```
-    \dt
-    ```
+You should see:
+```
+[✓] Pulling schema from database...
+[✓] Changes applied
+```
+
+```
+[✓] Pulling schema from database...
+[i] No changes detected
+```
+
+If you see this, Drizzle is set up correctly.
 
 ---
 
-#### If you got to this part then congrats, dockerization is working well.
-
-
----
-
-## 🧼 Tear Down
+## 🚜 Tear Down
 
 To stop and clean up containers:
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
-Data is persisted in a Docker volume (`pgdata`) and won’t be lost.
+Note: Data is persisted in Docker volume `pgdata` and won’t be lost.
 
 ---
 
 ## 💡 Tips
 
-- If port `3000` is busy, just change `HOST_PORT` in `.env`
-- Don’t commit your personal `.env`; only `.env.example` is versioned
-- Use `docker-compose logs -f` to stream logs
+- Use `docker compose logs -f` to stream logs.
+- Use `.env.example` for reference and keep `.env` local.
+- If you're troubleshooting Drizzle errors, ensure your `.env` has all the required values and SSL settings are appropriate.
+- Nginx reverse proxy runs on port 80 and proxies to port 3000.
 
 ---
 
-For help, reach out to Saad
+## 📂 Updated File Structure
 
-### File structure
 ```
 .
 ├── docker-compose.yml
 ├── .env.example
 ├── app/
-│   ├── backend/
-│   │   ├── app/
-│   │   ├── package.json
-│   │   └── package-lock.json
-│   ├── frontend/
+│   ├── fullstack/         # Next.js fullstack app
 │   │   ├── pages/
 │   │   ├── public/
+│   │   ├── styles/
 │   │   ├── package.json
 │   │   └── package-lock.json
-│   ├── docker/
-│   │   ├── backend/Dockerfile
-│   │   ├── frontend/Dockerfile
-│   │   └── nginx/
-│   │       ├── Dockerfile
-│   │       ├── nginx.conf.template
-│   │       └── entrypoint.sh
-│   └── db/
-│       └── init.sql
-
+│   ├── drizzle/           # Drizzle ORM config and schema
+│   │   ├── schema.ts
+│   │   ├── drizzle.config.ts
+│   │   └── migrations/
+│   └── docker/
+│       └── nginx/
+│           ├── Dockerfile
+│           ├── nginx.conf.template
+│           └── entrypoint.sh
 ```
+
