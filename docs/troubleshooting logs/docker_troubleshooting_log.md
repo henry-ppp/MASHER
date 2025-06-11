@@ -137,6 +137,35 @@ NGINX did not apply the `nginx.conf.template` after `envsubst`. Entrypoint may h
 - Use `DATABASE_URL_DOCKER` for internal container operations.
 
 ---
+## 🔄 Resolved Issue 9: Dependency Mismatch & Fullstack Architecture Misalignment
+
+**Symptoms:**  
+- Initial Docker setup included separate `frontend`, `backend`, and `drizzle` containers, but `frontend` only had Drizzle-related packages.  
+- Running `npm run build` in frontend failed with: `npm ERR! Missing script: "build"`  
+- Overall file structure did not align with the declared **Next.js fullstack** architecture in our tech stack.
+
+**Root Causes:**  
+- Mislabeling: the supposed "frontend" was actually a standalone Drizzle setup with no UI logic.  
+- Project drifted from original design—Next.js API Routes intended to serve as backend were incorrectly split into separate containers.  
+- Tech stack documentation declared “fullstack Next.js app with API Routes” but implementation followed outdated FE/BE separation.
+
+**Fixes Applied:**  
+- Reorganized project into a **true fullstack Next.js app** under `/app/fullstack`.  
+- Merged frontend and backend logic (API Routes) into one unified container.  
+- Rewrote Dockerfile to build and serve the unified Next.js app.  
+- Relocated Drizzle into `/app/drizzle` for isolated ORM logic and CLI usage.  
+- Removed obsolete backend directory and updated all Docker contexts and paths accordingly.  
+- Updated `docker-compose.yml`, `.env.example`, and `Docker-setup.md` to reflect the new structure.
+
+**Status:**  
+✅ Final structure aligned with our intended stack: Next.js (UI + API), PostgreSQL, Drizzle, and NGINX.  
+Team members confirmed setup consistency and reproducibility via `docker compose up --build`.
+
+**Notes:**  
+- Going forward, validate package.json contents against tech stack early.  
+- Avoid splitting Next.js backend unless planning microservices.
+
+---
 
 ## ✅ Other Improvements Made
 
