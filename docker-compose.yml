@@ -4,7 +4,7 @@ services:
       context: ./app/fullstack
       dockerfile: ../Dockerfile
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      - "${HOST_PORT:-3000}:3000"
     depends_on:
       - db
     environment:
@@ -29,7 +29,7 @@ services:
     ports:
       - "80:80"
     environment:
-      - FRONTEND_PORT=${FRONTEND_PORT}
+      - HOST_PORT=${HOST_PORT}
     depends_on:
       - web
 
