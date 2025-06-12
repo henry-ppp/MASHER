@@ -145,13 +145,15 @@ Note: Data is persisted in Docker volume `pgdata` and won't be lost.
 ├── docker-compose.yml
 ├── .env.example
 ├── app/
-│   ├── pages/          # Next.js pages and API routes
-│   ├── public/         # Static assets
-│   ├── styles/         # CSS and styling
+│   ├── app/              # Next.js App Router pages and layouts
+│   │   ├── page.tsx     # Home page
+│   │   ├── layout.tsx   # Root layout
+│   │   └── globals.css  # Global styles
+│   ├── public/          # Static assets
+│   ├── styles/          # Additional CSS
 │   ├── package.json
-│   ├── package-lock.json
-│   ├── Dockerfile      # App container configuration
-│   ├── drizzle/        # Drizzle ORM config and schema
+│   ├── Dockerfile       # App container configuration
+│   ├── drizzle/         # Drizzle ORM config and schema
 │   │   ├── schema.ts
 │   │   ├── drizzle.config.ts
 │   │   └── migrations/
