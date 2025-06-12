@@ -10,6 +10,8 @@ services:
     command: npm run dev #to be removed in production
     environment:
       - DATABASE_URL=${DATABASE_URL_DOCKER}
+    volumes:
+      - ./app/app:/app/app
 
   db:
     container_name: postgres_db
