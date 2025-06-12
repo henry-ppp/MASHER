@@ -1,8 +1,8 @@
 services:
   web:
     build:
-      context: ./app/fullstack
-      dockerfile: ../Dockerfile
+      context: ./app
+      dockerfile: Dockerfile
     ports:
       - "${HOST_PORT:-3000}:3000"
     depends_on:

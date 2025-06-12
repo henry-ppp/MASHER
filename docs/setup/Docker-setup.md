@@ -1,11 +1,11 @@
 # 🐳 Dockerized Setup – TA Allocation System
-This document is a comprehensive guide to set up your Docker environment to containerize the **Next.js full-stack application**, **PostgreSQL database**, and **Drizzle ORM setup**. The setup ensures consistent environments across all team members' machines.
+This document is a comprehensive guide to set up your Docker environment to containerize the **Next.js application**, **PostgreSQL database**, and **Drizzle ORM setup**. The setup ensures consistent environments across all team members' machines.
 
 ---
 
 ## 📦 Tech Stack
 
-- **Fullstack App**: Next.js (React + API Routes + Tailwind CSS)
+- **App**: Next.js (React + API Routes + Tailwind CSS)
 - **Database**: PostgreSQL
 - **ORM**: Drizzle
 - **DevOps**: Docker, Docker Compose, GitHub Actions
@@ -132,13 +132,13 @@ Note: Data is persisted in Docker volume `pgdata` and won’t be lost.
 ├── docker-compose.yml
 ├── .env.example
 ├── app/
-│   ├── fullstack/         # Next.js fullstack app
-│   │   ├── pages/
-│   │   ├── public/
-│   │   ├── styles/
-│   │   ├── package.json
-│   │   └── package-lock.json
-│   ├── drizzle/           # Drizzle ORM config and schema
+│   ├── pages/          # Next.js pages and API routes
+│   ├── public/         # Static assets
+│   ├── styles/         # CSS and styling
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── Dockerfile      # App container configuration
+│   ├── drizzle/        # Drizzle ORM config and schema
 │   │   ├── schema.ts
 │   │   ├── drizzle.config.ts
 │   │   └── migrations/
