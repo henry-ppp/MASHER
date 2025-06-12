@@ -28,7 +28,7 @@ export default function Home() {
 
         {/* 🔵 Visual Hot Reload Test */}
         <div className="text-4xl text-red-500 font-bold mt-10">
-          🚀 Live Reload Check! Edit me and enter "docker-compose restart web" in the terminal. See if i change
+          🚀 Liiiive Reload Check! Edit me and enter "docker-compose restart web" in the terminal. See if i change
         </div>
       </main>
     </>
