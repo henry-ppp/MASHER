@@ -5,6 +5,9 @@ services:
       dockerfile: Dockerfile
     ports:
       - "${HOST_PORT:-3000}:3000"
+    volumes: #to be removed in production
+      - ./app/:/app
+      - /app/node_modules
     depends_on:
       - db
     environment:
