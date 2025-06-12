@@ -8,6 +8,7 @@ This document is a comprehensive guide to set up your Docker environment to cont
 - **App**: Next.js (React + API Routes + Tailwind CSS)
 - **Database**: PostgreSQL
 - **ORM**: Drizzle
+- **Reverse Proxy**: Nginx
 - **DevOps**: Docker, Docker Compose, GitHub Actions
 
 ---
@@ -20,25 +21,30 @@ Make a copy of the `.env.example` file in the root directory and rename it to `.
 
 **Ensure that you add this file to **gitignore** if it isn't already there.**
 
-This file contains port numbers and credentials for the database and application. Each service runs on a unique port.
+This file contains port numbers and credentials for the database and application. Each service runs on a unique port:
 
 ```env
-HOST_PORT=3000
-DB_PORT=5432
+# Application Ports
+HOST_PORT=30001        # Port for direct access to Next.js app
+
+# Database Configuration
+DB_PORT=55432         # PostgreSQL port
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=postgres
 POSTGRES_DB=mydb
-DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb
-DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:5432/mydb
+
+# Database URLs
+DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb  # Used inside Docker network
+DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:55432/mydb  # Used for local development
+
+# Database Connection (for Drizzle)
 DB_HOST=localhost
 DB_USER=postgres
 DB_PASSWORD=postgres
 DB_NAME=mydb
 ```
 
-If port any is already in use, Docker will fail to start. Change the port number in you .env file
-
-
+If any port is already in use, Docker will fail to start. Change the port number in your .env file.
 
 ### 2. Start the Containers
 
@@ -64,6 +70,13 @@ http://localhost:3000
 _Or if you changed the HOST_PORT use that instead_
 
 You should see: `Hello from Dockerized Next.js!`
+
+### ✅ Nginx Proxy
+
+Visit `http://localhost` in your browser - you should see the same page as above. If you see a "Welcome to nginx!" page instead, check the container logs:
+```bash
+docker logs team-12-capstone-masher-nginx-1
+```
 
 ### ✅ Database
 
@@ -112,7 +125,7 @@ To stop and clean up containers:
 docker compose down
 ```
 
-Note: Data is persisted in Docker volume `pgdata` and won’t be lost.
+Note: Data is persisted in Docker volume `pgdata` and won't be lost.
 
 ---
 
