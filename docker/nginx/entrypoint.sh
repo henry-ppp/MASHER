@@ -1,6 +1,7 @@
 #!/bin/sh
-echo "👉 Running entrypoint..."
+set -e
 
+echo "👉 Running entrypoint..."
 echo "HOST_PORT=$HOST_PORT"
 
 # Remove default config
