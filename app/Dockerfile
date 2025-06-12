@@ -1,6 +1,6 @@
 # Dev dockerfile
-# Use the official Node.js 20 Alpine image as the base
-FROM node:20-alpine
+# Use the official Node.js 20 image as the base
+FROM node:20
 
 # Set the working directory inside the container
 WORKDIR /app
