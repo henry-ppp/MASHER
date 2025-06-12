@@ -1,5 +1,5 @@
 # 🐳 Dockerized Setup – TA Allocation System
-This document is a comprehensive guide to set up your Docker environment to containerize the **Next.js application**, **PostgreSQL database**, and **Drizzle ORM setup**. The setup ensures consistent environments across all team members' machines.
+This document is a comprehensive guide to set up your Docker environment to containerize the **Next.js application**, **PostgreSQL database**, and **Nginx reverse proxy**. The setup ensures consistent environments across all team members' machines.
 
 ---
 
@@ -65,7 +65,7 @@ You should see output from PostgreSQL, web, and nginx containers.
 Go to:
 
 ```
-http://localhost:3000
+http://localhost:30001
 ```
 _Or if you changed the HOST_PORT use that instead_
 
@@ -134,33 +134,33 @@ Note: Data is persisted in Docker volume `pgdata` and won't be lost.
 - Use `docker compose logs -f` to stream logs.
 - Use `.env.example` for reference and keep `.env` local.
 - If you're troubleshooting Drizzle errors, ensure your `.env` has all the required values and SSL settings are appropriate.
-- Nginx reverse proxy runs on port 80 and proxies to port 3000.
+- Nginx reverse proxy runs on port 80 and proxies to port 30001 (or your HOST_PORT).
 
 ---
 
-## 📂 Updated File Structure
+## 📂 Project Structure
 
 ```
 .
-├── docker-compose.yml
-├── .env.example
-├── app/
-│   ├── app/              # Next.js App Router pages and layouts
-│   │   ├── page.tsx     # Home page
-│   │   ├── layout.tsx   # Root layout
-│   │   └── globals.css  # Global styles
-│   ├── public/          # Static assets
-│   ├── styles/          # Additional CSS
+├── docker-compose.yml    # Docker services configuration
+├── .env.example         # Environment variables template
+├── docker/             # Docker configuration files
+│   └── nginx/         # Nginx reverse proxy setup
+│       ├── Dockerfile
+│       ├── nginx.conf.template
+│       └── entrypoint.sh
+├── app/               # Next.js application
+│   ├── app/          # Next.js App Router
+│   │   ├── page.tsx
+│   │   ├── layout.tsx
+│   │   └── globals.css
+│   ├── public/       # Static assets
+│   ├── styles/       # Additional CSS
 │   ├── package.json
-│   ├── Dockerfile       # App container configuration
-│   ├── drizzle/         # Drizzle ORM config and schema
-│   │   ├── schema.ts
-│   │   ├── drizzle.config.ts
-│   │   └── migrations/
-│   └── docker/
-│       └── nginx/
-│           ├── Dockerfile
-│           ├── nginx.conf.template
-│           └── entrypoint.sh
+│   ├── Dockerfile    # App container configuration
+│   └── drizzle/      # Drizzle ORM config and schema
+│       ├── schema.ts
+│       ├── drizzle.config.ts
+│       └── migrations/
 ```
 
