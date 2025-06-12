@@ -1,4 +1,5 @@
 # 🐳 Dockerized Setup – TA Allocation System
+
 This document is a comprehensive guide to set up your Docker environment to containerize the **Next.js application**, **PostgreSQL database**, and **Nginx reverse proxy**. The setup ensures consistent environments across all team members' machines.
 
 ---
@@ -67,6 +68,7 @@ Go to:
 ```
 http://localhost:30001
 ```
+
 _Or if you changed the HOST_PORT use that instead_
 
 You should see: `Hello from Dockerized Next.js!`
@@ -74,6 +76,7 @@ You should see: `Hello from Dockerized Next.js!`
 ### ✅ Nginx Proxy
 
 Visit `http://localhost` in your browser - you should see the same page as above. If you see a "Welcome to nginx!" page instead, check the container logs:
+
 ```bash
 docker logs team-12-capstone-masher-nginx-1
 ```
@@ -103,6 +106,7 @@ npx drizzle-kit push --config=drizzle.config.ts
 ```
 
 You should see:
+
 ```
 [✓] Pulling schema from database...
 [✓] Changes applied
@@ -163,4 +167,3 @@ Note: Data is persisted in Docker volume `pgdata` and won't be lost.
 │       ├── drizzle.config.ts
 │       └── migrations/
 ```
-
