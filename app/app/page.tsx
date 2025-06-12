@@ -1,3 +1,6 @@
+import React from "react";
+import "./globals.css";
+
 export default function Home() {
   // 🟣 TypeScript Test – Uncomment to test type error
   // const number: number = "oops"; // ❌ Type error should be caught
