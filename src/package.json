@@ -11,7 +11,9 @@
     "drizzle:push": "drizzle-kit push --config=./drizzle/drizzle.config.ts",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "jest",
+    "test:watch": "jest --watch"
   },
   "dependencies": {
     "@types/react-big-calendar": "^1.16.2",
@@ -25,6 +27,9 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@types/jest": "^29.5.14",
     "@types/node": "^20.11.24",
     "@types/pg": "^8.11.0",
     "@types/react": "^18.2.61",
@@ -34,6 +39,8 @@
     "eslint": "8.50.0",
     "eslint-config-next": "14.2.3",
     "husky": "^9.1.7",
+    "jest": "^30.0.0",
+    "jest-environment-jsdom": "^30.0.0",
     "lint-staged": "^15.5.2",
     "postcss": "^8.4.31",
     "prettier": "3.5.3",
