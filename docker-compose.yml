@@ -38,10 +38,8 @@ services:
 
 volumes:
   pgdata:
-
-
 # Notes
-    # restart always makes it persistent
-    # consider writing a development image 
-    # For database Check what your permissions are (read access vs write access)
-    # consider writing a health check
+# restart always makes it persistent
+# consider writing a development image
+# For database Check what your permissions are (read access vs write access)
+# consider writing a health check

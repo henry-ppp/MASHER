@@ -1,5 +1,5 @@
-import React from 'react';
-import './globals.css';
+import React from "react";
+import "./globals.css";
 
 export default function Home() {
   // 🟣 TypeScript Test – Uncomment to test type error
@@ -19,18 +19,19 @@ export default function Home() {
         </div>
 
         {/* 🟤 PostCSS / Autoprefixer Test (inspect in browser) */}
-        <div className="button mt-4">Flex test (inspect CSS and edit width)</div>
-
-        {/* Button with hover effect */}
-        <button className="mt-8 px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-xl transition-colors duration-200">
-          Hover Me, I Should turn blue
-        </button>
-
-        {/* 🔵 Visual Hot Reload Test */}
-        <div className="text-4xl text-red-500 font-bold mt-10">
-          🚀 Liiiive Reload Check! Edit me and enter "docker-compose restart web" in the terminal. See if i change
+        <div className="button mt-4">
+          Flex test (inspect CSS and edit width)
         </div>
       </main>
+      <button className="px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-xl">
+        Hover Me, i Should turn blue
+      </button>
+
+      {/* 🔵 Visual Hot Reload Test */}
+      <div className="text-4xl text-red-500 font-bold mt-10">
+        🚀 Live Reload Check! Edit me and enter "docker-compose restart web" in
+        the terminal. See if i change
+      </div>
     </>
   );
 }

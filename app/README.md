@@ -5,15 +5,17 @@ This directory contains the main Next.js application for the TA Allocation Syste
 ## 🚀 Quick Start
 
 1. **Install Dependencies**
+
    ```bash
    # Make sure you're in the app directory
    cd app
-   
+
    # Install all dependencies
    npm install
    ```
 
 2. **Available Scripts**
+
    ```bash
    # Development server
    npm run dev
@@ -61,17 +63,20 @@ app/
 The application is containerized using Docker for consistent development and deployment environments. This setup includes:
 
 ### Components
+
 - **Next.js Container**: Runs the web application
 - **PostgreSQL Container**: Database server
 - **Nginx Container**: Reverse proxy for routing and SSL
 
 ### Benefits
+
 - **Consistent Environment**: Same setup across all development machines
 - **Isolated Services**: Each component runs in its own container
 - **Easy Setup**: No need to install PostgreSQL or Node.js locally
 - **Production-like**: Development environment mirrors production
 
 ### Usage
+
 ```bash
 # Start all services
 docker compose up --build
@@ -90,12 +95,14 @@ docker compose up --build app
 ```
 
 ### Development Workflow
+
 1. Make code changes in the `app` directory
 2. Docker automatically rebuilds the Next.js container
 3. Changes are reflected in the browser at `http://localhost`
 4. Database persists between restarts (unless volumes are removed)
 
 ### Important Notes
+
 - The application is accessible at `http://localhost`
 - Database data persists in a Docker volume
 - Environment variables are managed through `.env` files
