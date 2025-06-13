@@ -1,2 +1,48 @@
+# Node
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build output
+.next/
+out/
+dist/
+
+# TypeScript
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+
+# OS/System
+.DS_Store
+Thumbs.db
+
+# Environment files
 .env
+.env.*        # If you have .env.production, .env.development, etc.
+
+# Docker
+*.local
+docker-compose.override.yml
+**/structure.txt
+
+# Database
+*.sqlite
+*.sqlite-journal
+db.sqlite
+drizzle/meta/         # drizzle generates migration history here
+drizzle/*.sql         # optionally ignore if you don't want schema dumps tracked
+
+# IDE/editor settings
+.vscode/
+.idea/
+*.swp
+
+# Optional
+coverage/
+*.tgz
+.cache/
