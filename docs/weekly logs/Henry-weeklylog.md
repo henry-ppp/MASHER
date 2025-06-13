@@ -6,10 +6,10 @@
 
 ### Current Tasks
 - **#1: Collaborated with team to finish drawing up the team charter.**  
-  Contributed actively during team meetings to finalize the structure and content of the team charter. Participated in discussions to define our collective vision, communication strategies, and workflow expectations. Ensured all team members’ inputs were integrated into the final version for alignment and mutual agreement.
+  Contributed actively during team meetings to finalize the structure and content of the team charter. Participated in discussions to define our collective vision, communication strategies, and workflow expectations. Ensured all team members' inputs were integrated into the final version for alignment and mutual agreement.
 
 - **#2: Wrote the Roles and Responsibilities section of the team charter upon negotiation with the team.**  
-  Led the drafting of the Roles and Responsibilities section by facilitating a team discussion to determine each member’s strengths and preferred contributions. Compiled agreed-upon responsibilities into a structured section within the charter, clearly outlining expectations, deliverables, and ownership for each role to ensure accountability.
+  Led the drafting of the Roles and Responsibilities section by facilitating a team discussion to determine each member's strengths and preferred contributions. Compiled agreed-upon responsibilities into a structured section within the charter, clearly outlining expectations, deliverables, and ownership for each role to ensure accountability.
 
 - **#3: Negotiated on terms related to Conflict Resolution Plan.**  
   Engaged in dialogue with team members to develop a fair and constructive Conflict Resolution Plan. Proposed a tiered approach involving open discussion, mediation, and escalation protocols. Contributed to finalizing language that promotes psychological safety, encourages transparency, and ensures timely resolution of disagreements.
@@ -22,7 +22,7 @@
 ### Current Tasks
 
 - **#1: Developed Teamwork Planning Document**  
-  Collaborated with the team during a detailed meeting to outline the project’s teamwork planning. This included defining roles, responsibilities, and communication protocols to ensure a streamlined workflow.
+  Collaborated with the team during a detailed meeting to outline the project's teamwork planning. This included defining roles, responsibilities, and communication protocols to ensure a streamlined workflow.
 
 - **#2: Created Functional Requirements Document**  
   Worked closely with the team to identify and document all funtional requirements based on project objectives. These include features and capabilities the system must provide to meet stakeholder needs.
@@ -51,11 +51,11 @@
 Successfully completed all planned tasks for the cycle. Team collaboration and communication were effective throughout. Although the non-functional requirements are solid, additional iterations may be needed as the project matures.
 
 **Retrospective:**  
-The current planning and requirements phase went smoothly. Clear ownership of tasks, combined with focused meetings, contributed to steady progress. Going forward, we’ll continue refining our documentation to ensure alignment across all areas.
+The current planning and requirements phase went smoothly. Clear ownership of tasks, combined with focused meetings, contributed to steady progress. Going forward, we'll continue refining our documentation to ensure alignment across all areas.
 
 ### Next Cycle Goals
 
-- **Goal 1:** Design the system’s Architectural Diagram and create supporting documentation.
+- **Goal 1:** Design the system's Architectural Diagram and create supporting documentation.
 - **Goal 2:** Develop the initial Database Design and acompanying documentation
 - **Goal 3:** Conduct discussions and begin prototyping the system's initial UI layout.
 
@@ -79,7 +79,7 @@ The current planning and requirements phase went smoothly. Clear ownership of ta
   Held multiple discussions with different teammates to report and communicate the progress and provide feedback on other design document developement.
 
 
-### Progress Update (since 5/20/2025)
+### Progress Update (since 5/27/2025)
 
 | **TASK/ISSUE #** | **DESCRIPTION**                                                                 | **STATUS**  |
 |------------------|----------------------------------------------------------------------------------|-------------|
@@ -126,7 +126,7 @@ Currently implementing the calendar feature with different libraries. The calend
 
 
 
-### Progress Update (since 5/20/2025)
+### Progress Update (since 6/3/2025)
 
 | **TASK/ISSUE #** | **DESCRIPTION**                                                                 | **STATUS**  |
 |------------------|----------------------------------------------------------------------------------|-------------|
@@ -151,5 +151,32 @@ What could be improved: There were a few delayed communication in the team. Howe
 - **Goal 2:** test and implement the Modal UI for calendar component
 - **Goal 3:** test and implement the different calendar view for TA, instructors, admins and TA scheduler
 
+## Week 5 (6/10 – 6/12)
 
+### Timesheet
+**Total Hours:** ~15 hours
+![dashboard](images/dashboard_Henry_week5.png)
+### Current Tasks
+- **#1: Reorganized the file structure to follow the nextjs best practice**  
+  Restructured the project directory to align with Next.js 14 conventions, implementing a clear separation of concerns. 
 
+- **#2: Reconfigured the docker setup to match with the new file structure**  
+  Updated Docker configuration files (Dockerfile and docker-compose.yml) to reflect the new directory structure. Modified build contexts and volume mappings to ensure proper containerization of the reorganized codebase. Ensured all environment variables and dependencies are correctly referenced in the new structure.
+
+- **#3: Fix the nginx docker bug**  
+  Resolved issues with Nginx configuration in Docker that were causing routing problems. 
+
+- **#4: Implemented Docker Hot Reload with Saad by adding volumes to the docker**  
+  Collaborated with Saad to implement hot reloading in the Docker environment. Added volume mappings to enable real-time code updates without container rebuilds. Configured development-specific settings to optimize the development workflow.
+
+### Progress Update (since 6/10/2025)
+
+| **TASK/ISSUE #** | **DESCRIPTION**                                                                 | **STATUS**  |
+|------------------|----------------------------------------------------------------------------------|-------------|
+| Issue 9          | Reorganized project structure following Next.js best practices                   | ✅ Complete |
+| Issue 9          | Updated Docker configuration to match new file structure                        | ✅ Complete |
+| Issue 92          | Fixed Nginx routing and configuration issues in Docker environment              | ✅ Complete |
+| Issue 127          | Implemented hot reload functionality with Docker volumes                        | ✅ Complete |
+
+### Cycle Goal Review  
+### Next Cycle Goals
