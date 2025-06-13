@@ -5,7 +5,9 @@
     "prettier": "3.5.3"
   },
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check"
   },
   "lint-staged": {
     "**/*": "prettier --write --ignore-unknown"

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "drizzle:generate": "drizzle-kit generate:pg",
-    "drizzle:push": "drizzle-kit push --config=./drizzle/drizzle.config.ts"
+    "drizzle:push": "drizzle-kit push --config=./drizzle/drizzle.config.ts",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.2",
