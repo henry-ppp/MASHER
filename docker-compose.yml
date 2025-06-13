@@ -11,7 +11,8 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL_DOCKER}
     volumes:
-      - ./app/app:/app/app
+      - ./app:/app
+      - node_modules:/app/node_modules
 
   db:
     container_name: postgres_db
@@ -38,8 +39,10 @@ services:
 
 volumes:
   pgdata:
+
+
 # Notes
-# restart always makes it persistent
-# consider writing a development image
-# For database Check what your permissions are (read access vs write access)
-# consider writing a health check
+    # restart always makes it persistent
+    # consider writing a development image 
+    # For database Check what your permissions are (read access vs write access)
+    # consider writing a health check
