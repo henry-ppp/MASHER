@@ -42,8 +42,8 @@ export default function HotReloadTestPage() {
       >
         <h2>Try me</h2>
         <p>
-          Change this text, save, and watch the page hot-reload. If it works,
-          our polling fix is doing its job. 🎉
+          Change this text, saaaaave, and watch the page hot-reload. If it works,
+          our polling fix is doing its jooooob. 🎉
         </p>
       </div>
     </main>
