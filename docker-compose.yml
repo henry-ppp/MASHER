@@ -1,25 +1,19 @@
 services:
-  frontend:
+  web:
     build:
-      context: ./app/frontend  
-      dockerfile: ../docker/frontend/Dockerfile  
+      context: ./app
+      dockerfile: Dockerfile
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
-    depends_on:
-      - backend
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost/api
-
-  backend:
-    build:
-      context: ./app/backend  
-      dockerfile: ../docker/backend/Dockerfile  
-    ports:
-      - "${BACKEND_PORT:-3001}:3001"  
+      - "${HOST_PORT:-3000}:3000"
     depends_on:
       - db
+    command: npm run dev #to be removed in production
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb
+      - DATABASE_URL=${DATABASE_URL_DOCKER}
+    volumes:
+      - ./app:/app
+      - node_modules:/app/node_modules
+
   db:
     container_name: postgres_db
     image: postgres:16
@@ -35,27 +29,18 @@ services:
 
   nginx:
     build:
-      context: ./app/docker/nginx
+      context: ./app/nginx
     ports:
       - "80:80"
     environment:
-      - FRONTEND_PORT=${FRONTEND_PORT}
-      - BACKEND_PORT=${BACKEND_PORT}
+      - HOST_PORT=${HOST_PORT}
     depends_on:
-      - frontend
-      - backend
-
-  drizzle:
-    build:
-      context: ./drizzle
-      dockerfile: ../app/docker/drizzle/Dockerfile
-    depends_on:
-      - db
-    environment:
-    - DATABASE_URL=${DATABASE_URL_DOCKER}
+      - web
 
 volumes:
   pgdata:
+  node_modules:
+
 
 # Notes
     # restart always makes it persistent
