@@ -114,3 +114,20 @@ docker compose up --build app
 - Database migrations should be run using the npm scripts
 - The application uses the App Router pattern (Next.js 13+)
 - Server Components are used by default for better performance
+
+## 🛡️ Local Pre-push CI Checks (Husky)
+
+To make sure your code passes all checks before pushing, run this one-liner from the root of the project:
+
+```sh
+cd src && npm install && npx husky install && npx husky add ../.husky/pre-push "npm run pre-push"
+```
+
+This will:
+- Install dependencies
+- Set up Husky
+- Add a pre-push hook that runs formatting, lint, type-check, and tests before every push
+
+If any check fails, your push will be blocked until you fix the issues.
+
+**All teammates should run this once after cloning the repo!**
