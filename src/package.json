@@ -11,7 +11,7 @@
     "drizzle:push": "drizzle-kit push --config=./drizzle/drizzle.config.ts",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "prepare": "husky && husky install && husky add ../.husky/pre-push \"cd src && npm run pre-push\" && husky add ../.husky/pre-commit \"cd src && npx lint-staged\"",
+    "prepare": "cd .. && husky && husky install && husky add .husky/pre-push \"cd src && npm run pre-push\" && husky add .husky/pre-commit \"cd src && npx lint-staged\"",
     "pre-push": "npm run format:check && npm run lint && npx tsc --noEmit && npm test",
     "test": "jest",
     "test:watch": "jest --watch"
