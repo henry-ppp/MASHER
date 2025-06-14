@@ -37,11 +37,20 @@ export default function CourseFilter() {
 
       <div className="space-y-2 mb-4">
         {courses.map((course) => (
-          <label key={course} className="flex items-center space-x-2">
-            <input
-              type="checkbox"
-              className="form-checkbox h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-            />
+          <label key={course} className="flex items-center space-x-3 cursor-pointer">
+            <div className="relative">
+              <input
+                type="checkbox"
+                className="peer sr-only" // Hidden original checkbox
+              />
+              <div className="h-5 w-5 border border-[#A1A1AA] rounded-[6px] bg-white peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-colors" />
+              {/* Custom checkmark */}
+              <div className="absolute hidden peer-checked:block top-[3px] left-[3px] text-white">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M11.6666 3.5L5.24992 9.91667L2.33325 7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+            </div>
             <span className="text-sm text-gray-700">{course}</span>
           </label>
         ))}
