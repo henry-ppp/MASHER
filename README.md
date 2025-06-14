@@ -21,17 +21,6 @@
 
 > **Note:** All application code lives in the `src/` directory. The root directory contains project-wide configuration and documentation.
 
-## 🛡️ Local Pre-push CI Checks (Husky)
-
-Husky hooks are automatically set up when you run `npm install` in the `src` directory. This will:
-- Install and configure Husky
-- Set up pre-push hooks that run formatting, lint, type-check, and tests
-- Set up pre-commit hooks for code formatting
-
-If any check fails, your push will be blocked until you fix the issues.
-
-> **Note:** The hooks are automatically installed when you run `npm install` in the `src` directory. No manual setup is required.
-
 ## ⚠️ Important Note About npm/npx Commands
 **IMPORTANT**: All `npm` and `npx` commands must be run from the `src/` directory. Running these commands from the root directory will not work as expected.
 
@@ -42,4 +31,38 @@ npm <command>
 # or
 npx <command>
 ```
+
+## 🧪 Manual Pre-Push Checks
+
+Before pushing your changes,or make a PR, it's recommended to run the following checks manually to ensure your code meets our quality standards:
+
+```bash
+cd src
+
+# 1. Check code formatting
+npm run format:check
+
+# 2. Run linter
+npm run lint
+
+# 3. Check TypeScript types
+npx tsc --noEmit
+
+# 4. Run tests
+npm test
+```
+
+Or run all checks at once:
+```bash
+cd src
+npm run pre-push
+```
+
+If any check fails:
+- `format:check` fails: Run `npm run format` to automatically fix formatting issues
+- `lint` fails: Fix the linting errors shown in the output
+- `tsc` fails: Fix any TypeScript type errors
+- `test` fails: Fix any failing tests
+
+> **Note:** These checks are also run in CI, so it's best to fix any issues locally before pushing.
 
