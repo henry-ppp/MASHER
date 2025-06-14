@@ -27,11 +27,11 @@ jobs:
     services:
       postgres:
         image: postgres:16
-        # Pass secrets directly to the service container
+        # Pass secrets directly to the service container with their values
         env:
-          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          POSTGRES_USER: ${{ needs.setup.outputs.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ needs.setup.outputs.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ needs.setup.outputs.POSTGRES_DB }}
         # Use hardcoded port mapping as required by GitHub Actions
         ports:
           - 55432:5432

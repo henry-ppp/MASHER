@@ -3,18 +3,30 @@ name: Docker Setup
 on:
   workflow_call:
     secrets:
-      DATABASE_URL_DOCKER:
-        required: true
       POSTGRES_USER:
         required: true
       POSTGRES_PASSWORD:
         required: true
       POSTGRES_DB:
         required: true
+    outputs:
+      POSTGRES_USER:
+        description: "PostgreSQL username"
+        value: ${{ jobs.setup.outputs.POSTGRES_USER }}
+      POSTGRES_PASSWORD:
+        description: "PostgreSQL password"
+        value: ${{ jobs.setup.outputs.POSTGRES_PASSWORD }}
+      POSTGRES_DB:
+        description: "PostgreSQL database name"
+        value: ${{ jobs.setup.outputs.POSTGRES_DB }}
 
 jobs:
   setup:
     runs-on: ubuntu-latest
+    outputs:
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
     steps:
       - uses: actions/checkout@v3
       
@@ -23,7 +35,4 @@ jobs:
       
       - name: Set up environment
         run: |
-          echo "DATABASE_URL_DOCKER=${{ secrets.DATABASE_URL_DOCKER }}" >> $GITHUB_ENV
-          echo "POSTGRES_USER=${{ secrets.POSTGRES_USER }}" >> $GITHUB_ENV
-          echo "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}" >> $GITHUB_ENV
-          echo "POSTGRES_DB=${{ secrets.POSTGRES_DB }}" >> $GITHUB_ENV 
+          echo "DATABASE_URL_DOCKER=postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@db:5432/${{ secrets.POSTGRES_DB }}" >> $GITHUB_ENV 
