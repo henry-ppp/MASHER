@@ -26,6 +26,7 @@ on:
 jobs:
   setup:
     runs-on: ubuntu-latest
+    environment: default
     outputs:
       POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}

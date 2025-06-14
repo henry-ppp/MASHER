@@ -15,7 +15,6 @@ env:
 
 jobs:
   setup:
-    environment: default
     uses: ./.github/workflows/docker-setup.yml
     secrets:
       POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
