@@ -10,12 +10,12 @@ on:
 env:
   HOST_PORT: '30001'
   DB_PORT: '55432'
+  DATABASE_URL_DOCKER: 'postgresql://postgres:postgres@db:5432/mydb'
 
 jobs:
   setup:
     uses: ./.github/workflows/docker-setup.yml
     secrets:
-      DATABASE_URL_DOCKER: ${{ secrets.DATABASE_URL_DOCKER }}
       POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
@@ -27,6 +27,7 @@ jobs:
     services:
       postgres:
         image: postgres:16
+        # Pass secrets directly to the service container
         env:
           POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
@@ -50,7 +51,7 @@ jobs:
         
         # Run tests in the web container
         docker-compose run --rm \
-          -e DATABASE_URL="${{ secrets.DATABASE_URL_DOCKER }}" \
+          -e DATABASE_URL="${{ env.DATABASE_URL_DOCKER }}" \
           -e CI=true \
           web \
           sh -c "npm run lint && npm run format:check && npx tsc --noEmit && npm test"
@@ -97,7 +98,7 @@ jobs:
   #           cat << EOF > .env
   #           HOST_PORT=${{ env.HOST_PORT }}
   #           DB_PORT=${{ env.DB_PORT }}
-  #           DATABASE_URL_DOCKER=${{ secrets.DATABASE_URL_DOCKER }}
+  #           DATABASE_URL_DOCKER=${{ env.DATABASE_URL_DOCKER }}
   #           POSTGRES_USER=${{ secrets.POSTGRES_USER }}
   #           POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
   #           POSTGRES_DB=${{ secrets.POSTGRES_DB }}
