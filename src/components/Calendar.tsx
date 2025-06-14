@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import React from "react";
-import { useState } from "react";
+import React from 'react';
+import { useState } from 'react';
 import {
   Calendar as BigCalendar,
   dateFnsLocalizer,
   View,
-} from "react-big-calendar";
-import { format, parse, startOfWeek, getDay } from "date-fns";
-import "react-big-calendar/lib/css/react-big-calendar.css";
+} from 'react-big-calendar';
+import { format, parse, startOfWeek, getDay } from 'date-fns';
+import 'react-big-calendar/lib/css/react-big-calendar.css';
 
 const locales = {
-  "en-US": require("date-fns/locale/en-US"),
+  'en-US': require('date-fns/locale/en-US'),
 };
 
 const localizer = dateFnsLocalizer({
@@ -33,7 +33,7 @@ interface CalendarProps {
 }
 
 export default function Calendar({ events = [] }: CalendarProps) {
-  const [view, setView] = useState<View>("month");
+  const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
 
   return (
@@ -41,19 +41,19 @@ export default function Calendar({ events = [] }: CalendarProps) {
       <div className="mb-4 flex items-center justify-between">
         <div className="flex gap-2">
           <button
-            onClick={() => setView("month")}
+            onClick={() => setView('month')}
             className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
           >
             Month
           </button>
           <button
-            onClick={() => setView("week")}
+            onClick={() => setView('week')}
             className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
           >
             Week
           </button>
           <button
-            onClick={() => setView("day")}
+            onClick={() => setView('day')}
             className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
           >
             Day
@@ -100,7 +100,7 @@ export default function Calendar({ events = [] }: CalendarProps) {
         onView={setView}
         date={date}
         onNavigate={setDate}
-        style={{ height: "100%" }}
+        style={{ height: '100%' }}
       />
     </div>
   );

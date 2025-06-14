@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react';
 
 /**
  * Simple diagnostic page that re-renders once a second.
@@ -17,7 +17,7 @@ export default function HotReloadTestPage() {
   }, []);
 
   return (
-    <main style={{ fontFamily: "system-ui,sans-serif", padding: "2rem" }}>
+    <main style={{ fontFamily: 'system-ui,sans-serif', padding: '2rem' }}>
       <h1>🔄 Hot-Reload Test Page</h1>
 
       <p>
@@ -34,9 +34,9 @@ export default function HotReloadTestPage() {
 
       <div
         style={{
-          marginTop: "2rem",
-          padding: "1rem",
-          border: "1px dashed #bbb",
+          marginTop: '2rem',
+          padding: '1rem',
+          border: '1px dashed #bbb',
           borderRadius: 8,
         }}
       >
