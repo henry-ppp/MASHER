@@ -9,16 +9,36 @@ on:
         required: true
       POSTGRES_DB:
         required: true
+    outputs:
+      POSTGRES_USER:
+        description: "PostgreSQL username"
+        value: ${{ jobs.setup.outputs.POSTGRES_USER }}
+      POSTGRES_PASSWORD:
+        description: "PostgreSQL password"
+        value: ${{ jobs.setup.outputs.POSTGRES_PASSWORD }}
+      POSTGRES_DB:
+        description: "PostgreSQL database name"
+        value: ${{ jobs.setup.outputs.POSTGRES_DB }}
+      DATABASE_URL_DOCKER:
+        description: "Docker database URL"
+        value: ${{ jobs.setup.outputs.DATABASE_URL_DOCKER }}
 
 jobs:
   setup:
     runs-on: ubuntu-latest
+    outputs:
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      DATABASE_URL_DOCKER: ${{ steps.set_db_url.outputs.DATABASE_URL_DOCKER }}
     steps:
       - uses: actions/checkout@v3
       
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+        uses: docker/setup-buildx-action@v3
       
-      - name: Set up environment variables
+      - name: Set database URL
+        id: set_db_url
         run: |
-          echo "DATABASE_URL_DOCKER=postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@db:5432/${{ secrets.POSTGRES_DB }}" >> $GITHUB_ENV 
+          echo "DATABASE_URL_DOCKER=postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@db:5432/${{ secrets.POSTGRES_DB }}" >> $GITHUB_ENV
+          echo "DATABASE_URL_DOCKER=postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@db:5432/${{ secrets.POSTGRES_DB }}" >> $GITHUB_OUTPUT 

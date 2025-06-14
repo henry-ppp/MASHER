@@ -10,10 +10,10 @@ on:
 env:
   HOST_PORT: '30001'
   DB_PORT: '55432'
-  DATABASE_URL_DOCKER: 'postgresql://postgres:postgres@db:5432/mydb'
 
 jobs:
   setup:
+    environment: default
     uses: ./.github/workflows/docker-setup.yml
     secrets:
       POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
@@ -23,21 +23,22 @@ jobs:
   test:
     needs: setup
     runs-on: ubuntu-latest
+    environment: default
     
     env:
       POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      DATABASE_URL_DOCKER: ${{ needs.setup.outputs.DATABASE_URL_DOCKER }}
     
     services:
       postgres:
         image: postgres:16
-        # Pass environment variables to the service container
+        # Use environment variables for database credentials
         env:
           POSTGRES_USER: ${{ env.POSTGRES_USER }}
           POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
           POSTGRES_DB: ${{ env.POSTGRES_DB }}
-        # Use hardcoded port mapping as required by GitHub Actions
         ports:
           - 55432:5432
         options: >-
@@ -70,6 +71,8 @@ jobs:
     - uses: actions/checkout@v3
     
     - name: Build Docker images
+      env:
+        DATABASE_URL_DOCKER: ${{ needs.setup.outputs.DATABASE_URL_DOCKER }}
       run: |
         # Build all services
         docker-compose build
