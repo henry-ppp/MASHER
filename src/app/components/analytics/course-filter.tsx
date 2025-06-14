@@ -1,4 +1,14 @@
+'use client';
+
+import { useState } from 'react';
+
 export default function CourseFilter() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const courses = [
+    'COSC101', 'COSC121', 'COSC222', 'COSC211', 
+    'COSC221', 'COSC304', 'COSC310', 'COSC341', 'COSC499'
+  ];
+
   return (
     <div className="w-64 bg-white p-4 rounded-lg shadow">
       <div className="mb-4">
@@ -26,7 +36,7 @@ export default function CourseFilter() {
       </div>
 
       <div className="space-y-2 mb-4">
-        {['COSC101', 'COSC121', 'COSC222', 'COSC211', 'COSC221', 'COSC304', 'COSC310', 'COSC341', 'COSC499'].map((course) => (
+        {courses.map((course) => (
           <label key={course} className="flex items-center space-x-2">
             <input
               type="checkbox"
