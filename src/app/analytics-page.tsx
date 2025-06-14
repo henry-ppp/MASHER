@@ -1,7 +1,6 @@
-import AnalyticsSidebar from '../components/analytics/sidebar';
-import CourseTable from '../components/analytics/course-table';
-import TaskToday from '../components/analytics/download-upload';
-import CalendarWidget from '../components/analytics/download-upload';
+import AnalyticsSidebar from './components/analytics/sidebar';
+import CourseTable from './components/analytics/course-table';
+import DownloadUploadButtons from './components/analytics/download-upload';
 
 export default function AnalyticsPage() {
   return (
@@ -13,8 +12,7 @@ export default function AnalyticsPage() {
             <CourseTable />
           </div>
           <div className="w-96 flex flex-col gap-6">
-            <CalendarWidget />
-            <TaskToday />
+            <DownloadUploadButtons />
           </div>
         </div>
       </main>

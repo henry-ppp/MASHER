@@ -1,5 +1,5 @@
-import CourseFilter from './CourseFilter';
-import DownloadUploadButtons from './DownloadUploadButtons';
+import CourseFilter from './course-filter';
+import DownloadUploadButtons from './download-upload';
 
 const courses = [
   { name: "COSC101", instructor: "Dr. Smith", ta: "Alice" },
