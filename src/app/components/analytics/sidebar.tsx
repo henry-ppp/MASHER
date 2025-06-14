@@ -6,9 +6,8 @@ import { useState } from 'react';
 export default function AnalyticsSidebar() {
   const [isCoursesExpanded, setIsCoursesExpanded] = useState(false);
   
-  const courses = [
-    'COSC101', 'COSC121', 'COSC222', 'COSC211', 
-    'COSC221', 'COSC304', 'COSC310', 'COSC341', 'COSC499'
+  const departments = [
+    'Computer Science', 'Math', 'Physics', 'Statistics', 
   ];
 
   return (
@@ -50,7 +49,7 @@ export default function AnalyticsSidebar() {
           {/* Course List */}
           {isCoursesExpanded && (
             <div className="mt-1 ml-9 space-y-1">
-              {courses.map(course => (
+              {departments.map(course => (
                 <Link 
                   key={course}
                   href={`/courses/${course.toLowerCase()}`}
