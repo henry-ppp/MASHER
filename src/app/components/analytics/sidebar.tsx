@@ -6,7 +6,7 @@ export default function AnalyticsSidebar() {
         <button className="text-left">CMPS</button>
         <button className="text-left">Tasks</button>
         <button className="text-left bg-pink-500 text-white rounded px-2 py-1">Analytics</button>
-        <button className="text-left">Calender</button>
+        <button className="text-left">Calendar</button>
         <button className="text-left">Create Task</button>
       </nav>
     </aside>
