@@ -51,13 +51,21 @@ jobs:
     steps:
     - uses: actions/checkout@v3
     
+    - name: Debug Docker Compose environment
+      run: |
+        echo "PATH: $PATH"
+        which docker-compose || echo "docker-compose not found in PATH"
+        ls -l /usr/bin/docker-compose || echo "/usr/bin/docker-compose does not exist"
+        ls -l /usr/local/bin/docker-compose || echo "/usr/local/bin/docker-compose does not exist"
+        docker-compose --version || echo "docker-compose --version command failed"
+    
     - name: Build and test with Docker Compose
       run: |
         # Build the services
-        docker-compose build web
+        docker compose build web
         
         # Run tests in the web container
-        docker-compose run --rm \
+        docker compose run --rm \
           -e DATABASE_URL="${{ env.DATABASE_URL_DOCKER }}" \
           -e CI=true \
           web \
@@ -76,7 +84,7 @@ jobs:
         DATABASE_URL_DOCKER: ${{ needs.setup.outputs.DATABASE_URL_DOCKER }}
       run: |
         # Build all services
-        docker-compose build
+        docker compose build
         
         # Save images for deployment
         docker save team-12-capstone-masher_web team-12-capstone-masher_nginx > /tmp/docker-images.tar
