@@ -117,17 +117,21 @@ docker compose up --build app
 
 ## 🛡️ Local Pre-push CI Checks (Husky)
 
-To make sure your code passes all checks before pushing, run this one-liner from the root of the project:
+To make sure your code passes all checks before pushing, set up Husky hooks from the root of the project (where the .git folder is):
 
 ```sh
-cd src && npm install && npx husky install && npx husky add ../.husky/pre-push "npm run pre-push"
+npx husky install
+npx husky add .husky/pre-push "cd src && npm run pre-push"
 ```
 
 This will:
-- Install dependencies
-- Set up Husky
-- Add a pre-push hook that runs formatting, lint, type-check, and tests before every push
+
+- Set up Husky in the correct place
+- Add a pre-push hook that runs formatting, lint, type-check, and tests before every push (from the src directory)
 
 If any check fails, your push will be blocked until you fix the issues.
 
 **All teammates should run this once after cloning the repo!**
+
+> **Note:**
+> The previous one-liner did not work because it installed Husky hooks in the wrong directory. Always run the above commands from the root of the repository.
