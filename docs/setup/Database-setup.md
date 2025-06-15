@@ -94,7 +94,7 @@ This creates / updates all tables & enums from `src/db/schema`.
 ## 5  Create the *test* database (one‑time)
 
 ```bash
-docker compose exec db createdb -U $POSTGRES_USER mydb_test
+docker compose exec db createdb -U postgress mydb_test
 ```
 
 ---

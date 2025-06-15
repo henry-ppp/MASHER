@@ -13,7 +13,8 @@
     "format:check": "prettier . --check",
     "prepare": "husky",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "db:reset:test": "bash ./scripts/reset-test-db.sh",
+    "test:watch": "pnpm db:reset:test && vitest --config=vitest.config.ts"
   },
   "dependencies": {
     "@types/react-big-calendar": "^1.16.2",
