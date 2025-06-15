@@ -1,6 +1,6 @@
 'use client';
 
-import Logo from '../components/logo';
+import Logo from '../../components/logo';
 
 export default function RandomPage() {
     return (
