@@ -46,3 +46,4 @@ drizzle/*.sql         # optionally ignore if you don't want schema dumps tracked
 coverage/
 *.tgz
 .cache/
+.env.test
