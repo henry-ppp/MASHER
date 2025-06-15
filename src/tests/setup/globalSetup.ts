@@ -13,16 +13,20 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL! });
 const db = drizzle(pool, { schema });
 
 export default async function globalSetup() {
-  // Drop Drizzle schema + your enums before migrating
-  await db.execute(sql`DROP SCHEMA IF EXISTS drizzle CASCADE;`);
-  await db.execute(sql`DROP TYPE IF EXISTS alloc_status CASCADE;`);
-  await db.execute(sql`DROP TYPE IF EXISTS app_status CASCADE;`);
-  await db.execute(sql`DROP TYPE IF EXISTS feedback_scale CASCADE;`);
-  // …repeat for each enum type
+  // 1) Nuke everything in public (tables, enums, types…)
+  await db.execute(sql
+    `DROP SCHEMA IF EXISTS public CASCADE;
+    CREATE SCHEMA public;`
+  );
 
-  // Run all migrations once
+  // 2) Drop Drizzle's own schema if you were using one
+  await db.execute(sql`DROP SCHEMA IF EXISTS drizzle CASCADE;`);
+
+  // 3) Re-apply all migrations from a clean slate
   await migrate(db, {
     migrationsFolder: path.resolve(__dirname, "../../db/migrations"),
   });
+
+  // 4) Tear down connection
   await pool.end();
 }
