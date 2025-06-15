@@ -1,7 +1,4 @@
 {
-  "scripts": {
-    "test": "vitest"
-  },
   "dependencies": {
     "next": "^15.3.3",
     "react": "^19.1.0",
