@@ -7,20 +7,28 @@ import DownloadUploadButtons from './download-upload';
 interface Course {
   name: string;
   instructor: string;
-  ta: string;
+  last_updated: Date;
 }
 
 const initialCourses: Course[] = [
-  { name: "COSC101", instructor: "Dr. Smith", ta: "Alice" },
-  { name: "COSC121", instructor: "Dr. Jones", ta: "Bob" },
-  { name: "COSC222", instructor: "Dr. Williams", ta: "Charlie" },
-  { name: "COSC211", instructor: "Dr. Brown", ta: "David" },
-  { name: "COSC221", instructor: "Dr. Davis", ta: "Eve" },
+  { name: "COSC101", instructor: "Dr. Smith", last_updated: new Date("2023-09-01") },
+  { name: "COSC121", instructor: "Dr. Jones", last_updated: new Date("2023-09-05") },
+  { name: "COSC222", instructor: "Dr. Williams", last_updated: new Date("2023-09-10") },
+  { name: "COSC211", instructor: "Dr. Brown", last_updated: new Date("2023-09-15") },
+  { name: "COSC221", instructor: "Dr. Davis", last_updated: new Date("2023-09-20") },
 ];
 
 export default function CourseTable() {
   const [courses, setCourses] = useState<Course[]>(initialCourses);
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
+
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
 
   return (
     <div className="flex gap-6">
@@ -32,7 +40,7 @@ export default function CourseTable() {
             <tr className="border-b border-[#dfdfdf]">
               <th className="px-6 py-4 text-left text-sm font-medium text-[#71717a]">Course</th>
               <th className="px-6 py-4 text-left text-sm font-medium text-[#71717a]">Instructor</th>
-              <th className="px-6 py-4 text-left text-sm font-medium text-[#71717a]">TA Assigned</th>
+              <th className="px-6 py-4 text-left text-sm font-medium text-[#71717a]">Last Updated</th>
               <th className="px-6 py-4 text-left text-sm font-medium text-[#71717a]">Actions</th>
             </tr>
           </thead>
@@ -44,7 +52,7 @@ export default function CourseTable() {
               >
                 <td className="px-6 py-4 text-sm text-[#333333]">{course.name}</td>
                 <td className="px-6 py-4 text-sm text-[#333333]">{course.instructor}</td>
-                <td className="px-6 py-4 text-sm text-[#333333]">{course.ta}</td>
+                <td className="px-6 py-4 text-sm text-[#333333]">{formatDate(course.last_updated)}</td>
                 <td className="px-6 py-4">
                   <DownloadUploadButtons courseId={course.name} />
                 </td>
