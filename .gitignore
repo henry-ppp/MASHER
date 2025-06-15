@@ -53,3 +53,4 @@ coverage/
 docs/.DS_Store
 .DS_Store
 .DS_Store
+src/package-lock.json
