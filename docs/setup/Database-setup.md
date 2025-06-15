@@ -1,4 +1,4 @@
-C# Database Setup & Testing Guide
+# Database Setup & Testing Guide
 
 This guide walks new contributors through **getting Postgres + Drizzle running locally** and **executing the Vitest integration‑test suite** in under five minutes.
 
