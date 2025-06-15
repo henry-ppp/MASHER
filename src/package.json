@@ -11,7 +11,10 @@
     "drizzle:push": "drizzle-kit push --config=./drizzle/drizzle.config.ts",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "test": "vitest"
+    "prepare": "husky",
+    "test": "vitest run",
+    "db:reset:test": "bash ./scripts/reset-test-db.sh",
+    "test:watch": "pnpm db:reset:test && vitest --config=vitest.config.ts"
   },
   "dependencies": {
     "@types/react-big-calendar": "^1.16.2",
@@ -33,7 +36,10 @@
     "@types/pg": "^8.15.4",
     "@types/react": "^18.2.61",
     "@types/react-dom": "^18.2.19",
+    "@vitest/ui": "^3.2.3",
     "autoprefixer": "^10.4.16",
+    "dotenv": "^16.5.0",
+    "dotenv-expand": "^12.0.2",
     "drizzle-kit": "^0.31.1",
     "eslint": "8.50.0",
     "eslint-config-next": "14.2.3",
@@ -41,7 +47,11 @@
     "prettier": "3.5.3",
     "supertest": "^7.1.1",
     "tailwindcss": "^3.4.1",
+    "ts-node": "^10.9.2",
     "typescript": "^5.4.5",
     "vitest": "^3.2.3"
+  },
+  "lint-staged": {
+    "**/*": "prettier --write --ignore-unknown"
   }
 }

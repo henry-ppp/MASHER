@@ -107,7 +107,7 @@ To ensure clear ownership and accountability, we’ve defined both the technical
   - Henry Pak
   - Enesh Jakhar
 
-#### vii. QA Lead: Atahar Nasif
+#### vii. QA Lead: Rayman Sarowa
 
 - **Responsibilities:**
   - Develop and implement testing strategies

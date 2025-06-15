@@ -1,3 +1,7 @@
+
+next/
+app\.next
+
 # Node
 node_modules/
 npm-debug.log*
@@ -46,4 +50,9 @@ drizzle/*.sql         # optionally ignore if you don't want schema dumps tracked
 coverage/
 *.tgz
 .cache/
+docs/.DS_Store
+.DS_Store
+.DS_Store
+src/package-lock.json
+src/package-lock.json
 .env.test

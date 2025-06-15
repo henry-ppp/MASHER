@@ -502,7 +502,7 @@ The student, Brendon, registers with his UBC email and password, verifies his ac
     - ESLint
     - Prettier
     - Tailwind CSS IntelliSense
-    - Prisma
+    - Drizzle
 - **Frontend**
 
   - React components built using functional patterns
@@ -513,14 +513,14 @@ The student, Brendon, registers with his UBC email and password, verifies his ac
 - **Backend & API**
 
   - Next.js API routes used for server-side logic and RESTful endpoints
-  - Prisma ORM configured for database access with PostgreSQL
+  - Drizzle ORM configured for database access with PostgreSQL
   - Environment variables managed via `.env` files
   - Input validation and centralized error handling
 
 - **Database**
 
   - PostgreSQL used for relational data storage
-  - Database schema managed using Prisma migrations
+  - Database schema managed using Drizzle migrations
   - Proper indexing and relational modeling for performance and data integrity
 
 - **CI/CD & Deployment**
@@ -827,7 +827,7 @@ Brendon, an undergraduate student, is seeking a TA position for the upcoming ter
 - **Backend**:
 
   - **Next.js API Routes (Node.js)** – Server-side logic and API endpoints within the same codebase
-  - **Prisma ORM** – Type-safe database client for PostgreSQL
+  - **Drizzle ORM** – Type-safe database client for PostgreSQL
 
 - **Database**:
 
@@ -935,7 +935,7 @@ Brendon, an undergraduate student, is seeking a TA position for the upcoming ter
     - Respond to vulnerabilities and incidents
     - **Developers:** Henry Pak, Enesh Jakar
 
-  - vii. QA Lead: Atahar Nasif
+  - vii. QA Lead: Rayman Sarowa
     - Develop and implement testing strategies
     - Coordinate manual and automated testing
     - Track and report bugs/issues
