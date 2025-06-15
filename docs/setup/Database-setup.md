@@ -6,76 +6,66 @@ This guide walks new contributors through **getting Postgres + Drizzle running l
 
 ## 1  Prerequisites
 
-| Tool               | Version  | Notes                                      |
-| ------------------ | -------- | ------------------------------------------ |
-| **pnpm**           | 9.x      | `npm i -g pnpm`                            |
+| Tool     | Version | Notes           |
+| -------- | ------- | --------------- |
+| **pnpm** | 9.x     | `npm i -g pnpm` |
 
 ---
 
-## 2  Environment variables
+## 2  Configuration files
 
-Create **`.env`** at the repo root (already git‑ignored):
+There are two environment‑variable files:
 
-```env
-# =======================
-# Application Port Config
-# =======================
+* **`.env`** (for development & Docker)
+* **`.env.test`** (for local test database)
 
-# Port exposed to host for the app (Next.js)
-HOST_PORT=3005
-
-
-# Port exposed to host for PostgreSQL
-DB_PORT=5543
-
-
-# =======================
-# PostgreSQL Credentials
-# =======================
-
-# Database username
-POSTGRES_USER=postgres
-
-# Database password
-POSTGRES_PASSWORD=postgres
-
-# Database name
-POSTGRES_DB=mydb
-
-
-# ===========================
-# PostgreSQL Connection URLs
-# ===========================
-
-DATABASE_URL=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
-DATABASE_URL_TEST=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
-
-
-DB_HOST=localhost
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_NAME=mydb
-```
-
-*If you change a port or DB name, update both URL variables.*
-
----
-
-## 3  Boot the stack
+A sample `.env.test` lives at the repo root as **`.env.test.example`**. To get started:
 
 ```bash
-# start Postgres + Next.js + dev nginx
-docker compose up --build -d
-
+cp .env.test.example .env.test
 ```
 
-### Common Docker commands
+Then open `.env.test` and fill in any placeholders (see below).
 
-| Action                 | Command                                                         |
-| ---------------------- | --------------------------------------------------------------- |
-| Stop & keep data       | `docker compose down`                                           |
-| Stop **and** wipe data | `docker compose down -v`                                        |
-| DB psql shell          | `docker compose exec db psql -U $POSTGRES_USER -d $POSTGRES_DB` |
+---
+
+## 3  Environment variables
+
+### 3.1  `.env` (development)
+
+Place this at the **repo root** (git‑ignored).
+Example:
+
+```env
+# ==== App & DB ports
+HOST_PORT=3005
+DB_PORT=5543
+
+# ==== Postgres credentials (dev)
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=mydb
+
+# ==== Connection URLs
+DATABASE_URL=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
+DATABASE_URL_TEST=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
+```
+
+### 3.2  `.env.test` (tests)
+
+Copy from `.env.test.example`, then update:
+
+```env
+# ==== Postgres credentials (test)
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+DB_HOST=localhost
+DB_PORT=5543        # must match your .env DB_PORT
+POSTGRES_DB=mydb_test
+
+# ==== Connection URL
+DATABASE_URL=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
+```
 
 ---
 
@@ -96,21 +86,22 @@ This creates / updates all tables & enums from `src/db/schema`.
 ```bash
 docker compose exec db createdb -U postgres mydb_test
 ```
-
+- you can change 'postgres' with your ```.env``` matching username if it is modified.
 ---
 
 ## 6  Run the Vitest suite
 
 ```bash
-pnpm test          # optional | single run (CI)
 pnpm test:watch    # try | live mode during dev
 ```
 
-`tests/setup/dbTestEnv.ts` does the heavy lifting:
+Behind the scenes `tests/setup/dbTestEnv.ts`:
 
-* Connects to **`${DATABASE_URL_TEST}`** via `pg` + Drizzle.
-* Applies pending migrations to *mydb\_test* (first run only).
-* Wraps every test in `BEGIN … ROLLBACK` so nothing persists.
+* Reads **`.env.test`**
+* Connects to `${DATABASE_URL}` on `mydb_test`
+* Drops & recreates the database (first run)
+* Applies all migrations
+* Wraps each test in `BEGIN … ROLLBACK`
 
 Green output ⇒ DB, schema, and constraints are aligned.
 
@@ -118,13 +109,13 @@ Green output ⇒ DB, schema, and constraints are aligned.
 
 ## 7  Troubleshooting
 
-| Error                                         | Cause                                                        | Fix                                                                |
-| --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `connect ECONNREFUSED 127.0.0.1:5432`         | Container tried localhost inside itself                      | Use `db:5432` in `DATABASE_URL` inside containers                  |
-| `Invalid URL` (Vitest)                        | `${…}` placeholders not expanded                             | Hard‑code URL or load env with `dotenv-expand`                     |
-| `relation "users" does not exist`             | Migrations never ran on that DB                              | `npx drizzle-kit generate && npx drizzle-kit push` against that DB |
-| Drizzle insert fails but test expects success | Column names in test don’t match camel‑case in `schema/*.ts` | Fix the keys in `.values({...})`                                   |
+| Error                                         | Cause                                   | Fix                                                 |
+| --------------------------------------------- | --------------------------------------- | --------------------------------------------------- |
+| `connect ECONNREFUSED 127.0.0.1:5432`         | Container using localhost inside itself | Use `db:5432` in Docker URLs                        |
+| `Invalid URL` (Vitest)                        | `${…}` placeholders not expanded        | Hard‑code URL or use `dotenv-expand`                |
+| `relation "users" does not exist`             | Migrations never ran on that DB         | `npx drizzle-kit generate && npx drizzle-kit push`  |
+| Drizzle insert fails but test expects success | Schema or column mismatch               | Update keys in `.values({...})` or fix schema `/db` |
 
 ---
 
-🎉  You now have Postgres, Drizzle migrations, and the Vitest suite fully operational. Happy coding!
+🎉  You now have Postgres, Drizzle migrations, and Vitest fully operational. Happy coding!
