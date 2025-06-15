@@ -1,1 +1,110 @@
+/* global.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
+/* Custom styles for react-big-calendar */
+.rbc-calendar {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  border: 1px solid #e0e0e0; /* Overall calendar border */
+  border-radius: 0.5rem; /* Overall calendar rounded corners */
+  overflow: hidden; /* Ensures rounded corners are applied */
+}
+
+/* Toolbar styles (minimal here, mostly handled in Calendar.tsx) */
+.rbc-toolbar {
+  /* Tailwind handles most of this now */
+  background-color: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  border-radius: 0.5rem 0.5rem 0 0; /* Match month view top corners */
+}
+
+.rbc-toolbar .rbc-toolbar-label {
+  text-align: center;
+  flex-grow: 1;
+}
+
+/* Day Headers (MON, TUE, etc.) */
+.rbc-header {
+  @apply text-xs font-semibold uppercase text-gray-500;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 0.5rem 0;
+  text-align: center;
+}
+
+/* Grid and Cell Styling */
+.rbc-month-view {
+  border: none; /* Remove duplicate border from .rbc-calendar */
+}
+
+.rbc-day-bg {
+  border-right: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.rbc-day-bg:last-child {
+  border-right: none;
+}
+
+.rbc-row-content {
+  border-top: 1px solid #e0e0e0;
+  padding: 0; /* Remove default padding */
+}
+
+.rbc-date-cell {
+  @apply flex justify-end items-start h-full;
+  padding: 0; /* Remove default padding */
+}
+
+.rbc-date-cell > a {
+  @apply text-sm font-medium text-gray-700;
+  padding: 0.25rem 0.5rem;
+}
+
+.rbc-date-cell.rbc-now {
+  background-color: transparent; /* Remove default blue highlight */
+}
+
+.rbc-today {
+  @apply bg-blue-50; /* Light blue background for today's cell */
+  border-radius: 0.25rem; /* Rounded corners for today's cell */
+}
+
+/* Weekend shading for all Saturdays and Sundays */
+.rbc-day-bg.rbc-weekend {
+  background-image: linear-gradient(45deg, #f8f8f8 25%, transparent 25%, transparent 50%, #f8f8f8 50%, #f8f8f8 75%, transparent 75%, transparent);
+  background-size: 10px 10px;
+}
+
+/* Event Styling */
+.rbc-event {
+  @apply rounded px-2 py-0.5 text-xs font-medium;
+  height: 22px; /* Adjusted height */
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #333; /* Default text color for events */
+}
+
+/* Specific event colors based on image */
+.rbc-event-pink {
+  background-color: #fbcfe8; /* Tailwind pink-200 */
+  color: #be185d; /* Tailwind pink-700 */
+}
+
+.rbc-event-light-purple {
+  background-color: #e9d5ff; /* Tailwind purple-200 */
+  color: #7e22ce; /* Tailwind purple-700 */
+}
+
+.rbc-event-orange-light {
+  background-color: #fcd34d; /* Tailwind amber-300 */
+  color: #c2410c; /* Tailwind orange-700 */
+}
+
+.rbc-event-blue-light {
+  background-color: #bfdbfe; /* Tailwind blue-200 */
+  color: #1e40af; /* Tailwind blue-700 */
+}
