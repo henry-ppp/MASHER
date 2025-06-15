@@ -25,40 +25,20 @@ Make a copy of the `.env.example` file in the root directory and rename it to `.
 This file contains port numbers and credentials for the database and application. Each service runs on a unique port:
 
 ```env
-# =======================
-# Application Port Config
-# =======================
+# Application Ports
+HOST_PORT=30001        # Port for direct access to Next.js app
 
-# Port exposed to host for the app (Next.js)
-HOST_PORT=3005
-
-
-# Port exposed to host for PostgreSQL
-DB_PORT=5543
-
-
-# =======================
-# PostgreSQL Credentials
-# =======================
-
-# Database username
+# Database Configuration
+DB_PORT=55432         # PostgreSQL port
 POSTGRES_USER=postgres
-
-# Database password
 POSTGRES_PASSWORD=postgres
-
-# Database name
 POSTGRES_DB=mydb
 
+# Database URLs
+DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb  # Used inside Docker network
+DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:55432/mydb  # Used for local development
 
-# ===========================
-# PostgreSQL Connection URLs
-# ===========================
-
-DATABASE_URL=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
-DATABASE_URL_TEST=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
-
-
+# Database Connection (for Drizzle)
 DB_HOST=localhost
 DB_USER=postgres
 DB_PASSWORD=postgres

@@ -17,18 +17,44 @@ This guide walks new contributors through **getting Postgres + Drizzle running l
 Create **`.env`** at the repo root (already git‑ignored):
 
 ```env
-# ───────── ports
-HOST_PORT=3005           # Next.js on host
-DB_PORT=5543             # Postgres on host
+# =======================
+# Application Port Config
+# =======================
 
-# ───────── credentials
+# Port exposed to host for the app (Next.js)
+HOST_PORT=3005
+
+
+# Port exposed to host for PostgreSQL
+DB_PORT=5543
+
+
+# =======================
+# PostgreSQL Credentials
+# =======================
+
+# Database username
 POSTGRES_USER=postgres
+
+# Database password
 POSTGRES_PASSWORD=postgres
+
+# Database name
 POSTGRES_DB=mydb
 
-# ───────── URLs
-DATABASE_URL=postgres://postgres:postgres@db:5432/mydb               # ↰ inside containers
-DATABASE_URL_TEST=postgres://postgres:postgres@localhost:5543/mydb_test # ↰ host‑side Vitest
+
+# ===========================
+# PostgreSQL Connection URLs
+# ===========================
+
+DATABASE_URL=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
+DATABASE_URL_TEST=postgresql://postgres:postgres@localhost:${DB_PORT}/${POSTGRES_DB}
+
+
+DB_HOST=localhost
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_NAME=mydb
 ```
 
 *If you change a port or DB name, update both URL variables.*
