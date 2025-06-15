@@ -1,7 +1,7 @@
 services:
   web:
     build:
-      context: ./app
+      context: ./src
       dockerfile: Dockerfile
     ports:
       - "${HOST_PORT:-3000}:3000"
@@ -11,8 +11,8 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     volumes:
-      - ./app:/app
-      - node_modules:/app/node_modules
+      - ./src:/app
+      - node_modules:/src/node_modules
 
   db:
     container_name: postgres_db
@@ -29,7 +29,7 @@ services:
 
   nginx:
     build:
-      context: ./app/nginx
+      context: ./src/nginx
     ports:
       - "80:80"
     environment:
