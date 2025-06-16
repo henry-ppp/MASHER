@@ -45,8 +45,8 @@ describe('Sign Up', () => {
     const emailInput = screen.getByLabelText(/ubc email/i);
     fireEvent.change(emailInput, { target: { value: 'test@ubc.ca' } });
     
-    const form = screen.getByRole('form');
-    fireEvent.submit(form);
+    const submitButton = screen.getByRole('button', { name: /continue/i });
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith('/api/auth/send-otp', {

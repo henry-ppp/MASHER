@@ -21,7 +21,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     // Trigger slide-in animation after component mounts
-    setIsVisible(true);
+    requestAnimationFrame(() => {
+      setIsVisible(true);
+    });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -151,7 +153,7 @@ export default function LoginPage() {
     // Wait for animation to complete before navigating
     setTimeout(() => {
       router.push('/forgot-password');
-    }, 500);
+    }, 700);
   };
 
   return (

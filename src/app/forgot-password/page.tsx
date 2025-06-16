@@ -21,7 +21,9 @@ export default function ForgotPasswordPage() {
 
   useEffect(() => {
     // Trigger slide-in animation after component mounts
-    setIsVisible(true);
+    requestAnimationFrame(() => {
+      setIsVisible(true);
+    });
   }, []);
 
   const handleBackToLogin = (e: React.MouseEvent) => {
@@ -30,7 +32,7 @@ export default function ForgotPasswordPage() {
     // Wait for animation to complete before navigating
     setTimeout(() => {
       router.push('/login');
-    }, 500);
+    }, 700);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -130,7 +132,7 @@ export default function ForgotPasswordPage() {
         setIsExiting(true);
         setTimeout(() => {
           router.push('/login');
-        }, 500);
+        }, 700);
       }, 2000);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
