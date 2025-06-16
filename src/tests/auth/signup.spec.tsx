@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
 import RegisterPage from '@/app/register/page';
+import SignUpPage from '@/app/register/page';
 
 // Mock next/navigation
 vi.mock('next/navigation', () => ({
@@ -37,10 +38,10 @@ describe('Sign Up', () => {
   it('should handle email verification', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: () => Promise.resolve({ message: 'Verification code sent' }),
+      json: () => Promise.resolve({ success: true })
     });
 
-    render(<RegisterPage />);
+    render(<SignUpPage />);
     
     const emailInput = screen.getByLabelText(/ubc email/i);
     fireEvent.change(emailInput, { target: { value: 'test@ubc.ca' } });
@@ -49,15 +50,46 @@ describe('Sign Up', () => {
     fireEvent.click(submitButton);
 
     await waitFor(() => {
+      expect(screen.getByText(/sending verification code/i)).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'test@ubc.ca', isVerification: true })
+        body: JSON.stringify({
+          email: 'test@ubc.ca'
+        })
       });
     });
 
     await waitFor(() => {
       expect(mockRouter.push).toHaveBeenCalledWith('/verify-otp?email=test%40ubc.ca');
+    });
+  });
+
+  it('should handle verification error', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      json: () => Promise.resolve({ error: 'Invalid email' })
+    });
+
+    render(<SignUpPage />);
+
+    // Fill in the email
+    fireEvent.change(screen.getByLabelText(/ubc email/i), {
+      target: { value: 'invalid@email.com' }
+    });
+
+    // Submit the form
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/sending verification code/i)).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/invalid email/i)).toBeInTheDocument();
     });
   });
 }); 
