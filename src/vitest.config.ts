@@ -13,8 +13,9 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: [
-      path.resolve(__dirname, "tests/setup.ts"),
+      path.resolve(__dirname, "tests/setup/setup.ts"),
     ],
+    globalSetup: path.resolve(__dirname, "tests/setup/globalSetup.ts"),
     // Enable coverage collection
     coverage: {
       provider: "v8",
