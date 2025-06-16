@@ -1,4 +1,83 @@
 // src/lib/auth/login.ts
+import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { users } from "@/db/schema/users";
+import { eq } from "drizzle-orm";
+import { createHash } from "crypto";
+import { generateToken } from "./jwt";
+
+function sha256(str: string) {
+  return createHash("sha256").update(str).digest("hex");
+}
+
 export async function loginUser(req: Request): Promise<Response> {
-  return new Response("login stub");
+  try {
+    const body = await req.json();
+    const { email, password, rememberMe } = body;
+
+    if (!email || !password) {
+      return NextResponse.json(
+        { error: "Email and password are required" },
+        { status: 400 }
+      );
+    }
+
+    // Find user by email
+    const user = await db.query.users.findFirst({
+      where: eq(users.ubcEmail, email)
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Invalid email or password" },
+        { status: 401 }
+      );
+    }
+
+    // Verify password
+    const [salt, storedHash] = user.passwordHash.split(':');
+    const passwordHash = sha256(salt + password);
+
+    if (passwordHash !== storedHash) {
+      return NextResponse.json(
+        { error: "Invalid email or password" },
+        { status: 401 }
+      );
+    }
+
+    // Check if user is verified
+    if (!user.isVerified) {
+      return NextResponse.json(
+        { error: "Please verify your email before logging in" },
+        { status: 403 }
+      );
+    }
+
+    // Generate JWT token
+    const token = generateToken({
+      userId: user.id,
+      email: user.ubcEmail,
+      username: user.username
+    }, rememberMe);
+
+    // Return user data and token
+    return NextResponse.json({
+      user: {
+        id: user.id,
+        email: user.ubcEmail,
+        username: user.username,
+        firstName: user.legalFirst,
+        lastName: user.legalLast,
+        preferredName: user.preferredName,
+        avatarUrl: user.avatarUrl
+      },
+      token
+    });
+  } catch (error) {
+    console.error("Login failed:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
 }
