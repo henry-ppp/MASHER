@@ -362,19 +362,7 @@ export function AcademicCSVImport() {
         <>
           <CSVImportWrapper
             title="Import Academic Data"
-            description={`Import academic data from a CSV file. Each row should contain both course and offering information with the following columns:
-              - subject: Course subject (e.g., CPSC)
-              - number: Course number (e.g., 110)
-              - title: Course title
-              - description: Course description
-              - code: Term code (e.g., 2024W1)
-              - name: Term name (e.g., Winter Term 1)
-              - start_date: Term start date (YYYY-MM-DD)
-              - end_date: Term end date (YYYY-MM-DD)
-              - section: Offering section number
-              - seats: Number of seats
-              - status: Offering status (${VALID_STATUSES.join(", ")})
-              - syllabus_url: Optional syllabus URL`}
+            description="Import courses, terms, offerings, and meetings from a CSV file."
             onImport={handleImport}
             onUndo={handleUndo}
             templateUrl="/templates/academic.csv"

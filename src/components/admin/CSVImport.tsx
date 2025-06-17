@@ -88,6 +88,31 @@ export function CSVImportWrapper({
     }
   };
 
+  const handleDownloadTemplate = async () => {
+    try {
+      const response = await fetch(templateUrl);
+      if (!response.ok) {
+        throw new Error('Failed to fetch template');
+      }
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = templateUrl.split('/').pop() || 'template.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading template:', error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to download template",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -120,7 +145,7 @@ export function CSVImportWrapper({
             )}
             <Button
               variant="link"
-              onClick={() => window.open(templateUrl, "_blank")}
+              onClick={handleDownloadTemplate}
             >
               Download Template
             </Button>
