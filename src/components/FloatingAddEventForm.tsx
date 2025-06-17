@@ -43,6 +43,7 @@ export const FloatingAddEventForm: React.FC<FloatingAddEventFormProps> = ({
   const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // This Effect detects when the click happens and closes the form if the click is outside of the form and button
     const handleClickOutside = (event: MouseEvent) => {
       if (formRef.current && !formRef.current.contains(event.target as Node) &&
           buttonRef.current && !buttonRef.current.contains(event.target as Node)) {
@@ -53,7 +54,7 @@ export const FloatingAddEventForm: React.FC<FloatingAddEventFormProps> = ({
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
     }
-
+    
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
