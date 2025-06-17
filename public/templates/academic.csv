@@ -1,3 +1,2 @@
-type,subject,number,title,description,code,name,start_date,end_date,course_id,term_id,section,seats,status,syllabus_url,offering_id,day_of_week,start_time,end_time
-course,CPSC,110,Computation Programs and Programming,Introduction to systematic program design,2024W1,Winter Term 1,2024-09-01,2024-12-31,CPSC-110,2024W1,101,30,draft,,,,,
-course,CPSC,110,Computation Programs and Programming,Introduction to systematic program design,2024W1,Winter Term 1,2024-09-01,2024-12-31,CPSC-110,2024W1,102,30,draft,,,,,
+type,subject,number,title,description,code,name,start_date,end_date,section,seats,status,syllabus_url,day_of_week,start_time,end_time
+course,CPSC,110,Computation Programs and Programming,Introduction to systematic program design,2024W1,Winter Term 1,2024-09-01,2024-12-31,101,30,draft,,Monday,09:00,10:30
