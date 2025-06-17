@@ -1,0 +1,110 @@
+'use client';
+
+import React from 'react';
+import { format } from 'date-fns';
+
+interface CalendarEvent {
+  id?: string;
+  title: string;
+  start: Date;
+  end: Date;
+  onDelete?: (event: CalendarEvent) => void;
+}
+
+interface EventListViewProps {
+  events: CalendarEvent[];
+  onEventClick: (event: CalendarEvent) => void;
+  onDeleteEvent: (event: CalendarEvent) => void;
+}
+
+export const EventListView: React.FC<EventListViewProps> = ({
+  events,
+  onEventClick,
+  onDeleteEvent
+}) => {
+  // Separate events with dates and without dates
+  const eventsWithDates = events.filter(event => event.start && event.end);
+  const eventsWithoutDates = events.filter(event => !event.start || !event.end);
+
+  return (
+    <div className="space-y-4">
+      {/* Events with Dates */}
+      {eventsWithDates.length > 0 && (
+        <div>
+          <h3 className="text-sm font-medium text-gray-600 mb-3">Scheduled Events</h3>
+          <div className="space-y-2">
+            {eventsWithDates.map((event) => (
+              <div
+                key={event.id}
+                onClick={() => onEventClick(event)}
+                className="bg-blue-50 border border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-colors"
+              >
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <h4 className="font-medium text-blue-900">{event.title}</h4>
+                    <p className="text-sm text-blue-700">
+                      {format(event.start, 'MMM dd, yyyy')} - {format(event.end, 'MMM dd, yyyy')}
+                    </p>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteEvent(event);
+                    }}
+                    className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
+                    title="Delete event"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Events without Dates */}
+      {eventsWithoutDates.length > 0 && (
+        <div>
+          <h3 className="text-sm font-medium text-gray-600 mb-3">Unscheduled Events</h3>
+          <div className="space-y-2">
+            {eventsWithoutDates.map((event) => (
+              <div
+                key={event.id}
+                onClick={() => onEventClick(event)}
+                className="bg-gray-50 border border-gray-200 rounded-lg p-3 cursor-pointer hover:bg-gray-100 transition-colors"
+              >
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <h4 className="font-medium text-gray-900">{event.title}</h4>
+                    <p className="text-sm text-gray-600">No date assigned</p>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteEvent(event);
+                    }}
+                    className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
+                    title="Delete event"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {events.length === 0 && (
+        <div className="text-center py-8">
+          <p className="text-gray-500">No events yet</p>
+          <p className="text-sm text-gray-400 mt-1">Click "Add Event" to create your first event</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default EventListView; 
