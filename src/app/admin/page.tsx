@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
+import { UserManagement } from '@/components/admin/sections/UserManagement';
 
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
@@ -23,14 +24,21 @@ export default function AdminPage() {
   );
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto p-6">
-        <div className="bg-white rounded-2xl shadow-lg p-6 transition-all duration-500 ease-in-out">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="h-12 w-1 bg-gradient-to-b from-indigo-600 to-purple-600 rounded-full"></div>
-            <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+        <div className="flex items-center gap-3 mb-6">
+          <div className="h-12 w-1 bg-gradient-to-b from-indigo-600 to-purple-600 rounded-full"></div>
+          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+        </div>
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6 transition-all duration-500 ease-in-out">
+            <h2 className="text-2xl font-semibold text-gray-900 mb-4">Academic Management</h2>
+            <AcademicManagement />
           </div>
-          <AcademicManagement />
+          <div className="bg-white rounded-2xl shadow-lg p-6 transition-all duration-500 ease-in-out">
+            <h2 className="text-2xl font-semibold text-gray-900 mb-4"></h2>
+            <UserManagement />
+          </div>
         </div>
       </div>
     </div>

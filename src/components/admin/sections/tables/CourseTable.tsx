@@ -1,8 +1,10 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, Plus } from 'lucide-react';
+import { Pencil, Trash2, Plus, Search } from 'lucide-react';
 import { courses } from '@/db/schema/academic';
 import type { InferModel } from 'drizzle-orm';
+import { Input } from '@/components/ui/input';
+import { useState } from 'react';
 
 type Course = InferModel<typeof courses>;
 
@@ -14,6 +16,18 @@ interface CourseTableProps {
 }
 
 export default function CourseTable({ courses, onAdd, onEdit, onDelete }: CourseTableProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredCourses = courses.filter((course) => {
+    const searchLower = searchQuery.toLowerCase();
+    return (
+      course.subject.toLowerCase().includes(searchLower) ||
+      course.number.toLowerCase().includes(searchLower) ||
+      course.title.toLowerCase().includes(searchLower) ||
+      (course.description?.toLowerCase().includes(searchLower) ?? false)
+    );
+  });
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -22,6 +36,16 @@ export default function CourseTable({ courses, onAdd, onEdit, onDelete }: Course
           <Plus className="w-4 h-4 mr-2" />
           Add Course
         </Button>
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Search courses by subject, number, or title..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-8"
+        />
       </div>
 
       <div className="rounded-md border">
@@ -36,7 +60,7 @@ export default function CourseTable({ courses, onAdd, onEdit, onDelete }: Course
             </TableRow>
           </TableHeader>
           <TableBody>
-            {courses.map((course) => (
+            {filteredCourses.map((course) => (
               <TableRow key={course.id} className="hover:bg-gray-50 transition-colors">
                 <TableCell className="font-medium">{course.subject}</TableCell>
                 <TableCell>{course.number}</TableCell>

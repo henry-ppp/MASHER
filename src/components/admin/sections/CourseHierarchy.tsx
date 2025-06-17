@@ -3,7 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ChevronDown, ChevronRight, Plus, Pencil, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, Pencil, Trash2, Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import CourseForm from './forms/CourseForm';
 import CourseOfferingForm from './forms/CourseOfferingForm';
 import CourseMeetingForm from './forms/CourseMeetingForm';
@@ -69,6 +70,7 @@ export default function CourseHierarchy({
   const [selectedMeeting, setSelectedMeeting] = useState<{ id: string; dayOfWeek: number; startTime: string; endTime: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState<Partial<CourseOffering>>({});
+  const [searchQuery, setSearchQuery] = useState('');
 
   const toggleCourse = (courseId: string) => {
     const newExpanded = new Set(expandedCourses);
@@ -197,6 +199,27 @@ export default function CourseHierarchy({
     }
   };
 
+  const filteredCourses = courses.filter((course) => {
+    const searchLower = searchQuery.toLowerCase();
+    const courseMatch = 
+      course.subject.toLowerCase().includes(searchLower) ||
+      course.number.toLowerCase().includes(searchLower) ||
+      course.title.toLowerCase().includes(searchLower) ||
+      (course.description?.toLowerCase().includes(searchLower) ?? false);
+
+    if (courseMatch) return true;
+
+    // If no direct course match, check offerings
+    return course.offerings.some((offering) => {
+      const term = offering.term;
+      return (
+        offering.section.toLowerCase().includes(searchLower) ||
+        (term?.code.toLowerCase().includes(searchLower) ?? false) ||
+        (term?.name.toLowerCase().includes(searchLower) ?? false)
+      );
+    });
+  });
+
   return (
     <div className="space-y-4">
       {error && (
@@ -216,8 +239,18 @@ export default function CourseHierarchy({
         </Button>
       </div>
 
+      <div className="relative">
+        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Search courses, offerings, or terms..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
       <div className="space-y-2">
-        {courses.map((course) => (
+        {filteredCourses.map((course) => (
           <Card key={course.id}>
             <CardHeader className="p-4">
               <div className="flex items-center justify-between">
