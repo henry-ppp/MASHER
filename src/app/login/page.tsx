@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import VerifyOTPPopup from './verify-otp-popup';
+import MasherLogo from '@/components/MasherLogo';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -171,12 +171,12 @@ export default function LoginPage() {
         <div className="max-w-md w-full space-y-8">
           <div>
             <div className="flex justify-center">
-              <Image
-                src="/ubc-logo.png"
-                alt="UBC Logo"
-                width={80}
-                height={80}
-                className="h-20 w-auto"
+              <MasherLogo
+                width={200}
+                height={50}
+                badgeWidth={50}
+                badgeHeight={25}
+                colors={['#FF4D4D', '#4D7FFF']}
               />
             </div>
             <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
