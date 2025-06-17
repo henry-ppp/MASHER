@@ -52,14 +52,14 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 w-96">
+    <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
       {/* Header with Add Event Button - Relative container for form positioning */}
-      <div className="relative flex justify-between items-center mb-6">
+      <div className="relative flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
         <h2 className="text-xl font-semibold text-gray-800">Events</h2>
         <button
           ref={addButtonRef}
           onClick={handleAddEvent}
-          className="px-4 py-2 text-sm font-medium text-white bg-green-500 border border-green-500 rounded-lg hover:bg-green-600 transition-colors"
+          className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-500 border border-green-500 rounded-lg hover:bg-green-600 transition-colors"
         >
           Add Event
         </button>

@@ -88,7 +88,7 @@ export const FloatingAddEventForm: React.FC<FloatingAddEventFormProps> = ({
   return (
     <div 
       ref={formRef}
-      className="absolute top-full mt-2 right-0 bg-white border border-gray-300 rounded-lg shadow-lg p-4 w-96 z-50"
+      className="absolute top-full mt-2 right-0 bg-white border border-gray-300 rounded-lg shadow-lg p-4 w-full sm:w-80 z-50"
     >
       <h3 className="text-lg font-semibold mb-4">Add New Event</h3>
       <form onSubmit={handleSubmit}>
@@ -120,6 +120,8 @@ export const FloatingAddEventForm: React.FC<FloatingAddEventFormProps> = ({
               : 'Select date range'
             }
           </button>
+          
+          {/* Date Range Picker Component */}
           {showDatePicker && (
             <div className="mt-2 flex justify-center">
               <DateRangePicker onDateRangeSelect={handleDateRangeSelect} />
@@ -127,17 +129,18 @@ export const FloatingAddEventForm: React.FC<FloatingAddEventFormProps> = ({
           )}
         </div>
         
-        <div className="flex justify-end space-x-2">
+        <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200"
+            className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200"
           >
             Cancel
           </button>
+          
           <button
             type="submit"
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-blue-500 rounded-md hover:bg-blue-600"
+            className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-blue-500 rounded-md hover:bg-blue-600"
           >
             Save
           </button>

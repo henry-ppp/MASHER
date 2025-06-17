@@ -33,9 +33,9 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   return (
-    <div className="flex gap-6 p-6">
-      {/* Calendar Component */}
-      <div className="flex-1">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 p-4 lg:p-6 min-h-screen">
+      {/* Calendar Component - Full width on mobile, flex-1 on desktop */}
+      <div className="flex-1 min-w-0">
         <Calendar 
           events={events}
           onEventClick={handleEventClick}
@@ -43,8 +43,8 @@ export const CalendarWithEvents: React.FC = () => {
         />
       </div>
       
-      {/* EventInfoSidebar Component */}
-      <div className="flex-shrink-0">
+      {/* EventInfoSidebar Component - Full width on mobile, fixed width on desktop */}
+      <div className="w-full lg:w-96 lg:flex-shrink-0">
         <EventInfoSidebar
           events={events}
           onAddEvent={handleAddEvent}
