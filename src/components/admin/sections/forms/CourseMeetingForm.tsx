@@ -37,6 +37,7 @@ const DAYS_OF_WEEK = [
 
 export default function CourseMeetingForm({ onSubmit, onCancel, offerings, initialData }: CourseMeetingFormProps) {
   const [formData, setFormData] = useState<Partial<CourseMeeting>>({
+    id: initialData?.id,
     offeringId: initialData?.offeringId || undefined,
     dayOfWeek: initialData?.dayOfWeek || undefined,
     startTime: initialData?.startTime || '',

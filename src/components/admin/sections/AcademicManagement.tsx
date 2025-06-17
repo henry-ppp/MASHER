@@ -418,7 +418,7 @@ export default function AcademicManagement() {
       const token = localStorage.getItem('token');
       if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`/api/admin/meetings/${meeting.id}`, {
+      const response = await fetch(`/api/admin/meetings?id=${meeting.id}`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -535,8 +535,14 @@ export default function AcademicManagement() {
           <CourseMeetingTable
             meetings={meetings}
             offerings={offerings}
-            onAdd={handleAddMeeting}
-            onEdit={handleEditMeeting}
+            onAdd={() => {
+              setSelectedMeeting(null);
+              setShowMeetingForm(true);
+            }}
+            onEdit={(meeting) => {
+              setSelectedMeeting(meeting);
+              setShowMeetingForm(true);
+            }}
             onDelete={handleDeleteMeeting}
           />
         </TabsContent>
@@ -549,7 +555,7 @@ export default function AcademicManagement() {
               {selectedMeeting ? 'Edit Meeting' : 'Add Meeting'}
             </h2>
             <CourseMeetingForm
-              onSubmit={handleAddMeeting}
+              onSubmit={selectedMeeting ? handleEditMeeting : handleAddMeeting}
               onCancel={() => {
                 setShowMeetingForm(false);
                 setSelectedMeeting(null);
