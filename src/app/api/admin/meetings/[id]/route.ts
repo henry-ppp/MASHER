@@ -29,7 +29,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     if (updated.length === 0) {
       return NextResponse.json({ error: 'Meeting not found' }, { status: 404 });
-    }
+  }
 
     return NextResponse.json(updated[0], { status: 200 });
   } catch (err) {

@@ -18,12 +18,13 @@ describe('Offerings API', () => {
   let testOffering: CourseOffering;
 
   it('creates a test offering', async () => {
-    // Create test course
+    // Create test course with unique values
+    const uniqueId = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
     const [course] = await db
       .insert(courses)
       .values({
-        subject: 'TEST',
-        number: '101',
+        subject: `TEST${uniqueId}`,
+        number: `101`,
         title: 'Test Course',
         description: 'Test Description',
       })
@@ -34,7 +35,7 @@ describe('Offerings API', () => {
     const [term] = await db
       .insert(terms)
       .values({
-        code: '2024W1',
+        code: `2024W${uniqueId}`,
         name: 'Winter 2024',
         startDate: new Date('2024-01-01'),
         endDate: new Date('2024-04-30'),
