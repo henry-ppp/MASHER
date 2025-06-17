@@ -1,8 +1,8 @@
-import AnalyticsSidebar from './components/analytics/sidebar';
-import CourseTable from './components/analytics/course-table';
-import DownloadUploadButtons from './components/analytics/download-upload';
-import TaskToday from './components/analytics/task-today';
-import CalendarWidget from './components/analytics/calendar-widget';
+import AnalyticsSidebar from '../components/analytics/sidebar';
+import CourseTable from '../components/analytics/course-table';
+import DownloadUploadButtons from '../components/analytics/download-upload';
+import TaskToday from '../components/analytics/task-today';
+import CalendarWidget from '../components/analytics/calendar-widget';
 
 export default function AnalyticsPage() {
   return (

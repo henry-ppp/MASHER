@@ -22,7 +22,7 @@ export default function LoginPage() {
   useEffect(() => {
     // Trigger slide-in animation after component mounts
     requestAnimationFrame(() => {
-      setIsVisible(true);
+    setIsVisible(true);
     });
   }, []);
 

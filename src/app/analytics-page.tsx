@@ -1,6 +1,6 @@
-import AnalyticsSidebar from './components/analytics/sidebar';
-import CourseTable from './components/analytics/course-table';
-import DownloadUploadButtons from './components/analytics/download-upload';
+import AnalyticsSidebar from '../components/analytics/sidebar';
+import CourseTable from '../components/analytics/course-table';
+import DownloadUploadButtons from '../components/analytics/download-upload';
 
 export default function AnalyticsPage() {
   return (
