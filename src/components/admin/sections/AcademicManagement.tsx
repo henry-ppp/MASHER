@@ -195,7 +195,7 @@ export default function AcademicManagement() {
       const token = localStorage.getItem('token');
       if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`/api/admin/courses/${id}`, {
+      const response = await fetch(`/api/admin/courses?id=${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,

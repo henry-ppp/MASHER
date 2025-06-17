@@ -393,7 +393,7 @@ export default function CourseHierarchy({
             formData={selectedCourse || {}}
             setFormData={(data) => setSelectedCourse(data as Course)}
             onSubmit={(data) => {
-              if (selectedCourse) {
+              if (data.id) {
                 handleEditCourse(data);
               } else {
                 handleAddCourse(data);
