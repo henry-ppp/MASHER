@@ -40,6 +40,7 @@ export const CalendarWithEvents: React.FC = () => {
           events={events}
           onEventClick={handleEventClick}
           onDeleteEvent={handleDeleteEvent}
+          onAddEvent={handleAddEvent}
         />
       </div>
       

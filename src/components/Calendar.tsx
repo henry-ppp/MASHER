@@ -7,9 +7,11 @@ import {
   View,
   ToolbarProps,
   Event,
+  SlotInfo,
 } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
+// import '../styles/calendar.css';
 
 const locales = {
   'en-US': require('date-fns/locale/en-US'),
@@ -31,27 +33,11 @@ interface CalendarEvent {
   onDelete?: (event: CalendarEvent) => void;
 }
 
-// Custom Event Component with Delete Button
+// Custom Event Component
 const CustomEvent = ({ event }: { event: CalendarEvent }) => {
-  const handleDelete = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    // We'll handle the delete through the parent component
-    if (event.onDelete) {
-      event.onDelete(event);
-    }
-  };
-
   return (
-    <div className="flex items-center justify-between w-full h-full">
-      <span className="flex-1 truncate">{event.title}</span>
-      <button
-        onClick={handleDelete}
-        aria-label={`Delete ${event.title}`}
-        className="ml-2 text-red-500 hover:text-red-700 text-xs font-bold"
-        title="Delete event"
-      >
-        ×
-      </button>
+    <div className="w-full h-full">
+      <span className="block w-full h-full truncate px-1">{event.title}</span>
     </div>
   );
 };
@@ -152,11 +138,13 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
 export default function Calendar({ 
   events: initialEvents = [], 
   onEventClick,
-  onDeleteEvent
+  onDeleteEvent,
+  onAddEvent
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
   onDeleteEvent?: (event: CalendarEvent) => void;
+  onAddEvent?: (event: CalendarEvent) => void;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -164,6 +152,53 @@ export default function Calendar({
   const handleDeleteEvent = (eventToDelete: CalendarEvent) => {
     if (onDeleteEvent) {
       onDeleteEvent(eventToDelete);
+    }
+  };
+
+  // Handle event drop (moving existing events)
+  const handleEventDrop = ({ event, start, end }: { event: CalendarEvent; start: Date; end: Date }) => {
+    const updatedEvent = {
+      ...event,
+      start,
+      end,
+    };
+    
+    // Remove the old event and add the updated one
+    if (onDeleteEvent && onAddEvent) {
+      onDeleteEvent(event);
+      onAddEvent(updatedEvent);
+    }
+  };
+
+  // Handle event resize (changing event duration)
+  const handleEventResize = ({ event, start, end }: { event: CalendarEvent; start: Date; end: Date }) => {
+    const updatedEvent = {
+      ...event,
+      start,
+      end,
+    };
+    
+    // Remove the old event and add the updated one
+    if (onDeleteEvent && onAddEvent) {
+      onDeleteEvent(event);
+      onAddEvent(updatedEvent);
+    }
+  };
+
+  // Handle slot selection (creating new events by dragging)
+  const handleSelectSlot = (slotInfo: SlotInfo) => {
+    const { start, end } = slotInfo;
+    
+    // Create a default event
+    const newEvent: CalendarEvent = {
+      id: Date.now().toString(),
+      title: 'New Event',
+      start,
+      end,
+    };
+    
+    if (onAddEvent) {
+      onAddEvent(newEvent);
     }
   };
 
@@ -189,10 +224,17 @@ export default function Calendar({
             onEventClick(event as CalendarEvent);
           }
         }}
+        onSelectSlot={handleSelectSlot}
+        selectable={true}
         components={{
           toolbar: CustomToolbar,
           event: CustomEvent,
         }}
+        // Enable drag and drop features
+        popup={true}
+        // Default event duration (1 hour)
+        step={60}
+        timeslots={1}
       />
     </div>
   );
