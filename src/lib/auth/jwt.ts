@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 interface TokenPayload {
-  userId: string;
+  id: string;
   email: string;
   username: string;
   roles: string[];

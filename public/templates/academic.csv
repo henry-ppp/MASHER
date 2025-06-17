@@ -1,5 +1,3 @@
-type,subject,number,title,description,term_code,term_name,start_date,end_date,section,seats,status,day_of_week,start_time,end_time
-course,COSC,322,Software Engineering,Introduction to software engineering principles and practices,,,,,,,,
-term,,,,,2024W1,Winter 2024,2024-01-01,2024-04-30,,,,,
-offering,,,,,2024W1,,2024-01-01,2024-04-30,001,30,draft,,
-meeting,,,,,2024W1,,,,,001,,1,09:00,10:30 
+type,subject,number,title,description,code,name,start_date,end_date,course_id,term_id,section,seats,status,syllabus_url,offering_id,day_of_week,start_time,end_time
+course,CPSC,110,Computation Programs and Programming,Introduction to systematic program design,2024W1,Winter Term 1,2024-09-01,2024-12-31,CPSC-110,2024W1,101,30,draft,,,,,
+course,CPSC,110,Computation Programs and Programming,Introduction to systematic program design,2024W1,Winter Term 1,2024-09-01,2024-12-31,CPSC-110,2024W1,102,30,draft,,,,,

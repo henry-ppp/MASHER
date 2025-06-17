@@ -1,3 +1,2 @@
-ubc_email,username,legal_first_name,legal_last_name,preferred_name,phone_number
-john.doe@ubc.ca,johndoe,John,Doe,Johnny,+1234567890
-jane.smith@ubc.ca,janesmith,Jane,Smith,Jane,+1987654321 
+ubc_email,username,legal_first_name,legal_last_name,preferred_name,phone_number,roles
+john.doe@ubc.ca,johnd,John,Doe,Johnny,+1-604-123-4567,instructor
