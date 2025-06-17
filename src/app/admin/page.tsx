@@ -38,6 +38,7 @@ export default function AdminPage() {
           </div>
           <div className="bg-white rounded-2xl shadow-lg p-6 transition-all duration-500 ease-in-out">
             <h2 className="text-2xl font-semibold text-gray-900 mb-4">User Management</h2>
+            <br />
             <UserManagement />
           </div>
           <div className="bg-white rounded-2xl shadow-lg p-6 transition-all duration-500 ease-in-out">

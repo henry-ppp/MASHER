@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -44,6 +45,7 @@ export function UserManagement({ className }: UserManagementProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [showImport, setShowImport] = useState(false);
   const [formData, setFormData] = useState({
     ubcEmail: '',
     username: '',
@@ -188,7 +190,7 @@ export function UserManagement({ className }: UserManagementProps) {
   return (
     <div className={className}>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold">User Management</h2>
+        <h2 className="text-2xl font-bold">List of Users</h2>
         <div className="flex gap-4">
           <Input
             type="search"
@@ -305,9 +307,6 @@ export function UserManagement({ className }: UserManagementProps) {
         </div>
       </div>
 
-      <div className="mb-6">
-        <UserCSVImport onUsersImported={fetchUsers} />
-      </div>
 
       <div className="border rounded-lg">
         <Table>
@@ -365,6 +364,38 @@ export function UserManagement({ className }: UserManagementProps) {
           </TableBody>
         </Table>
       </div>
+
+
+      <div className="flex justify-between items-center">
+        <br />
+      </div>
+
+      {/* Bulk Import */}
+      <div className="flex justify-between items-center">
+        <Button
+          variant="outline"
+          onClick={() => setShowImport(!showImport)}
+          className="flex items-center gap-2"
+        >
+          {showImport ? (
+            <>
+              <ChevronUp className="h-4 w-4" />
+              Hide Bulk Import
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-4 w-4" />
+              Show Bulk Import
+            </>
+          )}
+        </Button>
+      </div>
+
+      {showImport && (
+        <div className="mb-6 p-4 border rounded-lg bg-gray-50">
+          <UserCSVImport onUsersImported={fetchUsers} />
+        </div>
+      )}
     </div>
   );
 } 

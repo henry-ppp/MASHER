@@ -5,7 +5,7 @@ import { roleEnum } from "@/db/schema/enums"
 
 type Role = typeof roleEnum.enumValues[number]
 
-export function UserCSVImport() {
+export function UserCSVImport({ onUsersImported }: { onUsersImported?: () => Promise<void> }) {
   const handleImport = async (data: any[]) => {
     // Validate roles
     const validRoles = roleEnum.enumValues
@@ -40,6 +40,11 @@ export function UserCSVImport() {
     if (!response.ok) {
       const error = await response.json()
       throw new Error(error.message || "Failed to import users")
+    }
+
+    // Call onUsersImported if provided
+    if (onUsersImported) {
+      await onUsersImported();
     }
   }
 
