@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { UserManagement } from '../../components/admin/sections/UserManagement';
 import { db } from '../../db/db';
 import { users } from '../../db/schema/users';
-import { userRoles } from '../../db/schema/academic';
+import { roles } from '../../db/schema/roles';
 import { eq } from 'drizzle-orm';
 
 // Mock fetch
@@ -120,7 +120,7 @@ describe('UserManagement', () => {
     render(<UserManagement />);
 
     // Check if the main elements are rendered
-    expect(screen.getByText('User Management')).toBeInTheDocument();
+    expect(screen.getByText('List of Users')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Search users...')).toBeInTheDocument();
     expect(screen.getByText('Add User')).toBeInTheDocument();
 
