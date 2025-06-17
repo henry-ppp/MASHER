@@ -69,59 +69,81 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
   };
 
   return (
-    <div className="flex relative justify-between space-x-4 px-4 py-3 mb-4 bg-white  rounded-t-lg">
-      {/* Today button */} 
-      <span
+    <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-4 px-4 py-3 mb-4 bg-white rounded-t-lg">
+      {/* Today button - Full width on mobile, auto width on desktop */}
+      <button
         onClick={goToToday}
-        className=" justify-start px-4 py-2 text-sm font-medium bg-gray-100 border border-gray-200 text-gray-700 hover:bg-gray-200 rounded-2xl cursor-pointer"
+        className="w-full sm:w-auto justify-center sm:justify-start px-4 py-2 text-sm font-medium bg-gray-100 border border-gray-200 text-gray-700 hover:bg-gray-200 rounded-2xl cursor-pointer transition-colors"
       >
         Today
-      </span>
+      </button>
       
-      <div className="flex absolute left-1/2 -translate-x-1/2 text-center items-center space-x-2">
-        {/* This it the middle section that should be centered to the whole div */}
-        
-        {/* Left arrow */} 
-        <div
+      {/* Navigation section - Centered and responsive */}
+      <div className="flex justify-center items-center space-x-2 order-first sm:order-none">
+        {/* Left arrow - Better touch target */}
+        <button
           onClick={goToBack}
-          className="text-gray-500 hover:text-blue-500 text-2xl cursor-pointer"
+          className="flex items-center justify-center w-10 h-10 text-gray-500 hover:text-blue-500 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"
+          aria-label="Previous month"
         >
-          &lt;
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        
+        {/* Label (Month/Year) - Responsive width */}
+        <div className="min-w-0 flex-1 text-center">
+          <div className="text-lg font-semibold text-gray-800 truncate px-2">
+            {toolbar.label}
+          </div>
         </div>
         
-        {/* Label (Month/Year) */} 
-        <div className="w-48 text-lg font-semibold text-gray-800 text-center">
-          {toolbar.label}
-        </div>
-        
-        {/* Right arrow */} 
-        <div
+        {/* Right arrow - Better touch target */}
+        <button
           onClick={goToNext}
-          className=" text-gray-500 hover:text-blue-500 text-2xl cursor-pointer"
+          className="flex items-center justify-center w-10 h-10 text-gray-500 hover:text-blue-500 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"
+          aria-label="Next month"
         >
-          &gt;
-        </div>
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
       </div>
-      {/* View buttons */} 
-      <div className="flex">
-        <span
-          onClick={() => toolbar.onView('day')}
-          className={`px-4 py-2 text-sm font-medium rounded-l-2xl border cursor-pointer ${toolbar.view === 'day' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200'}`}
-        >
-          Day
-        </span>
-        <span
-          onClick={() => toolbar.onView('week')}
-          className={`px-4 py-2 text-sm font-medium border-t border-b cursor-pointer ${toolbar.view === 'week' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200 border-l-0'}`}
-        >
-          Week
-        </span>
-        <span
-          onClick={() => toolbar.onView('month')}
-          className={`px-4 py-2 text-sm font-medium rounded-r-2xl border cursor-pointer ${toolbar.view === 'month' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200 border-l-0'}`}
-        >
-          Month
-        </span>
+      
+      {/* View buttons - Responsive layout */}
+      <div className="flex w-full sm:w-auto justify-center sm:justify-end">
+        <div className="flex bg-gray-100 rounded-2xl p-1">
+          <button
+            onClick={() => toolbar.onView('day')}
+            className={`px-3 sm:px-4 py-2 text-sm font-medium rounded-xl cursor-pointer transition-all ${
+              toolbar.view === 'day' 
+                ? 'bg-white text-blue-600 shadow-sm' 
+                : 'text-gray-700 hover:text-gray-900'
+            }`}
+          >
+            Day
+          </button>
+          <button
+            onClick={() => toolbar.onView('week')}
+            className={`px-3 sm:px-4 py-2 text-sm font-medium rounded-xl cursor-pointer transition-all ${
+              toolbar.view === 'week' 
+                ? 'bg-white text-blue-600 shadow-sm' 
+                : 'text-gray-700 hover:text-gray-900'
+            }`}
+          >
+            Week
+          </button>
+          <button
+            onClick={() => toolbar.onView('month')}
+            className={`px-3 sm:px-4 py-2 text-sm font-medium rounded-xl cursor-pointer transition-all ${
+              toolbar.view === 'month' 
+                ? 'bg-white text-blue-600 shadow-sm' 
+                : 'text-gray-700 hover:text-gray-900'
+            }`}
+          >
+            Month
+          </button>
+        </div>
       </div>
     </div>
   );
