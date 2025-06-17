@@ -41,53 +41,57 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
   };
 
   return (
-    <div className="rbc-toolbar flex items-center space-x-4 px-4 py-3 mb-4 bg-white border-b border-gray-200 rounded-t-lg">
+    <div className="flex justify-between space-x-4 px-4 py-3 mb-4 bg-white border-b border-gray-200 rounded-t-lg">
       {/* Today button */} 
       <span
         onClick={goToToday}
-        className="rbc-today-button justify-start rounded px-4 py-2 text-sm font-medium bg-gray-100 border border-gray-200 text-gray-700 hover:bg-gray-200"
+        className=" justify-start px-4 py-2 text-sm font-medium bg-gray-100 border border-gray-200 text-gray-700 hover:bg-gray-200 rounded-2xl"
       >
         Today
       </span>
-      <div className="flex-grow text-center items-center space-x-2">
+      {/* Spacer to push view buttons to the right
+      <div className="flex-grow"></div> */}
+      <div className="flex absolute left-1/2 -translate-x-1/2 text-center items-center space-x-2">
+        {/* This it the middle section that should be centered to the whole div */}
+        
         {/* Left arrow */} 
-        <span
+        <div
           onClick={goToBack}
-          className="rbc-navigate-button text-gray-500 hover:text-blue-500 text-2xl"
+          className="text-gray-500 hover:text-blue-500 text-2xl"
         >
           &lt;
-        </span>
+        </div>
         
         {/* Label (Month/Year) */} 
-        <span className="rbc-toolbar-label text-lg font-semibold text-gray-800 flex-grow text-center">
+        <div className="w-40 text-lg font-semibold text-gray-800 text-center">
           {toolbar.label}
-        </span>
+        </div>
         
         {/* Right arrow */} 
-        <span
+        <div
           onClick={goToNext}
-          className="rbc-navigate-button text-gray-500 hover:text-blue-500 text-2xl"
+          className=" text-gray-500 hover:text-blue-500 text-2xl"
         >
           &gt;
-        </span>
+        </div>
       </div>
       {/* View buttons */} 
-      <div className="rbc-btn-group flex justify-end space-x-2">
+      <div className="flex">
         <span
           onClick={() => toolbar.onView('day')}
-          className={`rounded px-4 py-2 text-sm font-medium ${toolbar.view === 'day' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border border-gray-200 text-gray-700'}`}
+          className={`px-4 py-2 text-sm font-medium rounded-l-2xl border ${toolbar.view === 'day' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200'}`}
         >
           Day
         </span>
         <span
           onClick={() => toolbar.onView('week')}
-          className={`rounded px-4 py-2 text-sm font-medium ${toolbar.view === 'week' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border border-gray-200 text-gray-700'}`}
+          className={`px-4 py-2 text-sm font-medium border-t border-b ${toolbar.view === 'week' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200 border-l-0'}`}
         >
           Week
         </span>
         <span
           onClick={() => toolbar.onView('month')}
-          className={`rounded px-4 py-2 text-sm font-medium ${toolbar.view === 'month' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border border-gray-200 text-gray-700'}`}
+          className={`px-4 py-2 text-sm font-medium rounded-r-2xl border ${toolbar.view === 'month' ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200 border-l-0'}`}
         >
           Month
         </span>

@@ -10,11 +10,6 @@ describe('Calendar Component', () => {
     expect(screen.getByRole('application')).toBeInTheDocument();
   });
 
-  // Test 1: Basic Rendering
-  test('renders calendar component', () => {
-    render(<Calendar />);
-    expect(screen.getByRole('application')).toBeInTheDocument();
-  });
 
   // Test 2: View Controls
   test('renders view control buttons (Month, Week, Day)', () => {
