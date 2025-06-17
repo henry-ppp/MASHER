@@ -70,17 +70,17 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
 
   return (
     <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-4 px-4 py-3 mb-4 bg-white rounded-t-lg">
-      {/* Today button - Full width on mobile, auto width on desktop */}
-      <button
-        onClick={goToToday}
-        className="w-full sm:w-auto justify-center sm:justify-start px-4 py-2 text-sm font-medium bg-gray-100 border border-gray-200 text-gray-700 hover:bg-gray-200 rounded-2xl cursor-pointer transition-colors"
-      >
-        Today
-      </button>
-      
-      {/* Navigation section - Centered and responsive */}
-      <div className="flex justify-center items-center space-x-2 order-first sm:order-none">
-        {/* Left arrow - Better touch target */}
+      {/* Navigation group - Today button and arrows */}
+      <div className="flex w-full sm:w-auto justify-center sm:justfify-start items-center space-x-2 order-first sm:order-none">
+        {/* Today button */}
+        <button
+          onClick={goToToday}
+          className="px-4 py-2 text-sm font-medium bg-gray-100 border border-gray-200 text-gray-700 hover:bg-gray-200 rounded-2xl cursor-pointer transition-colors"
+        >
+          Today
+        </button>
+        
+        {/* Left arrow */}
         <button
           onClick={goToBack}
           className="flex items-center justify-center w-10 h-10 text-gray-500 hover:text-blue-500 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"
@@ -91,14 +91,7 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
           </svg>
         </button>
         
-        {/* Label (Month/Year) - Responsive width */}
-        <div className="min-w-0 flex-1 text-center">
-          <div className="text-lg font-semibold text-gray-800 truncate px-2">
-            {toolbar.label}
-          </div>
-        </div>
-        
-        {/* Right arrow - Better touch target */}
+        {/* Right arrow */}
         <button
           onClick={goToNext}
           className="flex items-center justify-center w-10 h-10 text-gray-500 hover:text-blue-500 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"
@@ -110,8 +103,15 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
         </button>
       </div>
       
-      {/* View buttons - Responsive layout */}
-      <div className="flex w-full sm:w-auto justify-center sm:justify-end">
+      {/* Month/Year label - Centered */}
+      <div className="flex justify-center items-center order-2 sm:order-none">
+        <div className="text-lg font-semibold text-gray-800 truncate px-2">
+          {toolbar.label}
+        </div>
+      </div>
+      
+      {/* View buttons - Right side */}
+      <div className="flex w-full sm:w-auto justify-center sm:justify-end order-3 sm:order-none">
         <div className="flex bg-gray-100 rounded-2xl p-1">
           <button
             onClick={() => toolbar.onView('day')}
