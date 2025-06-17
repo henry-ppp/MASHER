@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 import { UserManagement } from '@/components/admin/sections/UserManagement';
+import { ImportManagement } from '@/components/admin/sections/ImportManagement';
 
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
@@ -36,8 +37,11 @@ export default function AdminPage() {
             <AcademicManagement />
           </div>
           <div className="bg-white rounded-2xl shadow-lg p-6 transition-all duration-500 ease-in-out">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-4"></h2>
+            <h2 className="text-2xl font-semibold text-gray-900 mb-4">User Management</h2>
             <UserManagement />
+          </div>
+          <div className="bg-white rounded-2xl shadow-lg p-6 transition-all duration-500 ease-in-out">
+            <ImportManagement />
           </div>
         </div>
       </div>

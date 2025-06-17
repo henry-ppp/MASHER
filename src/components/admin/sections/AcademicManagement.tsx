@@ -22,7 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import CourseForm from './forms/CourseForm';
 import CourseOfferingForm from './forms/CourseOfferingForm';
 import CourseMeetingForm from './forms/CourseMeetingForm';
@@ -91,6 +91,7 @@ export default function AcademicManagement() {
   });
   const [showMeetingForm, setShowMeetingForm] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<CourseMeeting | null>(null);
+  const [showImport, setShowImport] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -482,9 +483,6 @@ export default function AcademicManagement() {
 
   return (
     <div className="space-y-8">
-      <div className="mb-6">
-        <AcademicCSVImport />
-      </div>
 
       <Tabs defaultValue="hierarchy">
         <TabsList>
@@ -574,6 +572,33 @@ export default function AcademicManagement() {
           </div>
         </div>
       )}
+
+      <div className="flex justify-between items-center">
+        <Button
+          variant="outline"
+          onClick={() => setShowImport(!showImport)}
+          className="flex items-center gap-2"
+        >
+          {showImport ? (
+            <>
+              <ChevronUp className="h-4 w-4" />
+              Hide Bulk Import
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-4 w-4" />
+              Show Bulk Import
+            </>
+          )}
+        </Button>
+      </div>
+
+      {showImport && (
+        <div className="mb-6 p-4 border rounded-lg bg-gray-50">
+          <AcademicCSVImport />
+        </div>
+      )}
+
     </div>
   );
 } 
