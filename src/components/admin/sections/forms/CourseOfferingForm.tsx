@@ -1,0 +1,181 @@
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { courses, terms, courseOfferings } from '@/db/schema/academic';
+import { offeringStatusEnum } from '@/db/schema/enums';
+import type { InferModel } from 'drizzle-orm';
+
+type Course = InferModel<typeof courses>;
+type Term = InferModel<typeof terms>;
+type CourseOffering = InferModel<typeof courseOfferings>;
+type OfferingStatus = typeof offeringStatusEnum.enumValues[number];
+
+interface CourseOfferingFormProps {
+  formData: Partial<CourseOffering>;
+  setFormData: (data: Partial<CourseOffering>) => void;
+  onSubmit: (data: Partial<CourseOffering>) => void;
+  courses: Course[];
+  terms: Term[];
+}
+
+export default function CourseOfferingForm({ 
+  formData, 
+  setFormData, 
+  onSubmit, 
+  courses, 
+  terms 
+}: CourseOfferingFormProps) {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const submitData = { ...formData };
+    // Remove ID for new offerings
+    if (!formData.id) {
+      delete submitData.id;
+    }
+    console.log('Form data before submission:', submitData);
+    onSubmit(submitData);
+  };
+
+  return (
+    <form className="space-y-4" onSubmit={handleSubmit}>
+      <div className="space-y-2">
+        <Label htmlFor="courseId" className="block text-sm font-medium text-gray-700">Course</Label>
+        <div className="relative rounded-md shadow-sm">
+          <Select
+            value={formData.courseId}
+            onValueChange={(value) => {
+              setFormData({ ...formData, courseId: value });
+            }}
+          >
+            <SelectTrigger className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out">
+              <SelectValue placeholder="Select a course" />
+            </SelectTrigger>
+            <SelectContent>
+              {courses.map((course) => (
+                <SelectItem key={course.id} value={course.id}>
+                  {course.subject} {course.number} - {course.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="termId" className="block text-sm font-medium text-gray-700">Term</Label>
+        <div className="relative rounded-md shadow-sm">
+          <Select
+            value={formData.termId}
+            onValueChange={(value) => {
+              setFormData({ ...formData, termId: value });
+            }}
+          >
+            <SelectTrigger className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out">
+              <SelectValue placeholder="Select a term" />
+            </SelectTrigger>
+            <SelectContent>
+              {terms.map((term) => (
+                <SelectItem key={term.id} value={term.id}>
+                  {term.name} ({term.code})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="section" className="block text-sm font-medium text-gray-700">Section</Label>
+          <div className="relative rounded-md shadow-sm">
+            <Input
+              id="section"
+              value={formData.section || ''}
+              onChange={(e) => setFormData({ ...formData, section: e.target.value })}
+              placeholder="e.g., 101"
+              required
+              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
+            />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="seats" className="block text-sm font-medium text-gray-700">Seats</Label>
+          <div className="relative rounded-md shadow-sm">
+            <Input
+              id="seats"
+              type="number"
+              value={formData.seats || ''}
+              onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) })}
+              placeholder="e.g., 30"
+              required
+              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
+            />
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="startDate" className="block text-sm font-medium text-gray-700">Start Date</Label>
+          <div className="relative rounded-md shadow-sm">
+            <Input
+              id="startDate"
+              type="date"
+              value={formData.startDate || ''}
+              onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+              required
+              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
+            />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="endDate" className="block text-sm font-medium text-gray-700">End Date</Label>
+          <div className="relative rounded-md shadow-sm">
+            <Input
+              id="endDate"
+              type="date"
+              value={formData.endDate || ''}
+              onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+              required
+              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
+            />
+          </div>
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="status" className="block text-sm font-medium text-gray-700">Status</Label>
+        <div className="relative rounded-md shadow-sm">
+          <Select
+            value={formData.status || 'draft'}
+            onValueChange={(value) => setFormData({ ...formData, status: value as CourseOffering['status'] })}
+          >
+            <SelectTrigger className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out">
+              <SelectValue placeholder="Select a status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="open">Open</SelectItem>
+              <SelectItem value="closed">Closed</SelectItem>
+              <SelectItem value="archived">Archived</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="syllabusUrl" className="block text-sm font-medium text-gray-700">Syllabus URL</Label>
+        <div className="relative rounded-md shadow-sm">
+          <Input
+            id="syllabusUrl"
+            value={formData.syllabusUrl || ''}
+            onChange={(e) => setFormData({ ...formData, syllabusUrl: e.target.value })}
+            placeholder="https://..."
+            className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
+          />
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white">
+          {formData.id ? 'Update Offering' : 'Create Offering'}
+        </Button>
+      </div>
+    </form>
+  );
+} 

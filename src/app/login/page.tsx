@@ -77,8 +77,12 @@ export default function LoginPage() {
       // Store user data in localStorage
       localStorage.setItem('user', JSON.stringify(data.user));
 
-      // Redirect to dashboard or home page
-      router.push('/dashboard');
+      // Redirect based on user roles
+      if (data.user.roles?.includes('admin')) {
+        router.push('/admin');
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {

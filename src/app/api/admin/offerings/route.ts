@@ -1,0 +1,152 @@
+import { NextResponse } from 'next/server';
+import { verifyToken } from '@/lib/auth/jwt';
+import { db } from '@/db';
+import { courseOfferings, courses, terms, courseMeetings } from '@/db/schema/academic';
+import { eq } from 'drizzle-orm';
+
+function getTokenFromHeader(request: Request) {
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader?.startsWith('Bearer ')) {
+    return null;
+  }
+  return authHeader.substring(7);
+}
+
+export async function GET() {
+  try {
+    // Get all offerings that aren't deleted
+    const offerings = await db.select().from(courseOfferings).where(eq(courseOfferings.isDeleted, false));
+    
+    // Get all courses and terms
+    const coursesData = await db.select().from(courses);
+    const termsData = await db.select().from(terms);
+
+    // Map the data to include related course and term
+    const offeringsWithRelations = offerings.map(offering => {
+      const course = coursesData.find(c => c.id === offering.courseId);
+      const term = termsData.find(t => t.id === offering.termId);
+
+      if (!course || !term) {
+        console.error('Missing related data:', { offering, course, term });
+        return null;
+      }
+
+      return {
+        ...offering,
+        course,
+        term
+      };
+    }).filter(Boolean); // Remove any null entries
+
+    return NextResponse.json(offeringsWithRelations);
+  } catch (error) {
+    console.error('Error fetching offerings:', error);
+    return NextResponse.json({ error: 'Failed to fetch offerings' }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const token = getTokenFromHeader(request);
+    if (!token) {
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+    const payload = verifyToken(token);
+    if (!payload.roles?.includes('admin')) {
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+    const body = await request.json();
+    console.log('Received POST /offerings with body:', body);
+    // Validate required fields
+    if (!body.courseId || !body.termId) {
+      console.error('Missing required fields:', { courseId: body.courseId, termId: body.termId });
+      return new NextResponse('Missing required fields: courseId and termId are required', { status: 400 });
+    }
+    try {
+      const newOffering = await db.insert(courseOfferings).values({
+        courseId: body.courseId,
+        termId: body.termId,
+        section: body.section,
+      }).returning();
+      console.log('Offering saved successfully:', newOffering); // Log the saved offering
+      return NextResponse.json(newOffering, { status: 201 });
+    } catch (dbError) {
+      console.error('Database connection error:', dbError);
+      return new NextResponse('Database connection error', { status: 500 });
+    }
+  } catch (error) {
+    console.error('Error in POST /offerings:', error);
+    return new NextResponse('Internal Server Error', { status: 500 });
+  }
+}
+
+export async function PUT(request: Request) {
+  try {
+    const token = getTokenFromHeader(request);
+    if (!token) {
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+    const payload = verifyToken(token);
+    if (!payload.roles?.includes('admin')) {
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return new NextResponse('Course Offering ID is required', { status: 400 });
+    }
+    const body = await request.json();
+    const { courseId, termId, section, seats, status, startDate, endDate, syllabusUrl } = body;
+    if (!courseId || !termId || !section || !seats || !status || !startDate || !endDate) {
+      return new NextResponse('Missing required fields', { status: 400 });
+    }
+    const updatedOffering = await db.update(courseOfferings)
+      .set({
+        courseId,
+        termId,
+        section,
+        seats,
+        status,
+        startDate,
+        endDate,
+        syllabusUrl,
+      })
+      .where(eq(courseOfferings.id, id))
+      .returning();
+    if (!updatedOffering.length) {
+      return new NextResponse('Course offering not found', { status: 404 });
+    }
+    return NextResponse.json(updatedOffering[0]);
+  } catch (error) {
+    console.error('Error updating course offering:', error);
+    return new NextResponse('Internal Server Error', { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const token = getTokenFromHeader(request);
+    if (!token) {
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+    const payload = verifyToken(token);
+    if (!payload.roles?.includes('admin')) {
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return new NextResponse('Course Offering ID is required', { status: 400 });
+    }
+    const deletedOffering = await db.delete(courseOfferings)
+      .where(eq(courseOfferings.id, id))
+      .returning();
+    if (!deletedOffering.length) {
+      return new NextResponse('Course offering not found', { status: 404 });
+    }
+    return NextResponse.json(deletedOffering[0]);
+  } catch (error) {
+    console.error('Error deleting course offering:', error);
+    return new NextResponse('Internal Server Error', { status: 500 });
+  }
+} 

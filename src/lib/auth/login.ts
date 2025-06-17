@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { users } from "@/db/schema/users";
+import { roles } from "@/db/schema/roles";
 import { eq } from "drizzle-orm";
 import { createHash } from "crypto";
 import { generateToken } from "./jwt";
@@ -53,11 +54,17 @@ export async function loginUser(req: Request): Promise<Response> {
       );
     }
 
+    // Get user roles
+    const userRoles = await db.query.roles.findMany({
+      where: eq(roles.userId, user.id)
+    });
+
     // Generate JWT token
     const token = generateToken({
       userId: user.id,
       email: user.ubcEmail,
-      username: user.username
+      username: user.username,
+      roles: userRoles.map(r => r.role)
     }, rememberMe);
 
     // Return user data and token
@@ -69,7 +76,8 @@ export async function loginUser(req: Request): Promise<Response> {
         firstName: user.legalFirst,
         lastName: user.legalLast,
         preferredName: user.preferredName,
-        avatarUrl: user.avatarUrl
+        avatarUrl: user.avatarUrl,
+        roles: userRoles.map(r => r.role)
       },
       token
     });
