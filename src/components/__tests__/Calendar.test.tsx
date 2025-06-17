@@ -7,28 +7,35 @@ describe('Calendar Component', () => {
   it('renders without crashing', () => {
     render(<Calendar />);
     // Basic test to ensure component renders
-    expect(screen.getByRole('application')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toBeInTheDocument();
   });
 
 
   // Test 2: View Controls
   test('renders view control buttons (Month, Week, Day)', () => {
     render(<Calendar />);
-    // Use getAllByText and filter by our custom button class
-    const viewButtons = screen
-      .getAllByText(/^(Month|Week|Day)$/)
-      .filter((button) => button.className.includes('bg-blue-500'));
+    
+    // Get all view buttons (Day, Week, Month)
+    const dayButton = screen.getByText('Day');
+    const weekButton = screen.getByText('Week');
+    const monthButton = screen.getByText('Month');
 
-    expect(viewButtons).toHaveLength(3);
-    expect(viewButtons[0]).toHaveTextContent('Month');
-    expect(viewButtons[1]).toHaveTextContent('Week');
-    expect(viewButtons[2]).toHaveTextContent('Day');
+    // Initially, Month should be active (blue)
+    expect(monthButton).toHaveClass('bg-blue-500');
+    expect(dayButton).toHaveClass('bg-gray-100');
+    expect(weekButton).toHaveClass('bg-gray-100');
 
-    // Test view switching - verify buttons are clickable
-    fireEvent.click(viewButtons[1]); // Click Week button
-    expect(viewButtons[1]).toBeEnabled();
-    fireEvent.click(viewButtons[2]); // Click Day button
-    expect(viewButtons[2]).toBeEnabled();
+    // Test view switching - click Week button
+    fireEvent.click(weekButton);
+    expect(weekButton).toHaveClass('bg-blue-500');
+    expect(monthButton).toHaveClass('bg-gray-100');
+    expect(dayButton).toHaveClass('bg-gray-100');
+
+    // Click Day button
+    fireEvent.click(dayButton);
+    expect(dayButton).toHaveClass('bg-blue-500');
+    expect(weekButton).toHaveClass('bg-gray-100');
+    expect(monthButton).toHaveClass('bg-gray-100');
 
     // Verify the BigCalendar view changed
     expect(document.querySelector('.rbc-month-view')).not.toBeInTheDocument();
@@ -38,9 +45,9 @@ describe('Calendar Component', () => {
   // Test 3: Navigation
   test('renders navigation buttons and handles navigation', () => {
     render(<Calendar />);
-    const todayButton = screen.getByLabelText('Today');
-    const prevButton = screen.getByLabelText('Previous');
-    const nextButton = screen.getByLabelText('Next');
+    const todayButton = screen.getByText('Today');
+    const prevButton = screen.getByText('<');
+    const nextButton = screen.getByText('>');
 
     expect(todayButton).toBeInTheDocument();
     expect(prevButton).toBeInTheDocument();

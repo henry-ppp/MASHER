@@ -41,7 +41,7 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
   };
 
   return (
-    <div className="flex justify-between space-x-4 px-4 py-3 mb-4 bg-white border-b border-gray-200 rounded-t-lg">
+    <div className="flex justify-between space-x-4 px-4 py-3 mb-4 bg-white  rounded-t-lg">
       {/* Today button */} 
       <span
         onClick={goToToday}
@@ -63,7 +63,7 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
         </div>
         
         {/* Label (Month/Year) */} 
-        <div className="w-40 text-lg font-semibold text-gray-800 text-center">
+        <div className="w-48 text-lg font-semibold text-gray-800 text-center">
           {toolbar.label}
         </div>
         
