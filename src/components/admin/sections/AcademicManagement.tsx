@@ -195,7 +195,7 @@ export default function AcademicManagement() {
       const token = localStorage.getItem('token');
       if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`/api/admin/courses?id=${id}`, {
+      const response = await fetch(`/api/admin/courses/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -418,7 +418,7 @@ export default function AcademicManagement() {
       const token = localStorage.getItem('token');
       if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`/api/admin/meetings?id=${meeting.id}`, {
+      const response = await fetch(`/api/admin/meetings/${meeting.id}`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -452,7 +452,8 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to delete meeting');
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete meeting');
       }
 
       await fetchData();
@@ -496,17 +497,19 @@ export default function AcademicManagement() {
                 .filter(offering => offering.courseId === course.id)
                 .map(offering => ({
                   ...offering,
-                  meetings: meetings.filter(meeting => meeting.offeringId === offering.id)
+                  meetings: meetings.filter(meeting => meeting.offeringId === offering.id),
+                  term: terms.find(term => term.id === offering.termId)
                 }))
             }))}
+            terms={terms}
             onAddCourse={handleAddCourse}
-            onEditCourse={handleEditCourse}
-            onDeleteCourse={handleDeleteCourse}
             onAddOffering={handleAddOffering}
-            onEditOffering={handleEditOffering}
-            onDeleteOffering={handleDeleteOffering}
             onAddMeeting={handleAddMeeting}
+            onEditCourse={handleEditCourse}
+            onEditOffering={handleEditOffering}
             onEditMeeting={handleEditMeeting}
+            onDeleteCourse={handleDeleteCourse}
+            onDeleteOffering={handleDeleteOffering}
             onDeleteMeeting={handleDeleteMeeting}
           />
         </TabsContent>

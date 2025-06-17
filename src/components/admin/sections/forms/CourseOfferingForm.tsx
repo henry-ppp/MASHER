@@ -65,7 +65,7 @@ export default function CourseOfferingForm({
         <Label htmlFor="termId" className="block text-sm font-medium text-gray-700">Term</Label>
         <div className="relative rounded-md shadow-sm">
           <Select
-            value={formData.termId}
+            value={formData.termId || ''}
             onValueChange={(value) => {
               setFormData({ ...formData, termId: value });
             }}

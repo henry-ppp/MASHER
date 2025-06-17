@@ -34,6 +34,7 @@ interface CourseOfferingWithRelations extends CourseOffering {
 
 interface CourseHierarchyProps {
   courses: CourseWithRelations[];
+  terms: Term[];
   onAddCourse: (course: Partial<Course>) => void;
   onAddOffering: (offering: Partial<CourseOffering>) => void;
   onAddMeeting: (meeting: Partial<{ offeringId: string | null; dayOfWeek: number; startTime: string; endTime: string }>) => void;
@@ -47,6 +48,7 @@ interface CourseHierarchyProps {
 
 export default function CourseHierarchy({
   courses,
+  terms,
   onAddCourse,
   onAddOffering,
   onAddMeeting,
@@ -436,7 +438,7 @@ export default function CourseHierarchy({
               }
             }}
             courses={courses}
-            terms={courses.flatMap(c => c.offerings.map(o => o.term)).filter((t): t is Term => t !== undefined)}
+            terms={terms}
           />
         </DialogContent>
       </Dialog>

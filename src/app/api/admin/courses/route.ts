@@ -1,158 +1,48 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db/db';
-import { courses as coursesTable, courseOfferings, courseMeetings } from '@/db/schema/academic';
-import { eq } from 'drizzle-orm';
+import { courses } from '@/db/schema/academic';
 
-function getTokenFromHeader(request: Request) {
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return null;
-  }
-  return authHeader.substring(7);
-}
-
-export async function GET(request: Request) {
+export async function GET(req: NextRequest) {
   try {
-    const token = getTokenFromHeader(request);
-    if (!token) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-    const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-    try {
-      const courses = await db.select().from(coursesTable);
-      const offerings = await db.select().from(courseOfferings);
-      const meetings = await db.select().from(courseMeetings);
+    const token = req.headers.get('authorization')?.replace('Bearer ', '');
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await verifyToken(token);
+    if (!user.roles.includes('admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-      // Map the data to include related offerings and meetings
-      const coursesWithRelations = courses.map(course => ({
-        ...course,
-        offerings: offerings.filter(offering => offering.courseId === course.id).map(offering => ({
-          ...offering,
-          meetings: meetings.filter(meeting => meeting.offeringId === offering.id)
-        }))
-      }));
-
-      return NextResponse.json(coursesWithRelations);
-    } catch (dbError) {
-      console.error('Database connection error:', dbError);
-      return new NextResponse('Database connection error', { status: 500 });
-    }
-  } catch (error) {
-    console.error('Error fetching courses:', error);
-    return new NextResponse('Internal Server Error', { status: 500 });
+    const allCourses = await db.select().from(courses);
+    return NextResponse.json(allCourses, { status: 200 });
+  } catch (err) {
+    console.error('GET /api/admin/courses error:', err);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(req: NextRequest) {
   try {
-    const token = getTokenFromHeader(request);
-    if (!token) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-    const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-    const body = await request.json();
-    // Validate required fields
-    if (!body.subject || !body.number || !body.title) {
-      return new NextResponse('Missing required fields', { status: 400 });
-    }
-    try {
-      const newCourse = await db.insert(coursesTable).values({
-        subject: body.subject,
-        number: body.number,
-        title: body.title,
-        description: body.description,
-      }).returning();
-      console.log('Course saved successfully:', newCourse);
-      return NextResponse.json(newCourse, { status: 201 });
-    } catch (dbError) {
-      console.error('Database connection error:', dbError);
-      return new NextResponse('Database connection error', { status: 500 });
-    }
-  } catch (error) {
-    console.error('Error adding course:', error);
-    return new NextResponse('Internal Server Error', { status: 500 });
-  }
-}
+    const token = req.headers.get('authorization')?.replace('Bearer ', '');
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await verifyToken(token);
+    if (!user.roles.includes('admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-export async function PUT(request: Request) {
-  try {
-    const token = getTokenFromHeader(request);
-    if (!token) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-
-    const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-
-    if (!id) {
-      return new NextResponse('Course ID is required', { status: 400 });
-    }
-
-    const body = await request.json();
-    const { subject, number, title, description } = body;
-
+    const { subject, number, title, description } = await req.json();
     if (!subject || !number || !title) {
-      return new NextResponse('Missing required fields', { status: 400 });
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    const updatedCourse = await db.update(coursesTable)
-      .set({
+    const [newCourse] = await db
+      .insert(courses)
+      .values({
         subject,
         number,
         title,
         description,
       })
-      .where(eq(coursesTable.id, id))
       .returning();
 
-    if (!updatedCourse.length) {
-      return new NextResponse('Course not found', { status: 404 });
-    }
-
-    return NextResponse.json(updatedCourse[0]);
-  } catch (error) {
-    console.error('Error updating course:', error);
-    return new NextResponse('Internal Server Error', { status: 500 });
-  }
-}
-
-export async function DELETE(request: Request) {
-  try {
-    const token = getTokenFromHeader(request);
-    if (!token) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-    const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-    if (!id) {
-      return new NextResponse('Missing course ID', { status: 400 });
-    }
-    try {
-      const deletedCourse = await db.delete(coursesTable).where(eq(coursesTable.id, id)).returning();
-      console.log('Course deleted successfully:', deletedCourse);
-      return NextResponse.json(deletedCourse, { status: 200 });
-    } catch (dbError) {
-      console.error('Database connection error:', dbError);
-      return new NextResponse('Database connection error', { status: 500 });
-    }
-  } catch (error) {
-    console.error('Error deleting course:', error);
-    return new NextResponse('Internal Server Error', { status: 500 });
+    return NextResponse.json(newCourse, { status: 201 });
+  } catch (err) {
+    console.error('POST /api/admin/courses error:', err);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
   }
 } 
