@@ -30,6 +30,7 @@ import CourseTable from './tables/CourseTable';
 import CourseOfferingTable from './tables/CourseOfferingTable';
 import CourseMeetingTable from './tables/CourseMeetingTable';
 import CourseHierarchy from './CourseHierarchy';
+import { AcademicCSVImport } from '@/components/admin/AcademicCSVImport';
 import { courses, terms, courseOfferings, courseMeetings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
@@ -481,6 +482,10 @@ export default function AcademicManagement() {
 
   return (
     <div className="space-y-8">
+      <div className="mb-6">
+        <AcademicCSVImport />
+      </div>
+
       <Tabs defaultValue="hierarchy">
         <TabsList>
           <TabsTrigger value="hierarchy">Course Hierarchy</TabsTrigger>

@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { roleEnum } from '@/db/schema/enums';
+import { UserCSVImport } from './../UserCSVImport';
 
 interface User {
   id: string;
@@ -303,6 +304,11 @@ export function UserManagement({ className }: UserManagementProps) {
           </Dialog>
         </div>
       </div>
+
+      <div className="mb-6">
+        <UserCSVImport onUsersImported={fetchUsers} />
+      </div>
+
       <div className="border rounded-lg">
         <Table>
           <TableHeader>

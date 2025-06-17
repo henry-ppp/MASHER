@@ -1,0 +1,5 @@
+type,subject,number,title,description,term_code,term_name,start_date,end_date,section,seats,status,day_of_week,start_time,end_time
+course,COSC,322,Software Engineering,Introduction to software engineering principles and practices,,,,,,,,
+term,,,,,2024W1,Winter 2024,2024-01-01,2024-04-30,,,,,
+offering,,,,,2024W1,,2024-01-01,2024-04-30,001,30,draft,,
+meeting,,,,,2024W1,,,,,001,,1,09:00,10:30 
