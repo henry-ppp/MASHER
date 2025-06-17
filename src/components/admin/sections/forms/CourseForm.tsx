@@ -10,12 +10,22 @@ type Course = InferModel<typeof courses>;
 interface CourseFormProps {
   formData: Partial<Course>;
   setFormData: (data: Partial<Course>) => void;
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: (data: Partial<Course>) => void;
 }
 
 export default function CourseForm({ formData, setFormData, onSubmit }: CourseFormProps) {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const submitData = { ...formData };
+    // Remove ID for new courses
+    if (!formData.id) {
+      delete submitData.id;
+    }
+    onSubmit(submitData);
+  };
+
   return (
-    <form className="space-y-4" onSubmit={onSubmit}>
+    <form className="space-y-4" onSubmit={handleSubmit}>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="subject" className="block text-sm font-medium text-gray-700">Subject</Label>

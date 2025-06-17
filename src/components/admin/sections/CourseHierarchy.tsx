@@ -90,8 +90,10 @@ export default function CourseHierarchy({
 
   const handleAddCourse = async (course: Partial<Course>) => {
     try {
-      await onAddCourse(course);
+      const { id, ...courseData } = course;
+      await onAddCourse(courseData);
       setShowCourseForm(false);
+      setSelectedCourse(null);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add course');
@@ -203,7 +205,10 @@ export default function CourseHierarchy({
 
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Course Hierarchy</h2>
-        <Button onClick={() => setShowCourseForm(true)}>
+        <Button onClick={() => {
+          setSelectedCourse(null);
+          setShowCourseForm(true);
+        }}>
           <Plus className="w-4 h-4 mr-2" />
           Add Course
         </Button>
@@ -387,13 +392,11 @@ export default function CourseHierarchy({
           <CourseForm
             formData={selectedCourse || {}}
             setFormData={(data) => setSelectedCourse(data as Course)}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const formData = selectedCourse || {};
+            onSubmit={(data) => {
               if (selectedCourse) {
-                handleEditCourse(formData);
+                handleEditCourse(data);
               } else {
-                handleAddCourse(formData);
+                handleAddCourse(data);
               }
             }}
           />

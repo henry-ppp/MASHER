@@ -67,11 +67,22 @@ export async function POST(request: Request) {
         courseId: body.courseId,
         termId: body.termId,
         section: body.section,
+        seats: body.seats || 0,
+        status: body.status || 'draft',
+        startDate: body.startDate || null,
+        endDate: body.endDate || null,
+        syllabusUrl: body.syllabusUrl || null,
+        isDeleted: false,
+        createdAt: new Date(),
+        updatedAt: new Date()
       }).returning();
-      console.log('Offering saved successfully:', newOffering); // Log the saved offering
+      console.log('Offering saved successfully:', newOffering);
       return NextResponse.json(newOffering, { status: 201 });
-    } catch (dbError) {
-      console.error('Database connection error:', dbError);
+    } catch (dbError: any) {
+      console.error('Database error:', dbError);
+      if (dbError.code === '23505' && dbError.constraint === 'uq_offering_course_term_sec') {
+        return new NextResponse('An offering with this course, term, and section already exists', { status: 400 });
+      }
       return new NextResponse('Database connection error', { status: 500 });
     }
   } catch (error) {
