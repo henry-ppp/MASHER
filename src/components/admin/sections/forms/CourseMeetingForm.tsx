@@ -84,11 +84,12 @@ export default function CourseMeetingForm({ onSubmit, onCancel, offerings, initi
       <div className="space-y-2">
         <Label htmlFor="offering">Course Offering</Label>
         <Select
+          id="offering"
           value={formData.offeringId || ''}
           onValueChange={(value) => setFormData({ ...formData, offeringId: value })}
           required
         >
-          <SelectTrigger>
+          <SelectTrigger id="offering" aria-label="Course Offering">
             <SelectValue placeholder="Select a course offering" />
           </SelectTrigger>
           <SelectContent>
@@ -104,11 +105,12 @@ export default function CourseMeetingForm({ onSubmit, onCancel, offerings, initi
       <div className="space-y-2">
         <Label htmlFor="dayOfWeek">Day of Week</Label>
         <Select
+          id="dayOfWeek"
           value={formData.dayOfWeek?.toString()}
           onValueChange={(value) => setFormData({ ...formData, dayOfWeek: parseInt(value) })}
           required
         >
-          <SelectTrigger>
+          <SelectTrigger id="dayOfWeek" aria-label="Day of Week">
             <SelectValue placeholder="Select a day" />
           </SelectTrigger>
           <SelectContent>

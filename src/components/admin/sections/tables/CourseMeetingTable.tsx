@@ -69,6 +69,7 @@ export default function CourseMeetingTable({ meetings, offerings, onAdd, onEdit,
                     size="icon"
                     onClick={() => onEdit(meeting)}
                     className="h-8 w-8 p-0 hover:bg-gray-100"
+                    aria-label="Edit meeting"
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -77,6 +78,7 @@ export default function CourseMeetingTable({ meetings, offerings, onAdd, onEdit,
                     size="icon"
                     onClick={() => onDelete(meeting.id)}
                     className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
+                    aria-label="Delete meeting"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
