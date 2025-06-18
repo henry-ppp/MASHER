@@ -58,8 +58,8 @@ src/package-lock.json
 
 # OTP store
 .otp-store.json
-src/package.json
-src/package-lock.json
+package.json
+package-lock.json
 src/package-lock.json
 src/package.json
 src/package-lock.json
@@ -69,4 +69,5 @@ src/package-lock.json
 src/package.json
 src/package-lock.json
 src/package.json
+src/package-lock.json
 src/package-lock.json
