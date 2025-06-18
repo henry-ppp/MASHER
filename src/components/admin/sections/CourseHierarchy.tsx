@@ -1,0 +1,505 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ChevronDown, ChevronRight, Plus, Pencil, Trash2, Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import CourseForm from './forms/CourseForm';
+import CourseOfferingForm from './forms/CourseOfferingForm';
+import CourseMeetingForm from './forms/CourseMeetingForm';
+import { courses, terms, courseOfferings, courseMeetings } from '@/db/schema/academic';
+import { offeringStatusEnum } from '@/db/schema/enums';
+import type { InferModel } from 'drizzle-orm';
+
+type Course = InferModel<typeof courses>;
+type Term = InferModel<typeof terms>;
+type CourseOffering = InferModel<typeof courseOfferings>;
+type CourseMeeting = InferModel<typeof courseMeetings>;
+type OfferingStatus = typeof offeringStatusEnum.enumValues[number];
+
+interface CourseWithRelations extends Course {
+  offerings: Array<CourseOfferingWithRelations>;
+}
+
+interface CourseOfferingWithRelations extends CourseOffering {
+  course: Course;
+  term?: Term;
+  meetings: Array<{
+    id: string;
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+  }>;
+}
+
+interface CourseHierarchyProps {
+  courses: CourseWithRelations[];
+  terms: Term[];
+  onAddCourse: (course: Partial<Course>) => void;
+  onAddOffering: (offering: Partial<CourseOffering>) => void;
+  onAddMeeting: (meeting: Partial<{ offeringId: string | null; dayOfWeek: number; startTime: string; endTime: string }>) => void;
+  onEditCourse: (course: Partial<Course>) => void;
+  onEditOffering: (offering: Partial<CourseOffering>) => void;
+  onEditMeeting: (meeting: Partial<{ id: string; offeringId: string | null; dayOfWeek: number; startTime: string; endTime: string }>) => void;
+  onDeleteCourse: (courseId: string) => void;
+  onDeleteOffering: (offeringId: string) => void;
+  onDeleteMeeting: (meetingId: string) => void;
+}
+
+export default function CourseHierarchy({
+  courses,
+  terms,
+  onAddCourse,
+  onAddOffering,
+  onAddMeeting,
+  onEditCourse,
+  onEditOffering,
+  onEditMeeting,
+  onDeleteCourse,
+  onDeleteOffering,
+  onDeleteMeeting,
+}: CourseHierarchyProps) {
+  const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
+  const [expandedOfferings, setExpandedOfferings] = useState<Set<string>>(new Set());
+  const [showCourseForm, setShowCourseForm] = useState(false);
+  const [showOfferingForm, setShowOfferingForm] = useState(false);
+  const [showMeetingForm, setShowMeetingForm] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [selectedOffering, setSelectedOffering] = useState<CourseOfferingWithRelations | null>(null);
+  const [selectedMeeting, setSelectedMeeting] = useState<{ id: string; dayOfWeek: number; startTime: string; endTime: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState<Partial<CourseOffering>>({});
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const toggleCourse = (courseId: string) => {
+    const newExpanded = new Set(expandedCourses);
+    if (newExpanded.has(courseId)) {
+      newExpanded.delete(courseId);
+    } else {
+      newExpanded.add(courseId);
+    }
+    setExpandedCourses(newExpanded);
+  };
+
+  const toggleOffering = (offeringId: string) => {
+    const newExpanded = new Set(expandedOfferings);
+    if (newExpanded.has(offeringId)) {
+      newExpanded.delete(offeringId);
+    } else {
+      newExpanded.add(offeringId);
+    }
+    setExpandedOfferings(newExpanded);
+  };
+
+  const handleAddCourse = async (course: Partial<Course>) => {
+    try {
+      const { id, ...courseData } = course;
+      await onAddCourse(courseData);
+      setShowCourseForm(false);
+      setSelectedCourse(null);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add course');
+    }
+  };
+
+  const handleAddOffering = async (offering: Partial<CourseOffering>) => {
+    try {
+      const { id, ...offeringData } = offering;
+      
+      if (selectedCourse) {
+        offeringData.courseId = selectedCourse.id;
+      }
+      
+      await onAddOffering(offeringData);
+      setShowOfferingForm(false);
+      setSelectedCourse(null);
+      setFormData({});
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add offering');
+    }
+  };
+
+  const handleAddMeeting = async (meeting: Partial<{ offeringId: string | null; dayOfWeek: number; startTime: string; endTime: string }>) => {
+    try {
+      await onAddMeeting(meeting);
+      setShowMeetingForm(false);
+      setSelectedOffering(null);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add meeting');
+    }
+  };
+
+  const handleEditCourse = async (course: Partial<Course>) => {
+    try {
+      await onEditCourse(course);
+      setShowCourseForm(false);
+      setSelectedCourse(null);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to edit course');
+    }
+  };
+
+  const handleEditOffering = async (offering: Partial<CourseOffering>) => {
+    try {
+      await onEditOffering(offering);
+      setShowOfferingForm(false);
+      setSelectedOffering(null);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to edit offering');
+    }
+  };
+
+  const handleEditMeeting = async (meeting: Partial<{ id: string; offeringId: string | null; dayOfWeek: number; startTime: string; endTime: string }>) => {
+    try {
+      await onEditMeeting(meeting);
+      setShowMeetingForm(false);
+      setSelectedMeeting(null);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to edit meeting');
+    }
+  };
+
+  const handleDeleteCourse = async (courseId: string) => {
+    if (window.confirm('Are you sure you want to delete this course?')) {
+      try {
+        await onDeleteCourse(courseId);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to delete course');
+      }
+    }
+  };
+
+  const handleDeleteOffering = async (offeringId: string) => {
+    if (window.confirm('Are you sure you want to delete this offering?')) {
+      try {
+        await onDeleteOffering(offeringId);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to delete offering');
+      }
+    }
+  };
+
+  const handleDeleteMeeting = async (meetingId: string) => {
+    if (window.confirm('Are you sure you want to delete this meeting?')) {
+      try {
+        await onDeleteMeeting(meetingId);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to delete meeting');
+      }
+    }
+  };
+
+  const filteredCourses = courses.filter((course) => {
+    const searchLower = searchQuery.toLowerCase();
+    const courseMatch = 
+      course.subject.toLowerCase().includes(searchLower) ||
+      course.number.toLowerCase().includes(searchLower) ||
+      course.title.toLowerCase().includes(searchLower) ||
+      (course.description?.toLowerCase().includes(searchLower) ?? false);
+
+    if (courseMatch) return true;
+
+    // If no direct course match, check offerings
+    return course.offerings.some((offering) => {
+      const term = offering.term;
+      return (
+        offering.section.toLowerCase().includes(searchLower) ||
+        (term?.code.toLowerCase().includes(searchLower) ?? false) ||
+        (term?.name.toLowerCase().includes(searchLower) ?? false)
+      );
+    });
+  });
+
+  return (
+    <div className="space-y-4">
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+          <span className="block sm:inline">{error}</span>
+        </div>
+      )}
+
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold">Course Hierarchy</h2>
+        <Button onClick={() => {
+          setSelectedCourse(null);
+          setShowCourseForm(true);
+        }}>
+          <Plus className="w-4 h-4 mr-2" />
+          Add Course
+        </Button>
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Search courses, offerings, or terms..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
+      <div className="space-y-2">
+        {filteredCourses.map((course) => (
+          <Card key={course.id}>
+            <CardHeader className="p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <button onClick={() => toggleCourse(course.id)} className="p-1">
+                    {expandedCourses.has(course.id) ? (
+                      <ChevronDown className="w-4 h-4" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4" />
+                    )}
+                  </button>
+                  <CardTitle className="text-lg">
+                    {course.subject} {course.number} - {course.title}
+                  </CardTitle>
+                </div>
+                <div className="flex space-x-2">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setSelectedCourse(course);
+                      setShowCourseForm(true);
+                    }}
+                    className="h-8 w-8 p-0 hover:bg-gray-100"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setSelectedCourse(course);
+                      setShowOfferingForm(true);
+                    }}
+                    className="h-8 w-8 p-0 hover:bg-gray-100"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDeleteCourse(course.id)}
+                    className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+
+            {expandedCourses.has(course.id) && (
+              <CardContent className="p-4 pt-0">
+                <div className="space-y-2">
+                  {course.offerings.map((offering) => (
+                    <Card key={offering.id} className="ml-8">
+                      <CardHeader className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-2">
+                            <button onClick={() => toggleOffering(offering.id)} className="p-1">
+                              {expandedOfferings.has(offering.id) ? (
+                                <ChevronDown className="w-4 h-4" />
+                              ) : (
+                                <ChevronRight className="w-4 h-4" />
+                              )}
+                            </button>
+                            <div>
+                              <div className="font-medium">
+                                Section {offering.section} - {offering.term?.code || 'No Term'} ({offering.status})
+                              </div>
+                              <div className="text-sm text-gray-500">
+                                {offering.seats} seats
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => {
+                                setSelectedOffering(offering);
+                                setShowOfferingForm(true);
+                              }}
+                              className="h-8 w-8 p-0 hover:bg-gray-100"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => {
+                                setSelectedOffering(offering);
+                                setShowMeetingForm(true);
+                              }}
+                              className="h-8 w-8 p-0 hover:bg-gray-100"
+                            >
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDeleteOffering(offering.id)}
+                              className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardHeader>
+
+                      {expandedOfferings.has(offering.id) && (
+                        <CardContent className="p-4 pt-0">
+                          <div className="space-y-2">
+                            {offering.meetings.map((meeting) => (
+                              <Card key={meeting.id} className="ml-8">
+                                <CardHeader className="p-4">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-2">
+                                      <div>
+                                        <div className="font-medium">
+                                          {meeting.dayOfWeek === 1 ? 'Monday' :
+                                           meeting.dayOfWeek === 2 ? 'Tuesday' :
+                                           meeting.dayOfWeek === 3 ? 'Wednesday' :
+                                           meeting.dayOfWeek === 4 ? 'Thursday' :
+                                           meeting.dayOfWeek === 5 ? 'Friday' :
+                                           meeting.dayOfWeek === 6 ? 'Saturday' : 'Sunday'}
+                                        </div>
+                                        <div className="text-sm text-gray-500">
+                                          {meeting.startTime} - {meeting.endTime}
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div className="flex space-x-2">
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => {
+                                          setSelectedMeeting(meeting);
+                                          setShowMeetingForm(true);
+                                        }}
+                                        className="h-8 w-8 p-0 hover:bg-gray-100"
+                                      >
+                                        <Pencil className="h-4 w-4" />
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => handleDeleteMeeting(meeting.id)}
+                                        className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </CardHeader>
+                              </Card>
+                            ))}
+                          </div>
+                        </CardContent>
+                      )}
+                    </Card>
+                  ))}
+                </div>
+              </CardContent>
+            )}
+          </Card>
+        ))}
+      </div>
+
+      <Dialog open={showCourseForm} onOpenChange={setShowCourseForm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedCourse ? 'Edit Course' : 'Add Course'}</DialogTitle>
+          </DialogHeader>
+          <CourseForm
+            formData={selectedCourse || {}}
+            setFormData={(data) => setSelectedCourse(data as Course)}
+            onSubmit={(data) => {
+              if (data.id) {
+                handleEditCourse(data);
+              } else {
+                handleAddCourse(data);
+              }
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showOfferingForm} onOpenChange={setShowOfferingForm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedOffering ? 'Edit Offering' : 'Add Offering'}</DialogTitle>
+          </DialogHeader>
+          <CourseOfferingForm
+            formData={selectedOffering ? {
+              id: selectedOffering.id,
+              courseId: selectedOffering.courseId,
+              termId: selectedOffering.termId,
+              section: selectedOffering.section,
+              seats: selectedOffering.seats,
+              status: selectedOffering.status,
+              startDate: selectedOffering.startDate,
+              endDate: selectedOffering.endDate,
+              syllabusUrl: selectedOffering.syllabusUrl
+            } : formData}
+            setFormData={(data) => {
+              if (selectedOffering) {
+                setSelectedOffering({ ...selectedOffering, ...data });
+              } else {
+                setFormData(data);
+              }
+            }}
+            onSubmit={(data) => {
+              console.log('Submitting offering data:', data);
+              if (selectedOffering) {
+                handleEditOffering(data);
+              } else {
+                handleAddOffering(data);
+              }
+            }}
+            courses={courses}
+            terms={terms}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showMeetingForm} onOpenChange={setShowMeetingForm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedMeeting ? 'Edit Meeting' : 'Add Meeting'}</DialogTitle>
+          </DialogHeader>
+          <CourseMeetingForm
+            onSubmit={selectedMeeting ? handleEditMeeting : handleAddMeeting}
+            onCancel={() => {
+              setShowMeetingForm(false);
+              setSelectedMeeting(null);
+            }}
+            offerings={courses.flatMap(c => c.offerings.map(o => ({
+              id: o.id,
+              course: {
+                subject: c.subject,
+                number: c.number,
+                title: c.title
+              },
+              term: o.term ? { code: o.term.code } : undefined
+            })))}
+            initialData={selectedMeeting || undefined}
+          />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+} 

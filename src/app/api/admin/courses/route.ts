@@ -1,0 +1,48 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { verifyToken } from '@/lib/auth/jwt';
+import { db } from '@/db/db';
+import { courses } from '@/db/schema/academic';
+
+export async function GET(req: NextRequest) {
+  try {
+    const token = req.headers.get('authorization')?.replace('Bearer ', '');
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await verifyToken(token);
+    if (!user.roles.includes('admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const allCourses = await db.select().from(courses);
+    return NextResponse.json(allCourses, { status: 200 });
+  } catch (err) {
+    console.error('GET /api/admin/courses error:', err);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const token = req.headers.get('authorization')?.replace('Bearer ', '');
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await verifyToken(token);
+    if (!user.roles.includes('admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { subject, number, title, description } = await req.json();
+    if (!subject || !number || !title) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    const [newCourse] = await db
+      .insert(courses)
+      .values({
+        subject,
+        number,
+        title,
+        description,
+      })
+      .returning();
+
+    return NextResponse.json(newCourse, { status: 201 });
+  } catch (err) {
+    console.error('POST /api/admin/courses error:', err);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+  }
+} 

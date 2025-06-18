@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import MasherLogo from '@/components/MasherLogo';
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -110,8 +111,16 @@ export default function SignUpPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-indigo-600 to-purple-600 p-4">
       {/* Welcome Text Overlay */}
       <div className="absolute top-8 left-0 w-full p-8 text-white text-center">
-        <h2 className="text-4xl font-bold mb-4">Welcome to Masher</h2>
-        <p className="text-xl opacity-90">Join our community of UBC students and start sharing your experiences.</p>
+        <div className="flex justify-center mb-4">
+          <MasherLogo
+            width={300}
+            height={75}
+            badgeWidth={75}
+            badgeHeight={37}
+            colors={['#FF4D4D', '#4D7FFF']}
+          />
+        </div>
+        <p className="text-xl opacity-90">Join our community of UBC students</p>
       </div>
 
       {/* Registration Box */}
