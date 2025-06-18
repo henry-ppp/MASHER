@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { courses } from "../db/schema";
+import { courses } from "../../db/schema";
 
 it("fills default values on minimal course insert", async (ctx) => {
   const [row] = await ctx.db

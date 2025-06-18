@@ -13,20 +13,9 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL! });
 const db = drizzle(pool, { schema });
 
 export default async function globalSetup() {
-  // 1) Nuke everything in public (tables, enums, types…)
-  await db.execute(sql
-    `DROP SCHEMA IF EXISTS public CASCADE;
-    CREATE SCHEMA public;`
-  );
-
-  // 2) Drop Drizzle's own schema if you were using one
-  await db.execute(sql`DROP SCHEMA IF EXISTS drizzle CASCADE;`);
-
-  // 3) Re-apply all migrations from a clean slate
+  // Run migrations before tests
   await migrate(db, {
     migrationsFolder: path.resolve(__dirname, "../../db/migrations"),
   });
-
-  // 4) Tear down connection
   await pool.end();
 }

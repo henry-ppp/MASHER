@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { users } from "../db/schema";
+import { users } from "../../db/schema";
 import { eq } from "drizzle-orm";
 
 it("persists every users column", async (ctx) => {
