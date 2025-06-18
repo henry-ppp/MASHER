@@ -155,7 +155,7 @@ What could be improved: There were a few delayed communication in the team. Howe
 
 ### Timesheet
 **Total Hours:** ~58 hours
-![dashboard](images/dashboard_Henry_week5.png)
+![dashboard](images/dashboard_Henry_week5_2.png)
 
 ### Current Tasks
 - **#1: Reorganized the file structure to follow the nextjs best practice**  
