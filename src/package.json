@@ -12,10 +12,12 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "prepare": "husky",
-    "test": "jest",
-    "test:watch": "jest --watch",
+    "test": "vitest run",
     "db:reset:test": "bash ./scripts/reset-test-db.sh",
-    "pre-push": "npm run format:check && npm run lint && npx tsc --noEmit && npm test"
+    "test:watch": "pnpm db:reset:test && vitest --config=vitest.config.ts",
+    "pre-push": "npm run format:check && npm run lint && npx tsc --noEmit && npm test",
+    "test": "jest",
+    "test:watch": "jest --watch"
   },
   "dependencies": {
     "@types/react-big-calendar": "^1.16.2",
@@ -41,9 +43,8 @@
     "dotenv": "^16.5.0",
     "dotenv-expand": "^12.0.2",
     "drizzle-kit": "^0.31.1",
-    "eslint": "^8.57.1",
+    "eslint": "8.50.0",
     "eslint-config-next": "14.2.3",
-    "husky": "^9.0.11",
     "jest": "^30.0.0",
     "jest-environment-jsdom": "^30.0.0",
     "lint-staged": "^15.5.2",
