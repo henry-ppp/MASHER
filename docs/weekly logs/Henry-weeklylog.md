@@ -151,11 +151,12 @@ What could be improved: There were a few delayed communication in the team. Howe
 - **Goal 2:** test and implement the Modal UI for calendar component
 - **Goal 3:** test and implement the different calendar view for TA, instructors, admins and TA scheduler
 
-## Week 5 (6/10 – 6/12)
+## Week 5 (6/10 – 6/17)
 
 ### Timesheet
-**Total Hours:** ~15 hours
+**Total Hours:** ~58 hours
 ![dashboard](images/dashboard_Henry_week5.png)
+
 ### Current Tasks
 - **#1: Reorganized the file structure to follow the nextjs best practice**  
   Restructured the project directory to align with Next.js 14 conventions, implementing a clear separation of concerns. 
@@ -169,14 +170,40 @@ What could be improved: There were a few delayed communication in the team. Howe
 - **#4: Implemented Docker Hot Reload with Saad by adding volumes to the docker**  
   Collaborated with Saad to implement hot reloading in the Docker environment. Added volume mappings to enable real-time code updates without container rebuilds. Configured development-specific settings to optimize the development workflow.
 
+- **#5: Developed Core Calendar Display (`@Calendar.tsx`)**  
+  Built the main calendar grid and navigation logic, supporting month/week views and date selection.
+
+- **#6: Integrated Event Display and Interaction (`@CalendarWithEvents.tsx`, `@EventListView.tsx`)**  
+  Connected the calendar to event data, enabling event markers, popovers, and a list view for daily/weekly events.
+
+- **#7: Implemented Date Range and Event Details Functionality (`@DateRangePicker.tsx`, `@EventDetails.tsx`)**  
+  Added a date range picker for filtering and navigation, and created a detailed event view with all event metadata.
+
+- **#8: Built Event Management UI (`@FloatingAddEventForm.tsx`, `@EventInfoSidebar.tsx`)**  
+  Developed forms and sidebars for adding, editing, and viewing event information, with responsive design and validation.
+
+- **#9: Wrote Unit and Integration Tests (`@Calendar.test.tsx`)**  
+  Ensured reliability by writing comprehensive tests for calendar rendering, event handling, and user interactions.
+
+- **#10: Backend Integration for Calendar Component (In Progress)**  
+  Currently working on connecting the calendar UI to backend APIs for event data persistence, retrieval, and synchronization. This involves designing API endpoints, handling authentication, and ensuring seamless data flow between the frontend and backend.
+
 ### Progress Update (since 6/10/2025)
 
 | **TASK/ISSUE #** | **DESCRIPTION**                                                                 | **STATUS**  |
 |------------------|----------------------------------------------------------------------------------|-------------|
 | Issue 9          | Reorganized project structure following Next.js best practices                   | ✅ Complete |
 | Issue 9          | Updated Docker configuration to match new file structure                        | ✅ Complete |
-| Issue 92          | Fixed Nginx routing and configuration issues in Docker environment              | ✅ Complete |
-| Issue 127          | Implemented hot reload functionality with Docker volumes                        | ✅ Complete |
+| Issue 92         | Fixed Nginx routing and configuration issues in Docker environment              | ✅ Complete |
+| Issue 127        | Implemented hot reload functionality with Docker volumes                        | ✅ Complete |
+| Issue 181        | Developed Core Calendar Display (@Calendar.tsx)                                 | ✅ Complete |
+| Issue 182        | Integrated Event Display and Interaction (@CalendarWithEvents.tsx, @EventListView.tsx) | ✅ Complete |
+| Issue 183        | Implemented Date Range and Event Details Functionality (@DateRangePicker.tsx, @EventDetails.tsx) | ✅ Complete |
+| Issue 184        | Built Event Management UI (@FloatingAddEventForm.tsx, @EventInfoSidebar.tsx)    | ✅ Complete |
+|        | Wrote Unit and Integration Tests (@Calendar.test.tsx)                            | ✅ Complete |
+| Issue 185        | Backend Integration for Calendar Component (API design, data sync, etc.)         | 🚧 In Progress |
 
-### Cycle Goal Review  
-### Next Cycle Goals
+### Cycle Goal Review
+Cycle Goal was to have the front end of Calendar Component fully tested and implemented. This is well accomplished. However, overall progress was slightly behind the schedule, and the team had to rush for the mvp at the end of the cycle. I put it almost 60 hours of work this week to finish as much coding and testing done, but in the future more scheduled progress should be performed.
+### Next Cycle Goals 
+Finish the Instructor's dashboard and include the Calendar to it.
