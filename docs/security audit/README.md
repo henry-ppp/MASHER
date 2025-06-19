@@ -2,7 +2,7 @@
 
 ## Overview
 This document summarizes key security lessons and actionable steps from our discussion to help secure the TA Allocation System, both during development and long after it’s deployed.
-
+_Navigate to the features folder for specific security concerns._
 ---
 
 ### 4. Insecure Design
