@@ -1,6 +1,7 @@
 import AnalyticsSidebar from '@/components/ui/sidebar';
 import Calendar from '@/components/Calendar';
 import ProfileIcon from '@/components/ProfileIcon';
+import TaskToday from '@/components/ui/task-today';
 
 export default function DashboardPage() {
   return (
@@ -11,8 +12,13 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold">Dashboard</h1>
           <ProfileIcon />
         </header>
-        <main className="flex-1 p-6">
-          <Calendar />
+        <main className="flex-1 p-6 flex gap-6">
+          <div className="flex-1">
+            <Calendar />
+          </div>
+          <div className="w-80">
+            <TaskToday />
+          </div>
         </main>
       </div>
     </div>
