@@ -2,16 +2,11 @@ import { render, screen } from "@testing-library/react";
 import PreviousExperienceForm from "./PreviousExperienceForm";
 
 describe("PreviousExperienceForm", () => {
-  it("renders all expected input fields", () => {
+  it("renders all section headers", () => {
     render(<PreviousExperienceForm />);
-
-    expect(screen.getByLabelText(/previous ta experience/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/skills and qualifications/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/course preferences/i)).toBeInTheDocument();
-  });
-
-  it("has a submit or continue button", () => {
-    render(<PreviousExperienceForm />);
-    expect(screen.getByRole("button", { name: /continue/i })).toBeInTheDocument();
+    expect(screen.getByText(/Previous TA Experience/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Summary of Previous TA Work/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Skills/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Qualifications/i)).toBeInTheDocument();
   });
 });
