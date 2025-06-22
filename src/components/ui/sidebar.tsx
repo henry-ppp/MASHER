@@ -11,7 +11,7 @@ export default function AnalyticsSidebar() {
   ];
 
   return (
-    <aside className="min-h-screen w-64 bg-white border-r border-[#dfdfdf] flex flex-col">
+    <aside className="sticky top-0 h-screen w-64 bg-white border-r border-[#dfdfdf] flex flex-col">
       {/* Logo Header */}
       <div className="p-4 border-b border-[#dfdfdf]">
         <div className="font-bold text-2xl flex items-center">

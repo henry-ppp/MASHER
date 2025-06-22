@@ -1,6 +1,6 @@
 import AnalyticsSidebar from '@/components/ui/sidebar';
 import Calendar from '@/components/Calendar';
-import ProfileIcon from '@/components/ProfileIcon';
+import ProfileIcon from '@/components/ProfileButton';
 import TaskToday from '@/components/ui/task-today';
 
 export default function DashboardPage() {
