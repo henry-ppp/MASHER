@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import StepHeader from "@/components/ta-application/StepHeader";
+import StepHeader from "@/components/ta-application-workflow/StepHeader";
 
 describe("StepHeader", () => {
   it("renders the current step with active styling", () => {
-    render(<StepHeader currentStep={2} steps={["Basic", "Academic", "Experience"]} />);
+    render(<StepHeader currentStep={1} steps={["Basic", "Academic", "Experience"]} />);
 
     expect(screen.getByText("Academic")).toHaveClass("font-semibold");
   });
