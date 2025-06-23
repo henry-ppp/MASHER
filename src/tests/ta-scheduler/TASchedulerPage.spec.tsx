@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import TASchedulerPage from '@/app/ta-scheduler/page';
+import TASchedulerPage from '../../app/ta-scheduler/page';
 
 // Mock useRouter from next/navigation as it's used by child components
 vi.mock('next/navigation', () => ({
