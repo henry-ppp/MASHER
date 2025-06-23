@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
 import { courses } from "@/db/schema";
+import { db } from "@/db";
 
-it("fills default values on minimal course insert", async (ctx) => {
-  const [row] = await ctx.db
+it("fills default values on minimal course insert", async () => {
+  const [row] = await db
     .insert(courses)
     .values({
       subject: "CPSC",

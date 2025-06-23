@@ -2,9 +2,10 @@ import { expect, it } from "vitest";
 import { users, roles } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
+import { db } from "@/db";
 
-it("deleting a user cascades to roles", async (ctx) => {
-  const [u] = await ctx.db
+it("deleting a user cascades to roles", async () => {
+  const [u] = await db
     .insert(users)
     .values({
       ubcEmail: `cas+${Date.now()}@ubc.ca`,
@@ -16,15 +17,15 @@ it("deleting a user cascades to roles", async (ctx) => {
     .returning({ id: users.id });
 
   // add a role
-  await ctx.db.insert(roles).values({
+  await db.insert(roles).values({
     userId: u.id,
     role: "student",
   });
 
   // delete user
-  await ctx.db.delete(users).where(eq(users.id, u.id));
+  await db.delete(users).where(eq(users.id, u.id));
 
-  const remaining = await ctx.db
+  const remaining = await db
     .select()
     .from(roles)
     .where(eq(roles.userId, u.id));
