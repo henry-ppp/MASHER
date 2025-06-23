@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import SchedulerTable from '../../components/scheduler/SchedulerTable';
+import SchedulerTable from '@/components/scheduler/SchedulerTable';
 
 describe('SchedulerTable', () => {
   it('should render the table section with correct title', () => {
@@ -115,5 +115,15 @@ describe('SchedulerTable', () => {
     
     const section = screen.getByRole('heading', { name: /Found: 6/i }).closest('section');
     expect(section).toHaveClass('bg-white', 'rounded-lg', 'border', 'border-gray-200');
+  });
+
+  it('should render an Export CSV button for every course row', () => {
+    render(<SchedulerTable />);
+    const exportButtons = screen.getAllByText('Export CSV');
+    // There are 6 courses, so there should be 6 Export CSV buttons
+    expect(exportButtons).toHaveLength(6);
+    exportButtons.forEach((btn) => {
+      expect(btn).toHaveClass('bg-white', 'text-gray-800', 'border', 'border-gray-300');
+    });
   });
 }); 
