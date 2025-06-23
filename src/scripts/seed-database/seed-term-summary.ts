@@ -41,14 +41,14 @@ async function seedTermSummary() {
     termId: term.id,
     section: '001',
     seats: 30,
-    status: 'active',
+    status: 'open' as const,
   }))).returning();
 
   // 5. Seed TA requests for each offering
   const requestRows = await db.insert(taRequests).values(offeringRows.map((o, i) => ({
     offeringId: o.id,
     requestedBy: taUsers[0].id,
-    status: 'approved',
+    status: 'filled' as const,
     numberOfTAs: 2,
     totalHours: 80,
     requiredSkills: ['SkillA', 'SkillB'],
@@ -61,13 +61,13 @@ async function seedTermSummary() {
     const appRows = await db.insert(taApplications).values(taUsers.map((ta, j) => ({
       applicantId: ta.id,
       requestId: req.id,
-      status: 'approved',
+      status: 'offered' as const,
     }))).returning();
     // Allocate first TA to each course
     await db.insert(taAllocations).values({
       applicationId: appRows[0].id,
       assignedHours: 40,
-      status: 'assigned',
+      status: 'accepted' as const,
       assignedBy: taUsers[0].id,
       conflictChecked: true,
     });
