@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import SchedulerFilters from '../../components/scheduler/SchedulerFilters';
+import SchedulerFilters from '@/components/scheduler/SchedulerFilters';
+import TASchedulerPage from '@/app/ta-scheduler/page';
 
 describe('SchedulerFilters', () => {
   it('should render the filters section with correct title', () => {
