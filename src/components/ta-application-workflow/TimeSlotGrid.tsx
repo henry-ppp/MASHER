@@ -6,7 +6,15 @@ interface TimeSlotGridProps {
 }
 
 const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({ selectedSlots, onChange }) => {
-  return <div></div>;
+  return (
+    <div>
+      <div>Monday</div>
+      <div>Tuesday</div>
+      <div>Wednesday</div>
+      <div>Thursday</div>
+      <div>Friday</div>
+    </div>
+  );
 };
 
 export default TimeSlotGrid; 
