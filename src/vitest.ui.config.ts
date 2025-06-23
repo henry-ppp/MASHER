@@ -15,7 +15,6 @@ export default defineConfig({
     setupFiles: [
       path.resolve(__dirname, "tests/setup/setup.ts"),
     ],
-    globalSetup: path.resolve(__dirname, "tests/setup/globalSetup.ts"),
     // Enable coverage collection
     coverage: {
       provider: "v8",
