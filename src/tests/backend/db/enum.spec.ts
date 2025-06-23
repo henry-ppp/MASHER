@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { roles, users } from "../../db/schema";
+import { roles, users } from "@/db/schema";
 import { sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 

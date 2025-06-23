@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { users } from "../../db/schema";
+import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 // helper to generate unique strings

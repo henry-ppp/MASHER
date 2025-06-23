@@ -1,9 +1,9 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { UserManagement } from '../../components/admin/sections/UserManagement';
-import { db } from '../../db/db';
-import { users } from '../../db/schema/users';
-import { roles } from '../../db/schema/roles';
+import { UserManagement } from '@/components/admin/sections/UserManagement';
+import { db } from '@/db/db';
+import { users } from '@/db/schema/users';
+import { roles } from '@/db/schema/roles';
 import { eq } from 'drizzle-orm';
 
 // Mock fetch

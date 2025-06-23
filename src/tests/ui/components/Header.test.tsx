@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import Header from '../../components/scheduler/Header';
+import Header from '@/components/scheduler/Header';
 
 // Mock the child components
 vi.mock('@/components/NotificationsButton', () => ({

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import StatCard from '../../components/scheduler/StatCard';
+import StatCard from '@/components/scheduler/StatCard';
 
 describe('StatCard', () => {
   it('should render with correct title and value', () => {
