@@ -1,12 +1,61 @@
+import React from "react";
 import { ArrowDown, Check } from "lucide-react";
 
 const tableData = [
-    { course: 'COSC101', instructor: 'Dr. Smith', tas: 'ABCPAPP', heavyLoad: '3 Yes', inesyLaw: 'Dr. Wilson', conflicts: 'NO', feedbackAlerts: 0, issight: null },
-    { course: 'COSC221', instructor: 'Dr. Zhou', tas: '3304', heavyLoad: '3 No', inesyLaw: 'Dr. Wilson', conflicts: 'CHECK', feedbackAlerts: 0, issight: null },
-    { course: 'COSC304', instructor: 'Dr. Brown', tas: 'OsfA', heavyLoad: '0 —', inesyLaw: 'Dr. Froster', conflicts: 'CHECK', feedbackAlerts: 0, issight: null },
-    { course: 'COSC102', instructor: 'Dr. Stonz', tas: 'C3TZ', heavyLoad: '3 No*', inesyLaw: 'Dr. Gray', conflicts: 'V-CHECK', feedbackAlerts: 0, issight: 'Issight' },
-    { course: 'COSC303', instructor: 'Drr. Schmitt', tas: 'CTA', heavyLoad: '0', inesyLaw: 'Dr. Schoesld', conflicts: 'V-CHECK-FILLED', feedbackAlerts: 1, issight: 'Issight' },
-    { course: 'COSC449', instructor: 'Dr. Gray', tas: 'ACAx', heavyLoad: '303', inesyLaw: 'Dr. Broun', conflicts: 'NO', feedbackAlerts: 0, issight: null },
+    {
+        course: "COSC101",
+        instructor: "Dr. Smith",
+        tas: "7",
+        heavyLoad: "Yes",
+        weeklyHours: 8,
+        assignmentsPerTA: 6.5,
+        courseStatus: "Assigned",
+    },
+    {
+        course: "COSC221",
+        instructor: "Dr. Zhou",
+        tas: "5",
+        heavyLoad: "No",
+        weeklyHours: 6,
+        assignmentsPerTA: 5.0,
+        courseStatus: "Conflicts",
+    },
+    {
+        course: "COSC304",
+        instructor: "Dr. Brown",
+        tas: "4",
+        heavyLoad: "No",
+        weeklyHours: 7,
+        assignmentsPerTA: 4.5,
+        courseStatus: "Pending",
+    },
+    {
+        course: "COSC102",
+        instructor: "Dr. Stonz",
+        tas: "6",
+        heavyLoad: "Yes",
+        weeklyHours: 9,
+        assignmentsPerTA: 7.2,
+        courseStatus: "Assigned",
+    },
+    {
+        course: "COSC303",
+        instructor: "Dr. Schmitt",
+        tas: "3",
+        heavyLoad: "No",
+        weeklyHours: 5,
+        assignmentsPerTA: 3.8,
+        courseStatus: "Conflicts",
+    },
+    {
+        course: "COSC449",
+        instructor: "Dr. Gray",
+        tas: "2",
+        heavyLoad: "Yes",
+        weeklyHours: 10,
+        assignmentsPerTA: 8.0,
+        courseStatus: "Pending",
+    },
 ];
 
 const ConflictIcon = ({ type }: { type: string }) => {
@@ -18,11 +67,24 @@ const ConflictIcon = ({ type }: { type: string }) => {
     }
 };
 
+function getStatusBadge(status: string) {
+    switch (status) {
+        case "Assigned":
+            return <span className="text-green-600 font-medium">Assigned ✅</span>;
+        case "Conflicts":
+            return <span className="text-red-600 font-medium">Conflicts ❌</span>;
+        case "Pending":
+            return <span className="text-yellow-600 font-medium">Pending 🟡</span>;
+        default:
+            return status;
+    }
+}
+
 export default function SchedulerTable() {
     return (
         <section className="bg-white rounded-lg border border-gray-200">
             <div className="p-6 flex justify-between items-center">
-                <h2 className="text-xl font-semibold">Found: 5611</h2>
+                <h2 className="text-xl font-semibold">Found: 6</h2>
                 <div className="flex gap-4">
                     <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50">
                         <ArrowDown className="w-4 h-4" />
@@ -40,9 +102,9 @@ export default function SchedulerTable() {
                         <th className="p-4">Instructor</th>
                         <th className="p-4">#TAs</th>
                         <th className="p-4">Heavy Load</th>
-                        <th className="p-4">Inesy Law</th>
-                        <th className="p-4">Conflicts</th>
-                        <th className="p-4">Feedback Alerts</th>
+                        <th className="p-4">Weekly Hours Assigned</th>
+                        <th className="p-4">Assignments per TA</th>
+                        <th className="p-4">Course Status</th>
                         <th className="p-4"></th>
                     </tr>
                 </thead>
@@ -53,10 +115,12 @@ export default function SchedulerTable() {
                             <td className="p-4">{row.instructor}</td>
                             <td className="p-4">{row.tas}</td>
                             <td className="p-4">{row.heavyLoad}</td>
-                            <td className="p-4">{row.inesyLaw}</td>
-                            <td className="p-4"><ConflictIcon type={row.conflicts} /></td>
-                            <td className="p-4">{row.feedbackAlerts}</td>
-                            <td className="p-4 text-right text-gray-500">{row.issight && <span>{row.issight}</span>}</td>
+                            <td className="p-4">{row.weeklyHours}</td>
+                            <td className="p-4">{row.assignmentsPerTA}</td>
+                            <td className="p-4">{getStatusBadge(row.courseStatus)}</td>
+                            <td className="p-4 text-right">
+                                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">View</button>
+                            </td>
                         </tr>
                     ))}
                 </tbody>
