@@ -1,6 +1,13 @@
 // Test script for TA Scheduler workflow
-import { execSync } from 'child_process';
+// Follows the established database patterns from the main branch
+// Tests the complete workflow: seeding → API → validation
+
+import { config } from 'dotenv';
 import path from 'path';
+import { execSync } from 'child_process';
+
+// Load environment variables from .env file in the root directory
+config({ path: path.resolve(__dirname, '../../.env') });
 
 async function testTAScheduler() {
   console.log('🧪 Testing TA Scheduler Workflow...\n');
@@ -76,14 +83,40 @@ async function testTAScheduler() {
       console.warn(`⚠️  ${data.courseData.length - coursesWithInstructors.length} courses missing instructor names`);
     }
 
+    // 5. Test filtering functionality
+    console.log('\n5️⃣ Testing data integrity...');
+    
+    // Check that all courses have valid status
+    const validStatuses = ['Assigned', 'Partially Assigned', 'Unassigned', 'Pending', 'Conflicts'];
+    const invalidStatuses = data.courseData.filter((c: any) => !validStatuses.includes(c.courseStatus));
+    if (invalidStatuses.length === 0) {
+      console.log('✅ All courses have valid status');
+    } else {
+      console.warn(`⚠️  ${invalidStatuses.length} courses have invalid status`);
+    }
+
+    // Check that weekly hours are reasonable
+    const unreasonableHours = data.courseData.filter((c: any) => c.weeklyHours < 0 || c.weeklyHours > 200);
+    if (unreasonableHours.length === 0) {
+      console.log('✅ All weekly hours are reasonable');
+    } else {
+      console.warn(`⚠️  ${unreasonableHours.length} courses have unreasonable hours`);
+    }
+
     console.log('\n🎉 TA Scheduler workflow test completed successfully!');
     console.log('\n📝 Next steps:');
     console.log('   - Run the frontend to see the dashboard');
     console.log('   - Test the filtering and table functionality');
     console.log('   - Verify the data matches expectations');
+    console.log('\n🌐 Dashboard URL: http://localhost:3000/ta-scheduler');
 
   } catch (error) {
     console.error('❌ Test failed:', error);
+    console.log('\n🔧 Troubleshooting tips:');
+    console.log('   - Ensure Docker containers are running');
+    console.log('   - Check that migrations have been applied');
+    console.log('   - Verify environment variables are set correctly');
+    console.log('   - Check database connectivity');
     process.exit(1);
   }
 }

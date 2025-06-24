@@ -4,7 +4,7 @@
 
 The TA Scheduler dashboard provides a comprehensive view of TA assignments across courses for a given term. It displays summary statistics and detailed course information with filtering capabilities.
 
-## Database Structure
+## Database Architecture
 
 ### Core Tables
 
@@ -74,50 +74,40 @@ users (1) → (many) instructors (as instructor)
 - **SchedulerTable**: Displays course data in tabular format
 - **Header**: Page header with title
 
-## Data Flow
+## Setup & Testing
 
-1. **Seed Script** (`seed-term-summary.ts`)
+### Prerequisites
 
-   - Creates test term (2024W1)
-   - Seeds 6 courses with offerings
-   - Creates 4 TAs and 3 instructors
-   - Assigns instructors to courses
-   - Creates TA requests for each course
-   - Creates applications from all TAs
-   - Allocates 1 TA per course (accepted status)
+1. **Docker containers running**: `docker-compose up -d`
+2. **Environment variables**: `.env` file in root directory
+3. **Database migrations**: Applied to the database
 
-2. **API Processing**
-
-   - Queries current term (2024W1)
-   - Aggregates summary statistics
-   - Builds course data with instructor info
-   - Calculates metrics per course
-
-3. **Frontend Display**
-   - Shows summary cards
-   - Displays filterable course table
-   - Handles user interactions
-
-## Testing
-
-### Manual Testing
+### Quick Start
 
 ```bash
-# 1. Seed the database
-cd src
-npx tsx scripts/seed-database/seed-term-summary.ts
+# 1. Ensure Docker containers are running
+docker-compose up -d
 
-# 2. Start the development server
+# 2. Apply database migrations (if not already done)
+cd src/db
+npx drizzle-kit push
+
+# 3. Seed the database with test data
+cd ../..
+npx tsx src/scripts/seed-database/seed-term-summary.ts
+
+# 4. Start the development server
+cd src
 npm run dev
 
-# 3. Navigate to /ta-scheduler
-# 4. Verify data displays correctly
+# 5. Navigate to the dashboard
+# http://localhost:3000/ta-scheduler
 ```
 
 ### Automated Testing
 
 ```bash
-# Run the test script
+# Run the complete test workflow
 cd src
 npx tsx scripts/test-ta-scheduler.ts
 
@@ -125,7 +115,32 @@ npx tsx scripts/test-ta-scheduler.ts
 npm run test:backend
 ```
 
-### Expected Results
+## Data Flow
+
+### 1. Seed Script (`seed-term-summary.ts`)
+
+- Creates test term (2024W1)
+- Seeds 6 courses with offerings
+- Creates 4 TAs and 3 instructors
+- Assigns instructors to courses
+- Creates TA requests for each course
+- Creates applications from all TAs
+- Allocates 1 TA per course (accepted status)
+
+### 2. API Processing
+
+- Queries current term (2024W1)
+- Aggregates summary statistics
+- Builds course data with instructor info
+- Calculates metrics per course
+
+### 3. Frontend Display
+
+- Shows summary cards
+- Displays filterable course table
+- Handles user interactions
+
+## Expected Results
 
 After seeding:
 
@@ -161,18 +176,24 @@ After seeding:
 
 ### Common Issues
 
-1. **No data displayed**
+1. **Database Connection Errors**
 
-   - Check if seed script ran successfully
-   - Verify database connection
+   - Ensure Docker containers are running
+   - Check environment variables in `.env`
+   - Verify database migrations are applied
+
+2. **No Data Displayed**
+
+   - Run the seed script: `npx tsx src/scripts/seed-database/seed-term-summary.ts`
    - Check API endpoint response
+   - Verify term code matches (2024W1)
 
-2. **Missing instructor names**
+3. **Missing Instructor Names**
 
    - Ensure seed script creates instructor records
    - Check instructor-course offering relationships
 
-3. **Incorrect statistics**
+4. **Incorrect Statistics**
    - Verify allocation status is 'accepted'
    - Check term code matches (2024W1)
    - Review aggregation logic in API
@@ -183,6 +204,26 @@ After seeding:
 2. Test API endpoint directly
 3. Verify frontend data fetching
 4. Check browser console for errors
+
+## Development Guidelines
+
+### Database Operations
+
+- Use `import { db, schema } from '@/db'` for consistency
+- Follow established patterns from main branch
+- Use proper error handling and logging
+
+### Testing
+
+- Follow the established test patterns
+- Use transaction rollbacks for test isolation
+- Validate data structure and business logic
+
+### Code Quality
+
+- Use TypeScript for type safety
+- Follow established naming conventions
+- Add proper error handling and logging
 
 ## Future Enhancements
 
