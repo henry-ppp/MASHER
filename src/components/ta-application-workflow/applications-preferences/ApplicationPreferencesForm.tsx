@@ -5,11 +5,19 @@ import TermAvailabilitySection from "../previous-experience/TermAvailabilitySect
 
 const ApplicationPreferencesForm: React.FC = () => {
   return (
-    <div>
-      <h2>Application Preferences</h2>
-      <ApplicationTypeSection />
-      <DomainPreferencesSection />
-      <TermAvailabilitySection />
+    <div className="space-y-8">
+      <div className="border-b border-gray-200 pb-6">
+        <h2 className="text-2xl font-semibold text-gray-800 mb-4">Application Preferences</h2>
+        <p className="text-gray-600">
+          Configure your application preferences to help us match you with the right opportunities.
+        </p>
+      </div>
+      
+      <div className="space-y-8">
+        <ApplicationTypeSection />
+        <DomainPreferencesSection />
+        <TermAvailabilitySection />
+      </div>
     </div>
   );
 };
