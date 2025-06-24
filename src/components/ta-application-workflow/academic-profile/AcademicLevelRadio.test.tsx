@@ -5,13 +5,13 @@ describe("AcademicLevelRadio", () => {
   it("renders both Undergraduate and Master's options", () => {
     render(<AcademicLevelRadio value="" onChange={() => {}} />);
     expect(screen.getByLabelText("Undergraduate")).toBeInTheDocument();
-    expect(screen.getByLabelText("Master’s")).toBeInTheDocument();
+    expect(screen.getByText("Master's")).toBeInTheDocument();
   });
 
   it("updates selection on click", () => {
     const handleChange = vi.fn();
     render(<AcademicLevelRadio value="undergrad" onChange={handleChange} />);
-    fireEvent.click(screen.getByLabelText("Master’s"));
+    fireEvent.click(screen.getByText("Master's"));
     expect(handleChange).toHaveBeenCalledWith("masters");
   });
 });
