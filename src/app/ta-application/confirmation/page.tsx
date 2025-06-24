@@ -3,6 +3,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import ConfirmationForm from "@/components/ta-application-workflow/ConfirmationForm";
 
 export default function ConfirmationPage() {
@@ -17,9 +18,17 @@ export default function ConfirmationPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white px-6 py-10 md:px-20">
-      <h1 className="text-3xl font-bold mb-6 text-gray-800">Confirm Your Application</h1>
-      <ConfirmationForm onSubmit={handleSubmit} />
-    </main>
+    <div className="flex min-h-screen bg-gray-50">
+      <AnalyticsSidebar />
+      <main className="flex-1 p-8">
+        <div className="max-w-4xl mx-auto">
+          <h1 className="text-3xl font-bold mb-6 text-gray-800">Confirm Your Application</h1>
+          <p className="text-gray-600 mb-8">
+            Please review your application and confirm that all information is accurate.
+          </p>
+          <ConfirmationForm onSubmit={handleSubmit} />
+        </div>
+      </main>
+    </div>
   );
 }
