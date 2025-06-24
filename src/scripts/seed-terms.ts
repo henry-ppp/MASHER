@@ -1,3 +1,18 @@
+import { config } from 'dotenv';
+import path from 'path';
+
+// Load environment variables from .env file in the root directory
+config({ path: path.resolve(__dirname, '../../.env') });
+
+// Debug: Log environment variables
+console.log('Environment variables loaded:');
+console.log('DB_HOST:', process.env.DB_HOST);
+console.log('DB_PORT:', process.env.DB_PORT);
+console.log('DB_USER:', process.env.DB_USER);
+console.log('DB_PASSWORD:', process.env.DB_PASSWORD);
+console.log('DB_NAME:', process.env.DB_NAME);
+console.log('DATABASE_URL:', process.env.DATABASE_URL);
+
 import { db } from '../db/db';
 import { terms } from '../db/schema/academic';
 import { eq } from 'drizzle-orm';

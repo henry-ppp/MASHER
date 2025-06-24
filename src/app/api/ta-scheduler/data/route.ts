@@ -18,29 +18,35 @@ async function getTermSummary() {
   const requests = await db.select().from(schema.taRequests).where(inArray(schema.taRequests.offeringId, offeringIds));
   const requestIds = requests.map(r => r.id);
 
-  // Get all applications and allocations for these requests
+  // Get all applications for these requests
   const applications = await db.select().from(schema.taApplications).where(inArray(schema.taApplications.requestId, requestIds));
   const appIds = applications.map(a => a.id);
+  
+  // Get all allocations for these applications
   const allocations = await db.select().from(schema.taAllocations).where(inArray(schema.taAllocations.applicationId, appIds));
 
-  // Total TAs assigned (unique applicantIds in allocations)
-  const assignedAppIds = allocations.map(a => a.applicationId);
-  const assignedApps = applications.filter(a => assignedAppIds.includes(a.id));
-  const uniqueTAs = new Set(assignedApps.map(a => a.applicantId));
+  // Total TAs assigned (unique applicantIds in accepted allocations)
+  const acceptedAllocations = allocations.filter(a => a.status === 'accepted');
+  const acceptedAppIds = acceptedAllocations.map(a => a.applicationId);
+  const acceptedApps = applications.filter(a => acceptedAppIds.includes(a.id));
+  const uniqueTAs = new Set(acceptedApps.map(a => a.applicantId));
   const totalTAs = uniqueTAs.size;
 
-  // Avg. Assign-per Student (total assignments / unique TAs)
-  const avgAssign = totalTAs > 0 ? (allocations.length / totalTAs).toFixed(1) : '0';
+  // Avg. Assign-per Student (total accepted assignments / unique TAs)
+  const avgAssign = totalTAs > 0 ? (acceptedAllocations.length / totalTAs).toFixed(1) : '0';
 
-  // Unassigned Courses (offerings with no allocations)
+  // Unassigned Courses (offerings with no accepted allocations)
   const assignedOfferingIds = requests
-    .filter(r => allocations.some(a => applications.find(app => app.id === a.applicationId)?.requestId === r.id))
+    .filter(r => acceptedAllocations.some(a => {
+      const app = applications.find(app => app.id === a.applicationId);
+      return app && app.requestId === r.id;
+    }))
     .map(r => r.offeringId);
   const unassigned = offerings.length - new Set(assignedOfferingIds).size;
 
-  // Students w. Hevvy Workloads (TAs with > 1 assignment)
+  // Students w. Heavy Workloads (TAs with > 1 accepted assignment)
   const taAssignmentCounts: Record<string, number> = {};
-  assignedApps.forEach(a => {
+  acceptedApps.forEach(a => {
     taAssignmentCounts[a.applicantId] = (taAssignmentCounts[a.applicantId] || 0) + 1;
   });
   const heavy = Object.values(taAssignmentCounts).filter(count => count > 1).length;
@@ -86,10 +92,11 @@ async function getCourseData() {
     .from(schema.taRequests)
     .where(inArray(schema.taRequests.offeringId, offeringIds));
 
-  // Get applications and allocations
+  // Get applications for these requests
   const requestIds = requests.map(r => r.offeringId);
   const applications = await db
     .select({
+      id: schema.taApplications.id,
       requestId: schema.taApplications.requestId,
       applicantId: schema.taApplications.applicantId,
       status: schema.taApplications.status,
@@ -97,7 +104,8 @@ async function getCourseData() {
     .from(schema.taApplications)
     .where(inArray(schema.taApplications.requestId, requestIds));
 
-  const appIds = applications.map(a => a.requestId);
+  // Get allocations for these applications
+  const appIds = applications.map(a => a.id);
   const allocations = await db
     .select({
       applicationId: schema.taAllocations.applicationId,
@@ -112,13 +120,14 @@ async function getCourseData() {
     const request = requests.find(r => r.offeringId === offering.offeringId);
     const offeringApplications = applications.filter(a => a.requestId === offering.offeringId);
     const offeringAllocations = allocations.filter(a => 
-      offeringApplications.some(app => app.applicantId === a.applicationId)
+      offeringApplications.some(app => app.id === a.applicationId)
     );
 
     // Calculate metrics
-    const assignedTAs = new Set(offeringAllocations.map(a => a.applicationId)).size;
-    const totalAssignedHours = offeringAllocations.reduce((sum, a) => sum + a.assignedHours, 0);
-    const avgAssignmentsPerTA = assignedTAs > 0 ? (totalAssignedHours / assignedTAs).toFixed(1) : '0';
+    const acceptedAllocations = offeringAllocations.filter(a => a.status === 'accepted');
+    const assignedTAs = acceptedAllocations.length;
+    const totalAssignedHours = acceptedAllocations.reduce((sum, a) => sum + a.assignedHours, 0);
+    const avgAssignmentsPerTA = assignedTAs > 0 ? (totalAssignedHours / assignedTAs) : 0;
     
     // Determine course status
     let courseStatus = 'Unassigned';
@@ -141,7 +150,7 @@ async function getCourseData() {
       tas: String(assignedTAs),
       heavyLoad: assignedTAs > 3 ? 'Yes' : 'No',
       weeklyHours: totalAssignedHours,
-      assignmentsPerTA: parseFloat(avgAssignmentsPerTA),
+      assignmentsPerTA: avgAssignmentsPerTA,
       courseStatus: hasConflicts ? 'Conflicts' : courseStatus,
       offeringId: offering.offeringId,
     };
