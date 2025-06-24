@@ -6,12 +6,12 @@ import PreviousExperienceNavigation from "./PreviousExperienceNavigation";
 describe("PreviousExperienceNavigation", () => {
   it("renders the previous experience navigation button", () => {
     render(<PreviousExperienceNavigation />);
-    expect(screen.getByText("Previous Experience")).toBeInTheDocument();
+    expect(screen.getByText("View Previous Experience")).toBeInTheDocument();
   });
 
   it("renders a button with correct styling", () => {
     render(<PreviousExperienceNavigation />);
-    const button = screen.getByRole("button", { name: /previous experience/i });
+    const button = screen.getByRole("button", { name: /view previous experience/i });
     expect(button).toHaveClass("px-4", "py-2", "bg-blue-600", "text-white");
   });
 
@@ -20,7 +20,7 @@ describe("PreviousExperienceNavigation", () => {
     const mockOnNavigate = vi.fn();
     render(<PreviousExperienceNavigation onNavigate={mockOnNavigate} />);
     
-    const button = screen.getByRole("button", { name: /previous experience/i });
+    const button = screen.getByRole("button", { name: /view previous experience/i });
     await user.click(button);
     
     expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/previous-experience");
@@ -28,13 +28,13 @@ describe("PreviousExperienceNavigation", () => {
 
   it("renders with an icon", () => {
     render(<PreviousExperienceNavigation />);
-    const button = screen.getByRole("button", { name: /previous experience/i });
+    const button = screen.getByRole("button", { name: /view previous experience/i });
     expect(button).toBeInTheDocument();
   });
 
   it("has proper accessibility attributes", () => {
     render(<PreviousExperienceNavigation />);
-    const button = screen.getByRole("button", { name: /previous experience/i });
+    const button = screen.getByRole("button", { name: /view previous experience/i });
     expect(button).toBeEnabled();
     expect(button).toHaveAttribute("type", "button");
   });

@@ -6,12 +6,12 @@ import BasicInfoNavigation from "./BasicInfoNavigation";
 describe("BasicInfoNavigation", () => {
   it("renders the basic info navigation button", () => {
     render(<BasicInfoNavigation />);
-    expect(screen.getByText("Basic Information")).toBeInTheDocument();
+    expect(screen.getByText("View Basic Information")).toBeInTheDocument();
   });
 
   it("renders a button with correct styling", () => {
     render(<BasicInfoNavigation />);
-    const button = screen.getByRole("button", { name: /basic information/i });
+    const button = screen.getByRole("button", { name: /view basic information/i });
     expect(button).toHaveClass("px-4", "py-2", "bg-blue-600", "text-white");
   });
 
@@ -20,7 +20,7 @@ describe("BasicInfoNavigation", () => {
     const mockOnNavigate = vi.fn();
     render(<BasicInfoNavigation onNavigate={mockOnNavigate} />);
     
-    const button = screen.getByRole("button", { name: /basic information/i });
+    const button = screen.getByRole("button", { name: /view basic information/i });
     await user.click(button);
     
     expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/basic-info");
@@ -28,14 +28,13 @@ describe("BasicInfoNavigation", () => {
 
   it("renders with an icon", () => {
     render(<BasicInfoNavigation />);
-    // Check for an icon element (assuming we'll add one)
-    const button = screen.getByRole("button", { name: /basic information/i });
+    const button = screen.getByRole("button", { name: /view basic information/i });
     expect(button).toBeInTheDocument();
   });
 
   it("has proper accessibility attributes", () => {
     render(<BasicInfoNavigation />);
-    const button = screen.getByRole("button", { name: /basic information/i });
+    const button = screen.getByRole("button", { name: /view basic information/i });
     expect(button).toBeEnabled();
     expect(button).toHaveAttribute("type", "button");
   });

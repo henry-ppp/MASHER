@@ -55,9 +55,11 @@ describe("ConfirmationForm", () => {
 
   it("renders all navigation components", () => {
     render(<ConfirmationForm />);
-    // These will be empty divs for now, but we can check they exist
-    const navigationComponents = screen.getAllByRole("generic");
-    expect(navigationComponents.length).toBeGreaterThan(0);
+    // Check for the navigation buttons
+    expect(screen.getByText("Edit Basic Information")).toBeInTheDocument();
+    expect(screen.getByText("Edit Academic Profile")).toBeInTheDocument();
+    expect(screen.getByText("Edit Previous Experience")).toBeInTheDocument();
+    expect(screen.getByText("Edit Weekly Availability")).toBeInTheDocument();
   });
 
   it("renders save draft button", () => {
@@ -72,13 +74,25 @@ describe("ConfirmationForm", () => {
 
   it("has proper form structure", () => {
     render(<ConfirmationForm />);
-    const form = screen.getByRole("form");
+    const form = screen.getByText("Submit Application").closest("form");
     expect(form).toBeInTheDocument();
   });
 
   it("renders navigation components in a grid layout", () => {
     render(<ConfirmationForm />);
-    const gridContainer = screen.getByText("Review Your Application").closest("div");
+    // Find the div that contains the navigation buttons (the grid container)
+    const navigationButtons = screen.getAllByRole("button");
+    const gridContainer = navigationButtons[0].closest("div");
     expect(gridContainer).toHaveClass("grid", "grid-cols-1", "md:grid-cols-2");
+  });
+
+  it("calls onNavigate when navigation buttons are clicked", async () => {
+    const user = userEvent.setup();
+    const mockOnNavigate = vi.fn();
+    render(<ConfirmationForm onNavigate={mockOnNavigate} />);
+    
+    const basicInfoButton = screen.getByRole("button", { name: /edit basic information/i });
+    await user.click(basicInfoButton);
+    expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/basic-info");
   });
 });

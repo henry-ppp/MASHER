@@ -6,12 +6,12 @@ import AcademicProfileNavigation from "./AcademicProfileNavigation";
 describe("AcademicProfileNavigation", () => {
   it("renders the academic profile navigation button", () => {
     render(<AcademicProfileNavigation />);
-    expect(screen.getByText("Academic Profile")).toBeInTheDocument();
+    expect(screen.getByText("View Academic Profile")).toBeInTheDocument();
   });
 
   it("renders a button with correct styling", () => {
     render(<AcademicProfileNavigation />);
-    const button = screen.getByRole("button", { name: /academic profile/i });
+    const button = screen.getByRole("button", { name: /view academic profile/i });
     expect(button).toHaveClass("px-4", "py-2", "bg-blue-600", "text-white");
   });
 
@@ -20,7 +20,7 @@ describe("AcademicProfileNavigation", () => {
     const mockOnNavigate = vi.fn();
     render(<AcademicProfileNavigation onNavigate={mockOnNavigate} />);
     
-    const button = screen.getByRole("button", { name: /academic profile/i });
+    const button = screen.getByRole("button", { name: /view academic profile/i });
     await user.click(button);
     
     expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/academic-profile");
@@ -28,13 +28,13 @@ describe("AcademicProfileNavigation", () => {
 
   it("renders with an icon", () => {
     render(<AcademicProfileNavigation />);
-    const button = screen.getByRole("button", { name: /academic profile/i });
+    const button = screen.getByRole("button", { name: /view academic profile/i });
     expect(button).toBeInTheDocument();
   });
 
   it("has proper accessibility attributes", () => {
     render(<AcademicProfileNavigation />);
-    const button = screen.getByRole("button", { name: /academic profile/i });
+    const button = screen.getByRole("button", { name: /view academic profile/i });
     expect(button).toBeEnabled();
     expect(button).toHaveAttribute("type", "button");
   });

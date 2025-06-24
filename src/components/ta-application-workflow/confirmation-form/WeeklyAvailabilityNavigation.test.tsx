@@ -6,12 +6,12 @@ import WeeklyAvailabilityNavigation from "./WeeklyAvailabilityNavigation";
 describe("WeeklyAvailabilityNavigation", () => {
   it("renders the weekly availability navigation button", () => {
     render(<WeeklyAvailabilityNavigation />);
-    expect(screen.getByText("Weekly Availability")).toBeInTheDocument();
+    expect(screen.getByText("View Weekly Availability")).toBeInTheDocument();
   });
 
   it("renders a button with correct styling", () => {
     render(<WeeklyAvailabilityNavigation />);
-    const button = screen.getByRole("button", { name: /weekly availability/i });
+    const button = screen.getByRole("button", { name: /view weekly availability/i });
     expect(button).toHaveClass("px-4", "py-2", "bg-blue-600", "text-white");
   });
 
@@ -20,7 +20,7 @@ describe("WeeklyAvailabilityNavigation", () => {
     const mockOnNavigate = vi.fn();
     render(<WeeklyAvailabilityNavigation onNavigate={mockOnNavigate} />);
     
-    const button = screen.getByRole("button", { name: /weekly availability/i });
+    const button = screen.getByRole("button", { name: /view weekly availability/i });
     await user.click(button);
     
     expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/weekly-availability");
@@ -28,13 +28,13 @@ describe("WeeklyAvailabilityNavigation", () => {
 
   it("renders with an icon", () => {
     render(<WeeklyAvailabilityNavigation />);
-    const button = screen.getByRole("button", { name: /weekly availability/i });
+    const button = screen.getByRole("button", { name: /view weekly availability/i });
     expect(button).toBeInTheDocument();
   });
 
   it("has proper accessibility attributes", () => {
     render(<WeeklyAvailabilityNavigation />);
-    const button = screen.getByRole("button", { name: /weekly availability/i });
+    const button = screen.getByRole("button", { name: /view weekly availability/i });
     expect(button).toBeEnabled();
     expect(button).toHaveAttribute("type", "button");
   });
