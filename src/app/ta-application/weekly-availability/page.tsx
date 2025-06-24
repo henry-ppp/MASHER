@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import WeeklyAvailabilityForm from "../../../components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
+import ProfileButton from "@/components/ProfileButton";
+import { NotificationsButton } from "@/components/NotificationsButton";
 
 export default function WeeklyAvailabilityPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({});
 
   const handleFormChange = (newData: any) => {
@@ -21,9 +25,15 @@ export default function WeeklyAvailabilityPage() {
     console.log("Continuing with data:", formData);
   };
 
+  const handleBack = () => {
+    router.push("/ta-application/previous-experience");
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AnalyticsSidebar />
+      <ProfileButton />
+      <NotificationsButton />
       <main className="flex-1 p-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
@@ -37,19 +47,27 @@ export default function WeeklyAvailabilityPage() {
             <WeeklyAvailabilityForm />
           </div>
           
-          <div className="mt-8 flex justify-end space-x-4">
+          <div className="mt-8 flex justify-between items-center">
             <button 
-              onClick={handleSaveDraft}
+              onClick={handleBack}
               className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
             >
-              Save Draft
+              Back
             </button>
-            <button 
-              onClick={handleContinue}
-              className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-            >
-              Continue
-            </button>
+            <div className="flex space-x-4">
+              <button 
+                onClick={handleSaveDraft}
+                className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+              >
+                Save Draft
+              </button>
+              <button 
+                onClick={handleContinue}
+                className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+              >
+                Continue
+              </button>
+            </div>
           </div>
         </div>
       </main>

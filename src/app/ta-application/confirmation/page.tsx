@@ -5,6 +5,8 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import ConfirmationForm from "@/components/ta-application-workflow/confirmation-form/ConfirmationForm";
+import ProfileButton from "@/components/ProfileButton";
+import { NotificationsButton } from "@/components/NotificationsButton";
 
 export default function ConfirmationPage() {
   const router = useRouter();
@@ -20,6 +22,8 @@ export default function ConfirmationPage() {
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AnalyticsSidebar />
+      <ProfileButton />
+      <NotificationsButton />
       <main className="flex-1 p-8">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl font-bold mb-6 text-gray-800">Confirm Your Application</h1>
