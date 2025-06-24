@@ -4,7 +4,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
-import ConfirmationForm from "@/components/ta-application-workflow/ConfirmationForm";
+import ConfirmationForm from "@/components/ta-application-workflow/confirmation-form/ConfirmationForm";
 
 export default function ConfirmationPage() {
   const router = useRouter();
