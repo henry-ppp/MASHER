@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { NotificationsButton } from "./NotificationsButton";
+import { NotificationsButton } from "../../components/NotificationsButton";
 import { vi } from "vitest";
 import "@testing-library/jest-dom";
 import React from "react";

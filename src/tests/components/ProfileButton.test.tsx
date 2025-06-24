@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import ProfileButton from "./ProfileButton";
+import ProfileButton from "../../components/ProfileButton";
 import "@testing-library/jest-dom";
 import { vi } from "vitest";
 import React from "react";
