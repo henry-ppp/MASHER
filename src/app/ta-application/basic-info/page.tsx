@@ -18,16 +18,46 @@ export default function BasicInfoPage() {
     setFormData(newData);
   };
 
+  const handleSaveDraft = () => {
+    // TODO: Implement save draft functionality
+    console.log("Saving draft:", formData);
+  };
+
+  const handleContinue = () => {
+    // TODO: Implement continue functionality
+    console.log("Continuing with data:", formData);
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AnalyticsSidebar />
       <main className="flex-1 p-8">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold mb-6 text-gray-800">Basic Information</h1>
-          <p className="text-gray-600 mb-8">
-            Please provide your personal details and contact information.
-          </p>
-          <BasicInfoForm data={formData} onChange={handleFormChange} />
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold mb-4 text-gray-800">Basic Information</h1>
+            <p className="text-gray-600 text-lg leading-relaxed">
+              Please provide your personal details and contact information. This information will be used for your TA application.
+            </p>
+          </div>
+          
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+            <BasicInfoForm data={formData} onChange={handleFormChange} />
+          </div>
+          
+          <div className="mt-8 flex justify-end space-x-4">
+            <button 
+              onClick={handleSaveDraft}
+              className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+            >
+              Save Draft
+            </button>
+            <button 
+              onClick={handleContinue}
+              className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            >
+              Continue
+            </button>
+          </div>
         </div>
       </main>
     </div>
