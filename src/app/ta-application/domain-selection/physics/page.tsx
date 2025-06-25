@@ -25,6 +25,10 @@ export default function PhysicsDomainSelectionPage() {
     router.push("/ta-application/academic-profile");
   };
 
+  const handleContinue = () => {
+    router.push("/ta-application/previous-experience");
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AnalyticsSidebar />
@@ -52,7 +56,7 @@ export default function PhysicsDomainSelectionPage() {
               <button className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
                 Save Draft
               </button>
-              <button className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+              <button className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors" onClick={handleContinue}>
                 Continue
               </button>
             </div>

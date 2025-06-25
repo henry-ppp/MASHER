@@ -27,8 +27,7 @@ export default function AcademicProfilePage() {
   };
 
   const handleContinue = () => {
-    // TODO: Implement continue functionality
-    console.log("Continuing with data:", formData);
+    router.push("/ta-application/domain-selection/computer-science");
   };
 
   const handleBack = () => {

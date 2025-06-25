@@ -28,8 +28,7 @@ export default function BasicInfoPage() {
   };
 
   const handleContinue = () => {
-    // TODO: Implement continue functionality
-    console.log("Continuing with data:", formData);
+    router.push("/ta-application/academic-profile");
   };
 
   const handleBack = () => {

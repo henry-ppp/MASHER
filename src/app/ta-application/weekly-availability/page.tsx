@@ -21,8 +21,7 @@ export default function WeeklyAvailabilityPage() {
   };
 
   const handleContinue = () => {
-    // TODO: Implement continue functionality
-    console.log("Continuing with data:", formData);
+    router.push("/ta-application/confirmation");
   };
 
   const handleBack = () => {
