@@ -22,6 +22,8 @@ export default defineConfig({
     // Include test files - adjusted for running from src directory
     include: [
       "**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
+      "src/tests/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
+      "../tests/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
     ],
     // Exclude files
     exclude: ["node_modules", "dist", ".next", "coverage"],
