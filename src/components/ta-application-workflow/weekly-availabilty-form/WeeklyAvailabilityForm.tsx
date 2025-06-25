@@ -63,6 +63,26 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
     { id: "friday-2pm", day: "Friday", time: "2:00 PM - 3:00 PM", selected: false },
     { id: "friday-3pm", day: "Friday", time: "3:00 PM - 4:00 PM", selected: false },
     { id: "friday-4pm", day: "Friday", time: "4:00 PM - 5:00 PM", selected: false },
+    
+    // Saturday
+    { id: "saturday-9am", day: "Saturday", time: "9:00 AM - 10:00 AM", selected: false },
+    { id: "saturday-10am", day: "Saturday", time: "10:00 AM - 11:00 AM", selected: false },
+    { id: "saturday-11am", day: "Saturday", time: "11:00 AM - 12:00 PM", selected: false },
+    { id: "saturday-12pm", day: "Saturday", time: "12:00 PM - 1:00 PM", selected: false },
+    { id: "saturday-1pm", day: "Saturday", time: "1:00 PM - 2:00 PM", selected: false },
+    { id: "saturday-2pm", day: "Saturday", time: "2:00 PM - 3:00 PM", selected: false },
+    { id: "saturday-3pm", day: "Saturday", time: "3:00 PM - 4:00 PM", selected: false },
+    { id: "saturday-4pm", day: "Saturday", time: "4:00 PM - 5:00 PM", selected: false },
+    
+    // Sunday
+    { id: "sunday-9am", day: "Sunday", time: "9:00 AM - 10:00 AM", selected: false },
+    { id: "sunday-10am", day: "Sunday", time: "10:00 AM - 11:00 AM", selected: false },
+    { id: "sunday-11am", day: "Sunday", time: "11:00 AM - 12:00 PM", selected: false },
+    { id: "sunday-12pm", day: "Sunday", time: "12:00 PM - 1:00 PM", selected: false },
+    { id: "sunday-1pm", day: "Sunday", time: "1:00 PM - 2:00 PM", selected: false },
+    { id: "sunday-2pm", day: "Sunday", time: "2:00 PM - 3:00 PM", selected: false },
+    { id: "sunday-3pm", day: "Sunday", time: "3:00 PM - 4:00 PM", selected: false },
+    { id: "sunday-4pm", day: "Sunday", time: "4:00 PM - 5:00 PM", selected: false },
   ];
 
   const [availability, setAvailability] = useState<TimeSlot[]>(
@@ -92,7 +112,7 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
     return availability.filter(slot => slot.day === day);
   };
 
-  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
   return (
     <div className="space-y-6">

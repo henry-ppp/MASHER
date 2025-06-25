@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import WeeklyAvailabilityForm from "./WeeklyAvailabilityForm";
+import WeeklyAvailabilityForm from "@/components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
 
 describe("WeeklyAvailabilityForm", () => {
   it("renders the title", () => {
@@ -16,7 +16,7 @@ describe("WeeklyAvailabilityForm", () => {
 
   it("shows all days of the week", () => {
     render(<WeeklyAvailabilityForm />);
-    ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].forEach(day => {
+    ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].forEach(day => {
       expect(screen.getByText(day)).toBeInTheDocument();
     });
   });
@@ -144,7 +144,7 @@ describe("WeeklyAvailabilityForm", () => {
     expect(containerWithSpaceY6).toBeInTheDocument();
     
     // Check for day containers
-    const dayContainers = screen.getAllByText(/Monday|Tuesday|Wednesday|Thursday|Friday/);
+    const dayContainers = screen.getAllByText(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/);
     expect(dayContainers.length).toBeGreaterThan(0);
   });
 });

@@ -6,5 +6,7 @@ describe("TimeSlotGrid", () => {
     render(<TimeSlotGrid selectedSlots={{}} onChange={() => {}} />);
     expect(screen.getByText("Monday")).toBeInTheDocument();
     expect(screen.getByText("Friday")).toBeInTheDocument();
+    expect(screen.getByText("Saturday")).toBeInTheDocument();
+    expect(screen.getByText("Sunday")).toBeInTheDocument();
   });
 });

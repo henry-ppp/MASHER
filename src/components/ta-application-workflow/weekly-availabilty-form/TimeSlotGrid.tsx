@@ -13,6 +13,8 @@ const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({ selectedSlots, onChange }) 
       <div>Wednesday</div>
       <div>Thursday</div>
       <div>Friday</div>
+      <div>Saturday</div>
+      <div>Sunday</div>
     </div>
   );
 };
