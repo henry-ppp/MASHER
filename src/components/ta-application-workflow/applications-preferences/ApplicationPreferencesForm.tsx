@@ -3,7 +3,11 @@ import ApplicationTypeSection from "./ApplicationTypeSection";
 import DomainPreferencesSection from "./DomainPreferencesSection";
 import TermAvailabilitySection from "../previous-experience/TermAvailabilitySection";
 
-const ApplicationPreferencesForm: React.FC = () => {
+interface ApplicationPreferencesFormProps {
+  domains?: string[];
+}
+
+const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({ domains }) => {
   return (
     <div className="space-y-8">
       <div className="border-b border-gray-200 pb-6">
@@ -15,7 +19,7 @@ const ApplicationPreferencesForm: React.FC = () => {
       
       <div className="space-y-8">
         <ApplicationTypeSection />
-        <DomainPreferencesSection />
+        <DomainPreferencesSection domains={domains} />
         <TermAvailabilitySection />
       </div>
     </div>

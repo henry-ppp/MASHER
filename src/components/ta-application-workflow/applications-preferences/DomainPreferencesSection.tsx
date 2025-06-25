@@ -1,17 +1,23 @@
 import React from "react";
 
-const DomainPreferencesSection: React.FC = () => {
-  const domains = [
-    "Artificial Intelligence (AI) / Machine Learning",
-    "Software Engineering",
-    "Human-Computer Interaction (HCI)",
-    "Cybersecurity",
-    "Databases",
-    "Systems / Operating Systems",
-    "Computer Networks",
-    "Theory of Computation",
-    "Graphics / Visualization"
-  ];
+interface DomainPreferencesSectionProps {
+  domains?: string[];
+}
+
+const defaultDomains = [
+  "Artificial Intelligence (AI) / Machine Learning",
+  "Software Engineering",
+  "Human-Computer Interaction (HCI)",
+  "Cybersecurity",
+  "Databases",
+  "Systems / Operating Systems",
+  "Computer Networks",
+  "Theory of Computation",
+  "Graphics / Visualization"
+];
+
+const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ domains }) => {
+  const domainList = domains || defaultDomains;
 
   return (
     <div className="space-y-4">
@@ -21,7 +27,7 @@ const DomainPreferencesSection: React.FC = () => {
           <label className="block text-sm font-medium text-gray-700 mb-1">1st Preference</label>
           <select className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             <option value="">Select domain</option>
-            {domains.map((domain, index) => (
+            {domainList.map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>
@@ -30,7 +36,7 @@ const DomainPreferencesSection: React.FC = () => {
           <label className="block text-sm font-medium text-gray-700 mb-1">2nd Preference</label>
           <select className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             <option value="">Select domain</option>
-            {domains.map((domain, index) => (
+            {domainList.map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>
@@ -39,7 +45,7 @@ const DomainPreferencesSection: React.FC = () => {
           <label className="block text-sm font-medium text-gray-700 mb-1">3rd Preference</label>
           <select className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             <option value="">Select domain</option>
-            {domains.map((domain, index) => (
+            {domainList.map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>

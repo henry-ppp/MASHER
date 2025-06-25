@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
-import ApplicationPreferencesForm from "../../../components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
+import ApplicationPreferencesForm from "@/components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 
