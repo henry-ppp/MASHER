@@ -32,7 +32,7 @@ export default function PreviousExperiencePage() {
   };
 
   const handleContinue = () => {
-    router.push("/ta-application/weekly-availibility");
+    router.push("/ta-application/weekly-availability");
   };
 
   const handleBack = () => {
