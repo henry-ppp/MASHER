@@ -35,15 +35,15 @@ const ConflictIcon = ({ type }: { type: string }) => {
 function getStatusBadge(status: string) {
     switch (status) {
         case "Assigned":
-            return <span className="text-green-600 font-medium">Assigned ✅</span>;
+            return <span className="text-black-600 font-medium">Assigned ✅</span>;
         case "Partially Assigned":
-            return <span className="text-blue-600 font-medium">Partially Assigned 🔄</span>;
+            return <span className="text-black-600 font-medium">Partially Assigned 🔄</span>;
         case "Conflicts":
-            return <span className="text-red-600 font-medium">Conflicts ❌</span>;
+            return <span className="text-black-600 font-medium">Conflicts ❌</span>;
         case "Unassigned":
-            return <span className="text-gray-600 font-medium">Unassigned ⏳</span>;
+            return <span className="text-black-600 font-medium">Unassigned ⏳</span>;
         default:
-            return <span className="text-gray-600 font-medium">{status}</span>;
+            return <span className="text-black-600 font-medium">{status}</span>;
     }
 }
 
