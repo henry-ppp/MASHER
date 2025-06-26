@@ -4,133 +4,110 @@
 
 The Dashboard system provides role-specific interfaces for different user types (Student, Instructor, TA Scheduler, Admin) to manage their tasks, view calendars, access courses, and handle their responsibilities. Each dashboard type has unique features while sharing common base functionality.
 
-## ✅ Essential Security Checklist
+## ✅ Dashboard System Security Checklist
 
 ### 🔒 Common Dashboard Security
 
 Basic security requirements for all dashboards:
 
-- [ ] Role-based view filtering (show only authorized components)
-- [ ] Secure session management with auto-logout
-- [ ] Input validation for all interactive elements 
-- [ ] Proper error handling without exposing system details
-- [ ] Calendar event data protection
-- [ ] Secure API endpoints for dashboard data
+- [ ] Verify user role permissions before rendering any dashboard components using server-side validation
+- [ ] Implement secure session management with automatic logout after 30 minutes of inactivity
+- [ ] Validate all user inputs using input sanitization libraries to prevent XSS and injection attacks
+- [ ] Handle errors gracefully without exposing system details, database schemas, or internal paths
+- [ ] Encrypt calendar event data in transit and at rest using TLS 1.3 and AES-256 encryption
+- [ ] Secure all API endpoints with proper authentication middleware and rate limiting of 200 requests per minute
 
 ### 👨‍🎓 Student Dashboard Specifics
 
 Student-specific security measures:
 
-- [ ] Restrict course visibility to enrolled courses
-- [ ] Protect personal schedule information
-- [ ] Secure TA application data access
-- [ ] Validate task submission permissions
+- [ ] Filter course visibility to only show courses where the student is officially enrolled (verified against enrollment database)
+- [ ] Protect personal schedule information by implementing row-level security that only shows the student's own schedule data
+- [ ] Secure TA application data access by validating student eligibility and preventing duplicate applications
+- [ ] Validate task submission permissions to ensure students can only submit tasks for courses they are enrolled in
 
 ### 👨‍🏫 Instructor Dashboard Specifics
 
 Instructor-specific security measures:
 
-- [ ] Limit course access to assigned courses
-- [ ] Secure TA request management
-- [ ] Protect student evaluation data
-- [ ] Validate course material modifications
-- [ ] Control TA assignment permissions
+- [ ] Limit course access to only courses where the instructor is officially assigned (verified against faculty database)
+- [ ] Secure TA request management by implementing approval workflows and preventing unauthorized request modifications
+- [ ] Protect student evaluation data by implementing read-only access for completed evaluations and audit logging for any changes
+- [ ] Validate course material modifications by requiring confirmation for significant changes and logging all modifications
+- [ ] Control TA assignment permissions by ensuring instructors can only assign TAs to their own courses
 
 ### 📅 TA Scheduler Dashboard Specifics
 
 Scheduler-specific security measures:
 
-- [ ] Restrict scheduling permissions by department
-- [ ] Protect bulk TA assignment operations
-- [ ] Validate schedule modification rights
-- [ ] Control schedule export permissions
+- [ ] Restrict scheduling permissions by department using role-based access control that limits access to specific academic departments
+- [ ] Protect bulk TA assignment operations by implementing confirmation dialogs and logging all bulk operations with user ID and timestamp
+- [ ] Validate schedule modification rights by checking if the scheduler has authority over the specific courses being modified
+- [ ] Implement watermarks on exported files
 
 ### ⚙️ Admin Dashboard Specifics
 
 Admin-specific security measures:
 
-- [ ] Strict admin action authorization
-- [ ] Secure user management operations
-- [ ] Protect system configuration changes
-- [ ] Validate administrative permissions
-- [ ] Control system-wide settings access
+- [ ] Implement strict admin action authorization by requiring multi-factor authentication for all administrative operations
+- [ ] Secure user management operations by logging all user creation, modification, and deletion activities with admin ID and timestamp
+- [ ] Validate administrative permissions by checking admin role and department access before allowing any system-wide changes
+- [ ] Before Admin changes system settings, show a clear summary of what will change, ask for confirmation, and automatically save a backup of the current settings in case something goes wrong.
 
 ---
-<!-- 
-## 🛡️ Bonus Security Measures
 
-### Enhanced Dashboard Protection
+## Security Risks & Mitigations
 
-- [ ] Real-time activity monitoring
-- [ ] Advanced session tracking
-- [ ] Multi-factor authentication for sensitive operations
-- [ ] Dashboard access audit logs
-- [ ] Automated suspicious activity detection
+### Critical Risks
 
-### Advanced Data Security
+1. **Role Confusion and Privilege Escalation**
 
-- [ ] Field-level data encryption
-- [ ] Enhanced API rate limiting
-- [ ] Comprehensive audit trails
-- [ ] Advanced caching security
-- [ ] Regular security scans
+   - Risk: Users accessing dashboard features beyond their assigned role or elevating their permissions
+   - Mitigation: Implement strict role-based access control with server-side validation on every request
+   - Implementation: Use middleware to verify user role and permissions before rendering any dashboard components
 
-### Role-Specific Enhancements
+2. **Data Leakage Across Dashboards**
 
-#### Student Dashboard
+   - Risk: Exposure of sensitive information to unauthorized users through dashboard data sharing
+   - Mitigation: Implement proper data segregation, row-level security, and access controls
+   - Implementation: Filter all dashboard data based on user role and specific permissions before sending to frontend
 
-- [ ] Device fingerprinting for access
-- [ ] Enhanced privacy controls
-- [ ] Advanced document tracking
-- [ ] Activity pattern monitoring
+3. **Session Hijacking and Unauthorized Access**
 
-#### Instructor Dashboard
+   - Risk: Unauthorized dashboard access through session theft or session fixation attacks
+   - Mitigation: Secure session management with proper token generation, rotation, and monitoring
+   - Implementation: Use secure, random session tokens, implement session timeouts, and monitor for suspicious login patterns
 
-- [ ] Advanced grade protection
-- [ ] Enhanced course data backup
-- [ ] Detailed access logging
-- [ ] Advanced permission management
+4. **Cross-Site Scripting (XSS) in Dashboard Components**
 
-#### TA Scheduler Dashboard
+   - Risk: Malicious scripts being executed through dashboard inputs or data display
+   - Mitigation: Input validation, output encoding, and Content Security Policy implementation
+   - Implementation: Sanitize all user inputs, encode all output data, and implement CSP headers to prevent script execution
 
-- [ ] Advanced conflict detection
-- [ ] Enhanced schedule versioning
-- [ ] Automated security checks
-- [ ] Comprehensive audit system
+---
 
-#### Admin Dashboard
-
-- [ ] Advanced system monitoring
-- [ ] Enhanced backup systems
-- [ ] Detailed change tracking
-- [ ] Advanced access controls -->
-
-## Critical Security Risks
-
-1. **Role Confusion**
-
-   - Risk: Users accessing features beyond their role
-   - Mitigation: Strict role-based access control and continuous validation
-
-2. **Data Leakage**
-
-   - Risk: Exposure of sensitive information across dashboards
-   - Mitigation: Proper data segregation and access controls
-
-3. **Session Hijacking**
-
-   - Risk: Unauthorized dashboard access through session theft
-   - Mitigation: Secure session management and monitoring
-
-4. **Permission Escalation**
-   - Risk: Users elevating their dashboard permissions
-   - Mitigation: Regular permission audits and strict access controls
+> 🛡️ BONUS Security Measures:
+>
+> - [ ] Implement real-time activity monitoring with automated alerts for suspicious dashboard access patterns
+> - [ ] Add advanced session tracking with device fingerprinting and location-based access controls
+> - [ ] Require multi-factor authentication for sensitive operations across all dashboard types
+> - [ ] Implement comprehensive dashboard access audit logs with detailed user activity tracking
+> - [ ] Set up automated suspicious activity detection using machine learning algorithms
+> - [ ] Implement field-level data encryption for highly sensitive dashboard information
+> - [ ] Add enhanced API rate limiting with IP-based restrictions and adaptive throttling
+> - [ ] Create comprehensive audit trails for all dashboard actions with immutable logging
+> - [ ] Implement advanced caching security with encrypted cache storage and cache poisoning protection
+> - [ ] Run regular security scans and penetration testing on all dashboard endpoints
 
 ## Additional Notes
 
-- Implement essential measures before bonus features
-- Regular security testing of all dashboard types
-- Monitor dashboard access patterns
-- Keep audit logs of significant actions
-- Regular review of role permissions
-- Update security measures based on new threats
+- All dashboard access must be logged with user ID, timestamp, dashboard type, and actions performed
+- Implement data classification labels (Public, Internal, Confidential) for different dashboard information
+- Regular review and update of dashboard libraries, frameworks, and dependencies
+- Maintain documentation of role permissions and access control policies for each dashboard type
+- Conduct quarterly security audits of dashboard access patterns and permission assignments
+- Implement automated testing for dashboard security measures in CI/CD pipeline
+
+---
+
+By implementing these security measures and regularly reviewing this checklist, we can maintain secure dashboard systems that provide appropriate access while protecting sensitive information and preventing unauthorized access.
