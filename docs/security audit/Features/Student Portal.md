@@ -14,7 +14,7 @@ Protect student personal information:
 
 ### 📄 Document Management
 Secure handling of student documents:
-- [ ] Validate file types (PDF, DOC) before upload
+- [ ] Validate file types (PDF, DOC, CSV) before upload
 - [ ] Scan uploaded files for malware
 - [ ] Enforce reasonable file size limits
 - [ ] Store documents in secure storage with access controls
