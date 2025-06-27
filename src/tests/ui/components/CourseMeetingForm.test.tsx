@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import CourseMeetingForm from '../../components/admin/sections/forms/CourseMeetingForm';
+import CourseMeetingForm from '@/components/admin/sections/forms/CourseMeetingForm';
 
 describe('CourseMeetingForm', () => {
   it('renders without crashing', () => {

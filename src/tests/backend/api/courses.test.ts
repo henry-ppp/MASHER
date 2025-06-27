@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { db } from '../../db/db';
-import { courses } from '../../db/schema/academic';
+import { db } from '@/db/db';
+import { courses } from '@/db/schema/academic';
 import { eq } from 'drizzle-orm';
 import type { InferModel } from 'drizzle-orm';
 

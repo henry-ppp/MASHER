@@ -5,7 +5,7 @@ import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 import { UserManagement } from '@/components/admin/sections/UserManagement';
 import { ImportManagement } from '@/components/admin/sections/ImportManagement';
 import AnalyticsSidebar from '@/components/analytics/sidebar';
-import ProfileIcon from '@/components/ProfileIcon';
+import ProfileIcon from '@/components/ProfileButton';
 import LogoutButton from '@/components/LogoutButton';
 
 export default function AdminPage() {
