@@ -27,15 +27,13 @@ const taList = [
     name: "John Doe",
     timePref: "Wed 12pm – 2pm",
     hours: 6,
-    domains: "Programming",
-    selected: true,
+    domains: "Programming"
   },
   {
     name: "Dohn Joe",
     timePref: "Wed 12pm – 2pm",
     hours: 6,
-    domains: "Programming",
-    selected: false,
+    domains: "Programming"
   },
 ];
 
