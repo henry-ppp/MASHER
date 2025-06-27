@@ -14,13 +14,13 @@ This checklist covers essential security and data integrity measures for each st
   - Apply similar rules for other fields as appropriate
 - [ ] Mask or encrypt sensitive data (student number, contact info) in storage
 - [ ] Prevent duplicate student numbers or emails
-- [ ] Sanitize all inputs to prevent XSS/injection
+- [ ] Validate that all text inputs only contain allowed characters (e.g., letters, numbers, and basic punctuation; no HTML or code)
+- [ ] Sanitize all free-text inputs by removing or escaping HTML tags and scripts to prevent XSS or injection attacks
+      _Example: Reject inputs with HTML tags or scripts (e.g., <script>alert('XSS')</script>) and allow only letters, numbers, and basic punctuation in fields like “Skills” or “Qualifications”._
 
 ## 2. Domain & Term Preferences
 
-- [ ] Validate that domain preferences are unique and from allowed options
-- [ ] Ensure term selection is from valid, current/future terms
-- [ ] Prevent submission if required fields are missing
+- [ ] Ensure that no domain can be picked more than once
 
 ## 3. Weekly Availability
 
@@ -30,13 +30,12 @@ This checklist covers essential security and data integrity measures for each st
 
 ## 4. Previous Experience
 
-- [ ] Limit length of text fields (summary, skills, qualifications)
-- [ ] Sanitize all free-text inputs to prevent XSS/injection
-- [ ] Optionally, validate skills against a known list
+- [ ] Limit length of text fields (e.g summary <= 250 characters, skills <= 100 characters, qualifications <= 150 characters)
+- [ ] Validate that all text inputs only contain allowed characters (e.g., letters, numbers, and basic punctuation; no HTML or code)
+- [ ] Sanitize all free-text inputs by removing or escaping HTML tags and scripts to prevent XSS or injection attacks
 
 ## 5. Academic Profile
-
-- [ ] Require valid program level, year standing, and major
+- [ ] Validate that GPA is a decimal value up to two decimal places
 - [ ] Validate GPA is within allowed range (e.g., 0.0–4.33)
 - [ ] Prevent submission if required academic info is missing
 
