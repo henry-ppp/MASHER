@@ -16,7 +16,7 @@ const steps = [
 const ApplicationTimeline: React.FC<ApplicationTimelineProps> = ({ currentStep }) => {
   return (
     <nav className="w-full flex justify-center mt-6 mb-8">
-      <ol className="flex items-center space-x-0 md:space-x-8">
+      <ol className="flex items-center space-x-2 md:space-x-4">
         {steps.map((step, idx) => {
           const isCurrent = step === currentStep;
           const isCompleted = steps.indexOf(currentStep) > idx;
@@ -24,7 +24,7 @@ const ApplicationTimeline: React.FC<ApplicationTimelineProps> = ({ currentStep }
             <li key={step} className="flex items-center">
               <div
                 data-testid="timeline-step"
-                className={`flex flex-col items-center px-2`}
+                className={`flex flex-col items-center px-1`}
               >
                 <div
                   className={`flex items-center justify-center w-8 h-8 rounded-full border-2 transition-colors mb-1
@@ -40,7 +40,7 @@ const ApplicationTimeline: React.FC<ApplicationTimelineProps> = ({ currentStep }
                 </span>
               </div>
               {idx < steps.length - 1 && (
-                <div className="flex-1 h-0.5 mx-2 md:mx-4 bg-gray-300 w-8 md:w-16" />
+                <div className="flex-1 h-0.5 mx-1 md:mx-2 bg-gray-300 w-4 md:w-8" />
               )}
             </li>
           );
