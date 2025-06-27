@@ -7,6 +7,7 @@ import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import AcademicProfileForm from "@/components/ta-application-workflow/academic-profile/AcademicProfileForm";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
+import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
 
 export default function AcademicProfilePage() {
   const router = useRouter();
@@ -40,6 +41,7 @@ export default function AcademicProfilePage() {
       <ProfileButton />
       <NotificationsButton />
       <main className="flex-1 p-8">
+        <ApplicationTimeline currentStep="Academic Profile" />
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-4 text-gray-800">Academic Profile</h1>

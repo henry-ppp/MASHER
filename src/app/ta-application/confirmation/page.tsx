@@ -7,6 +7,7 @@ import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import ConfirmationForm from "@/components/ta-application-workflow/confirmation-form/ConfirmationForm";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
+import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
 
 export default function ConfirmationPage() {
   const router = useRouter();
@@ -29,6 +30,7 @@ export default function ConfirmationPage() {
       <ProfileButton />
       <NotificationsButton />
       <main className="flex-1 p-8">
+        <ApplicationTimeline currentStep="Confirmation" />
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl font-bold mb-6 text-gray-800">Confirm Your Application</h1>
           <p className="text-gray-600 mb-8">
