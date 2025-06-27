@@ -6,6 +6,7 @@ import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import ApplicationPreferencesForm from "@/components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
+import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
 
 const PHYSICS_DOMAINS = [
   "Classical Mechanics",
@@ -35,6 +36,7 @@ export default function PhysicsDomainSelectionPage() {
       <ProfileButton />
       <NotificationsButton />
       <main className="flex-1 p-8">
+        <ApplicationTimeline currentStep="Domain Selection" />
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-4 text-gray-800">Physics Domain Preferences</h1>
