@@ -31,7 +31,7 @@ const AcademicLevelRadio: React.FC<AcademicLevelRadioProps> = ({ value, onChange
           onChange={(e) => onChange(e.target.value)}
           className="text-blue-600 focus:ring-blue-500"
         />
-        <span>Master&#39;s</span>
+        <span>Graduate</span>
       </label>
     </div>
   );
