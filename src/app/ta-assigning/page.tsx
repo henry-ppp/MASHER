@@ -5,6 +5,9 @@ import Sidebar from "@/components/ui/sidebar";
 import Calendar from "@/components/Calendar";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
+import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
+import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 
 const courseInfo = {
   title: "COSC 499: Software Engineering",
@@ -64,55 +67,17 @@ export default function TASchedulingPage() {
         <main className="flex-1 flex flex-row gap-6 p-8">
           {/* Main Content */}
           <div className="flex-1 max-w-4xl">
-            <h2 className="text-3xl font-bold mb-2">{courseInfo.title}</h2>
-            <div className="mb-4 text-gray-700 space-y-1">
-              <div>Instructor: {courseInfo.instructor}</div>
-              <div>Lecture: {courseInfo.lectures}</div>
-              <div>Lab: {courseInfo.lab}</div>
-              <div>Term: {courseInfo.term}</div>
-            </div>
-            <div className="flex flex-wrap gap-6 mb-6 text-gray-700">
-              <div>TAs requested: <b>{courseInfo.taRequested}</b></div>
-              <div>TAs Assigned: <b>{courseInfo.taAssigned}</b></div>
-              <div>Weekly hours requested: <b>{courseInfo.hoursRequested}</b></div>
-              <div>Weekly hours assigned: <b>{courseInfo.hoursAssigned}</b></div>
-              <div>Assignments Per TA: <b>{courseInfo.assignmentsPerTA}</b></div>
-            </div>
-            <Calendar events={calendarEvents} />
+            <CourseInfo courseInfo={courseInfo} />
+            <ScheduleCalendar events={calendarEvents} />
           </div>
           {/* TA Panel */}
-          <aside className="w-[370px] flex flex-col bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-            <div className="flex items-center justify-between mb-4">
-              <span className="px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-semibold">Partially Assigned</span>
-              <Button variant="outline" size="sm">Export to Excel</Button>
-            </div>
-            <div className="flex mb-4 rounded-lg overflow-hidden border border-gray-200">
-              <button onClick={() => setSelectedTab("TAs")} className={`flex-1 py-2 text-sm font-semibold ${selectedTab === "TAs" ? "bg-blue-600 text-white" : "bg-white text-gray-700"}`}>TAs</button>
-              <button onClick={() => setSelectedTab("Instructors")} className={`flex-1 py-2 text-sm font-semibold ${selectedTab === "Instructors" ? "bg-blue-600 text-white" : "bg-white text-gray-700"}`}>Instructors</button>
-            </div>
-            <div className="flex flex-col gap-4 mb-6">
-              {taList.map((ta, idx) => (
-                <div
-                  key={ta.name}
-                  className={`rounded-xl border p-4 shadow-sm flex flex-col gap-2 relative ${ta.selected ? "bg-blue-50 border-blue-400" : "bg-white border-gray-200"}`}
-                  onClick={() => setSelectedTA(idx)}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <input type="checkbox" checked={ta.selected} readOnly className="accent-blue-600" />
-                    <span className="font-semibold text-lg">{ta.name}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">Time Preferences: {ta.timePref}</div>
-                  <div className="text-sm text-gray-700">Hours Assigned: {ta.hours} hrs</div>
-                  <div className="text-sm text-gray-700">Preferred Domains: {ta.domains}</div>
-                  <Button variant={ta.selected ? "default" : "outline"} className="mt-2 w-fit bg-green-500 hover:bg-green-600 text-white">View Application</Button>
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-3 mt-auto">
-              <Button variant="outline" className="flex-1">Cancel</Button>
-              <Button className="flex-1 bg-green-500 hover:bg-green-600 text-white">Assign</Button>
-            </div>
-          </aside>
+          <TAPanel
+            taList={taList}
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+            selectedTA={selectedTA}
+            setSelectedTA={setSelectedTA}
+          />
         </main>
       </div>
     </div>
