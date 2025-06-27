@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import ApplicationPreferencesForm from "./ApplicationPreferencesForm";
+import ApplicationPreferencesForm from "../../../components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
 
 describe("ApplicationPreferencesForm", () => {
   it("renders the form heading", () => {
@@ -12,21 +12,12 @@ describe("ApplicationPreferencesForm", () => {
     expect(screen.getByText(/configure your application preferences/i)).toBeInTheDocument();
   });
 
-  it("renders all three main sections", () => {
+  it("renders both main sections", () => {
     render(<ApplicationPreferencesForm />);
     
-    // Check that all section headers are present
-    expect(screen.getByText("Application Type")).toBeInTheDocument();
+    // Check that both section headers are present
     expect(screen.getByText("Top 3 Domain Preferences")).toBeInTheDocument();
     expect(screen.getByText("Availability for Term")).toBeInTheDocument();
-  });
-
-  it("renders application type options", () => {
-    render(<ApplicationPreferencesForm />);
-    
-    // Check for UTA and GTA options
-    expect(screen.getByLabelText("Undergraduate Teaching Assistant (UTA)")).toBeInTheDocument();
-    expect(screen.getByLabelText("Graduate Teaching Assistant (GTA)")).toBeInTheDocument();
   });
 
   it("renders domain preference dropdowns", () => {
@@ -76,16 +67,12 @@ describe("ApplicationPreferencesForm", () => {
   it("renders all required form elements", () => {
     render(<ApplicationPreferencesForm />);
     
-    // Check for radio buttons (application type)
-    const radioButtons = screen.getAllByRole("radio");
-    expect(radioButtons.length).toBeGreaterThanOrEqual(2); // UTA and GTA
-    
     // Check for select dropdowns (domains and terms)
     const selectDropdowns = screen.getAllByRole("combobox");
     expect(selectDropdowns.length).toBeGreaterThanOrEqual(4); // 3 domain + 1 term
     
     // Check for labels
-    const labels = screen.getAllByText(/preference|term|type/i);
+    const labels = screen.getAllByText(/preference|term/i);
     expect(labels.length).toBeGreaterThan(0);
   });
 });
