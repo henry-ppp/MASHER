@@ -1,8 +1,9 @@
 // components/ta-application-workflow/ConfirmationForm.test.tsx
+import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import ConfirmationForm from "./ConfirmationForm";
+import ConfirmationForm from "../../../components/ta-application-workflow/confirmation-form/ConfirmationForm";
 
 describe("ConfirmationForm", () => {
   it("renders the confirmation message", () => {
@@ -58,6 +59,7 @@ describe("ConfirmationForm", () => {
     // Check for the navigation buttons
     expect(screen.getByText("Edit Basic Information")).toBeInTheDocument();
     expect(screen.getByText("Edit Academic Profile")).toBeInTheDocument();
+    expect(screen.getByText("Edit Domain & Term Preferences")).toBeInTheDocument();
     expect(screen.getByText("Edit Previous Experience")).toBeInTheDocument();
     expect(screen.getByText("Edit Weekly Availability")).toBeInTheDocument();
   });
