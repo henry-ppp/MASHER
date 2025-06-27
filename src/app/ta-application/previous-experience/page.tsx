@@ -37,7 +37,7 @@ export default function PreviousExperiencePage() {
   };
 
   const handleBack = () => {
-    router.push("/ta-application/domain-selection");
+    router.push("/ta-application/domain-selection/computer-science");
   };
 
   return (
