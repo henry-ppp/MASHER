@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import '@testing-library/jest-dom';
-import ApplicationTimeline from "./ApplicationTimeline";
+import ApplicationTimeline from "../../components/ta-application-workflow/ApplicationTimeline";
 
 describe("ApplicationTimeline", () => {
   const steps = [

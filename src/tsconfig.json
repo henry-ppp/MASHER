@@ -32,6 +32,6 @@
     "components/**/*.ts",
     "components/**/*.tsx",
     ".next/types/**/*.ts"
-, "tests/components/ProfileButton.test.tsx", "tests/application-workflow/StepHeader.test.tsx", "tests/components/NotificationsButton.test.tsx"  ],
+, "tests/components/ProfileButton.test.tsx", "tests/application-workflow/StepHeader.test.tsx", "tests/components/NotificationsButton.test.tsx", "tests/application-workflow/ApplicationTimeline.test.tsx"  ],
   "exclude": ["node_modules", ".next"]
 }
