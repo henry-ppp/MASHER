@@ -3,6 +3,7 @@ import BasicInfoNavigation from "./BasicInfoNavigation";
 import AcademicProfileNavigation from "./AcademicProfileNavigation";
 import PreviousExperienceNavigation from "./PreviousExperienceNavigation";
 import WeeklyAvailabilityNavigation from "./WeeklyAvailabilityNavigation";
+import DomainSelectionNavigation from "./DomainSelectionNavigation";
 
 interface ConfirmationFormProps {
   onSubmit?: () => void;
@@ -30,6 +31,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
           <BasicInfoNavigation onNavigate={onNavigate} isEditing={true} />
           <AcademicProfileNavigation onNavigate={onNavigate} isEditing={true} />
+          <DomainSelectionNavigation onNavigate={onNavigate} isEditing={true} />
           <PreviousExperienceNavigation onNavigate={onNavigate} isEditing={true} />
           <WeeklyAvailabilityNavigation onNavigate={onNavigate} isEditing={true} />
         </div>

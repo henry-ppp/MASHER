@@ -19,6 +19,10 @@ export default function ConfirmationPage() {
     router.push("/ta-application/success");
   };
 
+  const handleNavigate = (path: string) => {
+    router.push(path);
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AnalyticsSidebar />
@@ -30,7 +34,7 @@ export default function ConfirmationPage() {
           <p className="text-gray-600 mb-8">
             Please review your application and confirm that all information is accurate.
           </p>
-          <ConfirmationForm onSubmit={handleSubmit} />
+          <ConfirmationForm onSubmit={handleSubmit} onNavigate={handleNavigate} />
         </div>
       </main>
     </div>
