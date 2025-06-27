@@ -1,6 +1,6 @@
 "use client";
 
-import Header from "@/components/Header";
+import Header from "@/components/scheduler/ta-assigning/Header";
 import Sidebar from "@/components/ui/sidebar";
 import Calendar from "@/components/Calendar";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { useState } from "react";
 import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
+import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
 
 const courseInfo = {
   title: "COSC 499: Software Engineering",
@@ -56,6 +57,7 @@ const calendarEvents = [
 export default function TASchedulingPage() {
   const [selectedTab, setSelectedTab] = useState("TAs");
   const [selectedTA, setSelectedTA] = useState(0);
+  const [viewingTA, setViewingTA] = useState<number | null>(null);
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -75,7 +77,11 @@ export default function TASchedulingPage() {
             setSelectedTab={setSelectedTab}
             selectedTA={selectedTA}
             setSelectedTA={setSelectedTA}
+            setViewingTA={setViewingTA}
           />
+          {viewingTA !== null && (
+            <TAApplicationSidebar ta={taList[viewingTA]} onClose={() => setViewingTA(null)} />
+          )}
         </main>
       </div>
     </div>
