@@ -9,14 +9,8 @@ const MajorSelect: React.FC<MajorSelectProps> = ({ value, onChange }) => {
   const majors = [
     "Computer Science",
     "Mathematics",
-    "Physics",
-    "Chemistry",
-    "Biology",
-    "Engineering",
-    "Psychology",
-    "Economics",
-    "English",
-    "History"
+    "Statistics",
+    "Physics"
   ];
 
   return (

@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import MajorSelect from "./MajorSelect";
+import MajorSelect from "@/components/ta-application-workflow/academic-profile/MajorSelect";
 
 describe("MajorSelect", () => {
   it("renders major select input", () => {
