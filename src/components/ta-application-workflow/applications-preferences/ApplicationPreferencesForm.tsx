@@ -4,9 +4,10 @@ import TermAvailabilitySection from "../previous-experience/TermAvailabilitySect
 
 interface ApplicationPreferencesFormProps {
   domains?: string[];
+  onChange?: (data: any) => void;
 }
 
-const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({ domains }) => {
+const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({ domains, onChange }) => {
   return (
     <div className="space-y-8">
       <div className="border-b border-gray-200 pb-6">
@@ -17,8 +18,8 @@ const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({
       </div>
       
       <div className="space-y-8">
-        <DomainPreferencesSection domains={domains} />
-        <TermAvailabilitySection />
+        <DomainPreferencesSection domains={domains} onChange={onChange} />
+        <TermAvailabilitySection onChange={onChange} />
       </div>
     </div>
   );
