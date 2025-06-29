@@ -7,13 +7,17 @@ import WeeklyAvailabilityForm from "../../../components/ta-application-workflow/
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
+import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
 
 export default function WeeklyAvailabilityPage() {
   const router = useRouter();
+  const { updateFormData } = useTAApplicationStore();
   const [formData, setFormData] = useState({});
 
   const handleFormChange = (newData: any) => {
     setFormData(newData);
+    // Also update the global store
+    updateFormData({ weeklyAvailability: newData });
   };
 
   const handleSaveDraft = () => {

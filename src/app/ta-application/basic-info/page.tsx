@@ -8,9 +8,11 @@ import BasicInfoForm from "@/components/ta-application-workflow/basic-info/Basic
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
+import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
 
 export default function BasicInfoPage() {
   const router = useRouter();
+  const { updateFormData } = useTAApplicationStore();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -21,6 +23,8 @@ export default function BasicInfoPage() {
 
   const handleFormChange = (newData: any) => {
     setFormData(newData);
+    // Also update the global store
+    updateFormData({ basicInfo: newData });
   };
 
   const handleSaveDraft = () => {

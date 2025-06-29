@@ -7,10 +7,13 @@ import PreviousExperienceForm from "@/components/ta-application-workflow/previou
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
+import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
+import { getDomainSelectionUrl } from "@/lib/utils";
 
 export default function PreviousExperiencePage() {
   const router = useRouter();
-  const [formData, setFormData] = useState({
+  const { formData: storeFormData, updateFormData } = useTAApplicationStore();
+  const [localFormData, setLocalFormData] = useState({
     taExperience: "",
     teachingExperience: "",
     relevantSkills: "",
@@ -24,12 +27,14 @@ export default function PreviousExperiencePage() {
   });
 
   const handleFormChange = (newData: any) => {
-    setFormData(newData);
+    setLocalFormData(newData);
+    // Also update the global store
+    updateFormData({ previousExperience: newData });
   };
 
   const handleSaveDraft = () => {
     // TODO: Implement save draft functionality
-    console.log("Saving draft:", formData);
+    console.log("Saving draft:", localFormData);
     // Redirect to main ta-application page after saving
     router.push("/ta-application");
   };
@@ -39,7 +44,9 @@ export default function PreviousExperiencePage() {
   };
 
   const handleBack = () => {
-    router.push("/ta-application/domain-selection/computer-science");
+    const major = storeFormData.academicProfile?.major;
+    const domainPath = getDomainSelectionUrl(major || "");
+    router.push(domainPath);
   };
 
   return (
