@@ -6,16 +6,76 @@ import { vi } from "vitest";
 import ConfirmationForm from "../../../components/ta-application-workflow/confirmation-form/ConfirmationForm";
 
 describe("ConfirmationForm", () => {
-  it("renders the confirmation message", () => {
+  it("renders the application review header", () => {
     render(<ConfirmationForm />);
-    expect(
-      screen.getByText(/Please confirm the accuracy of your application/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText("Confirm Your Application")).toBeInTheDocument();
+  });
+
+  it("renders the ready to submit status", () => {
+    render(<ConfirmationForm />);
+    expect(screen.getByText("Ready to Submit")).toBeInTheDocument();
+  });
+
+  it("renders all application sections in sidebar", () => {
+    render(<ConfirmationForm />);
+    expect(screen.getAllByText("Basic Information")).toHaveLength(2); // One in sidebar, one in main content
+    expect(screen.getByText("Academic Profile")).toBeInTheDocument();
+    expect(screen.getByText("Domain & Preferences")).toBeInTheDocument();
+    expect(screen.getByText("Previous Experience")).toBeInTheDocument();
+    expect(screen.getByText("Weekly Availability")).toBeInTheDocument();
+  });
+
+  it("renders section summaries", () => {
+    render(<ConfirmationForm />);
+    // Check for section summary content that's visible in the default basic info view
+    expect(screen.getByText("John Doe")).toBeInTheDocument();
+    expect(screen.getByText("john.doe@university.edu")).toBeInTheDocument();
+    expect(screen.getByText("12345678")).toBeInTheDocument(); // Student number
+  });
+
+  it("allows navigation between sections", async () => {
+    const user = userEvent.setup();
+    render(<ConfirmationForm />);
+    
+    // Click on Academic Profile section
+    const academicProfileButton = screen.getByText("Academic Profile");
+    await user.click(academicProfileButton);
+    
+    // Should show academic profile details
+    expect(screen.getByText("Program Level")).toBeInTheDocument();
+    expect(screen.getByText("Undergraduate")).toBeInTheDocument();
+  });
+
+  it("renders the edit button for selected section", () => {
+    render(<ConfirmationForm />);
+    expect(screen.getByText("Edit Basic Information")).toBeInTheDocument();
+  });
+
+  it("calls onNavigate when edit button is clicked", async () => {
+    const user = userEvent.setup();
+    const mockOnNavigate = vi.fn();
+    render(<ConfirmationForm onNavigate={mockOnNavigate} />);
+    
+    const editButton = screen.getByText("Edit Basic Information");
+    await user.click(editButton);
+    expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/basic-info");
+  });
+
+  it("renders the application submission section", () => {
+    render(<ConfirmationForm />);
+    expect(screen.getByText("Application Submission")).toBeInTheDocument();
+  });
+
+  it("renders the important notice", () => {
+    render(<ConfirmationForm />);
+    expect(screen.getByText("Important Notice")).toBeInTheDocument();
+    expect(screen.getByText(/Please ensure all information is correct before submission/i)).toBeInTheDocument();
   });
 
   it("renders the confirmation checkbox", () => {
     render(<ConfirmationForm />);
     expect(screen.getByRole("checkbox")).toBeInTheDocument();
+    expect(screen.getByText(/I confirm that all information provided is accurate and complete/i)).toBeInTheDocument();
   });
 
   it("disables submit until checkbox is checked", async () => {
@@ -30,7 +90,7 @@ describe("ConfirmationForm", () => {
     expect(submitButton).toBeEnabled();
   });
 
-  it("calls onSubmit when confirmed", async () => {
+  it("calls onSubmit when confirmed and submitted", async () => {
     const handleSubmit = vi.fn();
     const user = userEvent.setup();
     render(<ConfirmationForm onSubmit={handleSubmit} />);
@@ -44,26 +104,6 @@ describe("ConfirmationForm", () => {
     expect(handleSubmit).toHaveBeenCalled();
   });
 
-  it("renders the review section header", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByText("Review Your Application")).toBeInTheDocument();
-  });
-
-  it("renders the review description", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByText(/Please review all sections of your application/i)).toBeInTheDocument();
-  });
-
-  it("renders all navigation components", () => {
-    render(<ConfirmationForm />);
-    // Check for the navigation buttons
-    expect(screen.getByText("Edit Basic Information")).toBeInTheDocument();
-    expect(screen.getByText("Edit Academic Profile")).toBeInTheDocument();
-    expect(screen.getByText("Edit Domain & Term Preferences")).toBeInTheDocument();
-    expect(screen.getByText("Edit Previous Experience")).toBeInTheDocument();
-    expect(screen.getByText("Edit Weekly Availability")).toBeInTheDocument();
-  });
-
   it("renders save draft button", () => {
     render(<ConfirmationForm />);
     expect(screen.getByRole("button", { name: /save draft/i })).toBeInTheDocument();
@@ -74,27 +114,49 @@ describe("ConfirmationForm", () => {
     expect(screen.getByRole("button", { name: /submit application/i })).toBeInTheDocument();
   });
 
+  it("renders review timeline information", () => {
+    render(<ConfirmationForm />);
+    expect(screen.getByText(/Application will be reviewed within 2-3 weeks/i)).toBeInTheDocument();
+  });
+
   it("has proper form structure", () => {
     render(<ConfirmationForm />);
     const form = screen.getByText("Submit Application").closest("form");
     expect(form).toBeInTheDocument();
   });
 
-  it("renders navigation components in a grid layout", () => {
+  it("shows application status information", () => {
     render(<ConfirmationForm />);
-    // Find the div that contains the navigation buttons (the grid container)
-    const navigationButtons = screen.getAllByRole("button");
-    const gridContainer = navigationButtons[0].closest("div");
-    expect(gridContainer).toHaveClass("grid", "grid-cols-1", "md:grid-cols-2");
+    expect(screen.getByText("Review Date")).toBeInTheDocument();
+    expect(screen.getByText("Today")).toBeInTheDocument();
+    expect(screen.getByText("Review Status")).toBeInTheDocument();
+    expect(screen.getByText("Pending Submission")).toBeInTheDocument();
   });
 
-  it("calls onNavigate when navigation buttons are clicked", async () => {
+  it("displays detailed section content when section is selected", async () => {
     const user = userEvent.setup();
-    const mockOnNavigate = vi.fn();
-    render(<ConfirmationForm onNavigate={mockOnNavigate} />);
+    render(<ConfirmationForm />);
     
-    const basicInfoButton = screen.getByRole("button", { name: /edit basic information/i });
-    await user.click(basicInfoButton);
-    expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/basic-info");
+    // Click on Domain & Preferences section
+    const domainButton = screen.getByText("Domain & Preferences");
+    await user.click(domainButton);
+    
+    // Should show domain preferences details
+    expect(screen.getByText("Primary Domain")).toBeInTheDocument();
+    expect(screen.getByText("Computer Science")).toBeInTheDocument();
+    expect(screen.getByText("Application Type")).toBeInTheDocument();
+    expect(screen.getByText("UTA")).toBeInTheDocument();
+  });
+
+  it("shows section title in main content when section is selected", async () => {
+    const user = userEvent.setup();
+    render(<ConfirmationForm />);
+    
+    // Click on a section to view details
+    const academicButton = screen.getByText("Academic Profile");
+    await user.click(academicButton);
+    
+    // Should show the section title in the main content area
+    expect(screen.getAllByText("Academic Profile")).toHaveLength(2); // One in sidebar, one in main content
   });
 });

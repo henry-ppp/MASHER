@@ -18,6 +18,8 @@ import {
   Shield,
   CheckSquare
 } from "lucide-react";
+import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
+import { getDomainSelectionUrl } from "@/lib/utils";
 
 interface ConfirmationFormProps {
   onSubmit?: () => void;
@@ -126,21 +128,9 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
       case "academic-profile":
         return "/ta-application/academic-profile";
       case "domain-preferences":
-        // Determine the correct domain based on user's primary domain
-        const primaryDomain = applicationData.domainPreferences?.primaryDomain?.toLowerCase();
-        if (primaryDomain) {
-          if (primaryDomain.includes("computer") || primaryDomain.includes("cs")) {
-            return "/ta-application/domain-selection/computer-science";
-          } else if (primaryDomain.includes("math")) {
-            return "/ta-application/domain-selection/mathematics";
-          } else if (primaryDomain.includes("physics")) {
-            return "/ta-application/domain-selection/physics";
-          } else if (primaryDomain.includes("statistics")) {
-            return "/ta-application/domain-selection/statistics";
-          }
-        }
-        // Default to computer-science if no match
-        return "/ta-application/domain-selection/computer-science";
+        // Use the shared utility function
+        const primaryDomain = applicationData.domainPreferences?.primaryDomain;
+        return getDomainSelectionUrl(primaryDomain || "");
       case "previous-experience":
         return "/ta-application/previous-experience";
       case "weekly-availability":

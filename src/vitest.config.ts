@@ -30,7 +30,7 @@ export default defineConfig({
     // Test timeout
     testTimeout: 10000,
     // Setup files (useful for global test setup) - corrected path
-    setupFiles: ["./tests/setup/setup.ts"],
+    setupFiles: ["./src/tests/setup/setup.ts"],
     // Mock options
     mockReset: true,
     clearMocks: true,
