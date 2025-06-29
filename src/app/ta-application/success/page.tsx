@@ -15,7 +15,7 @@ export default function SuccessPage() {
   };
 
   const handleViewApplication = () => {
-    router.push("/ta-application");
+    router.push("/ta-application/view-application");
   };
 
   return (
