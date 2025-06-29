@@ -51,14 +51,5 @@ coverage/
 .cache/
 docs/.DS_Store
 .DS_Store
-.DS_Store
-src/package-lock.json
 src/package-lock.json
 .env.test
-
-# OTP store
-.otp-store.json
-package.json
-package-lock.json
-src/package.json
-src/pnpm-lock.yaml

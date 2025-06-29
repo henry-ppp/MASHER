@@ -1,5 +1,6 @@
 import React from "react";
 import "./globals.css";
+import SeedNavigation from "@/components/SeedNavigation";
 
 export default function Home() {
   // 🟣 TypeScript Test – Uncomment to test type error
@@ -32,6 +33,9 @@ export default function Home() {
         🚀 Live Reload Check! Edit me and enter "docker-compose restart web" in
         the terminal. See if i change
       </div>
+
+      {/* Seed Navigation for Development */}
+      <SeedNavigation />
     </>
   );
 }

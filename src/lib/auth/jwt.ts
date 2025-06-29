@@ -4,6 +4,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 interface TokenPayload {
   id: string;
+  userId: string;
   email: string;
   username: string;
   roles: string[];

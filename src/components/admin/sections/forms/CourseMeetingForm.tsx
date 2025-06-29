@@ -84,7 +84,6 @@ export default function CourseMeetingForm({ onSubmit, onCancel, offerings, initi
       <div className="space-y-2">
         <Label htmlFor="offering">Course Offering</Label>
         <Select
-          id="offering"
           value={formData.offeringId || ''}
           onValueChange={(value) => setFormData({ ...formData, offeringId: value })}
           required
@@ -105,7 +104,6 @@ export default function CourseMeetingForm({ onSubmit, onCancel, offerings, initi
       <div className="space-y-2">
         <Label htmlFor="dayOfWeek">Day of Week</Label>
         <Select
-          id="dayOfWeek"
           value={formData.dayOfWeek?.toString()}
           onValueChange={(value) => setFormData({ ...formData, dayOfWeek: parseInt(value) })}
           required
