@@ -8,7 +8,9 @@ import AcademicProfileForm from "@/components/ta-application-workflow/academic-p
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
-import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
+import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
+import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { validateAcademicProfile } from "@/lib/ta-workflow/validation";
 import { getDomainSelectionUrl } from "@/lib/utils";
 
 export default function AcademicProfilePage() {
@@ -20,11 +22,26 @@ export default function AcademicProfilePage() {
     major: "",
     gpa: "",
   });
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [showErrors, setShowErrors] = useState(false);
 
   const handleFormChange = (newData: any) => {
     setFormData(newData);
     // Also update the global store
     updateFormData({ academicProfile: newData });
+    
+    // Clear validation errors when user starts typing
+    if (showErrors) {
+      setShowErrors(false);
+      setValidationErrors([]);
+    }
+  };
+
+  const validateForm = () => {
+    const validation = validateAcademicProfile(formData);
+    setValidationErrors(validation.errors);
+    setShowErrors(true);
+    return validation.isValid;
   };
 
   const handleSaveDraft = () => {
@@ -35,8 +52,10 @@ export default function AcademicProfilePage() {
   };
 
   const handleContinue = () => {
-    const domainPath = getDomainSelectionUrl(formData.major);
-    router.push(domainPath);
+    if (validateForm()) {
+      const domainPath = getDomainSelectionUrl(formData.major);
+      router.push(domainPath);
+    }
   };
 
   const handleBack = () => {
@@ -58,6 +77,8 @@ export default function AcademicProfilePage() {
             </p>
           </div>
           
+          <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
+          
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
             <AcademicProfileForm data={formData} onChange={handleFormChange} />
           </div>
@@ -78,17 +99,11 @@ export default function AcademicProfilePage() {
               </button>
               <button 
                 onClick={handleContinue}
-                disabled={!formData.major}
-                className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+                className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
               >
                 Continue
               </button>
             </div>
-            {!formData.major && (
-              <p className="text-sm text-gray-500 mt-2">
-                Please select a major to continue to domain selection
-              </p>
-            )}
           </div>
         </div>
       </main>

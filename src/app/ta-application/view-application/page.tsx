@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
-import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
+import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
 import { 
   User, 
   GraduationCap, 

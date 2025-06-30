@@ -8,7 +8,9 @@ import BasicInfoForm from "@/components/ta-application-workflow/basic-info/Basic
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
-import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
+import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
+import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { validateBasicInfo } from "@/lib/ta-workflow/validation";
 
 export default function BasicInfoPage() {
   const router = useRouter();
@@ -20,11 +22,26 @@ export default function BasicInfoPage() {
     phone: "",
     studentNumber: "",
   });
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [showErrors, setShowErrors] = useState(false);
 
   const handleFormChange = (newData: any) => {
     setFormData(newData);
     // Also update the global store
     updateFormData({ basicInfo: newData });
+    
+    // Clear validation errors when user starts typing
+    if (showErrors) {
+      setShowErrors(false);
+      setValidationErrors([]);
+    }
+  };
+
+  const validateForm = () => {
+    const validation = validateBasicInfo(formData);
+    setValidationErrors(validation.errors);
+    setShowErrors(true);
+    return validation.isValid;
   };
 
   const handleSaveDraft = () => {
@@ -35,7 +52,9 @@ export default function BasicInfoPage() {
   };
 
   const handleContinue = () => {
-    router.push("/ta-application/academic-profile");
+    if (validateForm()) {
+      router.push("/ta-application/academic-profile");
+    }
   };
 
   const handleBack = () => {
@@ -56,6 +75,8 @@ export default function BasicInfoPage() {
               Please provide your personal details and contact information. This information will be used for your TA application.
             </p>
           </div>
+          
+          <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
           
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
             <BasicInfoForm data={formData} onChange={handleFormChange} />

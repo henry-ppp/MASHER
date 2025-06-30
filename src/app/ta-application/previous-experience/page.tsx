@@ -7,29 +7,40 @@ import PreviousExperienceForm from "@/components/ta-application-workflow/previou
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
-import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
+import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
+import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { validatePreviousExperience } from "@/lib/ta-workflow/validation";
 import { getDomainSelectionUrl } from "@/lib/utils";
 
 export default function PreviousExperiencePage() {
   const router = useRouter();
   const { formData: storeFormData, updateFormData } = useTAApplicationStore();
   const [localFormData, setLocalFormData] = useState({
-    taExperience: "",
-    teachingExperience: "",
-    relevantSkills: "",
-    qualifications: "",
-    certifications: "",
-    availability: {
-      fall: false,
-      spring: false,
-      summer: false,
-    },
+    taSummary: "",
+    skills: [],
+    qualifications: [],
+    relevantCourses: [],
   });
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [showErrors, setShowErrors] = useState(false);
 
   const handleFormChange = (newData: any) => {
     setLocalFormData(newData);
     // Also update the global store
     updateFormData({ previousExperience: newData });
+    
+    // Clear validation errors when user starts typing
+    if (showErrors) {
+      setShowErrors(false);
+      setValidationErrors([]);
+    }
+  };
+
+  const validateForm = () => {
+    const validation = validatePreviousExperience(localFormData);
+    setValidationErrors(validation.errors);
+    setShowErrors(true);
+    return validation.isValid;
   };
 
   const handleSaveDraft = () => {
@@ -40,7 +51,9 @@ export default function PreviousExperiencePage() {
   };
 
   const handleContinue = () => {
-    router.push("/ta-application/weekly-availability");
+    if (validateForm()) {
+      router.push("/ta-application/weekly-availability");
+    }
   };
 
   const handleBack = () => {
@@ -64,8 +77,10 @@ export default function PreviousExperiencePage() {
             </p>
           </div>
           
+          <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
+          
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <PreviousExperienceForm />
+            <PreviousExperienceForm data={localFormData} onChange={handleFormChange} />
           </div>
           
           <div className="mt-8 flex justify-between items-center">

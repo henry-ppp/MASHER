@@ -7,17 +7,36 @@ import WeeklyAvailabilityForm from "../../../components/ta-application-workflow/
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
-import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
+import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
+import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { validateWeeklyAvailability } from "@/lib/ta-workflow/validation";
 
 export default function WeeklyAvailabilityPage() {
   const router = useRouter();
   const { updateFormData } = useTAApplicationStore();
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState({
+    availability: {},
+  });
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [showErrors, setShowErrors] = useState(false);
 
   const handleFormChange = (newData: any) => {
     setFormData(newData);
     // Also update the global store
     updateFormData({ weeklyAvailability: newData });
+    
+    // Clear validation errors when user starts typing
+    if (showErrors) {
+      setShowErrors(false);
+      setValidationErrors([]);
+    }
+  };
+
+  const validateForm = () => {
+    const validation = validateWeeklyAvailability(formData);
+    setValidationErrors(validation.errors);
+    setShowErrors(true);
+    return validation.isValid;
   };
 
   const handleSaveDraft = () => {
@@ -28,7 +47,9 @@ export default function WeeklyAvailabilityPage() {
   };
 
   const handleContinue = () => {
-    router.push("/ta-application/confirmation");
+    if (validateForm()) {
+      router.push("/ta-application/confirmation");
+    }
   };
 
   const handleBack = () => {
@@ -50,8 +71,10 @@ export default function WeeklyAvailabilityPage() {
             </p>
           </div>
           
+          <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
+          
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <WeeklyAvailabilityForm />
+            <WeeklyAvailabilityForm data={formData} onChange={handleFormChange} />
           </div>
           
           <div className="mt-8 flex justify-between items-center">
