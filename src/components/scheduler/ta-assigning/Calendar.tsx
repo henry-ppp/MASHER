@@ -4,7 +4,6 @@ import React from 'react';
 import {
   Calendar as BigCalendar,
   dateFnsLocalizer,
-  View,
   SlotInfo,
 } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
@@ -44,18 +43,26 @@ export default function Calendar({
   events = [],
   onEventClick,
   onAddEvent,
-  onDeleteEvent,
 }: {
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
   onAddEvent?: (event: CalendarEvent) => void;
-  onDeleteEvent?: (event: CalendarEvent) => void;
 }) {
-  // Set the start and end of the week to Monday and Friday
+  // Set the start of the week to Monday
   const weekStart = (date: Date) => {
     const d = new Date(date);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // Monday
     return d;
+  };
+
+  // Only show Monday to Friday columns in week view
+  const getWeekdays = (date: Date) => {
+    const start = weekStart(date);
+    return Array.from({ length: 5 }, (_, i) => {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      return d;
+    });
   };
 
   return (
@@ -97,17 +104,7 @@ export default function Calendar({
         popup={true}
         step={60}
         timeslots={1}
-        range={(date) => {
-          // Only show Monday to Friday
-          const start = weekStart(date);
-          const days = [];
-          for (let i = 0; i < 5; i++) {
-            const d = new Date(start);
-            d.setDate(start.getDate() + i);
-            days.push(d);
-          }
-          return days;
-        }}
+        range={getWeekdays}
         toolbar={false}
         titleAccessor={() => ''}
       />
