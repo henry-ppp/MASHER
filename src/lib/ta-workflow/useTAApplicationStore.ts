@@ -70,7 +70,7 @@ interface TAApplicationStore {
   
   // Database operations
   saveDraft: (userId: string) => Promise<{ success: boolean; error?: string }>;
-  submitApplication: (userId: string) => Promise<{ success: boolean; error?: string; applicationId?: string }>;
+  submitApplication: (userId: string) => Promise<{ success: boolean; error?: string }>;
   loadApplication: (userId: string) => Promise<{ success: boolean; error?: string }>;
   
   // Utility methods
@@ -156,136 +156,65 @@ export const useTAApplicationStore = create<TAApplicationStore>((set, get) => ({
 
   // Database operations following auth patterns
   saveDraft: async (userId: string) => {
+    set({ isLoading: true, error: null });
+    const { formData } = get();
     try {
-      set({ isLoading: true, error: null });
-      
-      const { formData } = get();
-      
-      // Check if application already exists
-      const existingApplication = await db.query.taApplications.findFirst({
-        where: eq(taApplications.applicantId, userId)
+      const res = await fetch("/api/ta-workflow/save-draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, formData }),
       });
-
-      if (existingApplication) {
-        // Update existing application
-        await db
-          .update(taApplications)
-          .set({
-            coverLetter: JSON.stringify(formData), // Store form data as JSON in coverLetter field
-            status: 'pending',
-            appliedAt: new Date(),
-          })
-          .where(eq(taApplications.applicantId, userId));
-      } else {
-        // Create new application
-        const [application] = await db
-          .insert(taApplications)
-          .values({
-            applicantId: userId,
-            coverLetter: JSON.stringify(formData), // Store form data as JSON in coverLetter field
-            status: 'pending',
-            appliedAt: new Date(),
-          })
-          .returning();
-
-        set((state) => ({
-          formData: { ...state.formData, applicationId: application.id }
-        }));
-      }
-
-      set({ isLoading: false });
-      return { success: true };
+      const data = await res.json();
+      set({ isLoading: false, error: data.error || null });
+      return { success: data.success, error: data.error };
     } catch (error) {
-      console.error("Save draft failed:", error);
       set({ isLoading: false, error: "Failed to save draft" });
       return { success: false, error: "Failed to save draft" };
     }
   },
 
   submitApplication: async (userId: string) => {
+    set({ isLoading: true, error: null });
+    const { formData } = get();
     try {
-      set({ isLoading: true, error: null });
-      
-      const { formData } = get();
-      
-      // Validate required fields
-      if (!formData.basicInfo.firstName || !formData.basicInfo.lastName || !formData.basicInfo.email) {
-        set({ isLoading: false, error: "Please complete all required fields" });
-        return { success: false, error: "Please complete all required fields" };
-      }
-
-      // Check if application already exists
-      const existingApplication = await db.query.taApplications.findFirst({
-        where: eq(taApplications.applicantId, userId)
+      const res = await fetch("/api/ta-workflow/submit-application", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, formData }),
       });
-
-      if (existingApplication) {
-        // Update existing application
-        await db
-          .update(taApplications)
-          .set({
-            coverLetter: JSON.stringify(formData),
-            status: 'submitted',
-            appliedAt: new Date(),
-          })
-          .where(eq(taApplications.applicantId, userId));
-      } else {
-        // Create new application
-        const [application] = await db
-          .insert(taApplications)
-          .values({
-            applicantId: userId,
-            coverLetter: JSON.stringify(formData),
-            status: 'submitted',
-            appliedAt: new Date(),
-          })
-          .returning();
-
-        set((state) => ({
-          formData: { 
-            ...state.formData, 
-            applicationId: application.id,
-            status: 'submitted',
-            submittedAt: new Date()
-          }
-        }));
-      }
-
-      set({ isLoading: false });
-      return { success: true, applicationId: existingApplication?.id || get().formData.applicationId };
+      const data = await res.json();
+      set({ isLoading: false, error: data.error || null });
+      return { success: data.success, error: data.error };
     } catch (error) {
-      console.error("Submit application failed:", error);
       set({ isLoading: false, error: "Failed to submit application" });
       return { success: false, error: "Failed to submit application" };
     }
   },
 
   loadApplication: async (userId: string) => {
+    set({ isLoading: true, error: null });
     try {
-      set({ isLoading: true, error: null });
-      
-      const application = await db.query.taApplications.findFirst({
-        where: eq(taApplications.applicantId, userId)
+      const res = await fetch("/api/ta-workflow/load-application", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId }),
       });
-
-      if (application && application.coverLetter) {
-        const formData = JSON.parse(application.coverLetter);
+      const data = await res.json();
+      if (data.success && data.formData) {
         set({
           formData: {
-            ...formData,
-            applicationId: application.id,
-            status: application.status,
-            submittedAt: application.appliedAt
+            ...data.formData,
+            applicationId: data.applicationId,
+            status: data.status,
+            submittedAt: data.submittedAt,
           },
-          isLoading: false
+          isLoading: false,
         });
-        return { success: true };
       } else {
         set({ isLoading: false });
-        return { success: true }; // No existing application, use default form data
       }
+      return { success: data.success, error: data.error };
     } catch (error) {
-      console.error("Load application failed:", error);
       set({ isLoading: false, error: "Failed to load application" });
       return { success: false, error: "Failed to load application" };
     }
