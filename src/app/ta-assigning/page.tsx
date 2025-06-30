@@ -2,7 +2,7 @@
 
 import Header from "@/components/scheduler/ta-assigning/Header";
 import Sidebar from "@/components/ui/sidebar";
-import Calendar from "@/components/Calendar";
+import Calendar from "@/components/scheduler/ta-assigning/Calendar";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
