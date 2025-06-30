@@ -26,14 +26,14 @@ const courseInfo = {
 const taList = [
   {
     name: "John Doe",
-    timePref: "Wed 12pm – 2pm",
-    hours: 6,
+    hoursRequested: 6,
+    hoursAssigned:  2,
     domains: "Programming"
   },
   {
-    name: "Dohn Joe",
-    timePref: "Wed 12pm – 2pm",
-    hours: 6,
+    name: "Poppy",
+    hoursRequested: 6,
+    hoursAssigned: 0,
     domains: "Programming"
   },
 ];

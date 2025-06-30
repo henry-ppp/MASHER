@@ -17,8 +17,8 @@ export default function TACard({ ta, isSelected, onSelect, onViewApplication }: 
         <span className="font-semibold text-lg">{ta.name}</span>
       </div>
       <div className="text-sm text-gray-700">Conflicts: <span className="text-gray-500">None</span></div>
-      <div className="text-sm text-gray-700">Time Preferences: {ta.timePref}</div>
-      <div className="text-sm text-gray-700">Hours Assigned: {ta.hours} hrs</div>
+      <div className="text-sm text-gray-700">Hours Requested: {ta.hoursRequested} hrs</div>
+      <div className="text-sm text-gray-700">Hours Assigned: {ta.hoursAssigned} hrs</div>
       <Button variant={isSelected ? "default" : "outline"} className="mt-2 w-fit bg-green-500 hover:bg-green-600 text-white" onClick={onViewApplication}>View Application</Button>
     </div>
   );
