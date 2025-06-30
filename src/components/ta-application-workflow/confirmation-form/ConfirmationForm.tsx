@@ -18,7 +18,7 @@ import {
   Shield,
   CheckSquare
 } from "lucide-react";
-import { useTAApplicationStore } from "@/lib/useTAApplicationStore";
+import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
 import { getDomainSelectionUrl } from "@/lib/utils";
 
 interface ConfirmationFormProps {
