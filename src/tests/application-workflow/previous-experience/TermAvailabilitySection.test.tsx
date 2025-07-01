@@ -133,4 +133,13 @@ describe("TermAvailabilitySection", () => {
     expect(winterTerm1Checkbox).toBeChecked();
     // Should not throw error when onChange is not provided
   });
+
+  it("renders with value prop and displays correct checked terms", () => {
+    const value = ["Winter Term 1", "Summer Term 2"];
+    render(<TermAvailabilitySection value={value} />);
+    expect(screen.getByLabelText("Winter Term 1")).toBeChecked();
+    expect(screen.getByLabelText("Summer Term 2")).toBeChecked();
+    expect(screen.getByLabelText("Winter Term 2")).not.toBeChecked();
+    expect(screen.getByLabelText("Summer Term 1")).not.toBeChecked();
+  });
 });

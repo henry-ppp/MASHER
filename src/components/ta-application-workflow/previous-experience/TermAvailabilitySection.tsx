@@ -2,10 +2,11 @@ import React, { useState, useEffect } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface TermAvailabilitySectionProps {
+  value?: string[];
   onChange?: (data: any) => void;
 }
 
-const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ onChange }) => {
+const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value = [], onChange }) => {
   const terms = [
     "Winter Term 1",
     "Winter Term 2", 
@@ -13,7 +14,11 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ onCha
     "Summer Term 2"
   ];
 
-  const [selectedTerms, setSelectedTerms] = useState<string[]>([]);
+  const [selectedTerms, setSelectedTerms] = useState<string[]>(value);
+
+  useEffect(() => {
+    setSelectedTerms(value);
+  }, [value]);
 
   const handleTermChange = (term: string, checked: boolean) => {
     let newSelectedTerms: string[];
