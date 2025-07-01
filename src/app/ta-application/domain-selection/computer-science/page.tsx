@@ -77,7 +77,6 @@ export default function DomainSelectionPage() {
           
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
             <ApplicationPreferencesForm 
-              domains={formData.domains}
               onChange={handleFormChange}
             />
           </div>
