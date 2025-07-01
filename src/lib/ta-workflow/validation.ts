@@ -74,15 +74,17 @@ export const validateDomainPreferences = (data: DomainPreferences): ValidationRe
   const errors: string[] = [];
 
   if (!data.domains || data.domains.length === 0) {
-    errors.push("Please select at least one domain");
+    errors.push("Please select at least one domain preference");
   }
 
   if (!data.applicationType) {
-    errors.push("Application type is required");
+    errors.push("Please select an application type (UTA or GTA)");
   }
 
   if (!data.preferredTerms || data.preferredTerms.length === 0) {
-    errors.push("Please select at least one preferred term");
+    errors.push("Please select at least one term you are available to work as a TA");
+  } else if (data.preferredTerms.length > 4) {
+    errors.push("You can select up to 4 terms maximum");
   }
 
   return {
@@ -98,7 +100,7 @@ export const validatePreviousExperience = (data: PreviousExperience): Validation
   if (!data.taSummary?.trim()) {
     errors.push("TA experience summary is required");
   } else if (data.taSummary.length < 50) {
-    errors.push("TA experience summary must be at least 50 characters");
+    errors.push("TA experience summary must be at least 50 characters (minimum 50 characters required)");
   }
 
   if (!data.skills || data.skills.length === 0) {
