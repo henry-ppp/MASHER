@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 
 interface DomainPreferencesSectionProps {
   domains?: string[];
+  onChange?: (data: any) => void;
 }
 
 const defaultDomains = [
@@ -16,8 +17,22 @@ const defaultDomains = [
   "Graphics / Visualization"
 ];
 
-const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ domains }) => {
+const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ domains, onChange }) => {
   const domainList = domains || defaultDomains;
+  const [selectedDomains, setSelectedDomains] = useState({
+    first: "",
+    second: "",
+    third: ""
+  });
+
+  const handleDomainChange = (preference: string, value: string) => {
+    const newSelectedDomains = { ...selectedDomains, [preference]: value };
+    setSelectedDomains(newSelectedDomains);
+    
+    if (onChange) {
+      onChange({ domains: [newSelectedDomains.first, newSelectedDomains.second, newSelectedDomains.third].filter(Boolean) });
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -25,7 +40,11 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
       <div className="space-y-3">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">1st Preference</label>
-          <select className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <select 
+            className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            value={selectedDomains.first}
+            onChange={(e) => handleDomainChange('first', e.target.value)}
+          >
             <option value="">Select domain</option>
             {domainList.map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
@@ -34,7 +53,11 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">2nd Preference</label>
-          <select className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <select 
+            className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            value={selectedDomains.second}
+            onChange={(e) => handleDomainChange('second', e.target.value)}
+          >
             <option value="">Select domain</option>
             {domainList.map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
@@ -43,7 +66,11 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">3rd Preference</label>
-          <select className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <select 
+            className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            value={selectedDomains.third}
+            onChange={(e) => handleDomainChange('third', e.target.value)}
+          >
             <option value="">Select domain</option>
             {domainList.map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>

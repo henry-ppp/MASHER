@@ -1,6 +1,8 @@
+import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import DomainPreferencesSection from "./DomainPreferencesSection";
+import { vi } from "vitest";
+import DomainPreferencesSection from "../../../components/ta-application-workflow/applications-preferences/DomainPreferencesSection";
 
 describe("DomainPreferencesSection", () => {
   it("renders the section title", () => {
@@ -55,6 +57,51 @@ describe("DomainPreferencesSection", () => {
     expect(firstDropdown).toHaveValue("Software Engineering");
   });
 
+  it("calls onChange when domain preferences change", async () => {
+    const user = userEvent.setup();
+    const mockOnChange = vi.fn();
+    render(<DomainPreferencesSection onChange={mockOnChange} />);
+    
+    const dropdowns = screen.getAllByRole("combobox");
+    const firstDropdown = dropdowns[0];
+    
+    await user.selectOptions(firstDropdown, "Software Engineering");
+    
+    expect(mockOnChange).toHaveBeenCalledWith({ domains: ["Software Engineering"] });
+  });
+
+  it("calls onChange with multiple domains when multiple preferences are selected", async () => {
+    const user = userEvent.setup();
+    const mockOnChange = vi.fn();
+    render(<DomainPreferencesSection onChange={mockOnChange} />);
+    
+    const dropdowns = screen.getAllByRole("combobox");
+    const firstDropdown = dropdowns[0];
+    const secondDropdown = dropdowns[1];
+    
+    await user.selectOptions(firstDropdown, "Software Engineering");
+    await user.selectOptions(secondDropdown, "Cybersecurity");
+    
+    // Check that onChange was called with both domains
+    expect(mockOnChange).toHaveBeenCalledWith({ domains: ["Software Engineering", "Cybersecurity"] });
+  });
+
+  it("filters out empty selections when calling onChange", async () => {
+    const user = userEvent.setup();
+    const mockOnChange = vi.fn();
+    render(<DomainPreferencesSection onChange={mockOnChange} />);
+    
+    const dropdowns = screen.getAllByRole("combobox");
+    const firstDropdown = dropdowns[0];
+    const secondDropdown = dropdowns[1];
+    
+    // Select only the first preference
+    await user.selectOptions(firstDropdown, "Software Engineering");
+    
+    // The second and third preferences should be empty and filtered out
+    expect(mockOnChange).toHaveBeenCalledWith({ domains: ["Software Engineering"] });
+  });
+
   it("has proper accessibility attributes", () => {
     render(<DomainPreferencesSection />);
     const dropdowns = screen.getAllByRole("combobox");
@@ -63,5 +110,52 @@ describe("DomainPreferencesSection", () => {
       expect(dropdown).toHaveAttribute("class");
       expect(dropdown).toBeEnabled();
     });
+  });
+
+  it("works without onChange prop", async () => {
+    const user = userEvent.setup();
+    render(<DomainPreferencesSection />);
+    
+    const dropdowns = screen.getAllByRole("combobox");
+    const firstDropdown = dropdowns[0];
+    
+    // Should not throw error when onChange is not provided
+    await user.selectOptions(firstDropdown, "Software Engineering");
+    
+    expect(firstDropdown).toHaveValue("Software Engineering");
+  });
+
+  it("renders custom domains when provided", () => {
+    const customDomains = ["Custom Domain 1", "Custom Domain 2", "Custom Domain 3"];
+    render(<DomainPreferencesSection domains={customDomains} />);
+    
+    customDomains.forEach(domain => {
+      const domainOptions = screen.getAllByText(domain);
+      expect(domainOptions.length).toBeGreaterThan(0);
+    });
+  });
+
+  it("maintains state when multiple selections are made", async () => {
+    const user = userEvent.setup();
+    const mockOnChange = vi.fn();
+    render(<DomainPreferencesSection onChange={mockOnChange} />);
+    
+    const dropdowns = screen.getAllByRole("combobox");
+    const firstDropdown = dropdowns[0];
+    const secondDropdown = dropdowns[1];
+    const thirdDropdown = dropdowns[2];
+    
+    // Select all three preferences
+    await user.selectOptions(firstDropdown, "Software Engineering");
+    await user.selectOptions(secondDropdown, "Cybersecurity");
+    await user.selectOptions(thirdDropdown, "Databases");
+    
+    // Check that all dropdowns maintain their values
+    expect(firstDropdown).toHaveValue("Software Engineering");
+    expect(secondDropdown).toHaveValue("Cybersecurity");
+    expect(thirdDropdown).toHaveValue("Databases");
+    
+    // Check that onChange was called with all three domains
+    expect(mockOnChange).toHaveBeenCalledWith({ domains: ["Software Engineering", "Cybersecurity", "Databases"] });
   });
 });

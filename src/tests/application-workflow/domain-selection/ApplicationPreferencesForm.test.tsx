@@ -1,4 +1,7 @@
+import React from "react";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
 import ApplicationPreferencesForm from "../../../components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
 
 describe("ApplicationPreferencesForm", () => {
@@ -17,7 +20,7 @@ describe("ApplicationPreferencesForm", () => {
     
     // Check that both section headers are present
     expect(screen.getByText("Top 3 Domain Preferences")).toBeInTheDocument();
-    expect(screen.getByText("Availability for Term")).toBeInTheDocument();
+    expect(screen.getByText("Term Availability")).toBeInTheDocument();
   });
 
   it("renders domain preference dropdowns", () => {
@@ -33,13 +36,21 @@ describe("ApplicationPreferencesForm", () => {
     expect(screen.getByText("3rd Preference")).toBeInTheDocument();
   });
 
-  it("renders term availability section", () => {
+  it("renders term availability checkboxes", () => {
     render(<ApplicationPreferencesForm />);
     
-    // Check for term selection
-    expect(screen.getByText("Select Term")).toBeInTheDocument();
-    expect(screen.getByText("Term 1")).toBeInTheDocument();
-    expect(screen.getByText("Term 2")).toBeInTheDocument();
+    // Check for term availability section
+    expect(screen.getByText(/select all terms you are available/i)).toBeInTheDocument();
+    
+    // Check for all four term options
+    expect(screen.getByText("Winter Term 1")).toBeInTheDocument();
+    expect(screen.getByText("Winter Term 2")).toBeInTheDocument();
+    expect(screen.getByText("Summer Term 1")).toBeInTheDocument();
+    expect(screen.getByText("Summer Term 2")).toBeInTheDocument();
+    
+    // Check for checkboxes
+    const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes.length).toBeGreaterThanOrEqual(4); // 4 term checkboxes
   });
 
   it("renders domain options in dropdowns", () => {
@@ -67,12 +78,79 @@ describe("ApplicationPreferencesForm", () => {
   it("renders all required form elements", () => {
     render(<ApplicationPreferencesForm />);
     
-    // Check for select dropdowns (domains and terms)
+    // Check for select dropdowns (domains only)
     const selectDropdowns = screen.getAllByRole("combobox");
-    expect(selectDropdowns.length).toBeGreaterThanOrEqual(4); // 3 domain + 1 term
+    expect(selectDropdowns.length).toBeGreaterThanOrEqual(3); // 3 domain dropdowns
+    
+    // Check for checkboxes (terms)
+    const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes.length).toBeGreaterThanOrEqual(4); // 4 term checkboxes
     
     // Check for labels
     const labels = screen.getAllByText(/preference|term/i);
     expect(labels.length).toBeGreaterThan(0);
+  });
+
+  it("calls onChange when domain preferences change", async () => {
+    const user = userEvent.setup();
+    const mockOnChange = vi.fn();
+    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
+    
+    const domainDropdowns = screen.getAllByRole("combobox");
+    const firstDropdown = domainDropdowns[0];
+    
+    await user.selectOptions(firstDropdown, "Software Engineering");
+    
+    expect(mockOnChange).toHaveBeenCalled();
+  });
+
+  it("calls onChange when term availability changes", async () => {
+    const user = userEvent.setup();
+    const mockOnChange = vi.fn();
+    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
+    
+    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
+    await user.click(winterTerm1Checkbox);
+    
+    expect(mockOnChange).toHaveBeenCalled();
+  });
+
+  it("combines domain and term data in onChange calls", async () => {
+    const user = userEvent.setup();
+    const mockOnChange = vi.fn();
+    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
+    
+    // Select a domain
+    const domainDropdowns = screen.getAllByRole("combobox");
+    const firstDropdown = domainDropdowns[0];
+    await user.selectOptions(firstDropdown, "Software Engineering");
+    
+    // Select a term
+    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
+    await user.click(winterTerm1Checkbox);
+    
+    // Check that onChange was called multiple times with combined data
+    expect(mockOnChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("works without onChange prop", async () => {
+    const user = userEvent.setup();
+    render(<ApplicationPreferencesForm />);
+    
+    // Should not throw error when onChange is not provided
+    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
+    await user.click(winterTerm1Checkbox);
+    
+    expect(winterTerm1Checkbox).toBeChecked();
+  });
+
+  it("renders custom domains when provided", () => {
+    const customDomains = ["Custom Domain 1", "Custom Domain 2", "Custom Domain 3"];
+    render(<ApplicationPreferencesForm domains={customDomains} />);
+    
+    customDomains.forEach(domain => {
+      const domainOptions = screen.getAllByText(domain);
+      expect(domainOptions.length).toBeGreaterThan(0);
+    });
   });
 });

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import DomainPreferencesSection from "./DomainPreferencesSection";
 import TermAvailabilitySection from "../previous-experience/TermAvailabilitySection";
 
@@ -8,6 +8,28 @@ interface ApplicationPreferencesFormProps {
 }
 
 const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({ domains, onChange }) => {
+  const [formData, setFormData] = useState({
+    domains: [],
+    applicationType: "",
+    preferredTerms: [],
+  });
+
+  const handleDomainChange = (domainData: any) => {
+    const newFormData = { ...formData, ...domainData };
+    setFormData(newFormData);
+    if (onChange) {
+      onChange(newFormData);
+    }
+  };
+
+  const handleTermChange = (termData: any) => {
+    const newFormData = { ...formData, ...termData };
+    setFormData(newFormData);
+    if (onChange) {
+      onChange(newFormData);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="border-b border-gray-200 pb-6">
@@ -18,8 +40,8 @@ const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({
       </div>
       
       <div className="space-y-8">
-        <DomainPreferencesSection domains={domains} onChange={onChange} />
-        <TermAvailabilitySection onChange={onChange} />
+        <DomainPreferencesSection domains={domains} onChange={handleDomainChange} />
+        <TermAvailabilitySection onChange={handleTermChange} />
       </div>
     </div>
   );
