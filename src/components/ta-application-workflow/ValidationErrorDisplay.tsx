@@ -30,7 +30,7 @@ const ValidationErrorDisplay: React.FC<ValidationErrorDisplayProps> = ({ errors,
         </div>
         <div className="ml-3">
           <h3 className="text-sm font-medium text-red-800">
-            Please fix the following errors:
+            Please fix the following errors. All required fields must be filled, and some fields may have specific requirements (see below):
           </h3>
           <div className="mt-2 text-sm text-red-700">
             <ul className="list-disc pl-5 space-y-1">

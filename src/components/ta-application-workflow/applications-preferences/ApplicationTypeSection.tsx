@@ -1,6 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
 
-const ApplicationTypeSection: React.FC = () => {
+interface ApplicationTypeSectionProps {
+  onChange?: (applicationType: string) => void;
+}
+
+const ApplicationTypeSection: React.FC<ApplicationTypeSectionProps> = ({ onChange }) => {
+  const [selectedType, setSelectedType] = useState<string>("");
+
+  const handleTypeChange = (type: string) => {
+    setSelectedType(type);
+    if (onChange) {
+      onChange(type);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <h3 className="text-xl font-semibold text-gray-800">Application Type</h3>
@@ -11,6 +24,8 @@ const ApplicationTypeSection: React.FC = () => {
             id="uta" 
             name="type" 
             value="UTA" 
+            checked={selectedType === "UTA"}
+            onChange={(e) => handleTypeChange(e.target.value)}
             className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
           />
           <label htmlFor="uta" className="text-gray-700 font-medium">Undergraduate Teaching Assistant (UTA)</label>
@@ -21,6 +36,8 @@ const ApplicationTypeSection: React.FC = () => {
             id="gta" 
             name="type" 
             value="GTA" 
+            checked={selectedType === "GTA"}
+            onChange={(e) => handleTypeChange(e.target.value)}
             className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
           />
           <label htmlFor="gta" className="text-gray-700 font-medium">Graduate Teaching Assistant (GTA)</label>
