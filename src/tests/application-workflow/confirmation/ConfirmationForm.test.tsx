@@ -12,38 +12,29 @@ const mockFormData = {
     lastName: "Smith",
     email: "alice.smith@university.edu",
     phone: "555-987-6543",
-    studentNumber: "87654321",
-    address: "456 College Rd, City, State 54321"
+    studentNumber: "87654321"
   },
   academicProfile: {
     programLevel: "Graduate",
     yearStanding: "2nd Year",
     major: "Mathematics",
-    gpa: "4.0",
-    minor: "Statistics",
-    expectedGraduation: "Fall 2025"
+    gpa: "4.0"
   },
   domainPreferences: {
-    primaryDomain: "Mathematics",
-    preferredDomains: ["Calculus", "Algebra"],
+    domains: ["Calculus", "Algebra"],
     applicationType: "GTA",
     preferredTerms: ["Winter Term 1"]
   },
   previousExperience: {
-    taExperience: "TA for Calculus I and II.",
-    teachingExperience: "Tutored high school students.",
-    relevantSkills: "LaTeX, R, Python",
-    qualifications: "Math Olympiad Winner",
-    certifications: "None"
+    taSummary: "TA for Calculus I and II.",
+    skills: ["LaTeX", "R", "Python"],
+    qualifications: ["Math Olympiad Winner"],
+    relevantCourses: ["MATH 100", "MATH 200"]
   },
   weeklyAvailability: {
-    monday: ["9:00 AM - 10:00 AM"],
-    tuesday: [],
-    wednesday: [],
-    thursday: [],
-    friday: [],
-    saturday: [],
-    sunday: []
+    availability: {
+      "monday-9am": { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true }
+    }
   }
 };
 
@@ -76,9 +67,16 @@ describe("ConfirmationForm", () => {
   it("renders section summaries", () => {
     render(<ConfirmationForm />);
     // Check for section summary content that's visible in the default basic info view
-    expect(screen.getByText("Alice Smith")).toBeInTheDocument();
+    expect(screen.getByText("First Name")).toBeInTheDocument();
+    expect(screen.getByText("Alice")).toBeInTheDocument();
+    expect(screen.getByText("Last Name")).toBeInTheDocument();
+    expect(screen.getByText("Smith")).toBeInTheDocument();
+    expect(screen.getByText("Email")).toBeInTheDocument();
     expect(screen.getByText("alice.smith@university.edu")).toBeInTheDocument();
-    expect(screen.getByText("87654321")).toBeInTheDocument(); // Student number
+    expect(screen.getByText("Phone")).toBeInTheDocument();
+    expect(screen.getByText("555-987-6543")).toBeInTheDocument();
+    expect(screen.getByText("Student Number")).toBeInTheDocument();
+    expect(screen.getByText("87654321")).toBeInTheDocument();
   });
 
   it("allows navigation between sections", async () => {
@@ -184,16 +182,15 @@ describe("ConfirmationForm", () => {
   it("displays detailed section content when section is selected", async () => {
     const user = userEvent.setup();
     render(<ConfirmationForm />);
-    
     // Click on Domain & Preferences section
     const domainButton = screen.getByText("Domain & Preferences");
     await user.click(domainButton);
-    
     // Should show domain preferences details
-    expect(screen.getByText("Primary Domain")).toBeInTheDocument();
-    expect(screen.getByText("Mathematics")).toBeInTheDocument();
     expect(screen.getByText("Application Type")).toBeInTheDocument();
     expect(screen.getByText("GTA")).toBeInTheDocument();
+    expect(screen.getByText("Domains")).toBeInTheDocument();
+    expect(screen.getByText("Preferred Terms")).toBeInTheDocument();
+    // Domains and preferred terms are rendered as chips
   });
 
   it("shows section title in main content when section is selected", async () => {
@@ -220,5 +217,50 @@ describe("ConfirmationForm", () => {
     expect(localStorage.getItem("taApplicationLastDraftPage")).toBe("/ta-application/confirmation");
     expect(window.location.href).toBe("/ta-application");
     window.location = originalLocation;
+  });
+
+  it("displays all academic profile fields", async () => {
+    const user = userEvent.setup();
+    render(<ConfirmationForm />);
+    const academicProfileButton = screen.getByText("Academic Profile");
+    await user.click(academicProfileButton);
+    expect(screen.getByText("Program Level")).toBeInTheDocument();
+    expect(screen.getByText("Graduate")).toBeInTheDocument();
+    expect(screen.getByText("Year Standing")).toBeInTheDocument();
+    expect(screen.getByText("2nd Year")).toBeInTheDocument();
+    expect(screen.getByText("Major")).toBeInTheDocument();
+    expect(screen.getByText("Mathematics")).toBeInTheDocument();
+    expect(screen.getByText("GPA")).toBeInTheDocument();
+    expect(screen.getByText("4.0")).toBeInTheDocument();
+  });
+
+  it("displays all domain preferences fields", async () => {
+    const user = userEvent.setup();
+    render(<ConfirmationForm />);
+    const domainButton = screen.getByText("Domain & Preferences");
+    await user.click(domainButton);
+    expect(screen.getByText("Application Type")).toBeInTheDocument();
+    expect(screen.getByText("GTA")).toBeInTheDocument();
+    expect(screen.getByText("Domains")).toBeInTheDocument();
+    expect(screen.getByText("Preferred Terms")).toBeInTheDocument();
+    // Domains and preferred terms are rendered as chips
+  });
+
+  it("displays all previous experience fields", async () => {
+    const user = userEvent.setup();
+    render(<ConfirmationForm />);
+    const prevExpButton = screen.getByText("Previous Experience");
+    await user.click(prevExpButton);
+    expect(screen.getByText("TA Summary")).toBeInTheDocument();
+    // Skills, Qualifications, Relevant Courses are rendered as chips
+  });
+
+  it("displays all weekly availability fields", async () => {
+    const user = userEvent.setup();
+    render(<ConfirmationForm />);
+    const weeklyButton = screen.getByText("Weekly Availability");
+    await user.click(weeklyButton);
+    expect(screen.getByText("Selected Time Slots")).toBeInTheDocument();
+    // Time slots are rendered as chips
   });
 });
