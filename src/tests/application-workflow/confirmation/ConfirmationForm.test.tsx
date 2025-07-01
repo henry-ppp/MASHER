@@ -207,4 +207,18 @@ describe("ConfirmationForm", () => {
     // Should show the section title in the main content area
     expect(screen.getAllByText("Academic Profile")).toHaveLength(2); // One in sidebar, one in main content
   });
+
+  it("sets localStorage and redirects when Save Draft is clicked", async () => {
+    const user = userEvent.setup();
+    // Mock window.location.href
+    const originalLocation = window.location;
+    delete window.location;
+    window.location = { href: "" } as any;
+    render(<ConfirmationForm />);
+    const saveDraftButton = screen.getByRole("button", { name: /save draft/i });
+    await user.click(saveDraftButton);
+    expect(localStorage.getItem("taApplicationLastDraftPage")).toBe("/ta-application/confirmation");
+    expect(window.location.href).toBe("/ta-application");
+    window.location = originalLocation;
+  });
 });

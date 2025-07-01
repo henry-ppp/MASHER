@@ -451,6 +451,12 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
               <button
                 type="button"
                 className="px-6 py-3 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors font-medium"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    localStorage.setItem("taApplicationLastDraftPage", "/ta-application/confirmation");
+                  }
+                  window.location.href = "/ta-application";
+                }}
               >
                 Save Draft
               </button>
