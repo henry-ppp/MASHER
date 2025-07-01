@@ -4,6 +4,54 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import ConfirmationForm from "../../../components/ta-application-workflow/confirmation-form/ConfirmationForm";
+import * as Store from "../../../lib/ta-workflow/useTAApplicationStore";
+
+const mockFormData = {
+  basicInfo: {
+    firstName: "Alice",
+    lastName: "Smith",
+    email: "alice.smith@university.edu",
+    phone: "555-987-6543",
+    studentNumber: "87654321",
+    address: "456 College Rd, City, State 54321"
+  },
+  academicProfile: {
+    programLevel: "Graduate",
+    yearStanding: "2nd Year",
+    major: "Mathematics",
+    gpa: "4.0",
+    minor: "Statistics",
+    expectedGraduation: "Fall 2025"
+  },
+  domainPreferences: {
+    primaryDomain: "Mathematics",
+    preferredDomains: ["Calculus", "Algebra"],
+    applicationType: "GTA",
+    preferredTerms: ["Winter Term 1"]
+  },
+  previousExperience: {
+    taExperience: "TA for Calculus I and II.",
+    teachingExperience: "Tutored high school students.",
+    relevantSkills: "LaTeX, R, Python",
+    qualifications: "Math Olympiad Winner",
+    certifications: "None"
+  },
+  weeklyAvailability: {
+    monday: ["9:00 AM - 10:00 AM"],
+    tuesday: [],
+    wednesday: [],
+    thursday: [],
+    friday: [],
+    saturday: [],
+    sunday: []
+  }
+};
+
+vi.mock("../../../lib/ta-workflow/useTAApplicationStore", () => ({
+  useTAApplicationStore: () => ({
+    formData: mockFormData
+  })
+}));
 
 describe("ConfirmationForm", () => {
   it("renders the application review header", () => {
@@ -28,9 +76,9 @@ describe("ConfirmationForm", () => {
   it("renders section summaries", () => {
     render(<ConfirmationForm />);
     // Check for section summary content that's visible in the default basic info view
-    expect(screen.getByText("John Doe")).toBeInTheDocument();
-    expect(screen.getByText("john.doe@university.edu")).toBeInTheDocument();
-    expect(screen.getByText("12345678")).toBeInTheDocument(); // Student number
+    expect(screen.getByText("Alice Smith")).toBeInTheDocument();
+    expect(screen.getByText("alice.smith@university.edu")).toBeInTheDocument();
+    expect(screen.getByText("87654321")).toBeInTheDocument(); // Student number
   });
 
   it("allows navigation between sections", async () => {
@@ -43,7 +91,7 @@ describe("ConfirmationForm", () => {
     
     // Should show academic profile details
     expect(screen.getByText("Program Level")).toBeInTheDocument();
-    expect(screen.getByText("Undergraduate")).toBeInTheDocument();
+    expect(screen.getByText("Graduate")).toBeInTheDocument();
   });
 
   it("renders the edit button for selected section", () => {
@@ -143,9 +191,9 @@ describe("ConfirmationForm", () => {
     
     // Should show domain preferences details
     expect(screen.getByText("Primary Domain")).toBeInTheDocument();
-    expect(screen.getByText("Computer Science")).toBeInTheDocument();
+    expect(screen.getByText("Mathematics")).toBeInTheDocument();
     expect(screen.getByText("Application Type")).toBeInTheDocument();
-    expect(screen.getByText("UTA")).toBeInTheDocument();
+    expect(screen.getByText("GTA")).toBeInTheDocument();
   });
 
   it("shows section title in main content when section is selected", async () => {

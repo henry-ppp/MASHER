@@ -34,60 +34,14 @@ export default function ViewApplicationPage() {
   const router = useRouter();
   const { formData } = useTAApplicationStore();
   const [activeSection, setActiveSection] = useState<string>("basic-info");
-  const [applicationData, setApplicationData] = useState<any>({});
-
-  useEffect(() => {
-    // In a real application, you would fetch the application data from the database
-    // For now, we'll use mock data or the store data
-    const mockApplicationData = {
-      basicInfo: {
-        firstName: "John",
-        lastName: "Doe",
-        email: "john.doe@university.edu",
-        phone: "(555) 123-4567",
-        studentNumber: "12345678",
-        address: "123 University Ave, City, State 12345"
-      },
-      academicProfile: {
-        programLevel: "Undergraduate",
-        yearStanding: "3rd Year",
-        major: "Computer Science",
-        gpa: "3.8",
-        minor: "Mathematics",
-        expectedGraduation: "Spring 2025"
-      },
-      domainPreferences: {
-        primaryDomain: "Computer Science",
-        preferredDomains: ["Data Structures", "Algorithms", "Software Engineering"],
-        applicationType: "UTA",
-        preferredTerms: ["Fall 2024", "Spring 2025"]
-      },
-      previousExperience: {
-        taExperience: "I have served as a TA for CS 101 (Introduction to Programming) for two semesters, helping students with debugging, code reviews, and office hours.",
-        teachingExperience: "Led study groups for Data Structures course, organized review sessions for 50+ students.",
-        relevantSkills: "Python, Java, JavaScript, React, Node.js, Git, Docker",
-        qualifications: "Dean's List recipient, Academic Excellence Award",
-        certifications: "AWS Certified Developer, Google Cloud Platform Fundamentals"
-      },
-      weeklyAvailability: {
-        monday: ["9:00 AM - 11:00 AM", "2:00 PM - 4:00 PM"],
-        tuesday: ["10:00 AM - 12:00 PM", "3:00 PM - 5:00 PM"],
-        wednesday: ["9:00 AM - 11:00 AM", "2:00 PM - 4:00 PM"],
-        thursday: ["10:00 AM - 12:00 PM", "3:00 PM - 5:00 PM"],
-        friday: ["9:00 AM - 11:00 AM", "2:00 PM - 4:00 PM"],
-        saturday: [],
-        sunday: []
-      },
-      applicationStatus: {
-        status: "Submitted",
-        submittedDate: "2024-01-15",
-        applicationId: "TA-2024-001",
-        reviewStatus: "Under Review"
-      }
-    };
-
-    setApplicationData(mockApplicationData);
-  }, []);
+  const applicationData = {
+    basicInfo: formData.basicInfo,
+    academicProfile: formData.academicProfile,
+    domainPreferences: formData.domainPreferences,
+    previousExperience: formData.previousExperience,
+    weeklyAvailability: formData.weeklyAvailability,
+    applicationStatus: formData.applicationStatus,
+  };
 
   const sections: ApplicationSection[] = [
     {
