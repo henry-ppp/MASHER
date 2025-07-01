@@ -79,6 +79,9 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isConfirmed && onSubmit) {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("taApplicationLastDraftPage");
+      }
       onSubmit();
     }
   };

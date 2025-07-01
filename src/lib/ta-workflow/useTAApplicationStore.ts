@@ -184,6 +184,11 @@ export const useTAApplicationStore = create<TAApplicationStore>((set, get) => ({
       });
       const data = await res.json();
       set({ isLoading: false, error: data.error || null });
+      if (data.success) {
+        set((state) => ({
+          formData: { ...state.formData, status: 'submitted' }
+        }));
+      }
       return { success: data.success, error: data.error };
     } catch (error) {
       set({ isLoading: false, error: "Failed to submit application" });
