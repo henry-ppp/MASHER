@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import WeeklyAvailabilityForm from "../../../components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
@@ -13,19 +13,18 @@ import { validateWeeklyAvailability } from "@/lib/ta-workflow/validation";
 
 export default function WeeklyAvailabilityPage() {
   const router = useRouter();
-  const { updateFormData } = useTAApplicationStore();
-  const [formData, setFormData] = useState({
-    availability: {},
-  });
+  const { formData, updateFormData } = useTAApplicationStore();
+  const [localFormData, setLocalFormData] = useState(formData.weeklyAvailability);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
 
+  useEffect(() => {
+    setLocalFormData(formData.weeklyAvailability);
+  }, [formData.weeklyAvailability]);
+
   const handleFormChange = (newData: any) => {
-    setFormData(newData);
-    // Also update the global store
+    setLocalFormData(newData);
     updateFormData({ weeklyAvailability: newData });
-    
-    // Clear validation errors when user starts typing
     if (showErrors) {
       setShowErrors(false);
       setValidationErrors([]);
@@ -33,19 +32,17 @@ export default function WeeklyAvailabilityPage() {
   };
 
   const validateForm = () => {
-    const validation = validateWeeklyAvailability(formData);
+    const validation = validateWeeklyAvailability(localFormData);
     setValidationErrors(validation.errors);
     setShowErrors(true);
     return validation.isValid;
   };
 
   const handleSaveDraft = () => {
-    // TODO: Implement save draft functionality
     if (typeof window !== "undefined") {
       localStorage.setItem("taApplicationLastDraftPage", "/ta-application/weekly-availability");
     }
-    console.log("Saving draft:", formData);
-    // Redirect to main ta-application page after saving
+    console.log("Saving draft:", localFormData);
     router.push("/ta-application");
   };
 
@@ -77,7 +74,7 @@ export default function WeeklyAvailabilityPage() {
           <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
           
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <WeeklyAvailabilityForm data={formData} onChange={handleFormChange} />
+            <WeeklyAvailabilityForm data={localFormData} onChange={handleFormChange} />
           </div>
           
           <div className="mt-8 flex justify-between items-center">

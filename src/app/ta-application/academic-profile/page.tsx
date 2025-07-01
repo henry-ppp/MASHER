@@ -1,7 +1,7 @@
 // app/ta-application/academic-profile/page.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import AcademicProfileForm from "@/components/ta-application-workflow/academic-profile/AcademicProfileForm";
@@ -15,22 +15,18 @@ import { getDomainSelectionUrl } from "@/lib/utils";
 
 export default function AcademicProfilePage() {
   const router = useRouter();
-  const { updateFormData } = useTAApplicationStore();
-  const [formData, setFormData] = useState({
-    programLevel: "",
-    yearStanding: "",
-    major: "",
-    gpa: "",
-  });
+  const { formData, updateFormData } = useTAApplicationStore();
+  const [localFormData, setLocalFormData] = useState(formData.academicProfile);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
 
+  useEffect(() => {
+    setLocalFormData(formData.academicProfile);
+  }, [formData.academicProfile]);
+
   const handleFormChange = (newData: any) => {
-    setFormData(newData);
-    // Also update the global store
+    setLocalFormData(newData);
     updateFormData({ academicProfile: newData });
-    
-    // Clear validation errors when user starts typing
     if (showErrors) {
       setShowErrors(false);
       setValidationErrors([]);
@@ -38,25 +34,23 @@ export default function AcademicProfilePage() {
   };
 
   const validateForm = () => {
-    const validation = validateAcademicProfile(formData);
+    const validation = validateAcademicProfile(localFormData);
     setValidationErrors(validation.errors);
     setShowErrors(true);
     return validation.isValid;
   };
 
   const handleSaveDraft = () => {
-    // TODO: Implement save draft functionality
     if (typeof window !== "undefined") {
       localStorage.setItem("taApplicationLastDraftPage", "/ta-application/academic-profile");
     }
-    console.log("Saving draft:", formData);
-    // Redirect to main ta-application page after saving
+    console.log("Saving draft:", localFormData);
     router.push("/ta-application");
   };
 
   const handleContinue = () => {
     if (validateForm()) {
-      const domainPath = getDomainSelectionUrl(formData.major);
+      const domainPath = getDomainSelectionUrl(localFormData.major);
       router.push(domainPath);
     }
   };
@@ -83,7 +77,7 @@ export default function AcademicProfilePage() {
           <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
           
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <AcademicProfileForm data={formData} onChange={handleFormChange} />
+            <AcademicProfileForm data={localFormData} onChange={handleFormChange} />
           </div>
           
           <div className="mt-8 flex justify-between items-center">

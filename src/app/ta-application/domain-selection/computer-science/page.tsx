@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import ApplicationPreferencesForm from "@/components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
@@ -13,21 +13,18 @@ import { validateDomainPreferences } from "@/lib/ta-workflow/validation";
 
 export default function DomainSelectionPage() {
   const router = useRouter();
-  const { updateFormData } = useTAApplicationStore();
-  const [formData, setFormData] = useState({
-    domains: [],
-    applicationType: "",
-    preferredTerms: [],
-  });
+  const { formData, updateFormData } = useTAApplicationStore();
+  const [localFormData, setLocalFormData] = useState(formData.domainPreferences);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
 
+  useEffect(() => {
+    setLocalFormData(formData.domainPreferences);
+  }, [formData.domainPreferences]);
+
   const handleFormChange = (newData: any) => {
-    setFormData(newData);
-    // Also update the global store
+    setLocalFormData(newData);
     updateFormData({ domainPreferences: newData });
-    
-    // Clear validation errors when user starts typing
     if (showErrors) {
       setShowErrors(false);
       setValidationErrors([]);
@@ -35,7 +32,7 @@ export default function DomainSelectionPage() {
   };
 
   const validateForm = () => {
-    const validation = validateDomainPreferences(formData);
+    const validation = validateDomainPreferences(localFormData);
     setValidationErrors(validation.errors);
     setShowErrors(true);
     return validation.isValid;
@@ -52,12 +49,10 @@ export default function DomainSelectionPage() {
   };
 
   const handleSaveDraft = () => {
-    // TODO: Implement save draft functionality
     if (typeof window !== "undefined") {
       localStorage.setItem("taApplicationLastDraftPage", "/ta-application/domain-selection/computer-science");
     }
-    console.log("Saving draft");
-    // Redirect to main ta-application page after saving
+    console.log("Saving draft:", localFormData);
     router.push("/ta-application");
   };
 
@@ -79,9 +74,7 @@ export default function DomainSelectionPage() {
           <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
           
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <ApplicationPreferencesForm 
-              onChange={handleFormChange}
-            />
+            <ApplicationPreferencesForm onChange={handleFormChange} />
           </div>
           
           <div className="mt-8 flex justify-between items-center">

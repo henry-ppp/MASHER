@@ -1,7 +1,7 @@
 // app/ta-application/basic-info/page.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import BasicInfoForm from "@/components/ta-application-workflow/basic-info/BasicInfoForm";
@@ -14,23 +14,18 @@ import { validateBasicInfo } from "@/lib/ta-workflow/validation";
 
 export default function BasicInfoPage() {
   const router = useRouter();
-  const { updateFormData } = useTAApplicationStore();
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    studentNumber: "",
-  });
+  const { formData, updateFormData } = useTAApplicationStore();
+  const [localFormData, setLocalFormData] = useState(formData.basicInfo);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
 
+  useEffect(() => {
+    setLocalFormData(formData.basicInfo);
+  }, [formData.basicInfo]);
+
   const handleFormChange = (newData: any) => {
-    setFormData(newData);
-    // Also update the global store
+    setLocalFormData(newData);
     updateFormData({ basicInfo: newData });
-    
-    // Clear validation errors when user starts typing
     if (showErrors) {
       setShowErrors(false);
       setValidationErrors([]);
@@ -38,19 +33,17 @@ export default function BasicInfoPage() {
   };
 
   const validateForm = () => {
-    const validation = validateBasicInfo(formData);
+    const validation = validateBasicInfo(localFormData);
     setValidationErrors(validation.errors);
     setShowErrors(true);
     return validation.isValid;
   };
 
   const handleSaveDraft = () => {
-    // TODO: Implement save draft functionality
     if (typeof window !== "undefined") {
       localStorage.setItem("taApplicationLastDraftPage", "/ta-application/basic-info");
     }
-    console.log("Saving draft:", formData);
-    // Redirect to main ta-application page after saving
+    console.log("Saving draft:", localFormData);
     router.push("/ta-application");
   };
 
@@ -82,7 +75,7 @@ export default function BasicInfoPage() {
           <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
           
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <BasicInfoForm data={formData} onChange={handleFormChange} />
+            <BasicInfoForm data={localFormData} onChange={handleFormChange} />
           </div>
           
           <div className="mt-8 flex justify-between items-center">

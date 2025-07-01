@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import PreviousExperienceForm from "@/components/ta-application-workflow/previous-experience/PreviousExperienceForm";
@@ -15,21 +15,17 @@ import { getDomainSelectionUrl } from "@/lib/utils";
 export default function PreviousExperiencePage() {
   const router = useRouter();
   const { formData: storeFormData, updateFormData } = useTAApplicationStore();
-  const [localFormData, setLocalFormData] = useState({
-    taSummary: "",
-    skills: [],
-    qualifications: [],
-    relevantCourses: [],
-  });
+  const [localFormData, setLocalFormData] = useState(storeFormData.previousExperience);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
 
+  useEffect(() => {
+    setLocalFormData(storeFormData.previousExperience);
+  }, [storeFormData.previousExperience]);
+
   const handleFormChange = (newData: any) => {
     setLocalFormData(newData);
-    // Also update the global store
     updateFormData({ previousExperience: newData });
-    
-    // Clear validation errors when user starts typing
     if (showErrors) {
       setShowErrors(false);
       setValidationErrors([]);
@@ -44,12 +40,10 @@ export default function PreviousExperiencePage() {
   };
 
   const handleSaveDraft = () => {
-    // TODO: Implement save draft functionality
     if (typeof window !== "undefined") {
       localStorage.setItem("taApplicationLastDraftPage", "/ta-application/previous-experience");
     }
     console.log("Saving draft:", localFormData);
-    // Redirect to main ta-application page after saving
     router.push("/ta-application");
   };
 
