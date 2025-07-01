@@ -147,4 +147,24 @@ describe("WeeklyAvailabilityForm", () => {
     const dayContainers = screen.getAllByText(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/);
     expect(dayContainers.length).toBeGreaterThan(0);
   });
+
+  it("renders default time slots if availability is an empty array", () => {
+    const initialData = { availability: [] };
+    render(<WeeklyAvailabilityForm data={initialData} />);
+    // Should render checkboxes for default time slots
+    const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes.length).toBeGreaterThan(0);
+    expect(screen.getByText("Monday")).toBeInTheDocument();
+    expect(screen.getAllByText("9:00 AM - 10:00 AM").length).toBeGreaterThan(0);
+  });
+
+  it("renders default time slots if availability is an empty object", () => {
+    const initialData = { availability: {} };
+    render(<WeeklyAvailabilityForm data={initialData} />);
+    // Should render checkboxes for default time slots
+    const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes.length).toBeGreaterThan(0);
+    expect(screen.getByText("Monday")).toBeInTheDocument();
+    expect(screen.getAllByText("9:00 AM - 10:00 AM").length).toBeGreaterThan(0);
+  });
 });

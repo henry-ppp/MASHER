@@ -85,8 +85,14 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
     { id: "sunday-4pm", day: "Sunday", time: "4:00 PM - 5:00 PM", selected: false },
   ];
 
+  const initialAvailability = Array.isArray(data?.availability)
+    ? data?.availability
+    : data?.availability
+      ? Object.values(data.availability)
+      : [];
+
   const [availability, setAvailability] = useState<TimeSlot[]>(
-    data?.availability || timeSlots
+    initialAvailability.length > 0 ? initialAvailability : timeSlots
   );
 
   const handleTimeSlotChange = (slotId: string) => {
