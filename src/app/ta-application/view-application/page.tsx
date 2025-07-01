@@ -86,37 +86,24 @@ export default function ViewApplicationPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-500">Full Name</label>
-            <p className="text-lg font-semibold text-gray-900">
-              {applicationData.basicInfo?.firstName} {applicationData.basicInfo?.lastName}
-            </p>
+            <label className="block text-sm font-medium text-gray-500">First Name</label>
+            <p className="text-lg font-semibold text-gray-900">{applicationData.basicInfo?.firstName}</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-500">Last Name</label>
+            <p className="text-lg font-semibold text-gray-900">{applicationData.basicInfo?.lastName}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-500">Email</label>
-            <div className="flex items-center space-x-2">
-              <Mail className="w-4 h-4 text-gray-400" />
-              <p className="text-gray-900">{applicationData.basicInfo?.email}</p>
-            </div>
+            <p className="text-gray-900">{applicationData.basicInfo?.email}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-500">Phone</label>
-            <div className="flex items-center space-x-2">
-              <Phone className="w-4 h-4 text-gray-400" />
-              <p className="text-gray-900">{applicationData.basicInfo?.phone}</p>
-            </div>
+            <p className="text-gray-900">{applicationData.basicInfo?.phone}</p>
           </div>
-        </div>
-        <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-500">Student Number</label>
             <p className="text-lg font-semibold text-gray-900">{applicationData.basicInfo?.studentNumber}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Address</label>
-            <div className="flex items-start space-x-2">
-              <MapPin className="w-4 h-4 text-gray-400 mt-1" />
-              <p className="text-gray-900">{applicationData.basicInfo?.address}</p>
-            </div>
           </div>
         </div>
       </div>
@@ -139,22 +126,9 @@ export default function ViewApplicationPage() {
             <label className="block text-sm font-medium text-gray-500">Major</label>
             <p className="text-gray-900">{applicationData.academicProfile?.major}</p>
           </div>
-        </div>
-        <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-500">GPA</label>
-            <div className="flex items-center space-x-2">
-              <Star className="w-4 h-4 text-yellow-500" />
-              <p className="text-lg font-semibold text-gray-900">{applicationData.academicProfile?.gpa}</p>
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Minor</label>
-            <p className="text-gray-900">{applicationData.academicProfile?.minor}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Expected Graduation</label>
-            <p className="text-gray-900">{applicationData.academicProfile?.expectedGraduation}</p>
+            <p className="text-lg font-semibold text-gray-900">{applicationData.academicProfile?.gpa}</p>
           </div>
         </div>
       </div>
@@ -166,32 +140,22 @@ export default function ViewApplicationPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-500">Primary Domain</label>
-            <p className="text-lg font-semibold text-gray-900">{applicationData.domainPreferences?.primaryDomain}</p>
-          </div>
-          <div>
             <label className="block text-sm font-medium text-gray-500">Application Type</label>
             <p className="text-gray-900">{applicationData.domainPreferences?.applicationType}</p>
           </div>
-        </div>
-        <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-500">Preferred Domains</label>
+            <label className="block text-sm font-medium text-gray-500">Domains</label>
             <div className="flex flex-wrap gap-2">
-              {applicationData.domainPreferences?.preferredDomains?.map((domain: string, index: number) => (
-                <span key={index} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-                  {domain}
-                </span>
+              {applicationData.domainPreferences?.domains?.map((domain: string, idx: number) => (
+                <span key={idx} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">{domain}</span>
               ))}
             </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-500">Preferred Terms</label>
             <div className="flex flex-wrap gap-2">
-              {applicationData.domainPreferences?.preferredTerms?.map((term: string, index: number) => (
-                <span key={index} className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
-                  {term}
-                </span>
+              {applicationData.domainPreferences?.preferredTerms?.map((term: string, idx: number) => (
+                <span key={idx} className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">{term}</span>
               ))}
             </div>
           </div>
@@ -204,41 +168,30 @@ export default function ViewApplicationPage() {
     <div className="space-y-6">
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-500 mb-2">TA Experience</label>
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <p className="text-gray-900 leading-relaxed">{applicationData.previousExperience?.taExperience}</p>
-          </div>
+          <label className="block text-sm font-medium text-gray-500">TA Summary</label>
+          <p className="text-gray-900">{applicationData.previousExperience?.taSummary}</p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-500 mb-2">Teaching Experience</label>
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <p className="text-gray-900 leading-relaxed">{applicationData.previousExperience?.teachingExperience}</p>
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-500 mb-2">Relevant Skills</label>
+          <label className="block text-sm font-medium text-gray-500">Skills</label>
           <div className="flex flex-wrap gap-2">
-            {applicationData.previousExperience?.relevantSkills?.split(", ").map((skill: string, index: number) => (
-              <span key={index} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">
-                {skill}
-              </span>
+            {applicationData.previousExperience?.skills?.map((skill: string, idx: number) => (
+              <span key={idx} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">{skill}</span>
             ))}
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-500 mb-2">Qualifications & Awards</label>
-          <div className="flex items-center space-x-2">
-            <Award className="w-4 h-4 text-yellow-500" />
-            <p className="text-gray-900">{applicationData.previousExperience?.qualifications}</p>
+          <label className="block text-sm font-medium text-gray-500">Qualifications</label>
+          <div className="flex flex-wrap gap-2">
+            {applicationData.previousExperience?.qualifications?.map((q: string, idx: number) => (
+              <span key={idx} className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm">{q}</span>
+            ))}
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-500 mb-2">Certifications</label>
+          <label className="block text-sm font-medium text-gray-500">Relevant Courses</label>
           <div className="flex flex-wrap gap-2">
-            {applicationData.previousExperience?.certifications?.split(", ").map((cert: string, index: number) => (
-              <span key={index} className="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm">
-                {cert}
-              </span>
+            {applicationData.previousExperience?.relevantCourses?.map((c: string, idx: number) => (
+              <span key={idx} className="px-3 py-1 bg-pink-100 text-pink-800 rounded-full text-sm">{c}</span>
             ))}
           </div>
         </div>
@@ -248,23 +201,19 @@ export default function ViewApplicationPage() {
 
   const renderWeeklyAvailability = () => (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].map((day) => (
-          <div key={day} className="bg-gray-50 p-4 rounded-lg">
-            <h4 className="font-medium text-gray-900 capitalize mb-2">{day}</h4>
-            {applicationData.weeklyAvailability?.[day]?.length > 0 ? (
-              <div className="space-y-1">
-                {applicationData.weeklyAvailability[day].map((timeSlot: string, index: number) => (
-                  <div key={index} className="text-sm text-gray-700 bg-white px-2 py-1 rounded">
-                    {timeSlot}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-gray-500 italic">No availability</p>
-            )}
-          </div>
-        ))}
+      <div className="space-y-4">
+        <label className="block text-sm font-medium text-gray-500">Selected Time Slots</label>
+        <div className="flex flex-wrap gap-2">
+          {applicationData.weeklyAvailability && Object.values(applicationData.weeklyAvailability.availability || {}).length > 0 ? (
+            Object.values(applicationData.weeklyAvailability.availability).map((slot: any, idx: number) => (
+              <span key={idx} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                {slot.day}: {slot.time}
+              </span>
+            ))
+          ) : (
+            <span className="text-gray-500">No time slots selected.</span>
+          )}
+        </div>
       </div>
     </div>
   );
