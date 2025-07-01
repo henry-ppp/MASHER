@@ -87,6 +87,7 @@ export default function MathematicsDomainSelectionPage() {
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
             <ApplicationPreferencesForm 
               domains={MATHEMATICS_DOMAINS}
+              data={localFormData}
               onChange={handleFormChange}
             />
           </div>

@@ -74,7 +74,7 @@ export default function DomainSelectionPage() {
           <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
           
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <ApplicationPreferencesForm onChange={handleFormChange} />
+            <ApplicationPreferencesForm data={localFormData} onChange={handleFormChange} />
           </div>
           
           <div className="mt-8 flex justify-between items-center">

@@ -87,6 +87,7 @@ export default function StatisticsDomainSelectionPage() {
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
             <ApplicationPreferencesForm 
               domains={STATISTICS_DOMAINS}
+              data={localFormData}
               onChange={handleFormChange}
             />
           </div>
