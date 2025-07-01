@@ -181,4 +181,24 @@ describe("ApplicationPreferencesForm", () => {
     const radioButtons = screen.getAllByRole("radio");
     expect(radioButtons.length).toBeGreaterThanOrEqual(2); // 2 application type options
   });
+
+  it("renders with data prop and displays correct values", () => {
+    const data = {
+      domains: ["Software Engineering", "Cybersecurity", "Databases"],
+      applicationType: "GTA",
+      preferredTerms: ["Winter Term 1", "Summer Term 2"]
+    };
+    render(<ApplicationPreferencesForm data={data} />);
+    // Application type
+    const gtaRadio = screen.getByDisplayValue("GTA");
+    expect(gtaRadio).toBeChecked();
+    // Domains
+    const dropdowns = screen.getAllByRole("combobox");
+    expect(dropdowns[0]).toHaveValue("Software Engineering");
+    expect(dropdowns[1]).toHaveValue("Cybersecurity");
+    expect(dropdowns[2]).toHaveValue("Databases");
+    // Preferred terms
+    expect(screen.getByLabelText("Winter Term 1")).toBeChecked();
+    expect(screen.getByLabelText("Summer Term 2")).toBeChecked();
+  });
 });

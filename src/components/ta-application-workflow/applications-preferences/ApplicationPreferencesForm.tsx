@@ -5,15 +5,26 @@ import ApplicationTypeSection from "./ApplicationTypeSection";
 
 interface ApplicationPreferencesFormProps {
   domains?: string[];
+  data?: {
+    domains: string[];
+    applicationType: string;
+    preferredTerms: string[];
+  };
   onChange?: (data: any) => void;
 }
 
-const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({ domains, onChange }) => {
+const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({ domains, data, onChange }) => {
   const [formData, setFormData] = useState({
     domains: [],
     applicationType: "",
     preferredTerms: [],
   });
+
+  useEffect(() => {
+    if (data) {
+      setFormData(data);
+    }
+  }, [data]);
 
   const handleDomainChange = (domainData: any) => {
     const newFormData = { ...formData, ...domainData };
@@ -49,9 +60,9 @@ const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({
       </div>
       
       <div className="space-y-8">
-        <ApplicationTypeSection onChange={handleApplicationTypeChange} />
-        <DomainPreferencesSection domains={domains} onChange={handleDomainChange} />
-        <TermAvailabilitySection onChange={handleTermChange} />
+        <ApplicationTypeSection value={formData.applicationType} onChange={handleApplicationTypeChange} />
+        <DomainPreferencesSection domains={domains} value={formData.domains} onChange={handleDomainChange} />
+        <TermAvailabilitySection value={formData.preferredTerms} onChange={handleTermChange} />
       </div>
     </div>
   );

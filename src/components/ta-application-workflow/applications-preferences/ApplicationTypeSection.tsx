@@ -1,11 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface ApplicationTypeSectionProps {
+  value?: string;
   onChange?: (applicationType: string) => void;
 }
 
-const ApplicationTypeSection: React.FC<ApplicationTypeSectionProps> = ({ onChange }) => {
-  const [selectedType, setSelectedType] = useState<string>("");
+const ApplicationTypeSection: React.FC<ApplicationTypeSectionProps> = ({ value = "", onChange }) => {
+  const [selectedType, setSelectedType] = useState<string>(value);
+
+  useEffect(() => {
+    setSelectedType(value);
+  }, [value]);
 
   const handleTypeChange = (type: string) => {
     setSelectedType(type);

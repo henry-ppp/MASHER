@@ -66,4 +66,12 @@ describe("ApplicationTypeSection", () => {
     expect(utaRadio).toHaveClass("w-4", "h-4", "text-blue-600");
     expect(gtaRadio).toHaveClass("w-4", "h-4", "text-blue-600");
   });
+
+  it("renders with value prop and displays correct selection", () => {
+    render(<ApplicationTypeSection value="GTA" />);
+    const gtaRadio = screen.getByDisplayValue("GTA");
+    expect(gtaRadio).toBeChecked();
+    const utaRadio = screen.getByDisplayValue("UTA");
+    expect(utaRadio).not.toBeChecked();
+  });
 });
