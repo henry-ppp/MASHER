@@ -5,8 +5,18 @@ import Link from "next/link";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
+import { useEffect, useState } from "react";
 
 export default function TAApplicationIntroPage() {
+  const [continueHref, setContinueHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const lastDraft = localStorage.getItem("taApplicationLastDraftPage");
+      if (lastDraft) setContinueHref(lastDraft);
+    }
+  }, []);
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <AnalyticsSidebar />
@@ -16,14 +26,25 @@ export default function TAApplicationIntroPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-4xl font-bold mb-4 text-gray-800">TA Application</h1>
           <p className="text-lg text-gray-600 mb-8">
-            Welcome! Start your TA application below.
+            {continueHref
+              ? "Continue your application down below."
+              : "Welcome! Start your TA application below."}
           </p>
-          <Link
-            href="/ta-application/basic-info"
-            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Start Application
-          </Link>
+          {continueHref ? (
+            <Link
+              href={continueHref}
+              className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Continue Application
+            </Link>
+          ) : (
+            <Link
+              href="/ta-application/basic-info"
+              className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Start Application
+            </Link>
+          )}
         </div>
       </main>
     </div>

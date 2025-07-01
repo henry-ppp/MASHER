@@ -41,6 +41,9 @@ export default function WeeklyAvailabilityPage() {
 
   const handleSaveDraft = () => {
     // TODO: Implement save draft functionality
+    if (typeof window !== "undefined") {
+      localStorage.setItem("taApplicationLastDraftPage", "/ta-application/weekly-availability");
+    }
     console.log("Saving draft:", formData);
     // Redirect to main ta-application page after saving
     router.push("/ta-application");

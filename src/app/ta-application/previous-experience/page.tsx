@@ -45,6 +45,9 @@ export default function PreviousExperiencePage() {
 
   const handleSaveDraft = () => {
     // TODO: Implement save draft functionality
+    if (typeof window !== "undefined") {
+      localStorage.setItem("taApplicationLastDraftPage", "/ta-application/previous-experience");
+    }
     console.log("Saving draft:", localFormData);
     // Redirect to main ta-application page after saving
     router.push("/ta-application");

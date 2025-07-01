@@ -53,6 +53,9 @@ export default function DomainSelectionPage() {
 
   const handleSaveDraft = () => {
     // TODO: Implement save draft functionality
+    if (typeof window !== "undefined") {
+      localStorage.setItem("taApplicationLastDraftPage", "/ta-application/domain-selection/computer-science");
+    }
     console.log("Saving draft");
     // Redirect to main ta-application page after saving
     router.push("/ta-application");
