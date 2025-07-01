@@ -158,4 +158,13 @@ describe("DomainPreferencesSection", () => {
     // Check that onChange was called with all three domains
     expect(mockOnChange).toHaveBeenCalledWith({ domains: ["Software Engineering", "Cybersecurity", "Databases"] });
   });
+
+  it("renders with value prop and displays correct selections", () => {
+    const value = ["Software Engineering", "Cybersecurity", "Databases"];
+    render(<DomainPreferencesSection value={value} />);
+    const dropdowns = screen.getAllByRole("combobox");
+    expect(dropdowns[0]).toHaveValue("Software Engineering");
+    expect(dropdowns[1]).toHaveValue("Cybersecurity");
+    expect(dropdowns[2]).toHaveValue("Databases");
+  });
 });

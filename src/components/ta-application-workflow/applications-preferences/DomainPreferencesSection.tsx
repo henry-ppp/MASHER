@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface DomainPreferencesSectionProps {
   domains?: string[];
+  value?: string[];
   onChange?: (data: any) => void;
 }
 
@@ -17,13 +18,21 @@ const defaultDomains = [
   "Graphics / Visualization"
 ];
 
-const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ domains, onChange }) => {
+const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ domains, value = [], onChange }) => {
   const domainList = domains || defaultDomains;
   const [selectedDomains, setSelectedDomains] = useState({
-    first: "",
-    second: "",
-    third: ""
+    first: value[0] || "",
+    second: value[1] || "",
+    third: value[2] || ""
   });
+
+  useEffect(() => {
+    setSelectedDomains({
+      first: value[0] || "",
+      second: value[1] || "",
+      third: value[2] || ""
+    });
+  }, [value]);
 
   const handleDomainChange = (preference: string, value: string) => {
     const newSelectedDomains = { ...selectedDomains, [preference]: value };
