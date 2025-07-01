@@ -199,6 +199,39 @@ describe("ValidationErrorDisplay", () => {
       expect(screen.getByText("Valid error")).toBeInTheDocument();
       expect(screen.getAllByRole("listitem")).toHaveLength(3);
     });
+
+    it("displays domain preferences validation errors correctly", () => {
+      const domainErrors = [
+        "Please select at least one domain preference",
+        "Please select an application type (UTA or GTA)",
+        "Please select at least one term you are available to work as a TA"
+      ];
+      
+      render(<ValidationErrorDisplay errors={domainErrors} isVisible={true} />);
+      
+      domainErrors.forEach(error => {
+        expect(screen.getByText(error)).toBeInTheDocument();
+      });
+      
+      const listItems = screen.getAllByRole("listitem");
+      expect(listItems).toHaveLength(3);
+    });
+
+    it("displays term availability validation errors correctly", () => {
+      const termErrors = [
+        "Please select at least one term you are available to work as a TA",
+        "You can select up to 4 terms maximum"
+      ];
+      
+      render(<ValidationErrorDisplay errors={termErrors} isVisible={true} />);
+      
+      termErrors.forEach(error => {
+        expect(screen.getByText(error)).toBeInTheDocument();
+      });
+      
+      const listItems = screen.getAllByRole("listitem");
+      expect(listItems).toHaveLength(2);
+    });
   });
 
   describe("component structure", () => {

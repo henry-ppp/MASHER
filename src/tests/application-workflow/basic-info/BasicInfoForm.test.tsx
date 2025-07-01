@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import BasicInfoForm from "./BasicInfoForm";
+import BasicInfoForm from "../../../components/ta-application-workflow/basic-info/BasicInfoForm";
 
 describe("BasicInfoForm", () => {
   const defaultData = {

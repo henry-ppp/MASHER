@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import YearStandingSelect from "./YearStandingSelect";
+import YearStandingSelect from "../../../components/ta-application-workflow/academic-profile/YearStandingSelect";
 
 describe("YearStandingSelect", () => {
   it("renders year dropdown", () => {

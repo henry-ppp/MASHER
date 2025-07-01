@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import QualificationsSection from "./QualificationsSection";
+import QualificationsSection from "../../../components/ta-application-workflow/previous-experience/QualificationsSection";
 
 describe("QualificationsSection", () => {
   it("renders the qualifications input", () => {

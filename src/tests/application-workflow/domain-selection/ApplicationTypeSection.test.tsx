@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import ApplicationTypeSection from "./ApplicationTypeSection";
+import ApplicationTypeSection from "../../../components/ta-application-workflow/applications-preferences/ApplicationTypeSection";
 
 describe("ApplicationTypeSection", () => {
   it("renders application type heading", () => {

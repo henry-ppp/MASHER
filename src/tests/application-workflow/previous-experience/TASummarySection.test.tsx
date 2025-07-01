@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import TASummarySection from "./TASummarySection";
+import TASummarySection from "../../../components/ta-application-workflow/previous-experience/TASummarySection";
 
 describe("TASummarySection", () => {
   it("renders the TA summary textarea", () => {

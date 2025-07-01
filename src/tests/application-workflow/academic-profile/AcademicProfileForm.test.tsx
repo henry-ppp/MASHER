@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import AcademicProfileForm from "./AcademicProfileForm";
+import AcademicProfileForm from "../../../components/ta-application-workflow/academic-profile/AcademicProfileForm";
 
 describe("AcademicProfileForm", () => {
   const setup = () => {
@@ -21,7 +21,7 @@ describe("AcademicProfileForm", () => {
   it("renders all fields", () => {
     setup();
     expect(screen.getByLabelText("Undergraduate")).toBeInTheDocument();
-    expect(screen.getByLabelText("Master’s")).toBeInTheDocument();
+    expect(screen.getByLabelText("Graduate")).toBeInTheDocument();
     expect(screen.getByLabelText(/Year Standing/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Major/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Cumulative Average/i)).toBeInTheDocument();
@@ -29,7 +29,7 @@ describe("AcademicProfileForm", () => {
 
   it("calls onChange when selecting program level", () => {
     const { onChange } = setup();
-    fireEvent.click(screen.getByLabelText("Master’s"));
+    fireEvent.click(screen.getByLabelText("Graduate"));
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ programLevel: "masters" })
     );

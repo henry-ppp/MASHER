@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import PreviousExperienceNavigation from "./PreviousExperienceNavigation";
+import PreviousExperienceNavigation from "../../../components/ta-application-workflow/confirmation-form/PreviousExperienceNavigation";
 
 describe("PreviousExperienceNavigation", () => {
   it("renders the previous experience navigation button", () => {

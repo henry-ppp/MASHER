@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import AcademicProfileNavigation from "./AcademicProfileNavigation";
+import AcademicProfileNavigation from "../../../components/ta-application-workflow/confirmation-form/AcademicProfileNavigation";
 
 describe("AcademicProfileNavigation", () => {
   it("renders the academic profile navigation button", () => {

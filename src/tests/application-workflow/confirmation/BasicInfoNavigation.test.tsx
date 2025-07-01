@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import BasicInfoNavigation from "./BasicInfoNavigation";
+import BasicInfoNavigation from "../../../components/ta-application-workflow/confirmation-form/BasicInfoNavigation";
 
 describe("BasicInfoNavigation", () => {
   it("renders the basic info navigation button", () => {

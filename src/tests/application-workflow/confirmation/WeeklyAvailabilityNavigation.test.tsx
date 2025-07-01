@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import WeeklyAvailabilityNavigation from "./WeeklyAvailabilityNavigation";
+import WeeklyAvailabilityNavigation from "../../../components/ta-application-workflow/confirmation-form/WeeklyAvailabilityNavigation";
 
 describe("WeeklyAvailabilityNavigation", () => {
   it("renders the weekly availability navigation button", () => {

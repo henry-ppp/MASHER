@@ -18,7 +18,8 @@ describe("ApplicationPreferencesForm", () => {
   it("renders both main sections", () => {
     render(<ApplicationPreferencesForm />);
     
-    // Check that both section headers are present
+    // Check that all section headers are present
+    expect(screen.getByText("Application Type")).toBeInTheDocument();
     expect(screen.getByText("Top 3 Domain Preferences")).toBeInTheDocument();
     expect(screen.getByText("Term Availability")).toBeInTheDocument();
   });
@@ -115,10 +116,25 @@ describe("ApplicationPreferencesForm", () => {
     expect(mockOnChange).toHaveBeenCalled();
   });
 
+  it("calls onChange when application type changes", async () => {
+    const user = userEvent.setup();
+    const mockOnChange = vi.fn();
+    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
+    
+    const utaRadio = screen.getByLabelText("Undergraduate Teaching Assistant (UTA)");
+    await user.click(utaRadio);
+    
+    expect(mockOnChange).toHaveBeenCalled();
+  });
+
   it("combines domain and term data in onChange calls", async () => {
     const user = userEvent.setup();
     const mockOnChange = vi.fn();
     render(<ApplicationPreferencesForm onChange={mockOnChange} />);
+    
+    // Select an application type
+    const utaRadio = screen.getByLabelText("Undergraduate Teaching Assistant (UTA)");
+    await user.click(utaRadio);
     
     // Select a domain
     const domainDropdowns = screen.getAllByRole("combobox");
@@ -130,7 +146,7 @@ describe("ApplicationPreferencesForm", () => {
     await user.click(winterTerm1Checkbox);
     
     // Check that onChange was called multiple times with combined data
-    expect(mockOnChange).toHaveBeenCalledTimes(2);
+    expect(mockOnChange).toHaveBeenCalledTimes(3);
   });
 
   it("works without onChange prop", async () => {
@@ -152,5 +168,17 @@ describe("ApplicationPreferencesForm", () => {
       const domainOptions = screen.getAllByText(domain);
       expect(domainOptions.length).toBeGreaterThan(0);
     });
+  });
+
+  it("renders application type radio buttons", () => {
+    render(<ApplicationPreferencesForm />);
+    
+    // Check for application type radio buttons
+    expect(screen.getByText("Undergraduate Teaching Assistant (UTA)")).toBeInTheDocument();
+    expect(screen.getByText("Graduate Teaching Assistant (GTA)")).toBeInTheDocument();
+    
+    // Check for radio buttons
+    const radioButtons = screen.getAllByRole("radio");
+    expect(radioButtons.length).toBeGreaterThanOrEqual(2); // 2 application type options
   });
 });

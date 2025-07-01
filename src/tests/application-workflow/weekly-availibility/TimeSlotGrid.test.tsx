@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import TimeSlotGrid from "./TimeSlotGrid";
+import TimeSlotGrid from "../../../components/ta-application-workflow/weekly-availabilty-form/TimeSlotGrid";
 
 describe("TimeSlotGrid", () => {
   it("renders a grid with days of the week", () => {

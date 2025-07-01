@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
-import TimeSlotSelector from "./TimeSlotSelector";
+import TimeSlotSelector from "../../../components/ta-application-workflow/weekly-availabilty-form/TimeSlotSelector";
 
 describe("TimeSlotSelector", () => {
   it("renders with default time slot", () => {

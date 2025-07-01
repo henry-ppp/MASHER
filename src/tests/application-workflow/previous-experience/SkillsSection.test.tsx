@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import SkillsSection from "./SkillsSection";
+import SkillsSection from "../../../components/ta-application-workflow/previous-experience/SkillsSection";
 
 describe("SkillsSection", () => {
   it("renders the skills input", () => {

@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import GPAInput from "./GPAInput";
+import GPAInput from "../../../components/ta-application-workflow/academic-profile/GPAInput";
 
 describe("GPAInput", () => {
   it("renders GPA input field", () => {

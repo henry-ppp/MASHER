@@ -1,6 +1,6 @@
 import { render, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
-import TimeSlotCell from "./TimeSlotCell";
+import TimeSlotCell from "../../../components/ta-application-workflow/weekly-availabilty-form/TimeSlotCell";
 
 describe("TimeSlotCell", () => {
   it("toggles selection when clicked", () => {
