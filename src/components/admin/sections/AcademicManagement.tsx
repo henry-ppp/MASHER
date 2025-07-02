@@ -30,6 +30,7 @@ import CourseTable from './tables/CourseTable';
 import CourseOfferingTable from './tables/CourseOfferingTable';
 import CourseMeetingTable from './tables/CourseMeetingTable';
 import CourseHierarchy from './CourseHierarchy';
+import InstructorAssignment from './InstructorAssignment';
 import { AcademicCSVImport } from '@/components/admin/AcademicCSVImport';
 import { courses, terms, courseOfferings, courseMeetings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
@@ -490,6 +491,7 @@ export default function AcademicManagement() {
           <TabsTrigger value="courses">Courses</TabsTrigger>
           <TabsTrigger value="offerings">Offerings</TabsTrigger>
           <TabsTrigger value="meetings">Meetings</TabsTrigger>
+          <TabsTrigger value="instructors">Instructor Assignments</TabsTrigger>
         </TabsList>
 
         <TabsContent value="hierarchy">
@@ -551,6 +553,10 @@ export default function AcademicManagement() {
             }}
             onDelete={handleDeleteMeeting}
           />
+        </TabsContent>
+
+        <TabsContent value="instructors">
+          <InstructorAssignment />
         </TabsContent>
       </Tabs>
 
