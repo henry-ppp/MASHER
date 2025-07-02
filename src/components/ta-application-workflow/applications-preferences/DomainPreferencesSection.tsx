@@ -43,6 +43,10 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
     }
   };
 
+  // Helper to get available domains for each dropdown
+  const getAvailableDomains = (exclude: string[]) =>
+    domainList.filter((domain) => !exclude.includes(domain));
+
   return (
     <div className="space-y-4">
       <h3 className="text-xl font-semibold text-gray-800">Top 3 Domain Preferences</h3>
@@ -55,7 +59,7 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
             onChange={(e) => handleDomainChange('first', e.target.value)}
           >
             <option value="">Select domain</option>
-            {domainList.map((domain, index) => (
+            {getAvailableDomains([selectedDomains.second, selectedDomains.third]).map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>
@@ -68,7 +72,7 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
             onChange={(e) => handleDomainChange('second', e.target.value)}
           >
             <option value="">Select domain</option>
-            {domainList.map((domain, index) => (
+            {getAvailableDomains([selectedDomains.first, selectedDomains.third]).map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>
@@ -81,7 +85,7 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
             onChange={(e) => handleDomainChange('third', e.target.value)}
           >
             <option value="">Select domain</option>
-            {domainList.map((domain, index) => (
+            {getAvailableDomains([selectedDomains.first, selectedDomains.second]).map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>

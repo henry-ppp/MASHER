@@ -167,4 +167,26 @@ describe("DomainPreferencesSection", () => {
     expect(dropdowns[1]).toHaveValue("Cybersecurity");
     expect(dropdowns[2]).toHaveValue("Databases");
   });
+
+  it("prevents selecting the same domain in multiple dropdowns", async () => {
+    const user = userEvent.setup();
+    render(<DomainPreferencesSection />);
+    const dropdowns = screen.getAllByRole("combobox");
+    const firstDropdown = dropdowns[0];
+    const secondDropdown = dropdowns[1];
+    const thirdDropdown = dropdowns[2];
+
+    // Select 'Software Engineering' in the first dropdown
+    await user.selectOptions(firstDropdown, "Software Engineering");
+
+    // 'Software Engineering' should not be available in the second and third dropdowns
+    expect(Array.from(secondDropdown.options).map(o => o.value)).not.toContain("Software Engineering");
+    expect(Array.from(thirdDropdown.options).map(o => o.value)).not.toContain("Software Engineering");
+
+    // Select 'Cybersecurity' in the second dropdown
+    await user.selectOptions(secondDropdown, "Cybersecurity");
+    // 'Cybersecurity' should not be available in the first and third dropdowns
+    expect(Array.from(firstDropdown.options).map(o => o.value)).not.toContain("Cybersecurity");
+    expect(Array.from(thirdDropdown.options).map(o => o.value)).not.toContain("Cybersecurity");
+  });
 });
