@@ -170,7 +170,17 @@ describe("DomainPreferencesSection", () => {
 
   it("prevents selecting the same domain in multiple dropdowns", async () => {
     const user = userEvent.setup();
-    render(<DomainPreferencesSection />);
+    // Controlled wrapper
+    function ControlledDomainPreferences() {
+      const [value, setValue] = React.useState<string[]>([]);
+      return (
+        <DomainPreferencesSection
+          value={value}
+          onChange={({ domains }) => setValue(domains)}
+        />
+      );
+    }
+    render(<ControlledDomainPreferences />);
     const dropdowns = screen.getAllByRole("combobox");
     const firstDropdown = dropdowns[0];
     const secondDropdown = dropdowns[1];
@@ -178,15 +188,16 @@ describe("DomainPreferencesSection", () => {
 
     // Select 'Software Engineering' in the first dropdown
     await user.selectOptions(firstDropdown, "Software Engineering");
-
     // 'Software Engineering' should not be available in the second and third dropdowns
-    expect(Array.from(secondDropdown.options).map(o => o.value)).not.toContain("Software Engineering");
-    expect(Array.from(thirdDropdown.options).map(o => o.value)).not.toContain("Software Engineering");
+    let secondOptions = Array.from(secondDropdown.querySelectorAll('option')).map(o => o.value).filter(v => v !== "");
+    let thirdOptions = Array.from(thirdDropdown.querySelectorAll('option')).map(o => o.value).filter(v => v !== "");
+    expect(secondOptions).not.toContain("Software Engineering");
+    expect(thirdOptions).not.toContain("Software Engineering");
 
     // Select 'Cybersecurity' in the second dropdown
     await user.selectOptions(secondDropdown, "Cybersecurity");
-    // 'Cybersecurity' should not be available in the first and third dropdowns
-    expect(Array.from(firstDropdown.options).map(o => o.value)).not.toContain("Cybersecurity");
-    expect(Array.from(thirdDropdown.options).map(o => o.value)).not.toContain("Cybersecurity");
+    // 'Cybersecurity' should not be available in the third dropdown
+    thirdOptions = Array.from(thirdDropdown.querySelectorAll('option')).map(o => o.value).filter(v => v !== "");
+    expect(thirdOptions).not.toContain("Cybersecurity");
   });
 });

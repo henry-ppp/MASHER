@@ -18,7 +18,7 @@ const defaultDomains = [
   "Graphics / Visualization"
 ];
 
-const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ domains, value = [], onChange }) => {
+const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.memo(({ domains, value = [], onChange }) => {
   const domainList = domains || defaultDomains;
   const [selectedDomains, setSelectedDomains] = useState({
     first: value[0] || "",
@@ -32,7 +32,9 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
       second: value[1] || "",
       third: value[2] || ""
     });
-  }, [value]);
+    // Only run on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleDomainChange = (preference: string, value: string) => {
     const newSelectedDomains = { ...selectedDomains, [preference]: value };
@@ -44,8 +46,14 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
   };
 
   // Helper to get available domains for each dropdown
-  const getAvailableDomains = (exclude: string[]) =>
-    domainList.filter((domain) => !exclude.includes(domain));
+  const getAvailableDomains = (currentKey: 'first' | 'second' | 'third') => {
+    // Exclude all selected domains except the one for the current dropdown
+    const exclude = Object.entries(selectedDomains)
+      .filter(([key]) => key !== currentKey)
+      .map(([, value]) => value)
+      .filter(Boolean);
+    return domainList.filter((domain) => !exclude.includes(domain));
+  };
 
   return (
     <div className="space-y-4">
@@ -54,12 +62,13 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">1st Preference</label>
           <select 
+            key={selectedDomains.first + '-first'}
             className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={selectedDomains.first}
             onChange={(e) => handleDomainChange('first', e.target.value)}
           >
             <option value="">Select domain</option>
-            {getAvailableDomains([selectedDomains.second, selectedDomains.third]).map((domain, index) => (
+            {getAvailableDomains('first').map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>
@@ -67,12 +76,13 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">2nd Preference</label>
           <select 
+            key={selectedDomains.second + '-second'}
             className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={selectedDomains.second}
             onChange={(e) => handleDomainChange('second', e.target.value)}
           >
             <option value="">Select domain</option>
-            {getAvailableDomains([selectedDomains.first, selectedDomains.third]).map((domain, index) => (
+            {getAvailableDomains('second').map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>
@@ -80,12 +90,13 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">3rd Preference</label>
           <select 
+            key={selectedDomains.third + '-third'}
             className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={selectedDomains.third}
             onChange={(e) => handleDomainChange('third', e.target.value)}
           >
             <option value="">Select domain</option>
-            {getAvailableDomains([selectedDomains.first, selectedDomains.second]).map((domain, index) => (
+            {getAvailableDomains('third').map((domain, index) => (
               <option key={index} value={domain}>{domain}</option>
             ))}
           </select>
@@ -93,6 +104,8 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = ({ dom
       </div>
     </div>
   );
-};
+});
+
+DomainPreferencesSection.displayName = "DomainPreferencesSection";
 
 export default DomainPreferencesSection;
