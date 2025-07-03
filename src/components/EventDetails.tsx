@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { format } from 'date-fns';
+import { ArrowLeftIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface CalendarEvent {
   id?: string;
@@ -26,12 +28,10 @@ export const EventDetails: React.FC<EventDetailsProps> = ({
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold text-gray-800">Event Details</h3>
-        <button
-          onClick={onBackToList}
-          className="text-sm text-blue-500 hover:text-blue-700"
-        >
-          ← Back to List
-        </button>
+        <Button onClick={onBackToList} variant="ghost" className="text-blue-600 hover:text-blue-800">
+          <ArrowLeftIcon className="w-4 h-4 mr-2" />
+          Back to List
+        </Button>
       </div>
       
       <div className="bg-gray-50 rounded-lg p-4 space-y-3">

@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
-import FloatingAddEventForm from './FloatingAddEventForm';
+import React, { useState } from 'react';
 import EventListView from './EventListView';
 import EventDetails from './EventDetails';
+import AddEventForm from './AddEventForm';
+import { Button } from '@/components/ui/button';
 
 interface CalendarEvent {
   id?: string;
@@ -19,7 +20,7 @@ interface EventInfoSidebarProps {
   onDeleteEvent: (event: CalendarEvent) => void;
   onEventClick?: (event: CalendarEvent) => void;
   selectedEvent?: CalendarEvent | null;
-} 
+}
 
 export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   events,
@@ -28,53 +29,44 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   onEventClick,
   selectedEvent
 }) => {
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const [mode, setMode] = useState<'list' | 'add' | 'view'>(
+    selectedEvent ? 'view' : 'list'
+  );
 
-  const handleAddEvent = () => {
-    setIsFormOpen(!isFormOpen);
-  };
+  // Sync mode with selectedEvent
+  React.useEffect(() => {
+    if (selectedEvent) setMode('view');
+    else setMode('list');
+  }, [selectedEvent]);
 
+  const handleAddEventClick = () => setMode('add');
   const handleSaveEvent = (newEvent: CalendarEvent) => {
     onAddEvent(newEvent);
+    setMode('list');
   };
-
+  const handleCancelAdd = () => setMode('list');
   const handleEventClick = (event: CalendarEvent) => {
-    if (onEventClick) {
-      onEventClick(event);
-    }
+    if (onEventClick) onEventClick(event);
+    setMode('view');
   };
-
   const handleBackToList = () => {
-    if (onEventClick) {
-      onEventClick(null as any); // Clear selected event
-    }
+    if (onEventClick) onEventClick(null as any);
+    setMode('list');
   };
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
-      {/* Header with Add Event Button - Relative container for form positioning */}
-      <div className="relative flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
         <h2 className="text-xl font-semibold text-gray-800">Events</h2>
-        <button
-          ref={addButtonRef}
-          onClick={handleAddEvent}
-          className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-500 border border-green-500 rounded-lg hover:bg-green-600 transition-colors"
-        >
+        <Button onClick={handleAddEventClick} className="w-full sm:w-auto">
           Add Event
-        </button>
-
-        {/* Floating Add Event Form */}
-        <FloatingAddEventForm
-          isOpen={isFormOpen}
-          onClose={() => setIsFormOpen(false)}
-          onSave={handleSaveEvent}
-          buttonRef={addButtonRef}
-        />
+        </Button>
       </div>
 
-      {/* Conditional Rendering: Event Details or Event List */}
-      {selectedEvent ? (
+      {/* Conditional Rendering: Add Event Form, Event Details, or Event List */}
+      {mode === 'add' ? (
+        <AddEventForm onSave={handleSaveEvent} onCancel={handleCancelAdd} />
+      ) : selectedEvent && mode === 'view' ? (
         <EventDetails
           event={selectedEvent}
           onBackToList={handleBackToList}

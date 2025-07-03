@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { format, isSameDay } from 'date-fns';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 interface DateRangePickerProps {
   onDateRangeSelect: (start: Date, end: Date) => void;
@@ -82,7 +83,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))}
           className="text-gray-500 hover:text-blue-500"
         >
-          &lt;
+          <ChevronLeftIcon className="w-4 h-4" />
         </button>
         <h3 className="text-lg font-semibold">
           {format(currentMonth, 'MMMM yyyy')}
@@ -91,7 +92,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))}
           className="text-gray-500 hover:text-blue-500"
         >
-          &gt;
+          <ChevronRightIcon className="w-4 h-4" />
         </button>
       </div>
       

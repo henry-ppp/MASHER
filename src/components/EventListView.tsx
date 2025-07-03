@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { format } from 'date-fns';
+import { Trash2Icon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface CalendarEvent {
   id?: string;
@@ -46,16 +48,17 @@ export const EventListView: React.FC<EventListViewProps> = ({
                       {format(event.start, 'MMM dd, yyyy')} - {format(event.end, 'MMM dd, yyyy')}
                     </p>
                   </div>
-                  <button
+                  <Button
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteEvent(event);
                     }}
+                    variant="ghost"
                     className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
                     title="Delete event"
                   >
-                    ×
-                  </button>
+                    <Trash2Icon className="w-4 h-4" />
+                  </Button>
                 </div>
               </div>
             ))}
@@ -79,16 +82,17 @@ export const EventListView: React.FC<EventListViewProps> = ({
                     <h4 className="font-medium text-gray-900">{event.title}</h4>
                     <p className="text-sm text-gray-600">No date assigned</p>
                   </div>
-                  <button
+                  <Button
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteEvent(event);
                     }}
+                    variant="ghost"
                     className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
                     title="Delete event"
                   >
-                    ×
-                  </button>
+                    <Trash2Icon className="w-4 h-4" />
+                  </Button>
                 </div>
               </div>
             ))}
