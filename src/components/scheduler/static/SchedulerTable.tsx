@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowDown, Check } from "lucide-react";
+import Link from "next/link";
 
 // Mock data for static display
 const mockCourseData = [
@@ -89,9 +90,11 @@ export default function SchedulerTable() {
                                 <button className="px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition">
                                     Export CSV
                                 </button>
-                                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                                <Link href={`/ta-assigning/${row.offeringId}`} passHref legacyBehavior>
+                                  <a className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
                                     View
-                                </button>
+                                  </a>
+                                </Link>
                             </td>
                         </tr>
                     ))}
@@ -99,4 +102,4 @@ export default function SchedulerTable() {
             </table>
         </section>
     );
-} 
+}
