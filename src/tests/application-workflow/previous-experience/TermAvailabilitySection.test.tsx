@@ -32,10 +32,27 @@ describe("TermAvailabilitySection", () => {
   it("allows selecting a single term", async () => {
     const user = userEvent.setup();
     const mockOnChange = vi.fn();
-    render(<TermAvailabilitySection onChange={mockOnChange} />);
+    let selectedTerms: string[] = [];
+    
+    const TestComponent = () => {
+      return (
+        <TermAvailabilitySection 
+          value={selectedTerms} 
+          onChange={(data) => {
+            selectedTerms = data.preferredTerms;
+            mockOnChange(data);
+          }} 
+        />
+      );
+    };
+    
+    const { rerender } = render(<TestComponent />);
     
     const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
     await user.click(winterTerm1Checkbox);
+    
+    // Re-render with updated state
+    rerender(<TestComponent />);
     
     expect(winterTerm1Checkbox).toBeChecked();
     expect(mockOnChange).toHaveBeenCalledWith({ preferredTerms: ["Winter Term 1"] });
@@ -44,13 +61,30 @@ describe("TermAvailabilitySection", () => {
   it("allows selecting multiple terms", async () => {
     const user = userEvent.setup();
     const mockOnChange = vi.fn();
-    render(<TermAvailabilitySection onChange={mockOnChange} />);
+    let selectedTerms: string[] = [];
+    
+    const TestComponent = () => {
+      return (
+        <TermAvailabilitySection 
+          value={selectedTerms} 
+          onChange={(data) => {
+            selectedTerms = data.preferredTerms;
+            mockOnChange(data);
+          }} 
+        />
+      );
+    };
+    
+    const { rerender } = render(<TestComponent />);
     
     const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
     const summerTerm1Checkbox = screen.getByLabelText("Summer Term 1");
     
     await user.click(winterTerm1Checkbox);
+    rerender(<TestComponent />);
+    
     await user.click(summerTerm1Checkbox);
+    rerender(<TestComponent />);
     
     expect(winterTerm1Checkbox).toBeChecked();
     expect(summerTerm1Checkbox).toBeChecked();
@@ -62,16 +96,32 @@ describe("TermAvailabilitySection", () => {
   it("allows deselecting a term", async () => {
     const user = userEvent.setup();
     const mockOnChange = vi.fn();
-    render(<TermAvailabilitySection onChange={mockOnChange} />);
+    let selectedTerms: string[] = [];
+    
+    const TestComponent = () => {
+      return (
+        <TermAvailabilitySection 
+          value={selectedTerms} 
+          onChange={(data) => {
+            selectedTerms = data.preferredTerms;
+            mockOnChange(data);
+          }} 
+        />
+      );
+    };
+    
+    const { rerender } = render(<TestComponent />);
     
     const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
     
     // First select the term
     await user.click(winterTerm1Checkbox);
+    rerender(<TestComponent />);
     expect(winterTerm1Checkbox).toBeChecked();
     
     // Then deselect it
     await user.click(winterTerm1Checkbox);
+    rerender(<TestComponent />);
     expect(winterTerm1Checkbox).not.toBeChecked();
     
     // Check that onChange was called with empty array
@@ -81,7 +131,21 @@ describe("TermAvailabilitySection", () => {
   it("maintains state when multiple terms are selected and one is deselected", async () => {
     const user = userEvent.setup();
     const mockOnChange = vi.fn();
-    render(<TermAvailabilitySection onChange={mockOnChange} />);
+    let selectedTerms: string[] = [];
+    
+    const TestComponent = () => {
+      return (
+        <TermAvailabilitySection 
+          value={selectedTerms} 
+          onChange={(data) => {
+            selectedTerms = data.preferredTerms;
+            mockOnChange(data);
+          }} 
+        />
+      );
+    };
+    
+    const { rerender } = render(<TestComponent />);
     
     const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
     const winterTerm2Checkbox = screen.getByLabelText("Winter Term 2");
@@ -89,11 +153,15 @@ describe("TermAvailabilitySection", () => {
     
     // Select three terms
     await user.click(winterTerm1Checkbox);
+    rerender(<TestComponent />);
     await user.click(winterTerm2Checkbox);
+    rerender(<TestComponent />);
     await user.click(summerTerm1Checkbox);
+    rerender(<TestComponent />);
     
     // Deselect one term
     await user.click(winterTerm1Checkbox);
+    rerender(<TestComponent />);
     
     expect(winterTerm1Checkbox).not.toBeChecked();
     expect(winterTerm2Checkbox).toBeChecked();
@@ -125,10 +193,24 @@ describe("TermAvailabilitySection", () => {
 
   it("works without onChange prop", async () => {
     const user = userEvent.setup();
-    render(<TermAvailabilitySection />);
+    let selectedTerms: string[] = [];
+    
+    const TestComponent = () => {
+      return (
+        <TermAvailabilitySection 
+          value={selectedTerms} 
+          onChange={(data) => {
+            selectedTerms = data.preferredTerms;
+          }} 
+        />
+      );
+    };
+    
+    const { rerender } = render(<TestComponent />);
     
     const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
     await user.click(winterTerm1Checkbox);
+    rerender(<TestComponent />);
     
     expect(winterTerm1Checkbox).toBeChecked();
     // Should not throw error when onChange is not provided

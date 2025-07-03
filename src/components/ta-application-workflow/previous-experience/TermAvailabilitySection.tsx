@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface TermAvailabilitySectionProps {
@@ -14,22 +14,16 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
     "Summer Term 2"
   ];
 
-  const [selectedTerms, setSelectedTerms] = useState<string[]>(value);
 
-  useEffect(() => {
-    setSelectedTerms(value);
-  }, [value]);
 
   const handleTermChange = (term: string, checked: boolean) => {
     let newSelectedTerms: string[];
     
     if (checked) {
-      newSelectedTerms = [...selectedTerms, term];
+      newSelectedTerms = [...value, term];
     } else {
-      newSelectedTerms = selectedTerms.filter(t => t !== term);
+      newSelectedTerms = value.filter(t => t !== term);
     }
-    
-    setSelectedTerms(newSelectedTerms);
     
     // Notify parent component of the change
     if (onChange) {
@@ -48,7 +42,7 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
           <div key={index} className="flex items-center space-x-3">
             <Checkbox
               id={`term-${index}`}
-              checked={selectedTerms.includes(term)}
+              checked={value.includes(term)}
               onCheckedChange={(checked) => handleTermChange(term, checked as boolean)}
             />
             <label
