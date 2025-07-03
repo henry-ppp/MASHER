@@ -324,7 +324,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
             <div className="mt-6 pt-4 border-t border-gray-200">
               <button
                 type="button"
-                onClick={() => onNavigate && onNavigate(getEditUrl(activeSection))}
+                onClick={() => onNavigate && onNavigate(getEditUrl(activeSection) + '?fromConfirmation=true')}
                 className="w-full flex items-center justify-center space-x-2 px-4 py-2 text-blue-600 border border-blue-600 rounded-md hover:bg-blue-50 transition-colors"
               >
                 <Edit className="w-4 h-4" />

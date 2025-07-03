@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import ApplicationPreferencesForm from "@/components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
 import ProfileButton from "@/components/ProfileButton";
@@ -13,10 +13,12 @@ import { validateDomainPreferences } from "@/lib/ta-workflow/validation";
 
 export default function DomainSelectionPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { formData, updateFormData } = useTAApplicationStore();
   const [localFormData, setLocalFormData] = useState(formData.domainPreferences);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
+  const fromConfirmation = searchParams.get("fromConfirmation") === "true";
 
   useEffect(() => {
     setLocalFormData(formData.domainPreferences);
@@ -91,12 +93,21 @@ export default function DomainSelectionPage() {
               >
                 Save Draft
               </button>
-              <button 
-                onClick={handleContinue}
-                className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-              >
-                Continue
-              </button>
+              {fromConfirmation ? (
+                <button
+                  onClick={() => router.push("/ta-application/confirmation")}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                >
+                  Return to Confirmation
+                </button>
+              ) : (
+                <button 
+                  onClick={handleContinue}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                >
+                  Continue
+                </button>
+              )}
             </div>
           </div>
         </div>

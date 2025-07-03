@@ -104,7 +104,7 @@ describe("ConfirmationForm", () => {
     
     const editButton = screen.getByText("Edit Basic Information");
     await user.click(editButton);
-    expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/basic-info");
+    expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/basic-info?fromConfirmation=true");
   });
 
   it("renders the application submission section", () => {
