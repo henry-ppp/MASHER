@@ -89,9 +89,16 @@ export default function TAAssigningCoursePage() {
         <Header />
         <main className="flex-1 flex flex-row gap-6 p-8">
           {/* Main Content */}
-          <div className="flex-1 max-w-4xl">
+          <div className="flex-1 max-w-4xl relative">
             <CourseInfo courseInfo={courseData.info} />
             <ScheduleCalendar events={courseData.calendarEvents} />
+            <a
+              href="#"
+              className="fixed right-12 bottom-12 z-10 px-6 py-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition"
+              style={{ position: 'absolute', right: 0, bottom: -60 }}
+            >
+              View Assigned TAs
+            </a>
           </div>
           {/* TA Panel */}
           <TAPanel
