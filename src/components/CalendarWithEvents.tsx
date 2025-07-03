@@ -15,9 +15,13 @@ interface CalendarEvent {
 export const CalendarWithEvents: React.FC = () => {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const [isAddingFromSlot, setIsAddingFromSlot] = useState(false);
+  const [slotDates, setSlotDates] = useState<{ start: Date; end: Date } | null>(null);
 
   const handleAddEvent = (newEvent: CalendarEvent) => {
     setEvents(prev => [...prev, newEvent]);
+    setIsAddingFromSlot(false);
+    setSlotDates(null);
   };
 
   const handleDeleteEvent = (eventToDelete: CalendarEvent) => {
@@ -30,6 +34,19 @@ export const CalendarWithEvents: React.FC = () => {
 
   const handleEventClick = (event: CalendarEvent | null) => {
     setSelectedEvent(event);
+    setIsAddingFromSlot(false);
+    setSlotDates(null);
+  };
+
+  const handleSlotSelect = (start: Date, end: Date) => {
+    setSlotDates({ start, end });
+    setIsAddingFromSlot(true);
+    setSelectedEvent(null);
+  };
+
+  const handleCancelAdd = () => {
+    setIsAddingFromSlot(false);
+    setSlotDates(null);
   };
 
   return (
@@ -41,6 +58,7 @@ export const CalendarWithEvents: React.FC = () => {
           onEventClick={handleEventClick}
           onDeleteEvent={handleDeleteEvent}
           onAddEvent={handleAddEvent}
+          onSlotSelect={handleSlotSelect}
         />
       </div>
       
@@ -52,6 +70,9 @@ export const CalendarWithEvents: React.FC = () => {
           onDeleteEvent={handleDeleteEvent}
           onEventClick={handleEventClick}
           selectedEvent={selectedEvent}
+          isAddingFromSlot={isAddingFromSlot}
+          slotDates={slotDates}
+          onCancelAdd={handleCancelAdd}
         />
       </div>
     </div>

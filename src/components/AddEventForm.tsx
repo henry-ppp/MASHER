@@ -14,12 +14,25 @@ interface CalendarEvent {
 interface AddEventFormProps {
   onSave: (event: CalendarEvent) => void;
   onCancel: () => void;
+  preFilledDates?: { start: Date; end: Date } | null;
 }
 
-export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel }) => {
+export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, preFilledDates }) => {
   const [title, setTitle] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState(
+    preFilledDates ? preFilledDates.start.toISOString().split('T')[0] : ''
+  );
+  const [endDate, setEndDate] = useState(
+    preFilledDates ? preFilledDates.end.toISOString().split('T')[0] : ''
+  );
+
+  // Update dates when preFilledDates changes
+  React.useEffect(() => {
+    if (preFilledDates) {
+      setStartDate(preFilledDates.start.toISOString().split('T')[0]);
+      setEndDate(preFilledDates.end.toISOString().split('T')[0]);
+    }
+  }, [preFilledDates]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

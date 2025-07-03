@@ -20,6 +20,9 @@ interface EventInfoSidebarProps {
   onDeleteEvent: (event: CalendarEvent) => void;
   onEventClick?: (event: CalendarEvent) => void;
   selectedEvent?: CalendarEvent | null;
+  isAddingFromSlot?: boolean;
+  slotDates?: { start: Date; end: Date } | null;
+  onCancelAdd?: () => void;
 }
 
 export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
@@ -27,24 +30,35 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   onAddEvent,
   onDeleteEvent,
   onEventClick,
-  selectedEvent
+  selectedEvent,
+  isAddingFromSlot = false,
+  slotDates,
+  onCancelAdd
 }) => {
   const [mode, setMode] = useState<'list' | 'add' | 'view'>(
     selectedEvent ? 'view' : 'list'
   );
 
-  // Sync mode with selectedEvent
+  // Sync mode with selectedEvent and slot selection
   React.useEffect(() => {
-    if (selectedEvent) setMode('view');
-    else setMode('list');
-  }, [selectedEvent]);
+    if (isAddingFromSlot) {
+      setMode('add');
+    } else if (selectedEvent) {
+      setMode('view');
+    } else {
+      setMode('list');
+    }
+  }, [selectedEvent, isAddingFromSlot]);
 
   const handleAddEventClick = () => setMode('add');
   const handleSaveEvent = (newEvent: CalendarEvent) => {
     onAddEvent(newEvent);
     setMode('list');
   };
-  const handleCancelAdd = () => setMode('list');
+  const handleCancelAdd = () => {
+    setMode('list');
+    if (onCancelAdd) onCancelAdd();
+  };
   const handleEventClick = (event: CalendarEvent) => {
     if (onEventClick) onEventClick(event);
     setMode('view');
@@ -65,7 +79,11 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
 
       {/* Conditional Rendering: Add Event Form, Event Details, or Event List */}
       {mode === 'add' ? (
-        <AddEventForm onSave={handleSaveEvent} onCancel={handleCancelAdd} />
+        <AddEventForm 
+          onSave={handleSaveEvent} 
+          onCancel={handleCancelAdd}
+          preFilledDates={slotDates}
+        />
       ) : selectedEvent && mode === 'view' ? (
         <EventDetails
           event={selectedEvent}

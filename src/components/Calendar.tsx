@@ -136,12 +136,14 @@ export default function Calendar({
   events: initialEvents = [], 
   onEventClick,
   onDeleteEvent,
-  onAddEvent
+  onAddEvent,
+  onSlotSelect
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
   onDeleteEvent?: (event: CalendarEvent) => void;
   onAddEvent?: (event: CalendarEvent) => void;
+  onSlotSelect?: (start: Date, end: Date) => void;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -186,16 +188,9 @@ export default function Calendar({
   const handleSelectSlot = (slotInfo: SlotInfo) => {
     const { start, end } = slotInfo;
     
-    // Create a default event
-    const newEvent: CalendarEvent = {
-      id: Date.now().toString(),
-      title: 'New Event',
-      start,
-      end,
-    };
-    
-    if (onAddEvent) {
-      onAddEvent(newEvent);
+    if (onSlotSelect) {
+      // Instead of creating an event immediately, call the callback
+      onSlotSelect(start, end);
     }
   };
 
