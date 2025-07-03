@@ -11,7 +11,7 @@ export default function SuccessPage() {
   const router = useRouter();
 
   const handleBackToDashboard = () => {
-    router.push("/");
+    router.push("/student-dashboard");
   };
 
   const handleViewApplication = () => {
