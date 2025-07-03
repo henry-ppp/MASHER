@@ -2,15 +2,6 @@ import React from "react";
 import { ArrowDown, Check } from "lucide-react";
 import Link from "next/link";
 
-// Mock data for static display
-const mockCourseData = [
-  { course: 'COSC 499', instructor: 'Dr. John Smith', tas: '3', heavyLoad: 'Yes', weeklyHours: 15, assignmentsPerTA: 2.3, courseStatus: 'Assigned', offeringId: '1', term: 'Fall 2024', conflict: 'No' },
-  { course: 'COSC 301', instructor: 'Dr. Jane Doe', tas: '2', heavyLoad: 'No', weeklyHours: 10, assignmentsPerTA: 1.8, courseStatus: 'Partially Assigned', offeringId: '2', term: 'Fall 2024', conflict: 'Yes' },
-  { course: 'COSC 304', instructor: 'Dr. Bob Wilson', tas: '0', heavyLoad: 'No', weeklyHours: 0, assignmentsPerTA: 0, courseStatus: 'Unassigned', offeringId: '3', term: 'Winter 2025', conflict: 'No' },
-  { course: 'COSC 310', instructor: 'Dr. Alice Johnson', tas: '4', heavyLoad: 'Yes', weeklyHours: 20, assignmentsPerTA: 3.2, courseStatus: 'Conflicts', offeringId: '4', term: 'Fall 2024', conflict: 'Yes' },
-  { course: 'COSC 320', instructor: 'Dr. Charlie Brown', tas: '1', heavyLoad: 'No', weeklyHours: 8, assignmentsPerTA: 1.5, courseStatus: 'Unassigned', offeringId: '5', term: 'Winter 2025', conflict: 'No' },
-];
-
 interface CourseData {
   course: string;
   instructor: string;
@@ -22,6 +13,10 @@ interface CourseData {
   offeringId: string;
   term: string;
   conflict: string;
+}
+
+interface SchedulerTableProps {
+  data: CourseData[];
 }
 
 const ConflictIcon = ({ type }: { type: string }) => {
@@ -48,11 +43,11 @@ function getStatusBadge(status: string) {
     }
 }
 
-export default function SchedulerTable() {
+export default function SchedulerTable({ data }: SchedulerTableProps) {
     return (
         <section className="bg-white rounded-lg border border-gray-200">
             <div className="p-6 flex justify-between items-center">
-                <h2 className="text-xl font-semibold">Found: {mockCourseData.length}</h2>
+                <h2 className="text-xl font-semibold">Found: {data.length}</h2>
                 <div className="flex gap-4">
                     <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50">
                         <ArrowDown className="w-4 h-4" />
@@ -77,7 +72,7 @@ export default function SchedulerTable() {
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                    {mockCourseData.map((row, index) => (
+                    {data.map((row, index) => (
                         <tr key={index} className="text-sm text-gray-800">
                             <td className="p-4 font-medium">
                                 <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>

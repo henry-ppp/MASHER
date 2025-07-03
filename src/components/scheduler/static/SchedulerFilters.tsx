@@ -1,15 +1,6 @@
 'use client';
 import { ChevronDown, X } from 'lucide-react';
-import { useState, useMemo } from 'react';
-
-// Mock data for static display
-const mockCourseData = [
-  { course: 'COSC 499', instructor: 'Dr. John Smith', tas: '3', heavyLoad: 'Yes', weeklyHours: 15, assignmentsPerTA: 2.3, courseStatus: 'Assigned', offeringId: '1', term: 'Fall 2024', conflict: 'No' },
-  { course: 'COSC 301', instructor: 'Dr. Jane Doe', tas: '2', heavyLoad: 'No', weeklyHours: 10, assignmentsPerTA: 1.8, courseStatus: 'Partially Assigned', offeringId: '2', term: 'Fall 2024', conflict: 'Yes' },
-  { course: 'COSC 304', instructor: 'Dr. Bob Wilson', tas: '0', heavyLoad: 'No', weeklyHours: 0, assignmentsPerTA: 0, courseStatus: 'Unassigned', offeringId: '3', term: 'Winter 2025', conflict: 'No' },
-  { course: 'COSC 310', instructor: 'Dr. Alice Johnson', tas: '4', heavyLoad: 'Yes', weeklyHours: 20, assignmentsPerTA: 3.2, courseStatus: 'Conflicts', offeringId: '4', term: 'Fall 2024', conflict: 'Yes' },
-  { course: 'COSC 320', instructor: 'Dr. Charlie Brown', tas: '1', heavyLoad: 'No', weeklyHours: 8, assignmentsPerTA: 1.5, courseStatus: 'Unassigned', offeringId: '5', term: 'Winter 2025', conflict: 'No' },
-];
+import { useMemo } from 'react';
 
 interface CourseData {
   course: string;
@@ -22,6 +13,25 @@ interface CourseData {
   offeringId: string;
   term: string;
   conflict: string;
+}
+
+interface Filters {
+  course: string;
+  instructor: string;
+  term: string;
+  heavyLoad: boolean;
+  conflict: boolean;
+  status: {
+    assigned: boolean;
+    unassigned: boolean;
+    conflicts: boolean;
+  };
+}
+
+interface SchedulerFiltersProps {
+  filters: Filters;
+  setFilters: (fn: (prev: Filters) => Filters) => void;
+  courseData: CourseData[];
 }
 
 const FilterDropdown = ({ label, options, value, onChange }: { 
@@ -69,54 +79,13 @@ const Checkbox = ({ label, checked, onChange }: {
   </label>
 );
 
-export default function SchedulerFilters() {
-  const [filters, setFilters] = useState({
-    course: '',
-    instructor: '',
-    term: '',
-    heavyLoad: false,
-    conflict: false,
-    status: {
-      assigned: true,
-      unassigned: true,
-      conflicts: true,
-    }
-  });
-
+export default function SchedulerFilters({ filters, setFilters, courseData }: SchedulerFiltersProps) {
   // Extract unique values for filter options
   const filterOptions = useMemo(() => ({
-    courses: Array.from(new Set(mockCourseData.map(c => c.course))).sort(),
-    instructors: Array.from(new Set(mockCourseData.map(c => c.instructor))).sort(),
-    terms: Array.from(new Set(mockCourseData.map(c => c.term))).sort(),
-  }), []);
-
-  // Apply filters to data
-  const filteredData = useMemo(() => {
-    return mockCourseData.filter(course => {
-      // Course filter
-      if (filters.course && course.course !== filters.course) return false;
-      
-      // Instructor filter
-      if (filters.instructor && course.instructor !== filters.instructor) return false;
-      
-      // Term filter
-      if (filters.term && course.term !== filters.term) return false;
-      
-      // Heavy load filter
-      if (filters.heavyLoad && course.heavyLoad !== 'Yes') return false;
-      
-      // Conflict filter
-      if (filters.conflict && course.conflict !== 'Yes') return false;
-      
-      // Status filters
-      const status = course.courseStatus.toLowerCase();
-      if (!filters.status.assigned && status.includes('assigned')) return false;
-      if (!filters.status.unassigned && status.includes('unassigned')) return false;
-      if (!filters.status.conflicts && status.includes('conflicts')) return false;
-      
-      return true;
-    });
-  }, [filters]);
+    courses: Array.from(new Set(courseData.map(c => c.course))).sort(),
+    instructors: Array.from(new Set(courseData.map(c => c.instructor))).sort(),
+    terms: Array.from(new Set(courseData.map(c => c.term))).sort(),
+  }), [courseData]);
 
   const activeFilters = [
     filters.course && `Course: ${filters.course}`,
@@ -187,9 +156,6 @@ export default function SchedulerFilters() {
             }}
           />
         ))}
-        <div className="ml-auto text-gray-600 font-medium">
-          Found <span className="text-gray-800 font-bold">{filteredData.length}</span>
-        </div>
       </div>
       <div className="flex flex-wrap items-center gap-6">
         <span className="text-gray-700 font-medium">Status:</span>
@@ -220,4 +186,4 @@ export default function SchedulerFilters() {
       </div>
     </section>
   );
-} 
+}
