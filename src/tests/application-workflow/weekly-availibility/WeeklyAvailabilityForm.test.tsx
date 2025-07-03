@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import WeeklyAvailabilityForm from "@/components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
-import { validateWeeklyAvailability } from "@/lib/ta-workflow/validation";
+import React from "react";
+import WeeklyAvailabilityForm from "../../../components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
+import { validateWeeklyAvailability } from "../../../lib/ta-workflow/validation";
 
 describe("WeeklyAvailabilityForm", () => {
   it("renders the title", () => {
@@ -132,9 +133,13 @@ describe("WeeklyAvailabilityForm", () => {
     
     render(<WeeklyAvailabilityForm data={initialData} />);
     
-    // The checkbox should be pre-selected
-    const checkboxes = screen.getAllByRole("checkbox");
-    expect(checkboxes[0]).toBeChecked();
+    // Find the checkbox for "Monday 9:00 AM - 10:00 AM"
+    const mondayNineAM = screen.getByRole("checkbox", { name: "Monday 9:00 AM - 10:00 AM" });
+    expect(mondayNineAM).toBeChecked();
+
+    // Optionally, check that "Monday 10:00 AM - 11:00 AM" is not checked
+    const mondayTenAM = screen.getByRole("checkbox", { name: "Monday 10:00 AM - 11:00 AM" });
+    expect(mondayTenAM).not.toBeChecked();
   });
 
   it("renders with proper styling classes", () => {
