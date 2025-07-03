@@ -28,10 +28,12 @@ export const EventDetails: React.FC<EventDetailsProps> = ({
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold text-gray-800">Event Details</h3>
-        <Button onClick={onBackToList} variant="ghost" className="text-blue-600 hover:text-blue-800">
-          <ArrowLeftIcon className="w-4 h-4 mr-2" />
-          Back to List
-        </Button>
+        <button
+          onClick={onBackToList}
+          className="text-sm text-blue-500 hover:text-blue-700"
+        >
+          <ArrowLeftIcon className="w-4 h-4 mr-2" />Back to List
+        </button>
       </div>
       
       <div className="bg-gray-50 rounded-lg p-4 space-y-3">

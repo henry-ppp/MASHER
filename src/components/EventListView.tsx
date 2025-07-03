@@ -48,17 +48,16 @@ export const EventListView: React.FC<EventListViewProps> = ({
                       {format(event.start, 'MMM dd, yyyy')} - {format(event.end, 'MMM dd, yyyy')}
                     </p>
                   </div>
-                  <Button
+                  <button
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteEvent(event);
                     }}
-                    variant="ghost"
                     className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
                     title="Delete event"
                   >
                     <Trash2Icon className="w-4 h-4" />
-                  </Button>
+                  </button>
                 </div>
               </div>
             ))}
@@ -82,17 +81,16 @@ export const EventListView: React.FC<EventListViewProps> = ({
                     <h4 className="font-medium text-gray-900">{event.title}</h4>
                     <p className="text-sm text-gray-600">No date assigned</p>
                   </div>
-                  <Button
+                  <button
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteEvent(event);
                     }}
-                    variant="ghost"
                     className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
                     title="Delete event"
                   >
                     <Trash2Icon className="w-4 h-4" />
-                  </Button>
+                  </button>
                 </div>
               </div>
             ))}

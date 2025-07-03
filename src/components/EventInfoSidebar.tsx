@@ -23,6 +23,7 @@ interface EventInfoSidebarProps {
   isAddingFromSlot?: boolean;
   slotDates?: { start: Date; end: Date } | null;
   onCancelAdd?: () => void;
+  onTitleChange?: (title: string) => void;
 }
 
 export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
@@ -33,7 +34,8 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   selectedEvent,
   isAddingFromSlot = false,
   slotDates,
-  onCancelAdd
+  onCancelAdd,
+  onTitleChange
 }) => {
   const [mode, setMode] = useState<'list' | 'add' | 'view'>(
     selectedEvent ? 'view' : 'list'
@@ -72,9 +74,12 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
         <h2 className="text-xl font-semibold text-gray-800">Events</h2>
-        <Button onClick={handleAddEventClick} className="w-full sm:w-auto">
+        <button
+          onClick={handleAddEventClick}
+          className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-500 border border-green-500 rounded-lg hover:bg-green-600 transition-colors"
+        >
           Add Event
-        </Button>
+        </button>
       </div>
 
       {/* Conditional Rendering: Add Event Form, Event Details, or Event List */}
@@ -83,6 +88,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
           onSave={handleSaveEvent} 
           onCancel={handleCancelAdd}
           preFilledDates={slotDates}
+          onTitleChange={onTitleChange}
         />
       ) : selectedEvent && mode === 'view' ? (
         <EventDetails

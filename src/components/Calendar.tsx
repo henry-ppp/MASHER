@@ -32,13 +32,17 @@ interface CalendarEvent {
   start: Date;
   end: Date;
   onDelete?: (event: CalendarEvent) => void;
+  isTemporary?: boolean;
 }
 
 // Custom Event Component
 const CustomEvent = ({ event }: { event: CalendarEvent }) => {
+  const isTemporary = event.isTemporary;
   return (
-    <div className="w-full h-full">
-      <span className="block w-full h-full truncate px-1">{event.title}</span>
+    <div className={`w-full h-full ${isTemporary ? 'bg-gray-100 border border-gray-300' : ''}`}>
+      <span className={`block w-full h-full truncate px-1 ${isTemporary ? 'text-gray-600 italic' : ''}`}>
+        {event.title}
+      </span>
     </div>
   );
 };
@@ -137,13 +141,15 @@ export default function Calendar({
   onEventClick,
   onDeleteEvent,
   onAddEvent,
-  onSlotSelect
+  onSlotSelect,
+  onEventDrop
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
   onDeleteEvent?: (event: CalendarEvent) => void;
   onAddEvent?: (event: CalendarEvent) => void;
   onSlotSelect?: (start: Date, end: Date) => void;
+  onEventDrop?: (event: CalendarEvent, start: Date, end: Date) => void;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -156,16 +162,21 @@ export default function Calendar({
 
   // Handle event drop (moving existing events)
   const handleEventDrop = ({ event, start, end }: { event: CalendarEvent; start: Date; end: Date }) => {
-    const updatedEvent = {
-      ...event,
-      start,
-      end,
-    };
-    
-    // Remove the old event and add the updated one
-    if (onDeleteEvent && onAddEvent) {
-      onDeleteEvent(event);
-      onAddEvent(updatedEvent);
+    if (onEventDrop) {
+      onEventDrop(event, start, end);
+    } else {
+      // Fallback to old behavior
+      const updatedEvent = {
+        ...event,
+        start,
+        end,
+      };
+      
+      // Remove the old event and add the updated one
+      if (onDeleteEvent && onAddEvent) {
+        onDeleteEvent(event);
+        onAddEvent(updatedEvent);
+      }
     }
   };
 

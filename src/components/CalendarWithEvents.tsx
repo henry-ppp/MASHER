@@ -10,6 +10,7 @@ interface CalendarEvent {
   start: Date;
   end: Date;
   onDelete?: (event: CalendarEvent) => void;
+  isTemporary?: boolean;
 }
 
 export const CalendarWithEvents: React.FC = () => {
@@ -17,11 +18,13 @@ export const CalendarWithEvents: React.FC = () => {
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [isAddingFromSlot, setIsAddingFromSlot] = useState(false);
   const [slotDates, setSlotDates] = useState<{ start: Date; end: Date } | null>(null);
+  const [temporaryEvent, setTemporaryEvent] = useState<CalendarEvent | null>(null);
 
   const handleAddEvent = (newEvent: CalendarEvent) => {
     setEvents(prev => [...prev, newEvent]);
     setIsAddingFromSlot(false);
     setSlotDates(null);
+    setTemporaryEvent(null);
   };
 
   const handleDeleteEvent = (eventToDelete: CalendarEvent) => {
@@ -36,29 +39,67 @@ export const CalendarWithEvents: React.FC = () => {
     setSelectedEvent(event);
     setIsAddingFromSlot(false);
     setSlotDates(null);
+    setTemporaryEvent(null);
   };
 
   const handleSlotSelect = (start: Date, end: Date) => {
+    const tempEvent: CalendarEvent = {
+      id: 'temp-' + Date.now(),
+      title: 'New Event',
+      start,
+      end,
+      isTemporary: true
+    };
+    
     setSlotDates({ start, end });
+    setTemporaryEvent(tempEvent);
     setIsAddingFromSlot(true);
     setSelectedEvent(null);
+  };
+
+  const handleEventDrop = (event: CalendarEvent, start: Date, end: Date) => {
+    if (event.isTemporary) {
+      // Update temporary event and form dates
+      const updatedTempEvent = { ...event, start, end };
+      setTemporaryEvent(updatedTempEvent);
+      setSlotDates({ start, end });
+    } else {
+      // Handle regular event updates
+      setEvents(prev => prev.map(e => 
+        e.id === event.id ? { ...e, start, end } : e
+      ));
+    }
   };
 
   const handleCancelAdd = () => {
     setIsAddingFromSlot(false);
     setSlotDates(null);
+    setTemporaryEvent(null);
   };
+
+  const handleTitleChange = (title: string) => {
+    if (temporaryEvent) {
+      setTemporaryEvent({
+        ...temporaryEvent,
+        title: title || 'New Event'
+      });
+    }
+  };
+
+  // Combine regular events with temporary event
+  const allEvents = temporaryEvent ? [...events, temporaryEvent] : events;
 
   return (
     <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 p-4 lg:p-6 min-h-screen">
       {/* Calendar Component - Full width on mobile, flex-1 on desktop */}
       <div className="flex-1 min-w-0">
         <Calendar 
-          events={events}
+          events={allEvents}
           onEventClick={handleEventClick}
           onDeleteEvent={handleDeleteEvent}
           onAddEvent={handleAddEvent}
           onSlotSelect={handleSlotSelect}
+          onEventDrop={handleEventDrop}
         />
       </div>
       
@@ -73,6 +114,7 @@ export const CalendarWithEvents: React.FC = () => {
           isAddingFromSlot={isAddingFromSlot}
           slotDates={slotDates}
           onCancelAdd={handleCancelAdd}
+          onTitleChange={handleTitleChange}
         />
       </div>
     </div>
