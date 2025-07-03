@@ -79,7 +79,11 @@ export default function SchedulerTable() {
                 <tbody className="divide-y divide-gray-200">
                     {mockCourseData.map((row, index) => (
                         <tr key={index} className="text-sm text-gray-800">
-                            <td className="p-4 font-medium">{row.course}</td>
+                            <td className="p-4 font-medium">
+                                <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>
+                                  <a className="text-blue-600 hover:underline">{row.course}</a>
+                                </Link>
+                            </td>
                             <td className="p-4">{row.instructor}</td>
                             <td className="p-4">{row.tas}</td>
                             <td className="p-4">{row.heavyLoad}</td>
@@ -90,7 +94,7 @@ export default function SchedulerTable() {
                                 <button className="px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition">
                                     Export CSV
                                 </button>
-                                <Link href={`/ta-assigning/${row.offeringId}`} passHref legacyBehavior>
+                                <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>
                                   <a className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
                                     View
                                   </a>
