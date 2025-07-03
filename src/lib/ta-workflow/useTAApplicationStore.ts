@@ -24,7 +24,6 @@ export interface AcademicProfile {
 
 export interface DomainPreferences {
   domains: string[];
-  applicationType: string;
   preferredTerms: string[];
 }
 
@@ -94,7 +93,6 @@ const initialFormData: TAApplicationData = {
   },
   domainPreferences: {
     domains: [],
-    applicationType: '',
     preferredTerms: [],
   },
   previousExperience: {

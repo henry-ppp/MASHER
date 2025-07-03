@@ -125,4 +125,32 @@ describe("SkillsSection", () => {
     // Should not call onChange since it's empty
     expect(mockOnChange).not.toHaveBeenCalled();
   });
+
+  it("shows error if skill exceeds 100 characters", () => {
+    render(<SkillsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} />);
+    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
+    fireEvent.change(input, { target: { value: 'a'.repeat(101) } });
+    const addButton = screen.getByText("Add");
+    fireEvent.click(addButton);
+    expect(screen.getByText(/must be at most 100 characters/i)).toBeInTheDocument();
+  });
+
+  it("shows error if skill contains invalid characters", async () => {
+    render(<SkillsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} />);
+    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
+    fireEvent.change(input, { target: { value: 'Skill #invalid' } });
+    const addButton = screen.getByText("Add");
+    fireEvent.click(addButton);
+    expect(await screen.findByTestId("skills-error", {}, { timeout: 5000 })).toHaveTextContent(/contains invalid characters/i);
+  });
+
+  it("sanitizes HTML tags from skill input", () => {
+    const mockOnChange = vi.fn();
+    render(<SkillsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} onChange={mockOnChange} />);
+    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
+    fireEvent.change(input, { target: { value: 'Skill <b>bold</b>' } });
+    const addButton = screen.getByText("Add");
+    fireEvent.click(addButton);
+    expect(mockOnChange).toHaveBeenCalledWith(expect.objectContaining({ skills: ['Skill bold'] }));
+  });
 });

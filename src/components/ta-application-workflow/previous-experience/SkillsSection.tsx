@@ -10,21 +10,57 @@ interface SkillsSectionProps {
   onChange?: (data: any) => void;
 }
 
+const MAX_LENGTH = 100;
+const allowedTextRegex = /^[a-zA-Z0-9 .,'\-@()!?:;]*$/;
+const sanitizeInput = (input: string): string => input.replace(/<[^>]*>/g, "");
+
 export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
   const [newSkill, setNewSkill] = useState("");
+  const [error, setError] = useState("");
   const skills = data?.skills || [];
 
   const handleAddSkill = () => {
-    if (newSkill.trim() && !skills.includes(newSkill.trim())) {
-      const updatedSkills = [...skills, newSkill.trim()];
-      if (onChange) {
-        onChange({
-          ...data,
-          skills: updatedSkills
-        });
-      }
-      setNewSkill("");
+    const sanitized = sanitizeInput(newSkill.trim());
+    if (!sanitized) {
+      setError("");
+      return;
     }
+    if (sanitized.length > MAX_LENGTH) {
+      setError(`Skill must be at most ${MAX_LENGTH} characters.`);
+      return;
+    }
+    if (!allowedTextRegex.test(sanitized)) {
+      setError("Skill contains invalid characters.");
+      return;
+    }
+    if (skills.includes(sanitized)) {
+      setError("Skill already added.");
+      return;
+    }
+    setError("");
+    const updatedSkills = [...skills, sanitized];
+    if (onChange) {
+      onChange({
+        ...data,
+        skills: updatedSkills
+      });
+    }
+    setNewSkill("");
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setNewSkill(value);
+    const sanitized = sanitizeInput(value.trim());
+    if (!allowedTextRegex.test(sanitized)) {
+      setError("Skill contains invalid characters.");
+      return;
+    }
+    if (sanitized.length > MAX_LENGTH) {
+      setError(`Skill must be at most ${MAX_LENGTH} characters.`);
+      return;
+    }
+    setError("");
   };
 
   const handleRemoveSkill = (skillToRemove: string) => {
@@ -58,7 +94,8 @@ export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
           className="flex-1 border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
           placeholder="e.g., Python, Communication, Grading"
           value={newSkill}
-          onChange={(e) => setNewSkill(e.target.value)}
+          maxLength={MAX_LENGTH}
+          onChange={handleInputChange}
           onKeyDown={handleKeyDown}
         />
         <button
@@ -69,7 +106,7 @@ export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
           Add
         </button>
       </div>
-
+      {error && <div className="text-xs text-red-600" data-testid="skills-error">{error}</div>}
       {skills.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-sm font-medium text-gray-700">Added Skills:</h4>

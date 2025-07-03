@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 interface DomainPreferencesSectionProps {
   domains?: string[];
@@ -26,16 +26,6 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.
     third: value[2] || ""
   });
 
-  useEffect(() => {
-    setSelectedDomains({
-      first: value[0] || "",
-      second: value[1] || "",
-      third: value[2] || ""
-    });
-    // Only run on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const handleDomainChange = (preference: string, value: string) => {
     const newSelectedDomains = { ...selectedDomains, [preference]: value };
     setSelectedDomains(newSelectedDomains);
@@ -62,7 +52,6 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">1st Preference</label>
           <select 
-            key={selectedDomains.first + '-first'}
             className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={selectedDomains.first}
             onChange={(e) => handleDomainChange('first', e.target.value)}
@@ -76,7 +65,6 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">2nd Preference</label>
           <select 
-            key={selectedDomains.second + '-second'}
             className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={selectedDomains.second}
             onChange={(e) => handleDomainChange('second', e.target.value)}
@@ -90,7 +78,6 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">3rd Preference</label>
           <select 
-            key={selectedDomains.third + '-third'}
             className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={selectedDomains.third}
             onChange={(e) => handleDomainChange('third', e.target.value)}

@@ -10,21 +10,57 @@ interface QualificationsSectionProps {
   onChange?: (data: any) => void;
 }
 
+const MAX_LENGTH = 150;
+const allowedTextRegex = /^[a-zA-Z0-9 .,'\-@()!?:;]*$/;
+const sanitizeInput = (input: string): string => input.replace(/<[^>]*>/g, "");
+
 const QualificationsSection: React.FC<QualificationsSectionProps> = ({ data, onChange }) => {
   const [newQualification, setNewQualification] = useState("");
+  const [error, setError] = useState("");
   const qualifications = data?.qualifications || [];
 
   const handleAddQualification = () => {
-    if (newQualification.trim() && !qualifications.includes(newQualification.trim())) {
-      const updatedQualifications = [...qualifications, newQualification.trim()];
-      if (onChange) {
-        onChange({
-          ...data,
-          qualifications: updatedQualifications
-        });
-      }
-      setNewQualification("");
+    const sanitized = sanitizeInput(newQualification.trim());
+    if (!sanitized) {
+      setError("");
+      return;
     }
+    if (sanitized.length > MAX_LENGTH) {
+      setError(`Qualification must be at most ${MAX_LENGTH} characters.`);
+      return;
+    }
+    if (!allowedTextRegex.test(sanitized)) {
+      setError("Qualification contains invalid characters.");
+      return;
+    }
+    if (qualifications.includes(sanitized)) {
+      setError("Qualification already added.");
+      return;
+    }
+    setError("");
+    const updatedQualifications = [...qualifications, sanitized];
+    if (onChange) {
+      onChange({
+        ...data,
+        qualifications: updatedQualifications
+      });
+    }
+    setNewQualification("");
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setNewQualification(value);
+    const sanitized = sanitizeInput(value.trim());
+    if (!allowedTextRegex.test(sanitized)) {
+      setError("Qualification contains invalid characters.");
+      return;
+    }
+    if (sanitized.length > MAX_LENGTH) {
+      setError(`Qualification must be at most ${MAX_LENGTH} characters.`);
+      return;
+    }
+    setError("");
   };
 
   const handleRemoveQualification = (qualificationToRemove: string) => {
@@ -58,7 +94,8 @@ const QualificationsSection: React.FC<QualificationsSectionProps> = ({ data, onC
           className="flex-1 border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
           placeholder="e.g., Teaching Certificate, Programming Course, etc."
           value={newQualification}
-          onChange={(e) => setNewQualification(e.target.value)}
+          maxLength={MAX_LENGTH}
+          onChange={handleInputChange}
           onKeyDown={handleKeyDown}
         />
         <button
@@ -69,7 +106,7 @@ const QualificationsSection: React.FC<QualificationsSectionProps> = ({ data, onC
           Add
         </button>
       </div>
-
+      {error && <div className="text-xs text-red-600" data-testid="qualifications-error">{error}</div>}
       {qualifications.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-sm font-medium text-gray-700">Added Qualifications:</h4>

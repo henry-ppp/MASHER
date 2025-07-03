@@ -127,10 +127,6 @@ export const validateDomainPreferences = (data: DomainPreferences): ValidationRe
     errors.push("You cannot select the same domain more than once.");
   }
 
-  if (!data.applicationType) {
-    errors.push("Please select an application type (UTA or GTA)");
-  }
-
   if (!data.preferredTerms || data.preferredTerms.length === 0) {
     errors.push("Please select at least one term you are available to work as a TA");
   } else if (data.preferredTerms.length > 4) {
