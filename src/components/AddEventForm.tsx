@@ -26,6 +26,7 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
   const [endDate, setEndDate] = useState(
     preFilledDates ? preFilledDates.end.toISOString().split('T')[0] : ''
   );
+  const [showDateMessage, setShowDateMessage] = useState(false);
 
   // Update dates when preFilledDates changes
   React.useEffect(() => {
@@ -41,6 +42,11 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
     if (onTitleChange) {
       onTitleChange(newTitle);
     }
+  };
+
+  const handleDateInputClick = () => {
+    setShowDateMessage(true);
+    setTimeout(() => setShowDateMessage(false), 3000); // Hide after 3 seconds
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -84,9 +90,15 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
             id="dateRange"
             value={startDate && endDate ? `${format(new Date(startDate), 'MMMM d, yyyy')} - ${format(new Date(endDate), 'MMMM d, yyyy')}` : ''}
             readOnly
-            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed"
-            placeholder="Select date range from calendar"
+            onClick={handleDateInputClick}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-pointer hover:bg-gray-100"
+            placeholder="Click to select date range from calendar"
           />
+          {showDateMessage && (
+            <p className="text-sm text-blue-600 mt-1">
+              Drag on calendar to select dates
+            </p>
+          )}
         </div>
         <div className="flex justify-end space-x-2">
           <button
