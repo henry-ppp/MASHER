@@ -39,4 +39,26 @@ describe("TASummarySection", () => {
       taSummary: "New TA experience summary"
     });
   });
+
+  it("shows error if summary exceeds 250 characters", () => {
+    render(<TASummarySection data={{ taSummary: "", skills: [], qualifications: [], relevantCourses: [] }} />);
+    const textarea = screen.getByLabelText(/Summary of Previous TA Work/i);
+    fireEvent.change(textarea, { target: { value: "a".repeat(251) } });
+    expect(screen.getByText(/must be at most 250 characters/i)).toBeInTheDocument();
+  });
+
+  it("shows error if summary contains invalid characters", async () => {
+    render(<TASummarySection data={{ taSummary: "", skills: [], qualifications: [], relevantCourses: [] }} />);
+    const textarea = screen.getByLabelText(/Summary of Previous TA Work/i);
+    fireEvent.change(textarea, { target: { value: "Value with #invalid" } });
+    expect(await screen.findByTestId("summary-error", {}, { timeout: 5000 })).toHaveTextContent(/contains invalid characters/i);
+  });
+
+  it("sanitizes HTML tags from summary", () => {
+    const mockOnChange = vi.fn();
+    render(<TASummarySection data={{ taSummary: "", skills: [], qualifications: [], relevantCourses: [] }} onChange={mockOnChange} />);
+    const textarea = screen.getByLabelText(/Summary of Previous TA Work/i);
+    fireEvent.change(textarea, { target: { value: "Summary <b>bold</b>" } });
+    expect(mockOnChange).toHaveBeenCalledWith(expect.objectContaining({ taSummary: "Summary bold" }));
+  });
 });

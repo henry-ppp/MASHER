@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
 import DomainPreferencesSection from "./DomainPreferencesSection";
 import TermAvailabilitySection from "../previous-experience/TermAvailabilitySection";
-import ApplicationTypeSection from "./ApplicationTypeSection";
 
 interface ApplicationPreferencesFormProps {
   domains?: string[];
   data?: {
     domains: string[];
-    applicationType: string;
     preferredTerms: string[];
   };
   onChange?: (data: any) => void;
@@ -16,7 +14,6 @@ interface ApplicationPreferencesFormProps {
 const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({ domains, data, onChange }) => {
   const [formData, setFormData] = useState({
     domains: [],
-    applicationType: "",
     preferredTerms: [],
   });
 
@@ -42,14 +39,6 @@ const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({
     }
   };
 
-  const handleApplicationTypeChange = (applicationType: string) => {
-    const newFormData = { ...formData, applicationType };
-    setFormData(newFormData);
-    if (onChange) {
-      onChange(newFormData);
-    }
-  };
-
   return (
     <div className="space-y-8">
       <div className="border-b border-gray-200 pb-6">
@@ -60,7 +49,6 @@ const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({
       </div>
       
       <div className="space-y-8">
-        <ApplicationTypeSection value={formData.applicationType} onChange={handleApplicationTypeChange} />
         <DomainPreferencesSection domains={domains} value={formData.domains} onChange={handleDomainChange} />
         <TermAvailabilitySection value={formData.preferredTerms} onChange={handleTermChange} />
       </div>

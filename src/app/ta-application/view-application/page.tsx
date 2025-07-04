@@ -236,7 +236,7 @@ export default function ViewApplicationPage() {
   };
 
   const handleBackToDashboard = () => {
-    router.push("/");
+    router.push("/student-dashboard");
   };
 
   return (

@@ -124,4 +124,32 @@ describe("QualificationsSection", () => {
     // Should not call onChange since it's empty
     expect(mockOnChange).not.toHaveBeenCalled();
   });
+
+  it("shows error if qualification exceeds 150 characters", () => {
+    render(<QualificationsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} />);
+    const input = screen.getByPlaceholderText(/e.g., Teaching Certificate, Programming Course, etc./i);
+    fireEvent.change(input, { target: { value: 'a'.repeat(151) } });
+    const addButton = screen.getByText("Add");
+    fireEvent.click(addButton);
+    expect(screen.getByText(/must be at most 150 characters/i)).toBeInTheDocument();
+  });
+
+  it("shows error if qualification contains invalid characters", async () => {
+    render(<QualificationsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} />);
+    const input = screen.getByPlaceholderText(/e.g., Teaching Certificate, Programming Course, etc./i);
+    fireEvent.change(input, { target: { value: 'Qualification #invalid' } });
+    const addButton = screen.getByText("Add");
+    fireEvent.click(addButton);
+    expect(await screen.findByTestId("qualifications-error", {}, { timeout: 5000 })).toHaveTextContent(/contains invalid characters/i);
+  });
+
+  it("sanitizes HTML tags from qualification input", () => {
+    const mockOnChange = vi.fn();
+    render(<QualificationsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} onChange={mockOnChange} />);
+    const input = screen.getByPlaceholderText(/e.g., Teaching Certificate, Programming Course, etc./i);
+    fireEvent.change(input, { target: { value: 'Qualification <b>bold</b>' } });
+    const addButton = screen.getByText("Add");
+    fireEvent.click(addButton);
+    expect(mockOnChange).toHaveBeenCalledWith(expect.objectContaining({ qualifications: ['Qualification bold'] }));
+  });
 });

@@ -9,30 +9,68 @@ export interface ValidationResult {
 export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
   const errors: string[] = [];
 
-  if (!data.firstName?.trim()) {
+  // Sanitize all fields
+  const firstName = sanitizeInput(data.firstName || "");
+  const lastName = sanitizeInput(data.lastName || "");
+  const email = sanitizeInput(data.email || "");
+  const phone = sanitizeInput(data.phone || "");
+  const studentNumber = sanitizeInput(data.studentNumber || "");
+
+  // First Name
+  if (!firstName.trim()) {
     errors.push("First name is required");
+  } else {
+    if (!isValidName(firstName)) {
+      errors.push("First name must be letters only (max 20 characters)");
+    }
+    if (!allowedTextRegex.test(firstName)) {
+      errors.push("First name contains invalid characters");
+    }
   }
 
-  if (!data.lastName?.trim()) {
+  // Last Name
+  if (!lastName.trim()) {
     errors.push("Last name is required");
+  } else {
+    if (!isValidName(lastName)) {
+      errors.push("Last name must be letters only (max 20 characters)");
+    }
+    if (!allowedTextRegex.test(lastName)) {
+      errors.push("Last name contains invalid characters");
+    }
   }
 
-  if (!data.email?.trim()) {
+  // Email
+  if (!email.trim()) {
     errors.push("Email address is required");
-  } else if (!isValidEmail(data.email)) {
-    errors.push("Please enter a valid email address");
+  } else {
+    if (!isValidUBCEmail(email)) {
+      errors.push("Email must be a valid UBC email (ends with @ubc.ca)");
+    }
+    if (!allowedTextRegex.test(email)) {
+      errors.push("Email contains invalid characters");
+    }
   }
 
-  if (!data.phone?.trim()) {
+  // Phone
+  if (!phone.trim()) {
     errors.push("Phone number is required");
-  } else if (!isValidPhone(data.phone)) {
-    errors.push("Please enter a valid phone number");
+  } else {
+    if (!isValidPhone(phone)) {
+      errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, or dashes");
+    }
   }
 
-  if (!data.studentNumber?.trim()) {
+  // Student Number
+  if (!studentNumber.trim()) {
     errors.push("Student number is required");
-  } else if (!isValidStudentNumber(data.studentNumber)) {
-    errors.push("Please enter a valid 8-digit student number");
+  } else {
+    if (!isValidStudentNumber(studentNumber)) {
+      errors.push("Student number must be numbers only, 8 to 10 digits");
+    }
+    if (!allowedTextRegex.test(studentNumber)) {
+      errors.push("Student number contains invalid characters");
+    }
   }
 
   return {
@@ -45,24 +83,31 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
 export const validateAcademicProfile = (data: AcademicProfile): ValidationResult => {
   const errors: string[] = [];
 
-  if (!data.programLevel) {
+  // Sanitize all fields
+  const programLevel = sanitizeInput(data.programLevel || "");
+  const yearStanding = sanitizeInput(data.yearStanding || "");
+  const major = sanitizeInput(data.major || "");
+  const gpa = sanitizeInput(data.gpa || "");
+
+  if (!programLevel) {
     errors.push("Program level is required");
   }
 
-  if (!data.yearStanding) {
+  if (!yearStanding) {
     errors.push("Year standing is required");
   }
 
-  if (!data.major) {
+  if (!major) {
     errors.push("Major is required");
   }
 
-  if (!data.gpa?.trim()) {
+  if (!gpa.trim()) {
     errors.push("GPA is required");
-  } else if (!isValidGPA(data.gpa)) {
+  } else if (!isValidGPA(gpa)) {
     errors.push("Please enter a valid GPA between 0.0 and 4.33");
   }
 
+  console.log('validateAcademicProfile debug:', { programLevel, yearStanding, major, gpa, errors });
   return {
     isValid: errors.length === 0,
     errors
@@ -77,8 +122,9 @@ export const validateDomainPreferences = (data: DomainPreferences): ValidationRe
     errors.push("Please select at least one domain preference");
   }
 
-  if (!data.applicationType) {
-    errors.push("Please select an application type (UTA or GTA)");
+  // Check for duplicate domains
+  if (data.domains && new Set(data.domains).size !== data.domains.length) {
+    errors.push("You cannot select the same domain more than once.");
   }
 
   if (!data.preferredTerms || data.preferredTerms.length === 0) {
@@ -121,10 +167,39 @@ export const validatePreviousExperience = (data: PreviousExperience): Validation
 export const validateWeeklyAvailability = (data: WeeklyAvailability): ValidationResult => {
   const errors: string[] = [];
 
+  const validSlotIds = new Set([
+    // Monday
+    "monday-9am","monday-10am","monday-11am","monday-12pm","monday-1pm","monday-2pm","monday-3pm","monday-4pm",
+    // Tuesday
+    "tuesday-9am","tuesday-10am","tuesday-11am","tuesday-12pm","tuesday-1pm","tuesday-2pm","tuesday-3pm","tuesday-4pm",
+    // Wednesday
+    "wednesday-9am","wednesday-10am","wednesday-11am","wednesday-12pm","wednesday-1pm","wednesday-2pm","wednesday-3pm","wednesday-4pm",
+    // Thursday
+    "thursday-9am","thursday-10am","thursday-11am","thursday-12pm","thursday-1pm","thursday-2pm","thursday-3pm","thursday-4pm",
+    // Friday
+    "friday-9am","friday-10am","friday-11am","friday-12pm","friday-1pm","friday-2pm","friday-3pm","friday-4pm",
+    // Saturday
+    "saturday-9am","saturday-10am","saturday-11am","saturday-12pm","saturday-1pm","saturday-2pm","saturday-3pm","saturday-4pm",
+    // Sunday
+    "sunday-9am","sunday-10am","sunday-11am","sunday-12pm","sunday-1pm","sunday-2pm","sunday-3pm","sunday-4pm"
+  ]);
+
   const selectedSlots = Object.values(data.availability || {}).filter(slot => slot.selected);
-  
+  const slotIds = selectedSlots.map(slot => slot.id);
+
   if (selectedSlots.length === 0) {
     errors.push("Please select at least one time slot for availability");
+  }
+
+  // Check for duplicate slot IDs
+  if (new Set(slotIds).size !== slotIds.length) {
+    errors.push("Duplicate time slot entries are not allowed");
+  }
+
+  // Check for invalid slot IDs
+  const invalidSlots = slotIds.filter(id => !validSlotIds.has(id));
+  if (invalidSlots.length > 0) {
+    errors.push("Invalid time slot(s) selected");
   }
 
   return {
@@ -139,23 +214,44 @@ const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email);
 };
 
+// Helper: check allowed phone characters (digits, spaces, parentheses, dashes)
+const allowedPhoneRegex = /^[0-9 ()-]+$/;
+
+// Helper: check if phone is valid (allowed chars, digit count)
 const isValidPhone = (phone: string): boolean => {
-  // Remove all non-digit characters
+  if (!allowedPhoneRegex.test(phone)) return false;
   const digitsOnly = phone.replace(/\D/g, '');
-  // Check if it has 10-15 digits (allowing for country codes)
   return digitsOnly.length >= 10 && digitsOnly.length <= 15;
 };
 
+// Helper: student number (numbers only, 8-10 digits)
 const isValidStudentNumber = (studentNumber: string): boolean => {
-  // Remove any non-digit characters
   const digitsOnly = studentNumber.replace(/\D/g, '');
-  // Check if it's exactly 8 digits
-  return digitsOnly.length === 8;
+  return digitsOnly.length >= 8 && digitsOnly.length <= 10;
 };
 
 const isValidGPA = (gpa: string): boolean => {
   const gpaValue = parseFloat(gpa);
   return !isNaN(gpaValue) && gpaValue >= 0.0 && gpaValue <= 4.33;
+};
+
+// Helper: sanitize input by removing HTML tags/scripts
+const sanitizeInput = (input: string): string => {
+  // Remove HTML tags
+  return input.replace(/<[^>]*>/g, "");
+};
+
+// Helper: check allowed characters (letters, numbers, basic punctuation, apostrophes, hyphens)
+const allowedTextRegex = /^[a-zA-Z0-9 .,'\-@()!?:;]*$/;
+
+// Helper: check if name is valid (letters, hyphen, apostrophe, max 20 chars)
+const isValidName = (name: string): boolean => {
+  return /^[a-zA-Z\-' ]{1,20}$/.test(name);
+};
+
+// Helper: UBC email
+const isValidUBCEmail = (email: string): boolean => {
+  return /^[a-zA-Z0-9._%+-]+@ubc\.ca$/.test(email);
 };
 
 // Get validation function by form type

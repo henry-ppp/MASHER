@@ -85,15 +85,27 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
     { id: "sunday-4pm", day: "Sunday", time: "4:00 PM - 5:00 PM", selected: false },
   ];
 
-  const initialAvailability = Array.isArray(data?.availability)
-    ? data?.availability
-    : data?.availability
-      ? Object.values(data.availability)
-      : [];
-
-  const [availability, setAvailability] = useState<TimeSlot[]>(
-    initialAvailability.length > 0 ? initialAvailability : timeSlots
-  );
+  const [availability, setAvailability] = useState<TimeSlot[]>(() => {
+    let selectedMap: Record<string, boolean> = {};
+    if (Array.isArray(data?.availability)) {
+      selectedMap = Object.fromEntries(
+        data.availability.map((slot: any) => [slot.id, !!slot.selected])
+      );
+    } else if (data?.availability && typeof data.availability === 'object') {
+      selectedMap = Object.fromEntries(
+        Object.entries(data.availability).map(([id, slot]) => [
+          id,
+          typeof slot === 'object' && slot !== null && 'selected' in slot && typeof (slot as any).selected === 'boolean'
+            ? (slot as any).selected
+            : false
+        ])
+      );
+    }
+    return timeSlots.map(slot => ({
+      ...slot,
+      selected: !!selectedMap[slot.id]
+    }));
+  });
 
   const handleTimeSlotChange = (slotId: string) => {
     const updatedAvailability = availability.map(slot =>
@@ -144,6 +156,7 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
                     checked={slot.selected}
                     onChange={() => handleTimeSlotChange(slot.id)}
                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    aria-label={`${slot.day} ${slot.time}`}
                   />
                   <span className="text-sm text-gray-700">{slot.time}</span>
                 </label>

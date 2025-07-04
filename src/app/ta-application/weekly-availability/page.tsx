@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import AnalyticsSidebar from "@/app/components/analytics/sidebar";
 import WeeklyAvailabilityForm from "../../../components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
 import ProfileButton from "@/components/ProfileButton";
@@ -17,6 +17,8 @@ export default function WeeklyAvailabilityPage() {
   const [localFormData, setLocalFormData] = useState(formData.weeklyAvailability);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
+  const searchParams = useSearchParams();
+  const fromConfirmation = searchParams.get("fromConfirmation") === "true";
 
   useEffect(() => {
     setLocalFormData(formData.weeklyAvailability);
@@ -91,12 +93,21 @@ export default function WeeklyAvailabilityPage() {
               >
                 Save Draft
               </button>
-              <button 
-                onClick={handleContinue}
-                className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-              >
-                Continue
-              </button>
+              {fromConfirmation ? (
+                <button
+                  onClick={() => router.push("/ta-application/confirmation")}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                >
+                  Return to Confirmation
+                </button>
+              ) : (
+                <button 
+                  onClick={handleContinue}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                >
+                  Continue
+                </button>
+              )}
             </div>
           </div>
         </div>

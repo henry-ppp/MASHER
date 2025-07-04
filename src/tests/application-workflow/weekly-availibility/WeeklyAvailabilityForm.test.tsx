@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import WeeklyAvailabilityForm from "@/components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
+import React from "react";
+import WeeklyAvailabilityForm from "../../../components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
+import { validateWeeklyAvailability } from "../../../lib/ta-workflow/validation";
 
 describe("WeeklyAvailabilityForm", () => {
   it("renders the title", () => {
@@ -131,9 +133,13 @@ describe("WeeklyAvailabilityForm", () => {
     
     render(<WeeklyAvailabilityForm data={initialData} />);
     
-    // The checkbox should be pre-selected
-    const checkboxes = screen.getAllByRole("checkbox");
-    expect(checkboxes[0]).toBeChecked();
+    // Find the checkbox for "Monday 9:00 AM - 10:00 AM"
+    const mondayNineAM = screen.getByRole("checkbox", { name: "Monday 9:00 AM - 10:00 AM" });
+    expect(mondayNineAM).toBeChecked();
+
+    // Optionally, check that "Monday 10:00 AM - 11:00 AM" is not checked
+    const mondayTenAM = screen.getByRole("checkbox", { name: "Monday 10:00 AM - 11:00 AM" });
+    expect(mondayTenAM).not.toBeChecked();
   });
 
   it("renders with proper styling classes", () => {
@@ -166,5 +172,42 @@ describe("WeeklyAvailabilityForm", () => {
     expect(checkboxes.length).toBeGreaterThan(0);
     expect(screen.getByText("Monday")).toBeInTheDocument();
     expect(screen.getAllByText("9:00 AM - 10:00 AM").length).toBeGreaterThan(0);
+  });
+});
+
+describe("validateWeeklyAvailability (backend validation)", () => {
+  it("returns error if duplicate slot IDs are present", () => {
+    const data = {
+      availability: {
+        "monday-9am": { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
+        "monday-9am-dup": { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
+      }
+    };
+    const result = validateWeeklyAvailability(data);
+    expect(result.errors).toContain("Duplicate time slot entries are not allowed");
+    expect(result.isValid).toBe(false);
+  });
+
+  it("returns error if invalid slot IDs are present", () => {
+    const data = {
+      availability: {
+        "invalid-slot": { id: "invalid-slot", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
+      }
+    };
+    const result = validateWeeklyAvailability(data);
+    expect(result.errors).toContain("Invalid time slot(s) selected");
+    expect(result.isValid).toBe(false);
+  });
+
+  it("passes for valid, unique slot IDs", () => {
+    const data = {
+      availability: {
+        "monday-9am": { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
+        "monday-10am": { id: "monday-10am", day: "Monday", time: "10:00 AM - 11:00 AM", selected: true },
+      }
+    };
+    const result = validateWeeklyAvailability(data);
+    expect(result.errors).toHaveLength(0);
+    expect(result.isValid).toBe(true);
   });
 });
