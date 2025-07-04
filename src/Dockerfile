@@ -6,7 +6,7 @@ FROM node:20
 WORKDIR /app
 
 # Copy dependency files first for efficient Docker caching
-COPY package.json package-lock.json ./
+COPY package.json ./
 
 # Install dependencies without running prepare script (husky)
 RUN npm install --ignore-scripts
@@ -34,7 +34,7 @@ CMD ["npm", "run", "dev"]
 # WORKDIR /app
 
 # # Copy dependency files first for efficient Docker caching
-# COPY package.json package-lock.json ./
+# COPY package.json ./
 
 # # Install dependencies without running prepare script (husky)
 # RUN npm install --ignore-scripts

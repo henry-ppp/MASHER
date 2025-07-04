@@ -1,14 +1,15 @@
 import { expect, it } from "vitest";
-import { users } from "../../db/schema";
+import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { db } from "@/db";
 
 // helper to generate unique strings
 const ts = () => Date.now().toString();
 
-it("inserts and fetches a user", async (ctx) => {
+it("inserts and fetches a user", async () => {
   const email = `test+${ts()}@ubc.ca`;
 
-  const [row] = await ctx.db
+  const [row] = await db
     .insert(users)
     .values({
       ubcEmail: email,
@@ -19,15 +20,15 @@ it("inserts and fetches a user", async (ctx) => {
     })
     .returning({ id: users.id });
 
-  const [saved] = await ctx.db.select().from(users).where(eq(users.id, row.id));
+  const [saved] = await db.select().from(users).where(eq(users.id, row.id));
 
   expect(saved?.ubcEmail).toBe(email);
 });
 
-it("rejects duplicate email", async (ctx) => {
+it("rejects duplicate email", async () => {
   const email = `dupe+${Date.now()}@ubc.ca`;
 
-  await ctx.db.insert(users).values({
+  await db.insert(users).values({
     ubcEmail: email,
     username: `uniq_${Date.now()}`,
     legalFirst: "One",
@@ -36,7 +37,7 @@ it("rejects duplicate email", async (ctx) => {
   });
 
   await expect(
-    ctx.db.insert(users).values({
+    db.insert(users).values({
       ubcEmail: email,
       username: `uniq_${Date.now()}`,
       legalFirst: "Two",

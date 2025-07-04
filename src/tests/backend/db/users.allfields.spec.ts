@@ -1,12 +1,13 @@
 import { it, expect } from "vitest";
-import { users } from "../../db/schema";
+import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { db } from "@/db";
 
-it("persists every users column", async (ctx) => {
+it("persists every users column", async () => {
   const now = new Date();
   const email = `all+${Date.now()}@ubc.ca`;
 
-  const [inserted] = await ctx.db
+  const [inserted] = await db
     .insert(users)
     .values({
       ubcEmail: email,
@@ -22,7 +23,7 @@ it("persists every users column", async (ctx) => {
     })
     .returning();
 
-  const [fetched] = await ctx.db
+  const [fetched] = await db
     .select()
     .from(users)
     .where(eq(users.id, inserted.id));

@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { db } from '../../db/db';
-import { courses, terms, courseOfferings, courseMeetings } from '../../db/schema/academic';
-import { offeringStatusEnum } from '../../db/schema/enums';
+import { db } from '@/db/db';
+import { courses, terms, courseOfferings, courseMeetings } from '@/db/schema/academic';
+import { offeringStatusEnum } from '@/db/schema/enums';
 import { eq } from 'drizzle-orm';
-import { createTestToken } from '../setup/auth';
+// import { createTestToken } from '../setup/auth';
 import type { InferModel } from 'drizzle-orm';
 
 type Course = InferModel<typeof courses>;
