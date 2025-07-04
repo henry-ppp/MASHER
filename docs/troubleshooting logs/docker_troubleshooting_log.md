@@ -98,7 +98,7 @@ docker compose down -v
 docker compose up --build
 ```
 
-## ⚠️ WIP Issue 7: NGINX Reverse Proxy Not Serving Frontend/Backend
+## ❌ Issue 7: NGINX Reverse Proxy Not Serving Frontend/Backend
 
 **Symptoms:**
 
@@ -110,7 +110,7 @@ docker compose up --build
 NGINX did not apply the `nginx.conf.template` after `envsubst`. Entrypoint may have been overridden or build context misconfigured. Possible that `Dockerfile` ENTRYPOINT clashed with `docker-compose.yml` entrypoint.
 
 **Status:**  
-🚧 Still being debugged. Temporary workaround: disabling reverse proxy and directly accessing frontend/backend on ports 3000/3001.
+Fixed reverse proxy works fine
 
 **Next Steps:**
 
@@ -187,11 +187,43 @@ Team members confirmed setup consistency and reproducibility via `docker compose
 
 ---
 
-## ✅ Other Improvements Made
+## ❌ Issue 10: Module Not Found even though it is in package.json
 
-- Added `"type": "module"` to `package.json` to fix ESM warning
-- Updated Dockerfiles to reflect correct build contexts and scripts
-- Ensured `CMD ["npm", "start"]` is valid for both frontend and backend
-- Standardized `.env` handling and port troubleshooting steps
+**Symptoms:**
+
+- Application build fails with:
+  ```
+  ./lib/ta-workflow/useTAApplicationStore.ts:2:1
+  Module not found: Can't resolve 'zustand'
+  > 2 | import { create } from "zustand";
+    | ^
+  ```
+- Error occurs even though `zustand` is listed in `package.json` dependencies.
+
+**Root Causes:**
+
+- `node_modules` folder inside the container did not contain `zustand`.
+- Possible conflict due to multiple `node_modules` folders in project directories.
+- Docker volume mount may have overwritten container's `node_modules` with an empty or outdated host folder.
+- Docker image may have been built before `zustand` was added to `package.json`.
+
+**Fixes Applied:**
+
+- Deleted all `node_modules` folders inside project directories (especially in `/src`).
+- Rebuilt Docker containers with:
+  ```
+  docker-compose down -v
+  docker-compose build --no-cache
+  docker-compose up
+  ```
+- Ensured only Docker-managed `node_modules` is used via volume in `docker-compose.yml`.
+
+**Status:**  
+✅ Application now resolves `zustand` correctly and builds without module errors.
+
+**Notes:**
+
+- Always remove local `node_modules` in source directories before using Docker volumes.
+- Rebuild Docker images after adding new dependencies to `package.json`.
 
 ---
