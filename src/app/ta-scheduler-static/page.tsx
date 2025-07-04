@@ -1,7 +1,7 @@
-import Header from '@/components/scheduler/Header';
+import Header from '@/components/Header';
 import StatCard from '@/components/scheduler/StatCard';
-import SchedulerFilters from '@/components/scheduler/SchedulerFilters';
-import SchedulerTable from '@/components/scheduler/SchedulerTable';
+import SchedulerFilters from '@/components/scheduler/static/SchedulerFilters';
+import SchedulerTable from '@/components/scheduler/static/SchedulerTable';
 import AnalyticsSidebar from '@/components/ui/sidebar';
 
 export default function TASchedulerPage() {
