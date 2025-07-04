@@ -34,20 +34,14 @@ export async function GET(request: NextRequest) {
 
     // Build the response
     const coursesData = filteredCourses.map(course => {
-      // Find offerings for this course
       const courseOfferings = allOfferings.filter(offering => offering.courseId === course.id);
       
-      // Process each offering
       const processedOfferings = courseOfferings.map(offering => {
-        // Find term for this offering
         const term = allTerms.find(t => t.id === offering.termId);
-        
-        // Find instructors for this offering
         const offeringInstructors = allInstructors.filter(instructor => 
           instructor.courseOfferingId === offering.id
         );
         
-        // Process instructors
         const processedInstructors = offeringInstructors.map(instructor => {
           const user = allUsers.find(u => u.id === instructor.userId);
           return {
@@ -80,11 +74,9 @@ export async function GET(request: NextRequest) {
         };
       });
 
-      // Calculate totals
       const totalSeats = processedOfferings.reduce((sum, offering) => sum + (offering.seats || 0), 0);
-      const totalEnrolled = processedOfferings.reduce((sum, offering) => sum + Math.floor((offering.seats || 0) * 0.8), 0); // Mock 80% enrollment
-      
-      // Determine difficulty based on course number
+      const totalEnrolled = processedOfferings.reduce((sum, offering) => sum + Math.floor((offering.seats || 0) * 0.8), 0);
+
       let difficulty = 'Beginner';
       if (parseInt(course.number) >= 300) {
         difficulty = 'Advanced';
@@ -92,7 +84,6 @@ export async function GET(request: NextRequest) {
         difficulty = 'Intermediate';
       }
 
-      // Determine category based on subject and number
       let category = 'General';
       if (course.subject === 'CPSC') {
         if (parseInt(course.number) <= 200) category = 'Programming';
@@ -112,7 +103,6 @@ export async function GET(request: NextRequest) {
         else category = 'Machine Learning';
       }
 
-      // Get skills for this course
       const skills = getSkillsForCourse(course.subject, course.number, category);
 
       return {
@@ -135,10 +125,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(coursesData);
   } catch (error) {
     console.error('Error fetching courses:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
@@ -172,10 +159,6 @@ function getSkillsForCourse(subject: string, number: string, category: string): 
 export async function POST(request: Request) {
   try {
     const { courses } = await request.json();
-    
-    // Add your filter logic here
-    // For example, query the database with the selected courses
-    
     return NextResponse.json({ success: true, filteredCourses: courses });
   } catch (error) {
     return NextResponse.json(
@@ -183,4 +166,4 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-} 
+}
