@@ -80,6 +80,8 @@ export default function LoginPage() {
       // Redirect based on user roles
       if (data.user.roles?.includes('admin')) {
         router.push('/admin');
+      } else if (data.user.roles?.includes('instructor')) {
+        router.push('/instructor');
       } else {
         router.push('/dashboard');
       }
