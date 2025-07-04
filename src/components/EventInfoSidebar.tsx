@@ -18,6 +18,7 @@ interface EventInfoSidebarProps {
   events: CalendarEvent[];
   onAddEvent: (event: CalendarEvent) => void;
   onDeleteEvent: (event: CalendarEvent) => void;
+  onEditEvent?: (event: CalendarEvent) => void;
   onEventClick?: (event: CalendarEvent) => void;
   selectedEvent?: CalendarEvent | null;
   isAddingFromSlot?: boolean;
@@ -30,6 +31,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   events,
   onAddEvent,
   onDeleteEvent,
+  onEditEvent,
   onEventClick,
   selectedEvent,
   isAddingFromSlot = false,
@@ -95,6 +97,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
           event={selectedEvent}
           onBackToList={handleBackToList}
           onDeleteEvent={onDeleteEvent}
+          onEditEvent={onEditEvent}
         />
       ) : (
         <EventListView
