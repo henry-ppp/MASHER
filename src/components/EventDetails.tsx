@@ -18,6 +18,14 @@ function getDisplayEndDate(start: Date, end: Date) {
 interface CalendarEvent {
   id?: string;
   title: string;
+  description?: string;
+  type?: 'lecture' | 'lab' | 'office hours' | 'exam support' | 'other';
+  location?: string;
+  assignedTAs?: string[];
+  status?: string;
+  instructor?: string;
+  createdBy?: string;
+  notes?: string;
   start: Date;
   end: Date;
   onDelete?: (event: CalendarEvent) => void;
@@ -34,16 +42,60 @@ interface EventDetailsProps {
   onDelete?: (event: CalendarEvent) => void;
 }
 
+const EventTypeOptions = [
+  'lecture',
+  'lab',
+  'office hours',
+  'exam support',
+  'other',
+];
+
 const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilledDates, preFilledEvent, onTitleChange, readOnly, onEdit, onDelete }) => {
   const [title, setTitle] = useState(preFilledEvent ? preFilledEvent.title : 'New Event');
+  const [description, setDescription] = useState(preFilledEvent?.description || '');
+  const [type, setType] = useState<CalendarEvent['type']>(preFilledEvent?.type || 'lecture');
+  const [location, setLocation] = useState(preFilledEvent?.location || '');
+  const [assignedTAs, setAssignedTAs] = useState<string[]>(preFilledEvent?.assignedTAs || []);
+  const [status, setStatus] = useState(preFilledEvent?.status || '');
+  const [instructor, setInstructor] = useState(preFilledEvent?.instructor || '');
+  const [createdBy, setCreatedBy] = useState(preFilledEvent?.createdBy || '');
+  const [notes, setNotes] = useState(preFilledEvent?.notes || '');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [showDateInfo, setShowDateInfo] = useState(false);
+  const [isTADragOver, setIsTADragOver] = useState(false);
 
-  // Update dates when preFilledDates or preFilledEvent changes
+  // For external TA drop
+  const handleTADrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    if (readOnly) return;
+    setIsTADragOver(false);
+    const taId = e.dataTransfer.getData('text/plain');
+    if (!taId) return;
+    // Fetch TA name from API (or cache)
+    let taName = '';
+    try {
+      const res = await fetch('/api/calendar/tas');
+      const tas = await res.json();
+      const ta = tas.find((t: any) => t.id === taId);
+      if (ta) taName = ta.name;
+    } catch {}
+    if (taName && !assignedTAs.includes(taName)) {
+      setAssignedTAs(prev => [...prev, taName]);
+    }
+  };
+
+  // Update dates and fields when preFilledDates or preFilledEvent changes
   React.useEffect(() => {
     if (preFilledEvent) {
       setTitle(preFilledEvent.title);
+      setDescription(preFilledEvent.description || '');
+      setType(preFilledEvent.type || 'lecture');
+      setLocation(preFilledEvent.location || '');
+      setAssignedTAs(preFilledEvent.assignedTAs || []);
+      setStatus(preFilledEvent.status || '');
+      setInstructor(preFilledEvent.instructor || '');
+      setCreatedBy(preFilledEvent.createdBy || '');
+      setNotes(preFilledEvent.notes || '');
       setStartDate(preFilledEvent.start);
       setEndDate(preFilledEvent.end);
     } else if (preFilledDates) {
@@ -60,16 +112,36 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
     }
   };
 
+  const handleAssignedTAsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setAssignedTAs(e.target.value.split(',').map(s => s.trim()).filter(Boolean));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (title) {
       onSave({
         id: preFilledEvent?.id ?? (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)),
         title,
+        description,
+        type,
+        location,
+        assignedTAs,
+        status,
+        instructor,
+        createdBy,
+        notes,
         start: startDate ?? undefined,
         end: endDate ?? undefined,
       });
       setTitle('');
+      setDescription('');
+      setType('lecture');
+      setLocation('');
+      setAssignedTAs([]);
+      setStatus('');
+      setInstructor('');
+      setCreatedBy('');
+      setNotes('');
       setStartDate(null);
       setEndDate(null);
     }
@@ -84,7 +156,19 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
   };
 
   return (
-    <div className="space-y-4 relative bg-gray">
+    <div
+      className={`space-y-4 relative bg-gray transition-colors ${isTADragOver && !readOnly ? 'ring-2 ring-blue-400 bg-blue-50' : ''}`}
+      onDragOver={e => {
+        if (!readOnly) {
+          e.preventDefault();
+          setIsTADragOver(true);
+        }
+      }}
+      onDragLeave={e => {
+        if (!readOnly) setIsTADragOver(false);
+      }}
+      onDrop={handleTADrop}
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         {readOnly && (onEdit || onDelete) && (
           <div className="absolute top-0 right-0 flex gap-2 p-2">
@@ -108,20 +192,39 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
             )}
           </div>
         )}
-        <h3 className="text-base font-semibold mb-4">
+        <div>
+        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">Title</label>
           {readOnly ? (
-            <span>{title}</span>
+            <div className="text-gray-800 min-h-[1.5em]">{title || <span className="text-gray-400">No Title</span>}</div>
           ) : (
             <input
-              type="text"
-              id="title"
-              value={title}
-              onChange={handleTitleChange}
+            type="text"
+            id="title"
+            value={title}
+            onChange={handleTitleChange}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+            placeholder="Event Title"
+          />
+          )}
+        </div>
+        {/* Event Description */}
+        <div>
+          <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          {readOnly ? (
+            <div className="text-gray-800 min-h-[1.5em]">{description || <span className="text-gray-400">No description</span>}</div>
+          ) : (
+            <textarea
+              id="description"
+              value={description}
+              onChange={e => setDescription(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              required
+              rows={2}
+              placeholder="Event Description"
             />
           )}
-        </h3>
+        </div>
+        {/* Event time */}
         <div>
           <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-1">
             Start Date
@@ -153,6 +256,142 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
             Select dates by dragging on the calendar.
           </div>
         )}
+        
+        {/* Event Type */}
+        <div>
+          <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-1">Event Type</label>
+          {readOnly ? (
+            <div className="text-gray-800 min-h-[1.5em]">{type}</div>
+          ) : (
+            <select
+              id="type"
+              value={type}
+              onChange={e => setType(e.target.value as CalendarEvent['type'])}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {EventTypeOptions.map(opt => (
+                <option key={opt} value={opt}>{opt.charAt(0).toUpperCase() + opt.slice(1)}</option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {/* Event Location */}
+        <div>
+          <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">Location</label>
+          {readOnly ? (
+            <div className="text-gray-800 min-h-[1.5em]">{location || <span className="text-gray-400">No location</span>}</div>
+          ) : (
+            <input
+              type="text"
+              id="location"
+              value={location}
+              onChange={e => setLocation(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Event Location"
+            />
+          )}
+        </div>
+
+        {/* Assigned TAs */}
+        <div>
+          <label htmlFor="assignedTAs" className="block text-sm font-medium text-gray-700 mb-1">Assigned TAs</label>
+          {readOnly ? (
+            <div className="text-gray-800 min-h-[1.5em]">{assignedTAs.length > 0 ? assignedTAs.join(', ') : <span className="text-gray-400">None</span>}</div>
+          ) : (
+            <div
+              id="assignedTAs"
+              className="w-full px-3 py-2 border rounded-md min-h-[2.5em] flex flex-wrap gap-2 items-center bg-gray-50 text-gray-800 transition-colors border-gray-300"
+            >
+              {assignedTAs.length > 0 ? (
+                assignedTAs.map(ta => (
+                  <span key={ta} className="bg-blue-100 text-blue-800 rounded px-2 py-1 text-xs font-medium mr-1 mb-1">
+                    {ta}
+                  </span>
+                ))
+              ) : (
+                <span className="text-gray-400">Drop a TA here or type names...</span>
+              )}
+              <input
+                type="text"
+                value={assignedTAs.join(', ')}
+                onChange={handleAssignedTAsChange}
+                className="flex-1 min-w-[120px] px-1 py-1 border-none bg-transparent focus:outline-none text-sm"
+                placeholder="Comma-separated TA names"
+                style={{ minWidth: 0 }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Event Status */}
+        <div>
+          <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-1">Event Status</label>
+          {readOnly ? (
+            <div className="text-gray-800 min-h-[1.5em]">{status || <span className="text-gray-400">No status</span>}</div>
+          ) : (
+            <input
+              type="text"
+              id="status"
+              value={status}
+              onChange={e => setStatus(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Event Status"
+            />
+          )}
+        </div>
+
+        {/* Instructor */}
+        <div>
+          <label htmlFor="instructor" className="block text-sm font-medium text-gray-700 mb-1">Instructor</label>
+          {readOnly ? (
+            <div className="text-gray-800 min-h-[1.5em]">{instructor || <span className="text-gray-400">No instructor</span>}</div>
+          ) : (
+            <input
+              type="text"
+              id="instructor"
+              value={instructor}
+              onChange={e => setInstructor(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Instructor Name"
+            />
+          )}
+        </div>
+
+        {/* Created By */}
+        <div>
+          <label htmlFor="createdBy" className="block text-sm font-medium text-gray-700 mb-1">Created By</label>
+          {readOnly ? (
+            <div className="text-gray-800 min-h-[1.5em]">{createdBy || <span className="text-gray-400">Unknown</span>}</div>
+          ) : (
+            <input
+              type="text"
+              id="createdBy"
+              value={createdBy}
+              onChange={e => setCreatedBy(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Creator Name"
+            />
+          )}
+        </div>
+
+        {/* Notes/Comments */}
+        <div>
+          <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">Notes/Comments</label>
+          {readOnly ? (
+            <div className="text-gray-800 min-h-[1.5em]">{notes || <span className="text-gray-400">No notes</span>}</div>
+          ) : (
+            <textarea
+              id="notes"
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              rows={2}
+              placeholder="Notes or comments"
+            />
+          )}
+        </div>
+
         {!readOnly && (
           <div className="flex justify-end space-x-2">
             <button

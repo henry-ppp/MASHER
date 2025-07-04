@@ -12,6 +12,7 @@ import {
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import TAList from './TAList';
 // import '../styles/calendar.css';
 
 const locales = {
@@ -33,12 +34,28 @@ interface CalendarEvent {
   end: Date;
   onDelete?: (event: CalendarEvent) => void;
   isTemporary?: boolean;
+  onTADrop?: (eventId: string, taId: string) => void;
 }
 
 // Custom Event Component
-const CustomEvent = ({ event }: { event: CalendarEvent }) => {
+const CustomEvent = ({ event, onTADrop }: { event: CalendarEvent, onTADrop?: (eventId: string, taId: string) => void }) => {
+  const [isDragOver, setIsDragOver] = useState(false);
   return (
-    <div className="w-full h-full">
+    <div
+      className={`w-full h-full rounded transition-colors ${isDragOver ? 'bg-blue-100 border border-blue-400' : ''}`}
+      onDragOver={e => {
+        e.preventDefault();
+        setIsDragOver(true);
+      }}
+      onDragLeave={() => setIsDragOver(false)}
+      onDrop={e => {
+        setIsDragOver(false);
+        const taId = e.dataTransfer.getData('text/plain');
+        if (taId && event.id && onTADrop) {
+          onTADrop(event.id, taId);
+        }
+      }}
+    >
       <span className="block w-full h-full truncate px-1">
         {event.title}
       </span>
@@ -141,7 +158,8 @@ export default function Calendar({
   onDeleteEvent,
   onAddEvent,
   onSlotSelect,
-  onEventDrop
+  onEventDrop,
+  onTADrop
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -149,6 +167,7 @@ export default function Calendar({
   onAddEvent?: (event: CalendarEvent) => void;
   onSlotSelect?: (start: Date, end: Date) => void;
   onEventDrop?: (event: CalendarEvent, start: Date, end: Date) => void;
+  onTADrop?: (eventId: string, taId: string) => void;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -213,34 +232,37 @@ export default function Calendar({
     .reverse();
 
   return (
-    <div className="h-[600px] w-full">
-      <BigCalendar
-        localizer={localizer}
-        events={eventsWithDeleteHandler}
-        startAccessor="start"
-        endAccessor="end"
-        view={view}
-        onView={setView}
-        date={date}
-        onNavigate={setDate}
-        onSelectEvent={(event) => {
-          if (onEventClick && !(event as CalendarEvent).isTemporary) {
-            onEventClick(event as CalendarEvent);
-          }
-        }}
-        onSelectSlot={handleSelectSlot}
-        selectable={true}
-        components={{
-          toolbar: CustomToolbar,
-          event: CustomEvent,
-        }}
-        eventPropGetter={eventPropGetter}
-        // Enable drag and drop features
-        popup={true}
-        // Default event duration (1 hour)
-        step={60}
-        timeslots={1}
-      />
+    <div className="w-full flex flex-col h-[600px]">
+      <div className="flex-1 min-h-0">
+        <BigCalendar
+          localizer={localizer}
+          events={eventsWithDeleteHandler}
+          startAccessor="start"
+          endAccessor="end"
+          view={view}
+          onView={setView}
+          date={date}
+          onNavigate={setDate}
+          onSelectEvent={(event) => {
+            if (onEventClick && !(event as CalendarEvent).isTemporary) {
+              onEventClick(event as CalendarEvent);
+            }
+          }}
+          onSelectSlot={handleSelectSlot}
+          selectable={true}
+          components={{
+            toolbar: CustomToolbar,
+            event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />,
+          }}
+          eventPropGetter={eventPropGetter}
+          // Enable drag and drop features
+          popup={true}
+          // Default event duration (1 hour)
+          step={60}
+          timeslots={1}
+        />
+      </div>
+      <TAList />
     </div>
   );
 }

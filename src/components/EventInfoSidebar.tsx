@@ -25,6 +25,10 @@ interface EventInfoSidebarProps {
   slotDates?: { start: Date; end: Date } | null;
   onCancelAdd?: () => void;
   onTitleChange?: (title: string) => void;
+  externalEditEvent?: CalendarEvent | null;
+  externalEditMode?: boolean;
+  onExternalEditEnd?: () => void;
+  temporaryEvent?: CalendarEvent | null;
 }
 
 export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
@@ -37,30 +41,39 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   isAddingFromSlot = false,
   slotDates,
   onCancelAdd,
-  onTitleChange
+  onTitleChange,
+  externalEditEvent,
+  externalEditMode,
+  onExternalEditEnd,
+  temporaryEvent
 }) => {
   const [mode, setMode] = useState<'list' | 'add' | 'view' | 'edit'>('list');
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
 
-  // Sync mode with selectedEvent and slot selection
+  // Sync mode with selectedEvent, slot selection, and external edit
   React.useEffect(() => {
-    if (isAddingFromSlot) {
+    if (externalEditMode && externalEditEvent) {
+      setEditingEvent(externalEditEvent);
+      setMode('edit');
+    } else if (isAddingFromSlot) {
       setMode('add');
     } else if (selectedEvent) {
       setMode('view');
     } else {
       setMode('list');
     }
-  }, [selectedEvent, isAddingFromSlot]);
+  }, [selectedEvent, isAddingFromSlot, externalEditMode, externalEditEvent]);
 
   const handleAddEventClick = () => setMode('add');
   const handleSaveEvent = (newEvent: CalendarEvent) => {
     onAddEvent(newEvent);
     setMode('list');
+    if (onExternalEditEnd) onExternalEditEnd();
   };
   const handleCancelAdd = () => {
     setMode('list');
     if (onCancelAdd) onCancelAdd();
+    if (onExternalEditEnd) onExternalEditEnd();
   };
   const handleEventClick = (event: CalendarEvent) => {
     if (onEventClick) onEventClick(event);
@@ -101,6 +114,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
             onSave={handleSaveEvent}
             onCancel={handleCancelAdd}
             preFilledDates={slotDates}
+            preFilledEvent={temporaryEvent}
             onTitleChange={onTitleChange}
           />
         </>
