@@ -54,7 +54,8 @@
     "sonner": "^2.0.5",
     "tailwind-animate": "^0.2.10",
     "tailwind-merge": "^2.6.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "zustand": "^4.5.2"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",
@@ -76,8 +77,8 @@
     "drizzle-kit": "^0.31.1",
     "eslint": "8.50.0",
     "eslint-config-next": "14.2.3",
-    "jsdom": "^26.1.0",
     "husky": "^9.1.7",
+    "jsdom": "^26.1.0",
     "lint-staged": "^15.5.2",
     "postcss": "^8.4.31",
     "prettier": "3.5.3",
