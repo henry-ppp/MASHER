@@ -80,8 +80,15 @@ export const courseMeetings = pgTable("course_meetings", {
 export const termSchedulers = pgTable(
   "term_schedulers",
   {
-    termId: uuid("term_id").references(() => terms.id, { onDelete: "cascade" }),
-    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    termId: uuid("term_id").references(() => terms.id, { onDelete: "cascade" }).notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   },
   (t) => ({ pk: primaryKey(t.termId, t.userId) }),
 );
+
+export const instructors = pgTable("instructors", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  courseOfferingId: uuid("course_offering_id").references(() => courseOfferings.id).notNull(),
+  name: varchar("name", { length: 128 }).notNull(),
+});

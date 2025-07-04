@@ -10,7 +10,7 @@ console.log('DB_PORT from env:', process.env.DB_PORT);
 console.log('Full env:', process.env);
 
 export default defineConfig({
-  schema: "./schema/**/*.{ts,js}",
+  schema: "./schema/*.ts",
   out: "./migrations",
   dialect: "postgresql",
   dbCredentials: {
