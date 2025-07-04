@@ -54,7 +54,8 @@
     "sonner": "^2.0.5",
     "tailwind-animate": "^0.2.10",
     "tailwind-merge": "^2.6.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "zustand": "^4.5.2"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",
