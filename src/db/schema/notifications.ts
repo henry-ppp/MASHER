@@ -13,7 +13,7 @@ import { users } from "./users";
 export const notificationPreferences = pgTable(
   "notification_preferences",
   {
-    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
     channel: notifChannelEnum("channel").notNull(),
     isEnabled: boolean("is_enabled").default(true),
   },

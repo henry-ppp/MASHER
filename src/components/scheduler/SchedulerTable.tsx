@@ -1,62 +1,20 @@
 import React from "react";
 import { ArrowDown, Check } from "lucide-react";
 
-const tableData = [
-    {
-        course: "COSC101",
-        instructor: "Dr. Smith",
-        tas: "7",
-        heavyLoad: "Yes",
-        weeklyHours: 8,
-        assignmentsPerTA: 6.5,
-        courseStatus: "Assigned",
-    },
-    {
-        course: "COSC221",
-        instructor: "Dr. Zhou",
-        tas: "5",
-        heavyLoad: "No",
-        weeklyHours: 6,
-        assignmentsPerTA: 5.0,
-        courseStatus: "Conflicts",
-    },
-    {
-        course: "COSC304",
-        instructor: "Dr. Brown",
-        tas: "4",
-        heavyLoad: "No",
-        weeklyHours: 7,
-        assignmentsPerTA: 4.5,
-        courseStatus: "Pending",
-    },
-    {
-        course: "COSC102",
-        instructor: "Dr. Stonz",
-        tas: "6",
-        heavyLoad: "Yes",
-        weeklyHours: 9,
-        assignmentsPerTA: 7.2,
-        courseStatus: "Assigned",
-    },
-    {
-        course: "COSC303",
-        instructor: "Dr. Schmitt",
-        tas: "3",
-        heavyLoad: "No",
-        weeklyHours: 5,
-        assignmentsPerTA: 3.8,
-        courseStatus: "Conflicts",
-    },
-    {
-        course: "COSC449",
-        instructor: "Dr. Gray",
-        tas: "2",
-        heavyLoad: "Yes",
-        weeklyHours: 10,
-        assignmentsPerTA: 8.0,
-        courseStatus: "Pending",
-    },
-];
+interface CourseData {
+  course: string;
+  instructor: string;
+  tas: string;
+  heavyLoad: string;
+  weeklyHours: number;
+  assignmentsPerTA: number;
+  courseStatus: string;
+  offeringId: string;
+}
+
+interface SchedulerTableProps {
+  courseData: CourseData[];
+}
 
 const ConflictIcon = ({ type }: { type: string }) => {
     switch (type) {
@@ -71,20 +29,24 @@ function getStatusBadge(status: string) {
     switch (status) {
         case "Assigned":
             return <span className="text-green-600 font-medium">Assigned ✅</span>;
+        case "Partially Assigned":
+            return <span className="text-blue-600 font-medium">Partially Assigned 🔄</span>;
         case "Conflicts":
             return <span className="text-red-600 font-medium">Conflicts ❌</span>;
         case "Pending":
             return <span className="text-yellow-600 font-medium">Pending 🟡</span>;
+        case "Unassigned":
+            return <span className="text-gray-600 font-medium">Unassigned ⏳</span>;
         default:
-            return status;
+            return <span className="text-gray-600 font-medium">{status}</span>;
     }
 }
 
-export default function SchedulerTable() {
+export default function SchedulerTable({ courseData }: SchedulerTableProps) {
     return (
         <section className="bg-white rounded-lg border border-gray-200">
             <div className="p-6 flex justify-between items-center">
-                <h2 className="text-xl font-semibold">Found: 6</h2>
+                <h2 className="text-xl font-semibold">Found: {courseData.length}</h2>
                 <div className="flex gap-4">
                     <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50">
                         <ArrowDown className="w-4 h-4" />
@@ -109,14 +71,14 @@ export default function SchedulerTable() {
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                    {tableData.map((row, index) => (
+                    {courseData.map((row, index) => (
                         <tr key={index} className="text-sm text-gray-800">
                             <td className="p-4 font-medium">{row.course}</td>
                             <td className="p-4">{row.instructor}</td>
                             <td className="p-4">{row.tas}</td>
                             <td className="p-4">{row.heavyLoad}</td>
                             <td className="p-4">{row.weeklyHours}</td>
-                            <td className="p-4">{row.assignmentsPerTA}</td>
+                            <td className="p-4">{row.assignmentsPerTA.toFixed(1)}</td>
                             <td className="p-4">{getStatusBadge(row.courseStatus)}</td>
                             <td className="p-4 text-right flex gap-2">
                                 <button className="px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition">

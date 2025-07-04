@@ -1,5 +1,19 @@
-import { db } from '../db/db';
-import { terms } from '../db/schema/academic';
+import { config } from 'dotenv';
+import path from 'path';
+
+// Load environment variables from .env file in the root directory
+config({ path: path.resolve(__dirname, '../../.env') });
+
+// Debug: Log environment variables
+console.log('Environment variables loaded:');
+console.log('DB_HOST:', process.env.DB_HOST);
+console.log('DB_PORT:', process.env.DB_PORT);
+console.log('DB_USER:', process.env.DB_USER);
+console.log('DB_PASSWORD:', process.env.DB_PASSWORD);
+console.log('DB_NAME:', process.env.DB_NAME);
+console.log('DATABASE_URL:', process.env.DATABASE_URL);
+
+import { db, schema } from '../../db';
 import { eq } from 'drizzle-orm';
 
 const years = Array.from({ length: 12 }, (_, i) => 2024 + i);
@@ -11,6 +25,8 @@ const termTypes = [
 ];
 
 async function seedTerms() {
+  console.log('Seeding terms...');
+  
   for (const year of years) {
     for (const term of termTypes) {
       // For W2, increment year by 1 for start/end
@@ -21,24 +37,26 @@ async function seedTerms() {
       const endDate = new Date(actualYear, term.endMonth - 1, term.endDay);
 
       // Check if term already exists
-      const existing = await db.select().from(terms).where(eq(terms.code, code));
+      const existing = await db.select().from(schema.terms).where(eq(schema.terms.code, code));
       if (existing.length === 0) {
-        await db.insert(terms).values({
+        await db.insert(schema.terms).values({
           code,
           name,
           startDate,
           endDate,
         });
-        console.log(`Inserted term: ${code} (${name})`);
+        console.log(`✅ Inserted term: ${code} (${name})`);
       } else {
-        console.log(`Term already exists: ${code}`);
+        console.log(`⏭️  Term already exists: ${code}`);
       }
     }
   }
+  
+  console.log('🎉 Terms seeding completed!');
   process.exit(0);
 }
 
 seedTerms().catch((err) => {
-  console.error(err);
+  console.error('❌ Error seeding terms:', err);
   process.exit(1);
 }); 

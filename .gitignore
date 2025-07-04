@@ -53,3 +53,7 @@ docs/.DS_Store
 .DS_Store
 src/package-lock.json
 .env.test
+src/pnpm-lock.yaml
+
+src/package-lock.json
+package-lock.json
