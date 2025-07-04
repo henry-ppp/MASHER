@@ -84,33 +84,31 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
   };
 
   return (
-    <div className="space-y-4">
-      {readOnly && (onEdit || onDelete) && (
-        <div className="absolute top-0 right-0 flex gap-2 p-2">
-          {onDelete && (
-            <button
-              onClick={() => preFilledEvent && onDelete(preFilledEvent)}
-              className="text-red-600 hover:text-red-800 transition-colors"
-              title="Delete Event"
-              aria-label="Delete Event"
-            >
-              <Trash2Icon className="w-5 h-5" />
-            </button>
-          )}
-          {onEdit && (
-            <button
-              onClick={() => preFilledEvent && onEdit(preFilledEvent)}
-              className="text-blue-600 hover:text-blue-800 transition-colors"
-              title="Edit Event"
-              aria-label="Edit Event"
-            >
-              <PencilIcon className="w-5 h-5" />
-            </button>
-          )}
-        </div>
-      )}
+    <div className="space-y-4 relative bg-gray">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <h3 className="text-lg font-semibold mb-4">
+        {readOnly && (onEdit || onDelete) && (
+          <div className="absolute top-0 right-0 flex gap-2 p-2">
+            {onDelete && (
+              <button
+                onClick={() => preFilledEvent && onDelete(preFilledEvent)}
+                className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
+                title="Delete event"
+              >
+                <Trash2Icon className="w-4 h-4" />
+              </button>
+            )}
+            {onEdit && (
+              <button
+                onClick={() => preFilledEvent && onEdit(preFilledEvent)}
+                className="text-blue-500 hover:text-blue-700 text-sm font-bold ml-2"
+                title="Edit event"
+              >
+                <PencilIcon className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        )}
+        <h3 className="text-base font-semibold mb-4">
           {readOnly ? (
             <span>{title}</span>
           ) : (
@@ -129,7 +127,10 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
             Start Date
           </label>
           <div
-            className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800"
+            className={`w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800${!readOnly ? ' cursor-pointer hover:bg-gray-100' : ''}`}
+            tabIndex={!readOnly ? 0 : undefined}
+            onClick={!readOnly ? handleDateInfo : undefined}
+            onFocus={!readOnly ? handleDateInfo : undefined}
           >
             {startDate ? format(startDate, 'yyyy-MM-dd') : <span className="text-gray-400">No date selected</span>}
           </div>
