@@ -1,6 +1,5 @@
 "use client";
 
-import Header from "@/components/scheduler/ta-assigning/Header";
 import Sidebar from "@/components/ui/sidebar";
 import Calendar from "@/components/scheduler/ta-assigning/Calendar";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,8 @@ import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
+import ProfileButton from "@/components/ProfileButton";
+import { NotificationsButton } from "@/components/NotificationsButton";
 
 const courseInfo = {
   title: "COSC 499: Software Engineering",
@@ -60,28 +61,44 @@ export default function TASchedulingPage() {
   const [viewingTA, setViewingTA] = useState<number | null>(null);
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden">
       <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
-        <main className="flex-1 flex flex-row gap-6 p-8">
-          {/* Main Content */}
-          <div className="flex-1 max-w-4xl">
-            <CourseInfo courseInfo={courseInfo} />
-            <ScheduleCalendar events={calendarEvents} />
+      <div className="flex-1 flex flex-col relative">
+        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+              TA Scheduler - Assign TAs
+            </h1>
+            <p className="text-gray-600">Assign and manage TAs for specific courses</p>
           </div>
-          {/* TA Panel */}
-          <TAPanel
-            taList={taList}
-            selectedTab={selectedTab}
-            setSelectedTab={setSelectedTab}
-            selectedTA={selectedTA}
-            setSelectedTA={setSelectedTA}
-            setViewingTA={setViewingTA}
-          />
-          {viewingTA !== null && (
-            <TAApplicationSidebar ta={taList[viewingTA]} onClose={() => setViewingTA(null)} />
-          )}
+          <div className="flex items-center space-x-4">
+            <NotificationsButton />
+            <ProfileButton />
+          </div>
+        </header>
+        
+        <main className="flex-1 overflow-y-auto relative z-10">
+          <div className="p-8">
+            <div className="flex flex-row gap-6">
+              {/* Main Content */}
+              <div className="flex-1 max-w-4xl">
+                <CourseInfo courseInfo={courseInfo} />
+                <ScheduleCalendar events={calendarEvents} />
+              </div>
+              {/* TA Panel */}
+              <TAPanel
+                taList={taList}
+                selectedTab={selectedTab}
+                setSelectedTab={setSelectedTab}
+                selectedTA={selectedTA}
+                setSelectedTA={setSelectedTA}
+                setViewingTA={setViewingTA}
+              />
+              {viewingTA !== null && (
+                <TAApplicationSidebar ta={taList[viewingTA]} onClose={() => setViewingTA(null)} />
+              )}
+            </div>
+          </div>
         </main>
       </div>
     </div>

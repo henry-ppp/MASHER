@@ -99,7 +99,7 @@ export default function LoginPage() {
       } else if (data.user.roles?.includes('instructor')) {
         router.push('/instructor');
       } else {
-        router.push('/dashboard');
+        router.push('/ta-application');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');

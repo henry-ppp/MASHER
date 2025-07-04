@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import AnalyticsSidebar from "@/app/components/analytics/sidebar";
+import Sidebar from "@/components/ui/sidebar";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
@@ -40,7 +40,6 @@ export default function ViewApplicationPage() {
     domainPreferences: formData.domainPreferences,
     previousExperience: formData.previousExperience,
     weeklyAvailability: formData.weeklyAvailability,
-    applicationStatus: formData.applicationStatus,
   };
 
   const sections: ApplicationSection[] = [
@@ -141,7 +140,7 @@ export default function ViewApplicationPage() {
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-500">Application Type</label>
-            <p className="text-gray-900">{applicationData.domainPreferences?.applicationType}</p>
+            <p className="text-gray-900">TA Application</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-500">Domains</label>
@@ -202,17 +201,18 @@ export default function ViewApplicationPage() {
   const renderWeeklyAvailability = () => (
     <div className="space-y-6">
       <div className="space-y-4">
-        <label className="block text-sm font-medium text-gray-500">Selected Time Slots</label>
-        <div className="flex flex-wrap gap-2">
-          {applicationData.weeklyAvailability && Object.values(applicationData.weeklyAvailability.availability || {}).length > 0 ? (
-            Object.values(applicationData.weeklyAvailability.availability).map((slot: any, idx: number) => (
-              <span key={idx} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-                {slot.day}: {slot.time}
-              </span>
-            ))
-          ) : (
-            <span className="text-gray-500">No time slots selected.</span>
-          )}
+        <div>
+          <label className="block text-sm font-medium text-gray-500">Weekly Schedule</label>
+          <div className="grid grid-cols-7 gap-2">
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+              <div key={day} className="text-center">
+                <div className="font-medium text-sm text-gray-700">{day}</div>
+                <div className="text-xs text-gray-500">
+                  {applicationData.weeklyAvailability?.[day.toLowerCase()]?.join(', ') || 'Unavailable'}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -236,111 +236,83 @@ export default function ViewApplicationPage() {
   };
 
   const handleBackToDashboard = () => {
-    router.push("/student-dashboard");
+    router.push("/dashboard");
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <AnalyticsSidebar />
-      <ProfileButton />
-      <NotificationsButton />
-      <main className="flex-1 p-8">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-800">View Application</h1>
-                <p className="text-gray-600">Review your submitted TA application</p>
+    <div className="flex h-screen overflow-hidden">
+      <Sidebar />
+      <div className="flex-1 flex flex-col relative">
+        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
+              TA Application - View Application
+            </h1>
+            <p className="text-gray-600">Review Your Submitted Application</p>
+          </div>
+          <div className="flex items-center space-x-4">
+            <NotificationsButton />
+            <ProfileButton />
+          </div>
+        </header>
+        
+        <main className="flex-1 overflow-y-auto relative z-10">
+          <div className="p-8">
+            <div className="max-w-6xl mx-auto">
+              <div className="mb-8">
+                <h2 className="text-3xl font-bold mb-4 text-gray-800">Your TA Application</h2>
+                <p className="text-gray-600 text-lg leading-relaxed">
+                  Review your submitted application details below.
+                </p>
               </div>
-              <div className="flex items-center space-x-4">
-                <div className="text-right">
-                  <p className="text-sm text-gray-500">Application ID</p>
-                  <p className="font-semibold text-gray-900">{applicationData.applicationStatus?.applicationId}</p>
+
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                {/* Sidebar Navigation */}
+                <div className="lg:col-span-1">
+                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h3 className="text-lg font-semibold mb-4 text-gray-800">Application Sections</h3>
+                    <nav className="space-y-2">
+                      {sections.map((section) => (
+                        <button
+                          key={section.id}
+                          onClick={() => setActiveSection(section.id)}
+                          className={`w-full flex items-center space-x-3 px-3 py-2 rounded-md text-left transition-colors ${
+                            activeSection === section.id
+                              ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white"
+                              : "text-gray-600 hover:bg-gray-50"
+                          }`}
+                        >
+                          {section.icon}
+                          <span className="font-medium">{section.title}</span>
+                          {section.status === "completed" && (
+                            <CheckCircle className="w-4 h-4 ml-auto" />
+                          )}
+                        </button>
+                      ))}
+                    </nav>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-500">Status</p>
-                  <div className="flex items-center space-x-2">
-                    <CheckCircle className="w-4 h-4 text-green-500" />
-                    <span className="font-semibold text-green-600">{applicationData.applicationStatus?.status}</span>
+
+                {/* Main Content */}
+                <div className="lg:col-span-3">
+                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                    {renderSectionContent()}
                   </div>
                 </div>
               </div>
-            </div>
-            
-            {/* Application Status Bar */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <Calendar className="w-5 h-5 text-gray-400" />
-                  <div>
-                    <p className="text-sm text-gray-500">Submitted on</p>
-                    <p className="font-semibold text-gray-900">{applicationData.applicationStatus?.submittedDate}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-500">Review Status</p>
-                  <p className="font-semibold text-blue-600">{applicationData.applicationStatus?.reviewStatus}</p>
-                </div>
+
+              <div className="mt-8 flex justify-center">
+                <button
+                  onClick={handleBackToDashboard}
+                  className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-md hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 shadow-md font-medium"
+                >
+                  Back to Dashboard
+                </button>
               </div>
             </div>
           </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            {/* Sidebar Navigation */}
-            <div className="lg:col-span-1">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h2 className="text-lg font-semibold text-gray-800 mb-4">Application Sections</h2>
-                <nav className="space-y-2">
-                  {sections.map((section) => (
-                    <button
-                      key={section.id}
-                      onClick={() => setActiveSection(section.id)}
-                      className={`w-full flex items-center space-x-3 px-3 py-2 rounded-md text-left transition-colors ${
-                        activeSection === section.id
-                          ? "bg-blue-50 text-blue-700 border border-blue-200"
-                          : "text-gray-700 hover:bg-gray-50"
-                      }`}
-                    >
-                      {section.icon}
-                      <span className="font-medium">{section.title}</span>
-                      {section.status === "completed" && (
-                        <CheckCircle className="w-4 h-4 text-green-500 ml-auto" />
-                      )}
-                    </button>
-                  ))}
-                </nav>
-              </div>
-            </div>
-
-            {/* Main Content */}
-            <div className="lg:col-span-3">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-                <div className="mb-6">
-                  <h2 className="text-2xl font-semibold text-gray-800 mb-2">
-                    {sections.find(s => s.id === activeSection)?.title}
-                  </h2>
-                  <div className="w-16 h-1 bg-blue-600 rounded"></div>
-                </div>
-                
-                <div className="space-y-6">
-                  {renderSectionContent()}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Actions */}
-          <div className="mt-8 flex justify-center">
-            <button
-              onClick={handleBackToDashboard}
-              className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
-            >
-              Back to Dashboard
-            </button>
-          </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 } 

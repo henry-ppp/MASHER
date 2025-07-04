@@ -1,11 +1,12 @@
 "use client";
 import { useParams } from 'next/navigation';
-import Header from "@/components/scheduler/ta-assigning/Header";
 import Sidebar from "@/components/ui/sidebar";
 import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
+import ProfileButton from "@/components/ProfileButton";
+import { NotificationsButton } from "@/components/NotificationsButton";
 import { useState, useMemo } from "react";
 
 // Mock data for demonstration (should be replaced with real data fetching)
@@ -146,42 +147,87 @@ export default function TAAssigningCoursePage() {
   const [viewingTA, setViewingTA] = useState<number | null>(null);
 
   // Find course data by courseId (case-insensitive)
-  const courseData = useMemo(() => allCourseData.find(c => c.course.toLowerCase() === decodeURIComponent(courseId).toLowerCase()), [courseId]);
+  const courseData = useMemo(() => {
+    const courseIdStr = Array.isArray(courseId) ? courseId[0] : courseId;
+    return allCourseData.find(c => c.course.toLowerCase() === decodeURIComponent(courseIdStr).toLowerCase());
+  }, [courseId]);
 
   if (!courseData) {
-    return <div className="p-8">Course not found: {courseId}</div>;
+    return (
+      <div className="flex h-screen overflow-hidden">
+        <Sidebar />
+        <div className="flex-1 flex flex-col relative">
+          <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                Course Not Found
+              </h1>
+              <p className="text-gray-600">The requested course could not be found</p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <NotificationsButton />
+              <ProfileButton />
+            </div>
+          </header>
+          <main className="flex-1 overflow-y-auto relative z-10">
+            <div className="p-8">
+              <div className="text-center">
+                <h2 className="text-xl font-semibold text-gray-800 mb-2">Course not found</h2>
+                <p className="text-gray-600">Course ID: {Array.isArray(courseId) ? courseId[0] : courseId}</p>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden">
       <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
-        <main className="flex-1 flex flex-row gap-6 p-8">
-          {/* Main Content */}
-          <div className="flex-1 max-w-4xl relative">
-            <CourseInfo courseInfo={courseData.info} />
-            <ScheduleCalendar events={courseData.calendarEvents} />
-            <a
-              href="#"
-              className="fixed right-12 bottom-12 z-10 px-6 py-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition"
-              style={{ position: 'absolute', right: 0, bottom: -60 }}
-            >
-              View Assigned TAs
-            </a>
+      <div className="flex-1 flex flex-col relative">
+        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+              TA Scheduler - {courseData.info.title}
+            </h1>
+            <p className="text-gray-600">Assign and manage TAs for {courseData.course}</p>
           </div>
-          {/* TA Panel */}
-          <TAPanel
-            taList={courseData.taList}
-            selectedTab={selectedTab}
-            setSelectedTab={setSelectedTab}
-            selectedTA={selectedTA}
-            setSelectedTA={setSelectedTA}
-            setViewingTA={setViewingTA}
-          />
-          {viewingTA !== null && (
-            <TAApplicationSidebar ta={courseData.taList[viewingTA]} onClose={() => setViewingTA(null)} />
-          )}
+          <div className="flex items-center space-x-4">
+            <NotificationsButton />
+            <ProfileButton />
+          </div>
+        </header>
+        
+        <main className="flex-1 overflow-y-auto relative z-10">
+          <div className="p-8">
+            <div className="flex flex-row gap-6">
+              {/* Main Content */}
+              <div className="flex-1 max-w-4xl relative">
+                <CourseInfo courseInfo={courseData.info} />
+                <ScheduleCalendar events={courseData.calendarEvents} />
+                <a
+                  href="#"
+                  className="fixed right-12 bottom-12 z-10 px-6 py-3 bg-orange-600 text-white rounded-full shadow-lg hover:bg-orange-700 transition"
+                  style={{ position: 'absolute', right: 0, bottom: -60 }}
+                >
+                  View Assigned TAs
+                </a>
+              </div>
+              {/* TA Panel */}
+              <TAPanel
+                taList={courseData.taList}
+                selectedTab={selectedTab}
+                setSelectedTab={setSelectedTab}
+                selectedTA={selectedTA}
+                setSelectedTA={setSelectedTA}
+                setViewingTA={setViewingTA}
+              />
+              {viewingTA !== null && (
+                <TAApplicationSidebar ta={courseData.taList[viewingTA]} onClose={() => setViewingTA(null)} />
+              )}
+            </div>
+          </div>
         </main>
       </div>
     </div>

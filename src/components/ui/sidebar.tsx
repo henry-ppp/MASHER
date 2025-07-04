@@ -33,6 +33,7 @@ export default function AnalyticsSidebar() {
   }, [pathname]);
 
   const isInstructor = userRoles.includes('instructor');
+  const isScheduler = userRoles.includes('ta_scheduler');
 
   // Check if we're on any course-related page
   const isOnCoursesPage = pathname === '/courses' || pathname.startsWith('/courses/');
@@ -54,7 +55,9 @@ export default function AnalyticsSidebar() {
             ? 'hover:text-pink-600' 
             : userRoles.includes('instructor')
             ? 'hover:text-blue-600'
-            : 'hover:text-gray-600'
+            : userRoles.includes('ta_scheduler')
+            ? 'hover:text-orange-600'
+            : 'hover:text-cyan-600'
         }`}>
           MASHER 
           <span className={`text-xs ml-2 px-2 py-1 rounded-lg ${
@@ -62,10 +65,13 @@ export default function AnalyticsSidebar() {
               ? 'bg-pink-100 text-pink-600' 
               : userRoles.includes('instructor')
               ? 'bg-blue-100 text-blue-600'
-              : 'bg-gray-100 text-gray-600'
+              : userRoles.includes('ta_scheduler')
+              ? 'bg-orange-100 text-orange-600'
+              : 'bg-cyan-100 text-cyan-600'
           }`}>
             {userRoles.includes('admin') ? 'Admin' : 
              userRoles.includes('instructor') ? 'Instructor' : 
+             userRoles.includes('ta_scheduler') ? 'Scheduler' :
              'User'}
           </span>
         </Link>
@@ -142,6 +148,39 @@ export default function AnalyticsSidebar() {
               Management
             </Link>
           </>
+        ) : isScheduler ? (
+          /* Scheduler navigation - show Dashboard and Scheduler tools */
+          <>
+            <Link 
+              href="/ta-scheduler"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Scheduler Dashboard
+            </Link>
+
+            <Link 
+              href="/ta-assigning"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-assigning' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+              </svg>
+              Assign TAs
+            </Link>
+
+            <Link 
+              href="/ta-scheduler-static"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler-static' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              Reports
+            </Link>
+          </>
         ) : isInstructor ? (
           /* Instructor navigation - show Dashboard and TA Requests */
           <>
@@ -166,31 +205,11 @@ export default function AnalyticsSidebar() {
             </Link>
           </>
         ) : (
-          /* Regular user navigation - show all other items */
+          /* Regular user navigation - show Dashboard and TA Application */
           <>
             <Link 
-              href="/tasks"
-              className="flex items-center gap-3 px-3 py-2 text-[#71717a] hover:bg-gray-50 rounded-lg transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
-              Tasks
-            </Link>
-
-            <Link 
-              href="/analytics"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/analytics' ? 'bg-pink-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              Analytics
-            </Link>
-
-            <Link 
               href="/dashboard"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/dashboard' ? 'bg-pink-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/dashboard' ? 'bg-cyan-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -199,13 +218,13 @@ export default function AnalyticsSidebar() {
             </Link>
 
             <Link 
-              href="/create-task"
-              className="flex items-center gap-3 px-3 py-2 text-[#71717a] hover:bg-gray-50 rounded-lg transition-colors"
+              href="/ta-application"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/ta-application') ? 'bg-cyan-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              Create Task
+              TA Application
             </Link>
           </>
         )}
@@ -221,7 +240,9 @@ export default function AnalyticsSidebar() {
                 ? 'bg-pink-500 text-white'
                 : userRoles.includes('instructor')
                 ? 'bg-blue-500 text-white'
-                : 'bg-gray-500 text-white'
+                : userRoles.includes('ta_scheduler')
+                ? 'bg-orange-500 text-white'
+                : 'bg-cyan-500 text-white'
               : 'text-[#71717a] hover:bg-gray-50'
           }`}
         >
@@ -232,8 +253,8 @@ export default function AnalyticsSidebar() {
         </Link>
       </div>
 
-      {/* Logout Button - Fixed at bottom */}
-      <div className="p-4 border-t border-[#dfdfdf] flex-shrink-0">
+      {/* Logout Button */}
+      <div className="px-4 py-2 border-t border-[#dfdfdf]">
         <LogoutButton />
       </div>
     </aside>

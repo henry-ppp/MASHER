@@ -53,7 +53,7 @@ export default function SchedulerTable({ data }: SchedulerTableProps) {
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
                     </button>
-                    <button className="px-4 py-2 border border-blue-600 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+                    <button className="px-4 py-2 border border-orange-500 rounded-lg bg-orange-500 text-white hover:bg-orange-600">
                         Send Reminders
                     </button>
                 </div>
@@ -76,7 +76,7 @@ export default function SchedulerTable({ data }: SchedulerTableProps) {
                         <tr key={index} className="text-sm text-gray-800">
                             <td className="p-4 font-medium">
                                 <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>
-                                  <a className="text-blue-600 hover:underline">{row.course}</a>
+                                  <a className="text-orange-600 hover:underline">{row.course}</a>
                                 </Link>
                             </td>
                             <td className="p-4">{row.instructor}</td>
@@ -90,7 +90,7 @@ export default function SchedulerTable({ data }: SchedulerTableProps) {
                                     Export CSV
                                 </button>
                                 <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>
-                                  <a className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                                  <a className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition">
                                     View
                                   </a>
                                 </Link>
