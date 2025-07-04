@@ -176,7 +176,7 @@ export const CalendarWithEvents: React.FC = () => {
   const allEvents = temporaryEvent ? [...events, temporaryEvent] : events;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 p-4 lg:p-6 min-h-screen">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 p-4 lg:p-6 min-h-screen w-full flex-1">
       {/* Calendar Component - Full width on mobile, flex-1 on desktop */}
       <div className="flex-1 min-w-0">
         <Calendar 

@@ -6,6 +6,7 @@ import Sidebar from '@/components/ui/sidebar';
 import Calendar from '@/components/Calendar';
 import ProfileIcon from '@/components/ProfileButton';
 import TaskToday from '@/components/ui/task-today';
+import CalendarWithEvents from '@/components/CalendarWithEvents';
 import { 
   Calendar as CalendarIcon, 
   CheckSquare, 
@@ -199,12 +200,7 @@ export default function DashboardPage() {
           <ProfileIcon />
         </header>
         <main className="flex-1 p-6 flex gap-6">
-          <div className="flex-1">
-            <Calendar />
-          </div>
-          <div className="w-80">
-            <TaskToday />
-          </div>
+          <CalendarWithEvents />
         </main>
       </div>
     </div>
