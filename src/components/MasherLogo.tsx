@@ -13,6 +13,8 @@ import { motion } from 'framer-motion';
 interface MasherLogoProps {
   width?: number;
   height?: number;
+  badgeWidth?: number;
+  badgeHeight?: number;
   colors?: [string, string];
   className?: string;
 }

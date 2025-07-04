@@ -61,6 +61,7 @@ export async function loginUser(req: Request): Promise<Response> {
 
     // Generate JWT token
     const token = generateToken({
+      id: user.id,
       userId: user.id,
       email: user.ubcEmail,
       username: user.username,
