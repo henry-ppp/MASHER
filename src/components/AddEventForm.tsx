@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { format } from 'date-fns';
-import { ArrowLeftIcon } from 'lucide-react';
+import { ArrowLeftIcon, Trash2Icon, PencilIcon } from 'lucide-react';
 
 function getDisplayEndDate(start: Date, end: Date) {
   if (
@@ -29,9 +29,12 @@ interface AddEventFormProps {
   preFilledDates?: { start: Date; end: Date } | null;
   preFilledEvent?: CalendarEvent | null;
   onTitleChange?: (title: string) => void;
+  readOnly?: boolean;
+  onEdit?: (event: CalendarEvent) => void;
+  onDelete?: (event: CalendarEvent) => void;
 }
 
-export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, preFilledDates, preFilledEvent, onTitleChange }) => {
+export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, preFilledDates, preFilledEvent, onTitleChange, readOnly, onEdit, onDelete }) => {
   const [title, setTitle] = useState(preFilledEvent ? preFilledEvent.title : 'New Event');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
@@ -59,12 +62,12 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (title && startDate && endDate) {
+    if (title) {
       onSave({
         id: preFilledEvent?.id ?? (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)),
         title,
-        start: startDate,
-        end: endDate,
+        start: startDate ?? undefined,
+        end: endDate ?? undefined,
       });
       setTitle('');
       setStartDate(null);
@@ -82,38 +85,53 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
 
   return (
     <div className="space-y-4">
-    <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold text-gray-800">Event Details</h3>
-        <button
-        onClick={onCancel}
-        className="text-sm text-gray-600 hover:text-gray-800 flex items-center"
-        >
-        <ArrowLeftIcon className="w-4 h-4 mr-1" />
-        Back
-        </button>
-    </div>
-    <form onSubmit={handleSubmit} className="space-y-4">
+      {readOnly && (onEdit || onDelete) && (
+        <div className="absolute top-0 right-0 flex gap-2 p-2">
+          {onDelete && (
+            <button
+              onClick={() => preFilledEvent && onDelete(preFilledEvent)}
+              className="text-red-600 hover:text-red-800 transition-colors"
+              title="Delete Event"
+              aria-label="Delete Event"
+            >
+              <Trash2Icon className="w-5 h-5" />
+            </button>
+          )}
+          {onEdit && (
+            <button
+              onClick={() => preFilledEvent && onEdit(preFilledEvent)}
+              className="text-blue-600 hover:text-blue-800 transition-colors"
+              title="Edit Event"
+              aria-label="Edit Event"
+            >
+              <PencilIcon className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+      )}
+      <form onSubmit={handleSubmit} className="space-y-4">
         <h3 className="text-lg font-semibold mb-4">
+          {readOnly ? (
+            <span>{title}</span>
+          ) : (
             <input
-                    type="text"
-                    id="title"
-                    value={title}
-                    onChange={handleTitleChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
+              type="text"
+              id="title"
+              value={title}
+              onChange={handleTitleChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
             />
+          )}
         </h3>
         <div>
           <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-1">
             Start Date
           </label>
           <div
-            className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800 cursor-pointer hover:bg-gray-100"
-            tabIndex={0}
-            onClick={handleDateInfo}
-            onFocus={handleDateInfo}
+            className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800"
           >
-            {startDate ? format(startDate, 'yyyy-MM-dd') : 'No date selected'}
+            {startDate ? format(startDate, 'yyyy-MM-dd') : <span className="text-gray-400">No date selected</span>}
           </div>
         </div>
         <div>
@@ -121,34 +139,33 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
             End Date
           </label>
           <div
-            className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800 cursor-pointer hover:bg-gray-100"
-            tabIndex={0}
-            onClick={handleDateInfo}
-            onFocus={handleDateInfo}
+            className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800"
           >
-            {displayEndDate ? format(displayEndDate, 'yyyy-MM-dd') : 'No date selected'}
+            {displayEndDate ? format(displayEndDate, 'yyyy-MM-dd') : <span className="text-gray-400">No date selected</span>}
           </div>
         </div>
-        {showDateInfo && (
+        {showDateInfo && !readOnly && (
           <div className="mt-2 text-sm text-blue-700 bg-blue-50 border border-blue-200 rounded px-3 py-2 transition-opacity duration-300">
             Select dates by dragging on the calendar.
           </div>
         )}
-        <div className="flex justify-end space-x-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-blue-500 rounded-md hover:bg-blue-600"
-          >
-            Save
-          </button>
-        </div>
+        {!readOnly && (
+          <div className="flex justify-end space-x-2">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-500 border border-blue-500 rounded-md hover:bg-blue-600"
+            >
+              Save
+            </button>
+          </div>
+        )}
       </form>
     </div>
   );

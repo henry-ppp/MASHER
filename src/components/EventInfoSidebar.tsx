@@ -5,6 +5,7 @@ import EventListView from './EventListView';
 import EventDetails from './EventDetails';
 import AddEventForm from './AddEventForm';
 import { Button } from '@/components/ui/button';
+import BackToListButton from './BackToListButton';
 
 interface CalendarEvent {
   id?: string;
@@ -80,7 +81,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       {/* Only show the top bar in list mode */}
       {mode === 'list' && (
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-          <h2 className="text-xl font-semibold text-gray-800">Events</h2>
+          <h2 className="text-xl font-semibold text-gray-800">Event List</h2>
           <button
             onClick={handleAddEventClick}
             className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-500 border border-green-500 rounded-lg hover:bg-green-600 transition-colors"
@@ -92,26 +93,46 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
 
       {/* Conditional Rendering: Add Event Form, Edit Event Form, Event Details, or Event List */}
       {mode === 'add' ? (
-        <AddEventForm 
-          onSave={handleSaveEvent} 
-          onCancel={handleCancelAdd}
-          preFilledDates={slotDates}
-          onTitleChange={onTitleChange}
-        />
+        <>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <BackToListButton onClick={handleBackToList} />
+          </div>
+          <AddEventForm 
+            onSave={handleSaveEvent} 
+            onCancel={handleCancelAdd}
+            preFilledDates={slotDates}
+            onTitleChange={onTitleChange}
+          />
+        </>
       ) : mode === 'edit' && editingEvent ? (
-        <AddEventForm 
-          onSave={handleSaveEvent} 
-          onCancel={handleCancelAdd}
-          preFilledEvent={editingEvent}
-          onTitleChange={onTitleChange}
-        />
+        <>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <BackToListButton onClick={handleBackToList} />
+          </div>
+          <AddEventForm 
+            onSave={handleSaveEvent} 
+            onCancel={handleCancelAdd}
+            preFilledEvent={editingEvent}
+            onTitleChange={onTitleChange}
+          />
+        </>
       ) : selectedEvent && mode === 'view' ? (
-        <EventDetails
-          event={selectedEvent}
-          onBackToList={handleBackToList}
-          onDeleteEvent={onDeleteEvent}
-          onEditEvent={handleEditEvent}
-        />
+        <>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <BackToListButton onClick={handleBackToList} />
+          </div>
+          <AddEventForm
+            preFilledEvent={selectedEvent}
+            readOnly
+            onSave={() => {}}
+            onCancel={() => {}}
+            onEdit={handleEditEvent}
+            onDelete={onDeleteEvent}
+          />
+        </>
       ) : (
         <EventListView
           events={events}
