@@ -39,9 +39,8 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   onCancelAdd,
   onTitleChange
 }) => {
-  const [mode, setMode] = useState<'list' | 'add' | 'view'>(
-    selectedEvent ? 'view' : 'list'
-  );
+  const [mode, setMode] = useState<'list' | 'add' | 'view' | 'edit'>('list');
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
 
   // Sync mode with selectedEvent and slot selection
   React.useEffect(() => {
@@ -71,6 +70,10 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
     if (onEventClick) onEventClick(null as any);
     setMode('list');
   };
+  const handleEditEvent = (event: CalendarEvent) => {
+    setEditingEvent(event);
+    setMode('edit');
+  };
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
@@ -84,7 +87,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
         </button>
       </div>
 
-      {/* Conditional Rendering: Add Event Form, Event Details, or Event List */}
+      {/* Conditional Rendering: Add Event Form, Edit Event Form, Event Details, or Event List */}
       {mode === 'add' ? (
         <AddEventForm 
           onSave={handleSaveEvent} 
@@ -92,12 +95,19 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
           preFilledDates={slotDates}
           onTitleChange={onTitleChange}
         />
+      ) : mode === 'edit' && editingEvent ? (
+        <AddEventForm 
+          onSave={handleSaveEvent} 
+          onCancel={handleCancelAdd}
+          preFilledEvent={editingEvent}
+          onTitleChange={onTitleChange}
+        />
       ) : selectedEvent && mode === 'view' ? (
         <EventDetails
           event={selectedEvent}
           onBackToList={handleBackToList}
           onDeleteEvent={onDeleteEvent}
-          onEditEvent={onEditEvent}
+          onEditEvent={handleEditEvent}
         />
       ) : (
         <EventListView

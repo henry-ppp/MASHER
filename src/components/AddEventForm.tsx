@@ -3,6 +3,17 @@
 import React, { useState } from 'react';
 import { format } from 'date-fns';
 
+function getDisplayEndDate(start: Date, end: Date) {
+  if (
+    start.getFullYear() !== end.getFullYear() ||
+    start.getMonth() !== end.getMonth() ||
+    start.getDate() !== end.getDate()
+  ) {
+    return new Date(end.getTime() - 24 * 60 * 60 * 1000);
+  }
+  return end;
+}
+
 interface CalendarEvent {
   id?: string;
   title: string;
@@ -15,26 +26,26 @@ interface AddEventFormProps {
   onSave: (event: CalendarEvent) => void;
   onCancel: () => void;
   preFilledDates?: { start: Date; end: Date } | null;
+  preFilledEvent?: CalendarEvent | null;
   onTitleChange?: (title: string) => void;
 }
 
-export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, preFilledDates, onTitleChange }) => {
-  const [title, setTitle] = useState('New Event');
-  const [startDate, setStartDate] = useState(
-    preFilledDates ? preFilledDates.start.toISOString().split('T')[0] : ''
-  );
-  const [endDate, setEndDate] = useState(
-    preFilledDates ? preFilledDates.end.toISOString().split('T')[0] : ''
-  );
-  const [showDateMessage, setShowDateMessage] = useState(false);
+export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, preFilledDates, preFilledEvent, onTitleChange }) => {
+  const [title, setTitle] = useState(preFilledEvent ? preFilledEvent.title : 'New Event');
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
 
-  // Update dates when preFilledDates changes
+  // Update dates when preFilledDates or preFilledEvent changes
   React.useEffect(() => {
-    if (preFilledDates) {
-      setStartDate(preFilledDates.start.toISOString().split('T')[0]);
-      setEndDate(preFilledDates.end.toISOString().split('T')[0]);
+    if (preFilledEvent) {
+      setTitle(preFilledEvent.title);
+      setStartDate(preFilledEvent.start);
+      setEndDate(preFilledEvent.end);
+    } else if (preFilledDates) {
+      setStartDate(preFilledDates.start);
+      setEndDate(preFilledDates.end);
     }
-  }, [preFilledDates]);
+  }, [preFilledDates, preFilledEvent]);
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTitle = e.target.value;
@@ -44,25 +55,23 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
     }
   };
 
-  const handleDateInputClick = () => {
-    setShowDateMessage(true);
-    setTimeout(() => setShowDateMessage(false), 3000); // Hide after 3 seconds
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (title && startDate && endDate) {
       onSave({
         id: Date.now().toString(),
         title,
-        start: new Date(startDate),
-        end: new Date(endDate),
+        start: startDate,
+        end: endDate,
       });
       setTitle('');
-      setStartDate('');
-      setEndDate('');
+      setStartDate(null);
+      setEndDate(null);
     }
   };
+
+  // For display in the form or details
+  const displayEndDate = startDate && endDate ? getDisplayEndDate(startDate, endDate) : endDate;
 
   return (
     <div className="space-y-4">
@@ -82,23 +91,30 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
           />
         </div>
         <div>
-          <label htmlFor="dateRange" className="block text-sm font-medium text-gray-700 mb-1">
-            Date Range
+          <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-1">
+            Start Date
           </label>
           <input
-            type="text"
-            id="dateRange"
-            value={startDate && endDate ? `${format(new Date(startDate), 'MMMM d, yyyy')} - ${format(new Date(endDate), 'MMMM d, yyyy')}` : ''}
-            readOnly
-            onClick={handleDateInputClick}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-pointer hover:bg-gray-100"
-            placeholder="Click to select date range from calendar"
+            type="date"
+            id="startDate"
+            value={startDate ? format(startDate, 'yyyy-MM-dd') : ''}
+            onChange={(e) => setStartDate(new Date(e.target.value))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
           />
-          {showDateMessage && (
-            <p className="text-sm text-blue-600 mt-1">
-              Drag on calendar to select dates
-            </p>
-          )}
+        </div>
+        <div>
+          <label htmlFor="endDate" className="block text-sm font-medium text-gray-700 mb-1">
+            End Date
+          </label>
+          <input
+            type="date"
+            id="endDate"
+            value={displayEndDate ? format(displayEndDate, 'yyyy-MM-dd') : ''}
+            onChange={(e) => setEndDate(new Date(e.target.value))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
         </div>
         <div className="flex justify-end space-x-2">
           <button

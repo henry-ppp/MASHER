@@ -215,7 +215,6 @@ export default function Calendar({
     const { start, end } = slotInfo;
     
     if (onSlotSelect) {
-      // Instead of creating an event immediately, call the callback
       onSlotSelect(start, end);
     }
   };
