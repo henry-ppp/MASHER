@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { format } from 'date-fns';
 
 interface CalendarEvent {
   id?: string;
@@ -75,29 +76,16 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
           />
         </div>
         <div>
-          <label htmlFor="start" className="block text-sm font-medium text-gray-700 mb-1">
-            Start Date
+          <label htmlFor="dateRange" className="block text-sm font-medium text-gray-700 mb-1">
+            Date Range
           </label>
           <input
-            type="date"
-            id="start"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="end" className="block text-sm font-medium text-gray-700 mb-1">
-            End Date
-          </label>
-          <input
-            type="date"
-            id="end"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
+            type="text"
+            id="dateRange"
+            value={startDate && endDate ? `${format(new Date(startDate), 'MMMM d, yyyy')} - ${format(new Date(endDate), 'MMMM d, yyyy')}` : ''}
+            readOnly
+            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed"
+            placeholder="Select date range from calendar"
           />
         </div>
         <div className="flex justify-end space-x-2">
