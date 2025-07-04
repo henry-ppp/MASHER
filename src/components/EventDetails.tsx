@@ -96,13 +96,25 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
       setInstructor(preFilledEvent.instructor || '');
       setCreatedBy(preFilledEvent.createdBy || '');
       setNotes(preFilledEvent.notes || '');
-      setStartDate(preFilledEvent.start);
-      setEndDate(preFilledEvent.end);
+      setStartDate(preFilledEvent.start ? new Date(preFilledEvent.start) : null);
+      setEndDate(preFilledEvent.end ? new Date(preFilledEvent.end) : null);
     } else if (preFilledDates) {
-      setStartDate(preFilledDates.start);
-      setEndDate(preFilledDates.end);
+      setStartDate(preFilledDates.start ? new Date(preFilledDates.start) : null);
+      setEndDate(preFilledDates.end ? new Date(preFilledDates.end) : null);
     }
   }, [preFilledDates, preFilledEvent]);
+
+  // Helper to safely format dates
+  const safeFormat = (date: any, fmt: string) => {
+    try {
+      if (!date) return '';
+      const d = typeof date === 'string' ? new Date(date) : date;
+      if (isNaN(d.getTime())) return '';
+      return format(d, fmt);
+    } catch {
+      return '';
+    }
+  };
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTitle = e.target.value;
@@ -235,7 +247,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
             onClick={!readOnly ? handleDateInfo : undefined}
             onFocus={!readOnly ? handleDateInfo : undefined}
           >
-            {startDate ? format(startDate, 'yyyy-MM-dd') : <span className="text-gray-400">No date selected</span>}
+            {startDate ? safeFormat(startDate, 'yyyy-MM-dd') : <span className="text-gray-400">No date selected</span>}
           </div>
         </div>
         <div>
@@ -248,7 +260,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
             onClick={!readOnly ? handleDateInfo : undefined}
             onFocus={!readOnly ? handleDateInfo : undefined}
           >
-            {displayEndDate ? format(displayEndDate, 'yyyy-MM-dd') : <span className="text-gray-400">No date selected</span>}
+            {displayEndDate ? safeFormat(displayEndDate, 'yyyy-MM-dd') : <span className="text-gray-400">No date selected</span>}
           </div>
         </div>
         {showDateInfo && !readOnly && (

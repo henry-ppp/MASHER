@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Calendar from './Calendar';
 import EventInfoSidebar from './EventInfoSidebar';
 
@@ -12,6 +12,13 @@ interface CalendarEvent {
   onDelete?: (event: CalendarEvent) => void;
   isTemporary?: boolean;
   assignedTAs?: string[];
+  description?: string;
+  type?: string;
+  location?: string;
+  status?: string;
+  instructor?: string;
+  createdBy?: string;
+  notes?: string;
 }
 
 export const CalendarWithEvents: React.FC = () => {
@@ -23,16 +30,43 @@ export const CalendarWithEvents: React.FC = () => {
   const [externalEditEvent, setExternalEditEvent] = useState<CalendarEvent | null>(null);
   const [externalEditMode, setExternalEditMode] = useState(false);
 
-  const handleAddEvent = (newEvent: CalendarEvent) => {
-    setEvents(prev => [...prev, newEvent]);
+  // Fetch events from API on mount
+  useEffect(() => {
+    fetch('/api/calendar/events')
+      .then(res => res.json())
+      .then(data => {
+        // Convert string dates to Date objects
+        setEvents(data.map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+      });
+  }, []);
+
+  const refreshEvents = () => {
+    fetch('/api/calendar/events')
+      .then(res => res.json())
+      .then(data => {
+        setEvents(data.map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+      });
+  };
+
+  const handleAddEvent = async (newEvent: CalendarEvent) => {
+    await fetch('/api/calendar/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newEvent),
+    });
+    refreshEvents();
     setIsAddingFromSlot(false);
     setSlotDates(null);
     setTemporaryEvent(null);
   };
 
-  const handleDeleteEvent = (eventToDelete: CalendarEvent) => {
-    setEvents(prev => prev.filter(event => event.id !== eventToDelete.id));
-    // Clear selected event if it was deleted
+  const handleDeleteEvent = async (eventToDelete: CalendarEvent) => {
+    await fetch('/api/calendar/events', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: eventToDelete.id }),
+    });
+    refreshEvents();
     if (selectedEvent?.id === eventToDelete.id) {
       setSelectedEvent(null);
     }
@@ -53,7 +87,6 @@ export const CalendarWithEvents: React.FC = () => {
       end,
       isTemporary: true
     };
-    
     setSlotDates({ start, end });
     setTemporaryEvent(tempEvent);
     setIsAddingFromSlot(true);
@@ -62,16 +95,21 @@ export const CalendarWithEvents: React.FC = () => {
 
   const handleEventDrop = (event: CalendarEvent, start: Date, end: Date) => {
     if (event.isTemporary) {
-      // Update temporary event and form dates
       const updatedTempEvent = { ...event, start, end };
       setTemporaryEvent(updatedTempEvent);
       setSlotDates({ start, end });
     } else {
-      // Handle regular event updates
-      setEvents(prev => prev.map(e => 
-        e.id === event.id ? { ...e, start, end } : e
-      ));
+      handleUpdateEvent({ ...event, start, end });
     }
+  };
+
+  const handleUpdateEvent = async (event: CalendarEvent) => {
+    await fetch('/api/calendar/events', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(event),
+    });
+    refreshEvents();
   };
 
   const handleCancelAdd = () => {
@@ -91,11 +129,9 @@ export const CalendarWithEvents: React.FC = () => {
 
   const handleSaveEvent = (event: CalendarEvent) => {
     if (event.id && events.some(e => e.id === event.id)) {
-      // Update existing event
-      setEvents(prev => prev.map(e => e.id === event.id ? { ...e, ...event } : e));
+      handleUpdateEvent(event);
     } else {
-      // Add new event
-      setEvents(prev => [...prev, event]);
+      handleAddEvent(event);
     }
     setIsAddingFromSlot(false);
     setSlotDates(null);
@@ -118,7 +154,6 @@ export const CalendarWithEvents: React.FC = () => {
   const handleTADrop = async (eventId: string, taId: string) => {
     const taName = await fetchTANameById(taId);
     if (!taName) return;
-    // Check if this is the temporary event
     if (temporaryEvent && temporaryEvent.id === eventId) {
       const assignedTAs = temporaryEvent.assignedTAs || [];
       if (!assignedTAs.includes(taName)) {
@@ -126,7 +161,6 @@ export const CalendarWithEvents: React.FC = () => {
       }
       return;
     }
-    // Otherwise, handle as a regular event
     const event = events.find(e => e.id === eventId);
     if (!event) return;
     const assignedTAs = event.assignedTAs || [];
@@ -139,7 +173,6 @@ export const CalendarWithEvents: React.FC = () => {
     setSelectedEvent(event);
   };
 
-  // Combine regular events with temporary event
   const allEvents = temporaryEvent ? [...events, temporaryEvent] : events;
 
   return (

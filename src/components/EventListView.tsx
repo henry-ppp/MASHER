@@ -41,6 +41,18 @@ export const EventListView: React.FC<EventListViewProps> = ({
   const eventsWithDates = events.filter(event => event.start && event.end);
   const eventsWithoutDates = events.filter(event => !event.start || !event.end);
 
+  // Helper to safely format dates
+  const safeFormat = (date: any, fmt: string) => {
+    try {
+      if (!date) return '';
+      const d = typeof date === 'string' ? new Date(date) : date;
+      if (isNaN(d.getTime())) return '';
+      return format(d, fmt);
+    } catch {
+      return '';
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Events with Dates */}
@@ -58,7 +70,9 @@ export const EventListView: React.FC<EventListViewProps> = ({
                   <div className="flex-1">
                     <h4 className="font-medium text-blue-900">{event.title}</h4>
                     <p className="text-sm text-blue-700">
-                      {format(event.start, 'MMM dd, yyyy')} - {format(event.end, 'MMM dd, yyyy')}
+                      {event.start && event.end
+                        ? `${safeFormat(event.start, 'MMM dd, yyyy')} - ${safeFormat(event.end, 'MMM dd, yyyy')}`
+                        : 'No date assigned'}
                     </p>
                   </div>
                   <button
