@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { format } from 'date-fns';
-import { ArrowLeftIcon, Trash2Icon, PencilIcon } from 'lucide-react';
+import { Trash2Icon, PencilIcon } from 'lucide-react';
 
 function getDisplayEndDate(start: Date, end: Date) {
   if (

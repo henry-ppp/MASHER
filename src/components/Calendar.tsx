@@ -195,21 +195,6 @@ export default function Calendar({
     }
   };
 
-  // Handle event resize (changing event duration)
-  const handleEventResize = ({ event, start, end }: { event: CalendarEvent; start: Date; end: Date }) => {
-    const updatedEvent = {
-      ...event,
-      start,
-      end,
-    };
-    
-    // Remove the old event and add the updated one
-    if (onDeleteEvent && onAddEvent) {
-      onDeleteEvent(event);
-      onAddEvent(updatedEvent);
-    }
-  };
-
   // Handle slot selection (creating new events by dragging)
   const handleSelectSlot = (slotInfo: SlotInfo) => {
     const { start, end } = slotInfo;

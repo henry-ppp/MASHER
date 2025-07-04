@@ -63,7 +63,6 @@ export const FloatingAddEventForm: React.FC<FloatingAddEventFormProps> = ({
   const handleDateRangeSelect = (start: Date, end: Date) => {
     setStartDate(start);
     setEndDate(end);
-    // Keep the date picker open for reselection - don't close it
   };
 
   const handleSubmit = (e: React.FormEvent) => {

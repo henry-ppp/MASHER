@@ -52,8 +52,8 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     return date >= startDate && date <= endDate;
   };
 
-  const isStartDate = (date: Date) => startDate && isSameDay(date, startDate);
-  const isEndDate = (date: Date) => endDate && isSameDay(date, endDate);
+  const isStartDate = (date: Date) => !!startDate && isSameDay(date, startDate);
+  const isEndDate = (date: Date) => !!endDate && isSameDay(date, endDate);
 
   const getDaysInMonth = (date: Date) => {
     const year = date.getFullYear();

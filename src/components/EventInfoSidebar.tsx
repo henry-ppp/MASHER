@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import EventListView from './EventListView';
-import EventDetails from './EventDetails';
 import AddEventForm from './AddEventForm';
 import { Button } from '@/components/ui/button';
 import BackToListButton from './BackToListButton';
