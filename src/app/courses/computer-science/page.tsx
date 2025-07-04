@@ -90,7 +90,7 @@ export default function ComputerSciencePage() {
     const fetchCourses = async () => {
       try {
         setIsLoading(true);
-        const response = await fetch('/api/courses?subject=COSC');
+        const response = await fetch('/api/courses?subject=CPSC');
         if (!response.ok) {
           throw new Error('Failed to fetch courses');
         }

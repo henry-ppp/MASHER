@@ -11,7 +11,10 @@ export default function AnalyticsSidebar() {
   const pathname = usePathname();
   
   const departments = [
-    'Computer Science', 'Math', 'Physics', 'Statistics', 
+    { name: 'Computer Science', path: 'computer-science', color: 'bg-blue-500', hoverColor: 'hover:bg-blue-600', textColor: 'text-blue-700', bgColor: 'bg-blue-100' },
+    { name: 'Math', path: 'math', color: 'bg-purple-500', hoverColor: 'hover:bg-purple-600', textColor: 'text-purple-700', bgColor: 'bg-purple-100' },
+    { name: 'Physics', path: 'physics', color: 'bg-yellow-500', hoverColor: 'hover:bg-yellow-600', textColor: 'text-yellow-700', bgColor: 'bg-yellow-100' },
+    { name: 'Statistics', path: 'statistics', color: 'bg-green-500', hoverColor: 'hover:bg-green-600', textColor: 'text-green-700', bgColor: 'bg-green-100' }
   ];
 
   useEffect(() => {
@@ -19,7 +22,28 @@ export default function AnalyticsSidebar() {
     setUserRoles(user.roles || []);
   }, []);
 
+  // Keep dropdown open when on course pages, close when on other pages
+  useEffect(() => {
+    const isOnCoursesPage = pathname === '/courses' || pathname.startsWith('/courses/');
+    if (isOnCoursesPage) {
+      setIsCoursesExpanded(true);
+    } else {
+      setIsCoursesExpanded(false);
+    }
+  }, [pathname]);
+
   const isInstructor = userRoles.includes('instructor');
+
+  // Check if we're on any course-related page
+  const isOnCoursesPage = pathname === '/courses' || pathname.startsWith('/courses/');
+  
+  // Get the current department color
+  const getCurrentDepartmentColor = () => {
+    const currentDept = departments.find(dept => pathname === `/courses/${dept.path}`);
+    return currentDept || { color: 'bg-indigo-500', hoverColor: 'hover:bg-indigo-600' };
+  };
+
+  const currentDeptColor = getCurrentDepartmentColor();
 
   return (
     <aside className="w-64 bg-white border-r border-[#dfdfdf] flex flex-col h-screen flex-shrink-0">
@@ -53,13 +77,15 @@ export default function AnalyticsSidebar() {
         <div>
           <button 
             onClick={() => setIsCoursesExpanded(!isCoursesExpanded)}
-            className="w-full flex items-center justify-between gap-3 px-3 py-2 text-[#71717a] hover:bg-gray-50 rounded-lg transition-colors"
+            className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${
+              isOnCoursesPage ? 'bg-indigo-500 text-white hover:bg-indigo-600' : 'text-[#71717a] hover:bg-gray-50'
+            }`}
           >
             <div className="flex items-center gap-3">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
-              CMPS
+              <span>CMPS</span>
             </div>
             <svg 
               className={`w-4 h-4 transition-transform ${isCoursesExpanded ? 'rotate-180' : ''}`} 
@@ -73,14 +99,18 @@ export default function AnalyticsSidebar() {
           
           {/* Course List */}
           {isCoursesExpanded && (
-            <div className="mt-1 ml-9 space-y-1">
-              {departments.map(course => (
+            <div className="mt-1 ml-4 space-y-1">
+              {departments.map(dept => (
                 <Link 
-                  key={course}
-                  href={`/courses/${course.toLowerCase().replace(' ', '-')}`}
-                  className="block px-3 py-2 text-sm text-[#71717a] hover:text-[#1d4ed8] hover:bg-gray-50 rounded-lg transition-colors"
+                  key={dept.path}
+                  href={`/courses/${dept.path}`}
+                  className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                    pathname === `/courses/${dept.path}` 
+                      ? `${dept.bgColor} ${dept.textColor} font-medium` 
+                      : 'text-[#71717a] hover:text-[#1d4ed8] hover:bg-gray-50'
+                  }`}
                 >
-                  {course}
+                  {dept.name}
                 </Link>
               ))}
             </div>

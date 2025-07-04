@@ -94,7 +94,7 @@ export async function GET(request: NextRequest) {
 
       // Determine category based on subject and number
       let category = 'General';
-      if (course.subject === 'COSC') {
+      if (course.subject === 'CPSC') {
         if (parseInt(course.number) <= 200) category = 'Programming';
         else if (parseInt(course.number) <= 400) category = 'Software Engineering';
         else category = 'Advanced Computing';
@@ -144,7 +144,7 @@ export async function GET(request: NextRequest) {
 
 function getSkillsForCourse(subject: string, number: string, category: string): string[] {
   const skillMap: Record<string, Record<string, string[]>> = {
-    'COSC': {
+    'CPSC': {
       'Programming': ['Python', 'Algorithms', 'Problem Solving', 'Logic'],
       'Software Engineering': ['Java', 'Data Structures', 'Software Design', 'Testing'],
       'Advanced Computing': ['Database Systems', 'Networks', 'Security', 'Distributed Systems']
