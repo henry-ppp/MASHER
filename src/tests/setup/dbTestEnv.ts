@@ -11,8 +11,7 @@ config({ path: path.resolve(__dirname, "../../../.env.test") });
 const pool = new Pool({ connectionString: process.env.DATABASE_URL! });
 export const db = drizzle(pool, { schema });
 
-beforeEach(async (ctx) => {
-  ctx.db = db;
+beforeEach(async () => {
   await pool.query("BEGIN");
 });
 
