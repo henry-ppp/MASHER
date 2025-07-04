@@ -117,6 +117,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
           events={events}
           onEventClick={handleEventClick}
           onDeleteEvent={onDeleteEvent}
+          onEditEvent={handleEditEvent}
         />
       )}
     </div>

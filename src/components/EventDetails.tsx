@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { format } from 'date-fns';
-import { ArrowLeftIcon, PencilIcon } from 'lucide-react';
+import { ArrowLeftIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface CalendarEvent {
@@ -42,14 +42,24 @@ export const EventDetails: React.FC<EventDetailsProps> = ({
         </div>
       </div>
       <div className="relative bg-gray-50 rounded-lg p-4 space-y-3">
-        <button
+        <div className="absolute top-0 right-0 flex gap-2 p-2">
+          <button
+            onClick={() => onDeleteEvent(event)}
+            className="text-red-600 hover:text-red-800 transition-colors"
+            title="Delete Event"
+            aria-label="Delete Event"
+          >
+            <Trash2Icon className="w-5 h-5" />
+          </button>
+          <button
             onClick={() => onEditEvent && onEditEvent(event)}
-            className="absolute top-0 right-0 p-2 text-blue-600  hover:text-blue-800 transition-colors"
+            className="text-blue-600 hover:text-blue-800 transition-colors"
             title="Edit Event"
             aria-label="Edit Event"
           >
             <PencilIcon className="w-5 h-5" />
-        </button>
+          </button>
+        </div>
         <div>
           <label className="text-sm font-medium text-gray-600">Title</label>
           <p className="text-gray-800 font-medium">{event.title}</p>

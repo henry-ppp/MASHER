@@ -239,7 +239,7 @@ export default function Calendar({
         date={date}
         onNavigate={setDate}
         onSelectEvent={(event) => {
-          if (onEventClick) {
+          if (onEventClick && !(event as CalendarEvent).isTemporary) {
             onEventClick(event as CalendarEvent);
           }
         }}

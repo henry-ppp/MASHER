@@ -3,6 +3,7 @@
 import React from 'react';
 import { format } from 'date-fns';
 import { Trash2Icon } from 'lucide-react';
+import { PencilIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface CalendarEvent {
@@ -17,12 +18,14 @@ interface EventListViewProps {
   events: CalendarEvent[];
   onEventClick: (event: CalendarEvent) => void;
   onDeleteEvent: (event: CalendarEvent) => void;
+  onEditEvent?: (event: CalendarEvent) => void;
 }
 
 export const EventListView: React.FC<EventListViewProps> = ({
   events,
   onEventClick,
-  onDeleteEvent
+  onDeleteEvent,
+  onEditEvent
 }) => {
   // Separate events with dates and without dates
   const eventsWithDates = events.filter(event => event.start && event.end);
@@ -58,6 +61,18 @@ export const EventListView: React.FC<EventListViewProps> = ({
                   >
                     <Trash2Icon className="w-4 h-4" />
                   </button>
+                  {onEditEvent && (
+                    <button
+                      onClick={e => {
+                        e.stopPropagation();
+                        onEditEvent(event);
+                      }}
+                      className="text-blue-500 hover:text-blue-700 text-sm font-bold ml-2"
+                      title="Edit event"
+                    >
+                      <PencilIcon className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -91,6 +106,18 @@ export const EventListView: React.FC<EventListViewProps> = ({
                   >
                     <Trash2Icon className="w-4 h-4" />
                   </button>
+                  {onEditEvent && (
+                    <button
+                      onClick={e => {
+                        e.stopPropagation();
+                        onEditEvent(event);
+                      }}
+                      className="text-blue-500 hover:text-blue-700 text-sm font-bold ml-2"
+                      title="Edit event"
+                    >
+                      <PencilIcon className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
