@@ -15,6 +15,13 @@
       "when": 1750127414237,
       "tag": "0001_eminent_kang",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1751324733098,
+      "tag": "0002_volatile_infant_terrible",
+      "breakpoints": true
     }
   ]
 }
