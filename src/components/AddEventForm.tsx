@@ -94,27 +94,30 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
           <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-1">
             Start Date
           </label>
-          <input
-            type="date"
-            id="startDate"
-            value={startDate ? format(startDate, 'yyyy-MM-dd') : ''}
-            onChange={(e) => setStartDate(new Date(e.target.value))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
+          <div
+            className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800 cursor-pointer hover:bg-gray-100"
+            tabIndex={0}
+            onClick={() => alert('To select dates, please drag on the calendar.')}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') alert('To select dates, please drag on the calendar.'); }}
+          >
+            {startDate ? format(startDate, 'yyyy-MM-dd') : 'No date selected'}
+          </div>
         </div>
         <div>
           <label htmlFor="endDate" className="block text-sm font-medium text-gray-700 mb-1">
             End Date
           </label>
-          <input
-            type="date"
-            id="endDate"
-            value={displayEndDate ? format(displayEndDate, 'yyyy-MM-dd') : ''}
-            onChange={(e) => setEndDate(new Date(e.target.value))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
+          <div
+            className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800 cursor-pointer hover:bg-gray-100"
+            tabIndex={0}
+            onClick={() => alert('To select dates, please drag on the calendar.')}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') alert('To select dates, please drag on the calendar.'); }}
+          >
+            {displayEndDate ? format(displayEndDate, 'yyyy-MM-dd') : 'No date selected'}
+          </div>
+        </div>
+        <div className="text-xs text-blue-600 mt-1">
+          To select dates, drag on the calendar.
         </div>
         <div className="flex justify-end space-x-2">
           <button
