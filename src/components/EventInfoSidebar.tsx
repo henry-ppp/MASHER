@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import EventListView from './EventListView';
-import AddEventForm from './AddEventForm';
+import EventDetails from './EventDetails';
 import { Button } from '@/components/ui/button';
 import BackToListButton from './BackToListButton';
 
@@ -97,21 +97,21 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
             <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
-          <AddEventForm 
-            onSave={handleSaveEvent} 
+          <EventDetails
+            onSave={handleSaveEvent}
             onCancel={handleCancelAdd}
             preFilledDates={slotDates}
             onTitleChange={onTitleChange}
           />
         </>
-      ) : mode === 'edit' && editingEvent ? (
+      ) : mode === 'edit' ? (
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
             <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
-          <AddEventForm 
-            onSave={handleSaveEvent} 
+          <EventDetails
+            onSave={handleSaveEvent}
             onCancel={handleCancelAdd}
             preFilledEvent={editingEvent}
             onTitleChange={onTitleChange}
@@ -123,7 +123,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
             <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
-          <AddEventForm
+          <EventDetails
             preFilledEvent={selectedEvent}
             readOnly
             onSave={() => {}}
