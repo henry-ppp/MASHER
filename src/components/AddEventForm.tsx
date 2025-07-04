@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { format } from 'date-fns';
+import { ArrowLeftIcon } from 'lucide-react';
 
 function getDisplayEndDate(start: Date, end: Date) {
   if (
@@ -34,6 +35,7 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
   const [title, setTitle] = useState(preFilledEvent ? preFilledEvent.title : 'New Event');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
+  const [showDateInfo, setShowDateInfo] = useState(false);
 
   // Update dates when preFilledDates or preFilledEvent changes
   React.useEffect(() => {
@@ -73,23 +75,34 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
   // For display in the form or details
   const displayEndDate = startDate && endDate ? getDisplayEndDate(startDate, endDate) : endDate;
 
+  const handleDateInfo = () => {
+    setShowDateInfo(true);
+    setTimeout(() => setShowDateInfo(false), 2500);
+  };
+
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold mb-4">Add New Event</h3>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-            Title
-          </label>
-          <input
-            type="text"
-            id="title"
-            value={title}
-            onChange={handleTitleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
-        </div>
+    <div className="flex justify-between items-center">
+        <h3 className="text-lg font-semibold text-gray-800">Event Details</h3>
+        <button
+        onClick={onCancel}
+        className="text-sm text-gray-600 hover:text-gray-800 flex items-center"
+        >
+        <ArrowLeftIcon className="w-4 h-4 mr-1" />
+        Back
+        </button>
+    </div>
+    <form onSubmit={handleSubmit} className="space-y-4">
+        <h3 className="text-lg font-semibold mb-4">
+            <input
+                    type="text"
+                    id="title"
+                    value={title}
+                    onChange={handleTitleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+            />
+        </h3>
         <div>
           <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-1">
             Start Date
@@ -97,8 +110,8 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
           <div
             className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800 cursor-pointer hover:bg-gray-100"
             tabIndex={0}
-            onClick={() => alert('To select dates, please drag on the calendar.')}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') alert('To select dates, please drag on the calendar.'); }}
+            onClick={handleDateInfo}
+            onFocus={handleDateInfo}
           >
             {startDate ? format(startDate, 'yyyy-MM-dd') : 'No date selected'}
           </div>
@@ -110,15 +123,17 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
           <div
             className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-800 cursor-pointer hover:bg-gray-100"
             tabIndex={0}
-            onClick={() => alert('To select dates, please drag on the calendar.')}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') alert('To select dates, please drag on the calendar.'); }}
+            onClick={handleDateInfo}
+            onFocus={handleDateInfo}
           >
             {displayEndDate ? format(displayEndDate, 'yyyy-MM-dd') : 'No date selected'}
           </div>
         </div>
-        <div className="text-xs text-blue-600 mt-1">
-          To select dates, drag on the calendar.
-        </div>
+        {showDateInfo && (
+          <div className="mt-2 text-sm text-blue-700 bg-blue-50 border border-blue-200 rounded px-3 py-2 transition-opacity duration-300">
+            Select dates by dragging on the calendar.
+          </div>
+        )}
         <div className="flex justify-end space-x-2">
           <button
             type="button"

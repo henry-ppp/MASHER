@@ -220,10 +220,12 @@ export default function Calendar({
   };
 
   // Add delete handler to events
-  const eventsWithDeleteHandler = initialEvents.map(event => ({
-    ...event,
-    onDelete: handleDeleteEvent,
-  }));
+  const eventsWithDeleteHandler = initialEvents
+    .map(event => ({
+      ...event,
+      onDelete: handleDeleteEvent,
+    }))
+    .reverse();
 
   return (
     <div className="h-[600px] w-full">
