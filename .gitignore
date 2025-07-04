@@ -53,3 +53,5 @@ docs/.DS_Store
 .DS_Store
 src/package-lock.json
 .env.test
+src/package.json
+src/package-lock.json
