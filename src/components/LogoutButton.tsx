@@ -1,26 +1,57 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import { LogOut } from 'lucide-react';
 
 export default function LogoutButton() {
   const router = useRouter();
+  const [userRoles, setUserRoles] = useState<string[]>([]);
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    setUserRoles(user.roles || []);
+  }, []);
 
   const handleLogout = () => {
+    console.log('=== LOGOUT PROCESS STARTED ===');
+    console.log('Before logout - sessionStorage:', {
+      hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
+      hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
+    });
+    
     // Clear JWT and user data from localStorage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    
+    // Clear session storage to reset animation states
+    sessionStorage.removeItem('hasVisitedInstructor');
+    sessionStorage.removeItem('hasVisitedDashboard');
+    
+    console.log('After logout - sessionStorage:', {
+      hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
+      hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
+    });
+    console.log('Logout complete, redirecting to login...');
     
     // Redirect to login page
     router.push('/login');
   };
 
+  const getButtonStyles = () => {
+    if (userRoles.includes('admin')) {
+      return 'bg-pink-50 hover:bg-pink-100 text-pink-700 border-pink-200 hover:border-pink-300';
+    } else if (userRoles.includes('instructor')) {
+      return 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 hover:border-blue-300';
+    } else {
+      return 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200 hover:border-gray-300';
+    }
+  };
+
   return (
     <button
       onClick={handleLogout}
-      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 
-                backdrop-blur-md border border-white/20 text-white transition-all duration-300
-                hover:shadow-lg hover:scale-105 active:scale-95"
+      className={`w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg border transition-all duration-200 hover:shadow-md active:scale-95 ${getButtonStyles()}`}
     >
       <LogOut className="w-5 h-5" />
       <span className="font-medium">Logout</span>

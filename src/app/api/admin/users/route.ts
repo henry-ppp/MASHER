@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
         userRoles.map(role => ({
           userId: newUser.id,
           role,
-          assignedBy: payload.userId,
+          assignedBy: payload.id,
         }))
       );
     }
@@ -167,7 +167,7 @@ export async function PUT(request: NextRequest) {
         userRoles.map(role => ({
           userId: id,
           role,
-          assignedBy: payload.userId,
+          assignedBy: payload.id,
         }))
       );
     }

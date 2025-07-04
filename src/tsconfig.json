@@ -5,6 +5,10 @@
       "dom.iterable",
       "esnext"
     ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    },
     "allowJs": true,
     "skipLibCheck": true,
     "strict": false,
@@ -37,6 +41,6 @@
     "tests/**/*.ts",
     "tests/**/*.tsx",
     ".next/types/**/*.ts"
-  ],
+, "tests/components/ProfileButton.test.tsx", "tests/application-workflow/StepHeader.test.tsx", "tests/components/NotificationsButton.test.tsx", "tests/application-workflow/ApplicationTimeline.test.tsx"  ],
   "exclude": ["node_modules", ".next"]
 }
