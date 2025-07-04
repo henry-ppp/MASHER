@@ -86,6 +86,19 @@ export const CalendarWithEvents: React.FC = () => {
     }
   };
 
+  const handleSaveEvent = (event: CalendarEvent) => {
+    if (event.id && events.some(e => e.id === event.id)) {
+      // Update existing event
+      setEvents(prev => prev.map(e => e.id === event.id ? { ...e, ...event } : e));
+    } else {
+      // Add new event
+      setEvents(prev => [...prev, event]);
+    }
+    setIsAddingFromSlot(false);
+    setSlotDates(null);
+    setTemporaryEvent(null);
+  };
+
   // Combine regular events with temporary event
   const allEvents = temporaryEvent ? [...events, temporaryEvent] : events;
 
@@ -107,7 +120,7 @@ export const CalendarWithEvents: React.FC = () => {
       <div className="w-full lg:w-96 lg:flex-shrink-0">
         <EventInfoSidebar
           events={events}
-          onAddEvent={handleAddEvent}
+          onAddEvent={handleSaveEvent}
           onDeleteEvent={handleDeleteEvent}
           onEventClick={handleEventClick}
           selectedEvent={selectedEvent}

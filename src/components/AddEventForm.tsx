@@ -61,7 +61,7 @@ export const AddEventForm: React.FC<AddEventFormProps> = ({ onSave, onCancel, pr
     e.preventDefault();
     if (title && startDate && endDate) {
       onSave({
-        id: Date.now().toString(),
+        id: preFilledEvent?.id ?? (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)),
         title,
         start: startDate,
         end: endDate,
