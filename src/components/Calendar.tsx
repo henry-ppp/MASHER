@@ -37,10 +37,9 @@ interface CalendarEvent {
 
 // Custom Event Component
 const CustomEvent = ({ event }: { event: CalendarEvent }) => {
-  const isTemporary = event.isTemporary;
   return (
-    <div className={`w-full h-full ${isTemporary ? 'bg-gray-100 border border-gray-300' : ''}`}>
-      <span className={`block w-full h-full truncate px-1 ${isTemporary ? 'text-gray-600 italic' : ''}`}>
+    <div className="w-full h-full">
+      <span className="block w-full h-full truncate px-1">
         {event.title}
       </span>
     </div>
@@ -160,6 +159,22 @@ export default function Calendar({
     }
   };
 
+  // Event prop getter for styling temporary events
+  const eventPropGetter = (event: CalendarEvent) => {
+    if (event.isTemporary) {
+      return {
+        className: 'temporary-event',
+        style: {
+          backgroundColor: '#f3f4f6',
+          border: '1px solid #d1d5db',
+          color: '#6b7280',
+          fontStyle: 'italic'
+        }
+      };
+    }
+    return {};
+  };
+
   // Handle event drop (moving existing events)
   const handleEventDrop = ({ event, start, end }: { event: CalendarEvent; start: Date; end: Date }) => {
     if (onEventDrop) {
@@ -233,6 +248,7 @@ export default function Calendar({
           toolbar: CustomToolbar,
           event: CustomEvent,
         }}
+        eventPropGetter={eventPropGetter}
         // Enable drag and drop features
         popup={true}
         // Default event duration (1 hour)
