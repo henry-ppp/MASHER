@@ -14,9 +14,25 @@ export default function LogoutButton() {
   }, []);
 
   const handleLogout = () => {
+    console.log('=== LOGOUT PROCESS STARTED ===');
+    console.log('Before logout - sessionStorage:', {
+      hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
+      hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
+    });
+    
     // Clear JWT and user data from localStorage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    
+    // Clear session storage to reset animation states
+    sessionStorage.removeItem('hasVisitedInstructor');
+    sessionStorage.removeItem('hasVisitedDashboard');
+    
+    console.log('After logout - sessionStorage:', {
+      hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
+      hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
+    });
+    console.log('Logout complete, redirecting to login...');
     
     // Redirect to login page
     router.push('/login');

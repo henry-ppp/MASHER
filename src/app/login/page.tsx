@@ -77,6 +77,22 @@ export default function LoginPage() {
       // Store user data in localStorage
       localStorage.setItem('user', JSON.stringify(data.user));
 
+      // Clear session storage to ensure fresh animations on first visit
+      console.log('=== LOGIN PROCESS - CLEARING SESSION STORAGE ===');
+      console.log('Before clearing - sessionStorage:', {
+        hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
+        hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
+      });
+      
+      sessionStorage.removeItem('hasVisitedInstructor');
+      sessionStorage.removeItem('hasVisitedDashboard');
+      
+      console.log('After clearing - sessionStorage:', {
+        hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
+        hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
+      });
+      console.log('Login: Session storage cleared for fresh animations');
+
       // Redirect based on user roles
       if (data.user.roles?.includes('admin')) {
         router.push('/admin');
