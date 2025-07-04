@@ -635,36 +635,38 @@ export default function ProfilePage() {
               setShowPassword={setShowPassword}
             />
 
-            {/* Stats Cards */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="grid grid-cols-1 md:grid-cols-4 gap-4"
-            >
-              {[
-                { icon: GraduationCap, label: 'Courses Taught', value: '12', color: 'from-blue-500 to-cyan-500' },
-                { icon: Award, label: 'Awards', value: '5', color: 'from-yellow-500 to-orange-500' },
-                { icon: Star, label: 'Rating', value: '4.8', color: 'from-purple-500 to-pink-500' },
-                { icon: Zap, label: 'Experience', value: '3y', color: 'from-green-500 to-emerald-500' },
-              ].map((stat, index) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.5 + index * 0.1 }}
-                  whileHover={{ scale: 1.02 }}
-                >
-                  <ElegantCard className="p-4 text-center">
-                    <div className={`w-10 h-10 rounded-full bg-gradient-to-r ${stat.color} mx-auto mb-3 flex items-center justify-center`}>
-                      <stat.icon className="w-5 h-5 text-white" />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-800 mb-1">{stat.value}</h3>
-                    <p className="text-gray-600 text-sm">{stat.label}</p>
-                  </ElegantCard>
-                </motion.div>
-              ))}
-            </motion.div>
+            {/* Stats Cards - Hide for admin users */}
+            {!user?.roles?.includes('admin') && (
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.4 }}
+                className="grid grid-cols-1 md:grid-cols-4 gap-4"
+              >
+                {[
+                  { icon: GraduationCap, label: 'Courses Taught', value: '12', color: 'from-blue-500 to-cyan-500' },
+                  { icon: Award, label: 'Awards', value: '5', color: 'from-yellow-500 to-orange-500' },
+                  { icon: Star, label: 'Rating', value: '4.8', color: 'from-purple-500 to-pink-500' },
+                  { icon: Zap, label: 'Experience', value: '3y', color: 'from-green-500 to-emerald-500' },
+                ].map((stat, index) => (
+                  <motion.div
+                    key={stat.label}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.5 + index * 0.1 }}
+                    whileHover={{ scale: 1.02 }}
+                  >
+                    <ElegantCard className="p-4 text-center">
+                      <div className={`w-10 h-10 rounded-full bg-gradient-to-r ${stat.color} mx-auto mb-3 flex items-center justify-center`}>
+                        <stat.icon className="w-5 h-5 text-white" />
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-800 mb-1">{stat.value}</h3>
+                      <p className="text-gray-600 text-sm">{stat.label}</p>
+                    </ElegantCard>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
           </div>
         </main>
       </div>
