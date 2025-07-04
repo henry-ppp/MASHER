@@ -167,4 +167,20 @@ function getSkillsForCourse(subject: string, number: string, category: string): 
   };
 
   return skillMap[subject]?.[category] || ['Problem Solving', 'Critical Thinking', 'Analysis'];
+}
+
+export async function POST(request: Request) {
+  try {
+    const { courses } = await request.json();
+    
+    // Add your filter logic here
+    // For example, query the database with the selected courses
+    
+    return NextResponse.json({ success: true, filteredCourses: courses });
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Failed to apply filters' },
+      { status: 500 }
+    );
+  }
 } 
