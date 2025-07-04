@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { courses, courseOfferings, terms, instructors, users } from '@/db/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,19 +10,15 @@ export async function GET(request: NextRequest) {
 
     // Get all courses
     const allCourses = await db.select().from(courses);
-    
     // Get all course offerings
     const allOfferings = await db
       .select()
       .from(courseOfferings)
       .where(eq(courseOfferings.isDeleted, false));
-
     // Get all terms
     const allTerms = await db.select().from(terms);
-
     // Get all instructors
     const allInstructors = await db.select().from(instructors);
-
     // Get all users
     const allUsers = await db.select().from(users);
 
@@ -36,17 +32,14 @@ export async function GET(request: NextRequest) {
     const coursesData = filteredCourses.map(course => {
       // Find offerings for this course
       const courseOfferings = allOfferings.filter(offering => offering.courseId === course.id);
-      
       // Process each offering
       const processedOfferings = courseOfferings.map(offering => {
         // Find term for this offering
         const term = allTerms.find(t => t.id === offering.termId);
-        
         // Find instructors for this offering
-        const offeringInstructors = allInstructors.filter(instructor => 
+        const offeringInstructors = allInstructors.filter(instructor =>
           instructor.courseOfferingId === offering.id
         );
-        
         // Process instructors
         const processedInstructors = offeringInstructors.map(instructor => {
           const user = allUsers.find(u => u.id === instructor.userId);
@@ -83,7 +76,7 @@ export async function GET(request: NextRequest) {
       // Calculate totals
       const totalSeats = processedOfferings.reduce((sum, offering) => sum + (offering.seats || 0), 0);
       const totalEnrolled = processedOfferings.reduce((sum, offering) => sum + Math.floor((offering.seats || 0) * 0.8), 0); // Mock 80% enrollment
-      
+
       // Determine difficulty based on course number
       let difficulty = 'Beginner';
       if (parseInt(course.number) >= 300) {
@@ -172,10 +165,8 @@ function getSkillsForCourse(subject: string, number: string, category: string): 
 export async function POST(request: Request) {
   try {
     const { courses } = await request.json();
-    
     // Add your filter logic here
     // For example, query the database with the selected courses
-    
     return NextResponse.json({ success: true, filteredCourses: courses });
   } catch (error) {
     return NextResponse.json(
@@ -183,4 +174,4 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-} 
+}
