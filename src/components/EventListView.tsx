@@ -1,10 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { format } from 'date-fns';
 import { Trash2Icon } from 'lucide-react';
 import { PencilIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+  DialogClose
+} from '@/components/ui/dialog';
 
 interface CalendarEvent {
   id?: string;
@@ -27,6 +36,8 @@ export const EventListView: React.FC<EventListViewProps> = ({
   onDeleteEvent,
   onEditEvent
 }) => {
+  const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
+
   // Separate events with dates and without dates
   const eventsWithDates = events.filter(event => event.start && event.end);
   const eventsWithoutDates = events.filter(event => !event.start || !event.end);
@@ -54,7 +65,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      onDeleteEvent(event);
+                      setEventToDelete(event);
                     }}
                     className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
                     title="Delete event"
@@ -99,7 +110,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      onDeleteEvent(event);
+                      setEventToDelete(event);
                     }}
                     className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
                     title="Delete event"
@@ -132,6 +143,32 @@ export const EventListView: React.FC<EventListViewProps> = ({
           <p className="text-sm text-gray-400 mt-1">Click "Add Event" to create your first event</p>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!eventToDelete} onOpenChange={open => { if (!open) setEventToDelete(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete "{eventToDelete?.title}"</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete the event "{eventToDelete?.title}"?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <button className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">Cancel</button>
+            </DialogClose>
+            <button
+              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+              onClick={() => {
+                if (eventToDelete) onDeleteEvent(eventToDelete);
+                setEventToDelete(null);
+              }}
+            >
+              Delete
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
