@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import ValidationErrorDisplay from "../../components/ta-application-workflow/ValidationErrorDisplay";
+import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
 import "@testing-library/jest-dom";
 import React from "react";
 
@@ -26,7 +26,7 @@ describe("ValidationErrorDisplay", () => {
     });
 
     it("renders the error heading", () => {
-      const heading = screen.getByText("Please fix the following errors:");
+      const heading = screen.getByText("Please fix the following errors. All required fields must be filled, and some fields may have specific requirements (see below):");
       expect(heading).toBeInTheDocument();
     });
 
@@ -55,7 +55,7 @@ describe("ValidationErrorDisplay", () => {
     });
 
     it("renders the heading with correct styling", () => {
-      const heading = screen.getByText("Please fix the following errors:");
+      const heading = screen.getByText("Please fix the following errors. All required fields must be filled, and some fields may have specific requirements (see below):");
       expect(heading).toHaveClass("text-sm", "font-medium", "text-red-800");
     });
   });
@@ -160,7 +160,7 @@ describe("ValidationErrorDisplay", () => {
     });
 
     it("has proper heading hierarchy", () => {
-      const heading = screen.getByText("Please fix the following errors:");
+      const heading = screen.getByText("Please fix the following errors. All required fields must be filled, and some fields may have specific requirements (see below):");
       expect(heading.tagName).toBe("H3");
     });
   });
