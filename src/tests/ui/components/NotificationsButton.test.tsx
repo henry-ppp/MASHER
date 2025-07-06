@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { NotificationsButton } from "../../components/NotificationsButton";
-import { vi } from "vitest";
+import { NotificationsButton } from "@/components/NotificationsButton";
 import "@testing-library/jest-dom";
+import { vi } from "vitest";
 import React from "react";
 import { useRouter } from "next/navigation";
 
