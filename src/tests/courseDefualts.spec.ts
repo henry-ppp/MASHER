@@ -1,13 +1,15 @@
 import { expect, it } from "vitest";
-import { courses } from "../db/schema";
+import { courses } from "@/db/schema";
+import { db } from "@/db/db";
 
-it("fills default values on minimal course insert", async (ctx) => {
-  const [row] = await ctx.db
+it("fills default values on minimal course insert", async () => {
+  const uniqueId = Math.floor(Math.random() * 9999);
+  const [row] = await db
     .insert(courses)
     .values({
-      subject: "CPSC",
-      number: "110",
-      title: `Intro ${Date.now()}`,
+      subject: `CPSC${uniqueId}`,
+      number: `${uniqueId}`,
+      title: `Intro ${uniqueId}`,
     })
     .returning();
 
