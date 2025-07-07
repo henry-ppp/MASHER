@@ -291,6 +291,7 @@ export default function LoginPage() {
 
               <div className="text-sm">
                 <button
+                  type="button"
                   onClick={handleForgotPassword}
                   className="font-medium text-indigo-600 hover:text-indigo-500 transition duration-150 ease-in-out"
                 >
