@@ -21,6 +21,28 @@ interface CalendarEvent {
   notes?: string;
 }
 
+// Helper to generate a valid UUID v4 (not cryptographically secure)
+function generateTempUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+// Helper to ensure an event always has a UUID
+function ensureEventUUID(event: CalendarEvent): CalendarEvent {
+  if (!event.id) {
+    return { ...event, id: generateTempUUID() };
+  }
+  return event;
+}
+
+// Custom hook to determine if an event is being edited
+function useIsEditingEvent(events: CalendarEvent[], event: CalendarEvent | null): boolean {
+  if (!event || !event.id) return false;
+  return events.some(e => e.id === event.id);
+}
+
 export const CalendarWithEvents: React.FC = () => {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
@@ -54,11 +76,15 @@ export const CalendarWithEvents: React.FC = () => {
       end: newEvent.end instanceof Date ? newEvent.end.toISOString() : newEvent.end,
       assignedTAs: Array.isArray(newEvent.assignedTAs) ? newEvent.assignedTAs : [],
     };
-    await fetch('/api/calendar/events', {
+    const res = await fetch('/api/calendar/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+    if (res.ok) {
+      const createdEvent = await res.json();
+      setEvents(events => events.map(e => e.id === newEvent.id ? { ...createdEvent, start: new Date(createdEvent.start), end: new Date(createdEvent.end) } : e));
+    }
     refreshEvents();
     setIsAddingFromSlot(false);
     setSlotDates(null);
@@ -86,7 +112,7 @@ export const CalendarWithEvents: React.FC = () => {
 
   const handleSlotSelect = (start: Date, end: Date) => {
     const tempEvent: CalendarEvent = {
-      id: 'temp-' + Date.now(),
+      id: generateTempUUID(),
       title: 'New Event',
       start,
       end,
@@ -115,11 +141,16 @@ export const CalendarWithEvents: React.FC = () => {
       end: event.end instanceof Date ? event.end.toISOString() : event.end,
       assignedTAs: Array.isArray(event.assignedTAs) ? event.assignedTAs : [],
     };
-    await fetch('/api/calendar/events', {
+    const res = await fetch('/api/calendar/events', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+    if (res.ok) {
+      const updatedEvent = await res.json();
+      console.log('PUT response:', updatedEvent);
+      setEvents(events => events.map(e => e.id === updatedEvent.id ? { ...updatedEvent, start: new Date(updatedEvent.start), end: new Date(updatedEvent.end) } : e));
+    }
     refreshEvents();
   };
 
@@ -138,11 +169,14 @@ export const CalendarWithEvents: React.FC = () => {
     }
   };
 
-  const handleSaveEvent = (event: CalendarEvent) => {
-    alert(
-      `Start: ${event.start instanceof Date ? event.start.toISOString() : event.start}\n` +
-      `End: ${event.end instanceof Date ? event.end.toISOString() : event.end}`
-    );
+  const handleSaveEvent = async (event: CalendarEvent) => {
+    const eventWithId = ensureEventUUID(event);
+    const isEditing = useIsEditingEvent(events, eventWithId);
+    if (isEditing) {
+      handleUpdateEvent(eventWithId);
+    } else {
+      handleAddEvent(eventWithId);
+    }
     setIsAddingFromSlot(false);
     setSlotDates(null);
     setTemporaryEvent(null);
