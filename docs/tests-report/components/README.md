@@ -34,7 +34,7 @@ Each test file usually:
 
 From `src` directory, run:
 ```sh
-npx vitest run
+npx vitest run tests/ui/components
 ```
 or, for interactive mode:
 ```sh
