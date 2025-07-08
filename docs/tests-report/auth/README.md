@@ -1,6 +1,6 @@
 # Authentication Tests Overview
 
-This directory contains **integration tests** for the authentication system, located in `src/tests/backend/auth`. These tests verify that user authentication, registration, and session management work correctly across the application.
+This document describes the **integration tests** for the authentication system, located in `src/tests/backend/auth`. These tests verify that user authentication, registration, and session management work correctly across the application.
 
 ## What is tested here?
 

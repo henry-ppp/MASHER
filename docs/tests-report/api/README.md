@@ -1,6 +1,6 @@
 # API Tests Overview
 
-This directory contains **integration tests** for the backend API endpoints, located in `src/tests/backend/api`. These tests verify that the REST API endpoints function correctly, handle requests and responses properly, and maintain data integrity.
+This document describes the **integration tests** for the backend API endpoints, located in `src/tests/backend/api`. These tests verify that the REST API endpoints function correctly, handle requests and responses properly, and maintain data integrity.
 
 ## What is tested here?
 

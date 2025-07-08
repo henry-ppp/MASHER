@@ -1,6 +1,6 @@
 # UI Component Tests Overview
 
-This directory contains **unit and integration tests** for the reusable UI components of the project, located in `src/tests/ui/components`. These tests help ensure that each user interface component works correctly in isolation and, where relevant, when integrated with other components.
+This document describes the **unit and integration tests** for the reusable UI components of the project, located in `src/tests/ui/components`. These tests help ensure that each user interface component works correctly in isolation and, where relevant, when integrated with other components.
 
 ## What is tested here?
 

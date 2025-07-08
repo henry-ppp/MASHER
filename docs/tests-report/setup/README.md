@@ -1,6 +1,6 @@
 # Setup Tests Overview
 
-This directory contains **setup and utility tests** for the testing environment, located in `src/tests/setup`. These files are responsible for configuring, initializing, and supporting the test suite, ensuring that all tests run in a consistent and isolated environment.
+This document describes the **setup and utility tests** for the testing environment, located in `src/tests/setup`. These files are responsible for configuring, initializing, and supporting the test suite, ensuring that all tests run in a consistent and isolated environment.
 
 ## What is included here?
 
