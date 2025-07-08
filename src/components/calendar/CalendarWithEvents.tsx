@@ -139,11 +139,10 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   const handleSaveEvent = (event: CalendarEvent) => {
-    if (event.id && events.some(e => e.id === event.id)) {
-      handleUpdateEvent(event);
-    } else {
-      handleAddEvent(event);
-    }
+    alert(
+      `Start: ${event.start instanceof Date ? event.start.toISOString() : event.start}\n` +
+      `End: ${event.end instanceof Date ? event.end.toISOString() : event.end}`
+    );
     setIsAddingFromSlot(false);
     setSlotDates(null);
     setTemporaryEvent(null);
