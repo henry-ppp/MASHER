@@ -39,7 +39,7 @@ Each database test usually:
 
 From the project root or `src` directory, run:
 ```sh
-npx vitest run
+npx vitest run tests/backend/db
 ```
 or, for interactive mode:
 ```sh
