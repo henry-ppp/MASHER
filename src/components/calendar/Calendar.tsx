@@ -235,7 +235,7 @@ export default function Calendar({
   const minTime = new Date(1970, 0, 1, 6, 0, 0); // 6:00 AM
 
   return (
-    <div className="w-full flex flex-col h-[600px]">
+    <div className="w-full flex flex-col h-[600px] min-h-[80vh]">
       <div className="flex-1 min-h-0">
         <BigCalendar
           localizer={localizer}
@@ -255,7 +255,7 @@ export default function Calendar({
           selectable={true}
           components={{
             toolbar: CustomToolbar,
-            event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />, 
+            event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />,
           }}
           eventPropGetter={eventPropGetter}
           // Enable drag and drop features
