@@ -1,58 +1,52 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-// In-memory event store
-let events = [
-  {
-    id: '1',
-    title: 'Lecture 1',
-    description: 'Intro to course',
-    type: 'lecture',
-    location: 'Room 101',
-    assignedTAs: ['Alice Johnson'],
-    status: 'Scheduled',
-    instructor: 'Prof. Smith',
-    createdBy: 'Admin',
-    notes: 'Bring slides',
-    start: new Date('2024-07-01T10:00:00Z'),
-    end: new Date('2024-07-01T12:00:00Z'),
-  },
-  {
-    id: '2',
-    title: 'Lab 1',
-    description: 'Lab intro',
-    type: 'lab',
-    location: 'Lab A',
-    assignedTAs: ['Bob Smith'],
-    status: 'Scheduled',
-    instructor: 'Prof. Smith',
-    createdBy: 'Admin',
-    notes: '',
-    start: new Date('2024-07-02T14:00:00Z'),
-    end: new Date('2024-07-02T16:00:00Z'),
-  },
-];
+import { db } from '@/db';
+import { events } from '@/db/schema/events';
+import { eq } from 'drizzle-orm';
 
 export async function GET() {
-  return NextResponse.json(events);
+  const allEvents = await db.select().from(events);
+  return NextResponse.json({ events: allEvents });
 }
 
 export async function POST(req: NextRequest) {
   const data = await req.json();
-  const newEvent = { ...data, id: Date.now().toString() };
-  events.push(newEvent);
-  return NextResponse.json(newEvent, { status: 201 });
+  // Remove id if present (let DB generate)
+  let { id, assignedTAs, ...eventData } = data;
+  // Ensure assignedTAs is an array (or empty array)
+  if (assignedTAs === undefined) assignedTAs = [];
+  if (typeof assignedTAs === 'string') {
+    try {
+      assignedTAs = JSON.parse(assignedTAs);
+    } catch {
+      assignedTAs = [];
+    }
+  }
+  if (!Array.isArray(assignedTAs)) assignedTAs = [];
+  const inserted = await db.insert(events).values({ ...eventData, assignedTAs }).returning();
+  return NextResponse.json(inserted[0], { status: 201 });
 }
 
 export async function PUT(req: NextRequest) {
   const data = await req.json();
-  const idx = events.findIndex(e => e.id === data.id);
-  if (idx === -1) return NextResponse.json({ error: 'Event not found' }, { status: 404 });
-  events[idx] = { ...events[idx], ...data };
-  return NextResponse.json(events[idx]);
+  if (!data.id) return NextResponse.json({ error: 'Missing event id' }, { status: 400 });
+  let { assignedTAs, ...eventData } = data;
+  if (assignedTAs === undefined) assignedTAs = [];
+  if (typeof assignedTAs === 'string') {
+    try {
+      assignedTAs = JSON.parse(assignedTAs);
+    } catch {
+      assignedTAs = [];
+    }
+  }
+  if (!Array.isArray(assignedTAs)) assignedTAs = [];
+  const updated = await db.update(events).set({ ...eventData, assignedTAs }).where(eq(events.id, data.id)).returning();
+  if (!updated[0]) return NextResponse.json({ error: 'Event not found' }, { status: 404 });
+  return NextResponse.json(updated[0]);
 }
 
 export async function DELETE(req: NextRequest) {
   const { id } = await req.json();
-  events = events.filter(e => e.id !== id);
+  if (!id) return NextResponse.json({ error: 'Missing event id' }, { status: 400 });
+  await db.delete(events).where(eq(events.id, id));
   return NextResponse.json({ success: true });
 } 

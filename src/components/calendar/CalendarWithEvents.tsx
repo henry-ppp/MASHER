@@ -35,8 +35,7 @@ export const CalendarWithEvents: React.FC = () => {
     fetch('/api/calendar/events')
       .then(res => res.json())
       .then(data => {
-        // Convert string dates to Date objects
-        setEvents(data.map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+        setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
       });
   }, []);
 
@@ -44,15 +43,21 @@ export const CalendarWithEvents: React.FC = () => {
     fetch('/api/calendar/events')
       .then(res => res.json())
       .then(data => {
-        setEvents(data.map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+        setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
       });
   };
 
   const handleAddEvent = async (newEvent: CalendarEvent) => {
+    const payload = {
+      ...newEvent,
+      start: newEvent.start instanceof Date ? newEvent.start.toISOString() : newEvent.start,
+      end: newEvent.end instanceof Date ? newEvent.end.toISOString() : newEvent.end,
+      assignedTAs: Array.isArray(newEvent.assignedTAs) ? newEvent.assignedTAs : [],
+    };
     await fetch('/api/calendar/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newEvent),
+      body: JSON.stringify(payload),
     });
     refreshEvents();
     setIsAddingFromSlot(false);
@@ -104,10 +109,16 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   const handleUpdateEvent = async (event: CalendarEvent) => {
+    const payload = {
+      ...event,
+      start: event.start instanceof Date ? event.start.toISOString() : event.start,
+      end: event.end instanceof Date ? event.end.toISOString() : event.end,
+      assignedTAs: Array.isArray(event.assignedTAs) ? event.assignedTAs : [],
+    };
     await fetch('/api/calendar/events', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(event),
+      body: JSON.stringify(payload),
     });
     refreshEvents();
   };
