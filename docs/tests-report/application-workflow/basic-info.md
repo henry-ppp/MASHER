@@ -1,6 +1,6 @@
 # Basic Info Tests Overview
 
-This directory contains **UI and workflow tests** for the Basic Info step of the TA Application process, located in `src/tests/application-workflow/basic-info/`. These tests ensure that the basic information form renders correctly, validates user input, and integrates properly with the overall application workflow.
+This file documents contains **UI and workflow tests** for the Basic Info step of the TA Application process, located in `src/tests/application-workflow/basic-info/`. These tests ensure that the basic information form renders correctly, validates user input, and integrates properly with the overall application workflow.
 
 ## What is tested here?
 
