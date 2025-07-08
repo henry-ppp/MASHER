@@ -5,7 +5,7 @@ import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 import { UserManagement } from '@/components/admin/sections/UserManagement';
 import { ImportManagement } from '@/components/admin/sections/ImportManagement';
 import Sidebar from '@/components/ui/sidebar';
-import ProfileIcon from '@/components/ProfileButton';
+import ProfileButton from '@/components/ProfileButton';
 
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
@@ -47,7 +47,7 @@ export default function AdminPage() {
               Welcome back, {user?.legal_first_name || user?.preferred_name || 'Administrator'}
             </p>
           </div>
-          <ProfileIcon />
+          <ProfileButton />
         </header>
         
         <main className="flex-1 overflow-y-auto">

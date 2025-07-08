@@ -1,5 +1,11 @@
 import { hash } from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
+import { createHash, randomBytes } from 'crypto';
+
+// SHA-256 hash function for passwords (matching login system)
+function sha256(str: string) {
+  return createHash("sha256").update(str).digest("hex");
+}
 
 // Test Users Data
 export const testUsers = [
@@ -816,10 +822,13 @@ export const testAuditLogs = [
 // Helper function to hash passwords
 export async function hashPasswords() {
   const hashedUsers = await Promise.all(
-    testUsers.map(async (user) => ({
-      ...user,
-      passwordHash: await hash('password123', 10)
-    }))
+    testUsers.map(async (user) => {
+      const salt = randomBytes(16).toString("hex");
+      return {
+        ...user,
+        passwordHash: `${salt}:${sha256(salt + "password123")}`
+      };
+    })
   );
   return hashedUsers;
 }

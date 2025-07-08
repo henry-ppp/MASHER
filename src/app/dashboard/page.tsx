@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '@/components/ui/sidebar';
 import Calendar from '@/components/Calendar';
-import ProfileIcon from '@/components/ProfileButton';
+import ProfileButton from '@/components/ProfileButton';
 import TaskToday from '@/components/ui/task-today';
 import { 
   Calendar as CalendarIcon, 
@@ -196,15 +196,10 @@ export default function DashboardPage() {
               </p>
             )}
           </div>
-          <ProfileIcon />
+          <ProfileButton />
         </header>
         <main className="flex-1 p-6 flex gap-6">
-          <div className="flex-1">
-            <Calendar />
-          </div>
-          <div className="w-80">
-            <TaskToday />
-          </div>
+          <CalendarWithEvents />
         </main>
       </div>
     </div>
