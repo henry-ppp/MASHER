@@ -1,3 +1,20 @@
 # Ignore artifacts:
 build
 coverage
+
+# Next.js build output
+.next/
+out/
+
+# Dependencies
+node_modules/
+
+# Cache
+.cache/
+
+# Environment files
+.env*
+!.env.example
+
+# Logs
+*.log

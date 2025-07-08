@@ -11,6 +11,8 @@ import {
 } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import TAList from './TAList';
 // import '../styles/calendar.css';
 
 const locales = {
@@ -31,13 +33,32 @@ interface CalendarEvent {
   start: Date;
   end: Date;
   onDelete?: (event: CalendarEvent) => void;
+  isTemporary?: boolean;
+  onTADrop?: (eventId: string, taId: string) => void;
 }
 
 // Custom Event Component
-const CustomEvent = ({ event }: { event: CalendarEvent }) => {
+const CustomEvent = ({ event, onTADrop }: { event: CalendarEvent, onTADrop?: (eventId: string, taId: string) => void }) => {
+  const [isDragOver, setIsDragOver] = useState(false);
   return (
-    <div className="w-full h-full">
-      <span className="block w-full h-full truncate px-1">{event.title}</span>
+    <div
+      className={`w-full h-full rounded transition-colors ${isDragOver ? 'bg-blue-100 border border-blue-400' : ''}`}
+      onDragOver={e => {
+        e.preventDefault();
+        setIsDragOver(true);
+      }}
+      onDragLeave={() => setIsDragOver(false)}
+      onDrop={e => {
+        setIsDragOver(false);
+        const taId = e.dataTransfer.getData('text/plain');
+        if (taId && event.id && onTADrop) {
+          onTADrop(event.id, taId);
+        }
+      }}
+    >
+      <span className="block w-full h-full truncate px-1">
+        {event.title}
+      </span>
     </div>
   );
 };
@@ -72,9 +93,7 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
           className="flex items-center justify-center w-10 h-10 text-gray-500 hover:text-blue-500 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"
           aria-label="Previous month"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
+          <ChevronLeftIcon className="w-5 h-5" />
         </button>
         
         {/* Right arrow */}
@@ -83,9 +102,7 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
           className="flex items-center justify-center w-10 h-10 text-gray-500 hover:text-blue-500 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"
           aria-label="Next month"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
+          <ChevronRightIcon className="w-5 h-5" />
         </button>
       </div>
       
@@ -139,12 +156,18 @@ export default function Calendar({
   events: initialEvents = [], 
   onEventClick,
   onDeleteEvent,
-  onAddEvent
+  onAddEvent,
+  onSlotSelect,
+  onEventDrop,
+  onTADrop
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
   onDeleteEvent?: (event: CalendarEvent) => void;
   onAddEvent?: (event: CalendarEvent) => void;
+  onSlotSelect?: (start: Date, end: Date) => void;
+  onEventDrop?: (event: CalendarEvent, start: Date, end: Date) => void;
+  onTADrop?: (eventId: string, taId: string) => void;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -155,33 +178,39 @@ export default function Calendar({
     }
   };
 
-  // Handle event drop (moving existing events)
-  const handleEventDrop = ({ event, start, end }: { event: CalendarEvent; start: Date; end: Date }) => {
-    const updatedEvent = {
-      ...event,
-      start,
-      end,
-    };
-    
-    // Remove the old event and add the updated one
-    if (onDeleteEvent && onAddEvent) {
-      onDeleteEvent(event);
-      onAddEvent(updatedEvent);
+  // Event prop getter for styling temporary events
+  const eventPropGetter = (event: CalendarEvent) => {
+    if (event.isTemporary) {
+      return {
+        className: 'temporary-event',
+        style: {
+          backgroundColor: '#f3f4f6',
+          border: '1px solid #d1d5db',
+          color: '#6b7280',
+          fontStyle: 'italic'
+        }
+      };
     }
+    return {};
   };
 
-  // Handle event resize (changing event duration)
-  const handleEventResize = ({ event, start, end }: { event: CalendarEvent; start: Date; end: Date }) => {
-    const updatedEvent = {
-      ...event,
-      start,
-      end,
-    };
-    
-    // Remove the old event and add the updated one
-    if (onDeleteEvent && onAddEvent) {
-      onDeleteEvent(event);
-      onAddEvent(updatedEvent);
+  // Handle event drop (moving existing events)
+  const handleEventDrop = ({ event, start, end }: { event: CalendarEvent; start: Date; end: Date }) => {
+    if (onEventDrop) {
+      onEventDrop(event, start, end);
+    } else {
+      // Fallback to old behavior
+      const updatedEvent = {
+        ...event,
+        start,
+        end,
+      };
+      
+      // Remove the old event and add the updated one
+      if (onDeleteEvent && onAddEvent) {
+        onDeleteEvent(event);
+        onAddEvent(updatedEvent);
+      }
     }
   };
 
@@ -189,53 +218,55 @@ export default function Calendar({
   const handleSelectSlot = (slotInfo: SlotInfo) => {
     const { start, end } = slotInfo;
     
-    // Create a default event
-    const newEvent: CalendarEvent = {
-      id: Date.now().toString(),
-      title: 'New Event',
-      start,
-      end,
-    };
-    
-    if (onAddEvent) {
-      onAddEvent(newEvent);
+    if (onSlotSelect) {
+      onSlotSelect(start, end);
     }
   };
 
   // Add delete handler to events
-  const eventsWithDeleteHandler = initialEvents.map(event => ({
-    ...event,
-    onDelete: handleDeleteEvent,
-  }));
+  const eventsWithDeleteHandler = initialEvents
+    .map(event => ({
+      ...event,
+      onDelete: handleDeleteEvent,
+    }))
+    .reverse();
+
+  // Set min and max time for calendar grid
+  const minTime = new Date(1970, 0, 1, 6, 0, 0); // 6:00 AM
 
   return (
-    <div className="h-[600px] w-full">
-      <BigCalendar
-        localizer={localizer}
-        events={eventsWithDeleteHandler}
-        startAccessor="start"
-        endAccessor="end"
-        view={view}
-        onView={setView}
-        date={date}
-        onNavigate={setDate}
-        onSelectEvent={(event) => {
-          if (onEventClick) {
-            onEventClick(event as CalendarEvent);
-          }
-        }}
-        onSelectSlot={handleSelectSlot}
-        selectable={true}
-        components={{
-          toolbar: CustomToolbar,
-          event: CustomEvent,
-        }}
-        // Enable drag and drop features
-        popup={true}
-        // Default event duration (1 hour)
-        step={60}
-        timeslots={1}
-      />
+    <div className="w-full flex flex-col h-[600px] min-h-[80vh]">
+      <div className="flex-1 min-h-0">
+        <BigCalendar
+          localizer={localizer}
+          events={eventsWithDeleteHandler}
+          startAccessor="start"
+          endAccessor="end"
+          view={view}
+          onView={setView}
+          date={date}
+          onNavigate={setDate}
+          onSelectEvent={(event) => {
+            if (onEventClick && !(event as CalendarEvent).isTemporary) {
+              onEventClick(event as CalendarEvent);
+            }
+          }}
+          onSelectSlot={handleSelectSlot}
+          selectable={true}
+          components={{
+            toolbar: CustomToolbar,
+            event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />,
+          }}
+          eventPropGetter={eventPropGetter}
+          // Enable drag and drop features
+          popup={true}
+          // Default event duration (1 hour)
+          step={60}
+          timeslots={1}
+          min={minTime}
+        />
+      </div>
+      <TAList />
     </div>
   );
 }

@@ -28,6 +28,7 @@ export default function SeedPage() {
     { name: 'Audit', endpoint: '/api/seed/audit', description: 'Audit logs' },
     { name: 'Notifications', endpoint: '/api/seed/notifications', description: 'Notifications' },
     { name: 'Availability', endpoint: '/api/seed/availability', description: 'Availability blocks' },
+    { name: 'Events', endpoint: '/api/seed/events', description: 'Sample calendar events' },
   ];
 
   const fetchDataCounts = async () => {
@@ -140,6 +141,7 @@ export default function SeedPage() {
         { name: 'Audit', endpoint: '/api/seed/audit' },
         { name: 'Notifications', endpoint: '/api/seed/notifications' },
         { name: 'Availability', endpoint: '/api/seed/availability' },
+        { name: 'Events', endpoint: '/api/seed/events' },
       ];
 
       const results = [];
