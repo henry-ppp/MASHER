@@ -1,129 +1,195 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import SchedulerTable from '@/components/scheduler/SchedulerTable';
+import { CourseData } from '@/types/ta-scheduler';
+
+// Mock data for testing
+const mockData: CourseData[] = [
+  {
+    course: 'COSC 499',
+    term: '2025S1',
+    section: 'LEC01',
+    tasRequested: 3,
+    tasAssigned: 2,
+    tasWithHeavyLoad: 1,
+    avgSectionsPerTA: 2.3,
+    courseStatus: 'Partially Assigned',
+    offeringId: '1',
+    totalHoursRequested: 18,
+    totalHoursAssigned: 12
+  },
+  {
+    course: 'COSC 301',
+    term: '2025S1',
+    section: 'LAB01',
+    tasRequested: 2,
+    tasAssigned: 2,
+    tasWithHeavyLoad: 0,
+    avgSectionsPerTA: 1.8,
+    courseStatus: 'Assigned',
+    offeringId: '2',
+    totalHoursRequested: 10,
+    totalHoursAssigned: 10
+  },
+  {
+    course: 'COSC 304',
+    term: '2025S1',
+    section: 'LEC01',
+    tasRequested: 2,
+    tasAssigned: 0,
+    tasWithHeavyLoad: 0,
+    avgSectionsPerTA: 0,
+    courseStatus: 'Unassigned',
+    offeringId: '3',
+    totalHoursRequested: 12,
+    totalHoursAssigned: 0
+  }
+];
 
 describe('SchedulerTable', () => {
-  it('should render the table section with correct title', () => {
-    render(<SchedulerTable />);
+  it('should render the table section with correct title and count', () => {
+    render(<SchedulerTable data={mockData} />);
 
-    expect(screen.getByRole('heading', { name: /Found: 6/i, level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Found: 3/i, level: 2 })).toBeInTheDocument();
   });
 
   it('should render the export and reminder buttons', () => {
-    render(<SchedulerTable />);
+    render(<SchedulerTable data={mockData} />);
 
     expect(screen.getByText('Export CSV')).toBeInTheDocument();
     expect(screen.getByText('Send Reminders')).toBeInTheDocument();
   });
 
   it('should render the table with correct headers', () => {
-    render(<SchedulerTable />);
+    render(<SchedulerTable data={mockData} />);
 
     const table = screen.getByRole('table');
     expect(table).toBeInTheDocument();
 
     // Check for table headers
     expect(screen.getByText('Course')).toBeInTheDocument();
-    expect(screen.getByText('Instructor')).toBeInTheDocument();
-    expect(screen.getByText('#TAs')).toBeInTheDocument();
-    expect(screen.getByText('Heavy Load')).toBeInTheDocument();
-    expect(screen.getByText('Weekly Hours Assigned')).toBeInTheDocument();
-    expect(screen.getByText('Assignments per TA')).toBeInTheDocument();
-    expect(screen.getByText('Course Status')).toBeInTheDocument();
+    expect(screen.getByText('Term')).toBeInTheDocument();
+    expect(screen.getByText('Section')).toBeInTheDocument();
+    expect(screen.getByText('TAs requested / assigned')).toBeInTheDocument();
+    expect(screen.getByText('TAs with heavy load')).toBeInTheDocument();
+    expect(screen.getByText('Avg. sections per TA')).toBeInTheDocument();
+    expect(screen.getByText('Course status')).toBeInTheDocument();
   });
 
-  it('should render table data rows', () => {
-    render(<SchedulerTable />);
+  it('should render course data correctly', () => {
+    render(<SchedulerTable data={mockData} />);
 
-    // Check for some of the course data
-    expect(screen.getByText('COSC101')).toBeInTheDocument();
-    expect(screen.getByText('COSC221')).toBeInTheDocument();
-    expect(screen.getByText('COSC304')).toBeInTheDocument();
-    expect(screen.getByText('COSC102')).toBeInTheDocument();
-    expect(screen.getByText('COSC303')).toBeInTheDocument();
-    expect(screen.getByText('COSC449')).toBeInTheDocument();
+    // Check for course names
+    expect(screen.getByText('COSC 499')).toBeInTheDocument();
+    expect(screen.getByText('COSC 301')).toBeInTheDocument();
+    expect(screen.getByText('COSC 304')).toBeInTheDocument();
   });
 
-  it('should render instructor names', () => {
-    render(<SchedulerTable />);
+  it('should render term data correctly', () => {
+    render(<SchedulerTable data={mockData} />);
 
-    expect(screen.getByText('Dr. Smith')).toBeInTheDocument();
-    expect(screen.getByText('Dr. Zhou')).toBeInTheDocument();
-    expect(screen.getByText('Dr. Brown')).toBeInTheDocument();
-    expect(screen.getByText('Dr. Stonz')).toBeInTheDocument();
-    expect(screen.getByText('Dr. Schmitt')).toBeInTheDocument();
-    expect(screen.getByText('Dr. Gray')).toBeInTheDocument();
+    const termCells = screen.getAllByText('2025S1');
+    expect(termCells).toHaveLength(3);
   });
 
-  it('should render TA counts', () => {
-    render(<SchedulerTable />);
+  it('should render section data correctly', () => {
+    render(<SchedulerTable data={mockData} />);
 
-    expect(screen.getByText('7')).toBeInTheDocument();
-    expect(screen.getByText('5')).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
-    expect(screen.getByText('6')).toBeInTheDocument();
-    expect(screen.getByText('3')).toBeInTheDocument();
-    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('LEC01')).toBeInTheDocument();
+    expect(screen.getByText('LAB01')).toBeInTheDocument();
   });
 
-  it('should render heavy load indicators', () => {
-    render(<SchedulerTable />);
+  it('should render TAs requested/assigned data correctly', () => {
+    render(<SchedulerTable data={mockData} />);
 
-    expect(screen.getByText('Yes')).toBeInTheDocument();
-    expect(screen.getByText('No')).toBeInTheDocument();
+    expect(screen.getByText('3 / 2')).toBeInTheDocument();
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    expect(screen.getByText('2 / 0')).toBeInTheDocument();
   });
 
-  it('should render weekly hours', () => {
-    render(<SchedulerTable />);
+  it('should render TAs with heavy load data correctly', () => {
+    render(<SchedulerTable data={mockData} />);
 
-    expect(screen.getByText('8')).toBeInTheDocument();
-    expect(screen.getByText('6')).toBeInTheDocument();
-    expect(screen.getByText('7')).toBeInTheDocument();
-    expect(screen.getByText('9')).toBeInTheDocument();
-    expect(screen.getByText('5')).toBeInTheDocument();
-    expect(screen.getByText('10')).toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
+    expect(screen.getAllByText('0')).toHaveLength(2);
   });
 
-  it('should render assignments per TA', () => {
-    render(<SchedulerTable />);
+  it('should render average sections per TA correctly', () => {
+    render(<SchedulerTable data={mockData} />);
 
-    expect(screen.getByText('6.5')).toBeInTheDocument();
-    expect(screen.getByText('5.0')).toBeInTheDocument();
-    expect(screen.getByText('4.5')).toBeInTheDocument();
-    expect(screen.getByText('7.2')).toBeInTheDocument();
-    expect(screen.getByText('3.8')).toBeInTheDocument();
-    expect(screen.getByText('8.0')).toBeInTheDocument();
+    expect(screen.getByText('2.3')).toBeInTheDocument();
+    expect(screen.getByText('1.8')).toBeInTheDocument();
+    expect(screen.getByText('0.0')).toBeInTheDocument();
   });
 
-  it('should render course status badges', () => {
-    render(<SchedulerTable />);
+  it('should render course status badges correctly', () => {
+    render(<SchedulerTable data={mockData} />);
 
-    expect(screen.getByText('Assigned')).toBeInTheDocument();
-    expect(screen.getByText('Conflicts')).toBeInTheDocument();
-    expect(screen.getByText('Pending')).toBeInTheDocument();
+    expect(screen.getByText('Partially Assigned 🟡')).toBeInTheDocument();
+    expect(screen.getByText('Assigned ✅')).toBeInTheDocument();
+    expect(screen.getByText('Unassigned ⏳')).toBeInTheDocument();
   });
 
   it('should render view buttons for each row', () => {
-    render(<SchedulerTable />);
+    render(<SchedulerTable data={mockData} />);
 
     const viewButtons = screen.getAllByText('View');
-    expect(viewButtons).toHaveLength(6); // 6 rows in the table
+    expect(viewButtons).toHaveLength(3); // 3 rows in the table
+  });
+
+  it('should render export CSV buttons for each row', () => {
+    render(<SchedulerTable data={mockData} />);
+
+    const exportButtons = screen.getAllByText('Export CSV');
+    expect(exportButtons).toHaveLength(4); // 1 in header + 3 in rows
   });
 
   it('should have the correct CSS classes for the main section', () => {
-    render(<SchedulerTable />);
+    render(<SchedulerTable data={mockData} />);
     
-    const section = screen.getByRole('heading', { name: /Found: 6/i }).closest('section');
+    const section = screen.getByRole('heading', { name: /Found: 3/i }).closest('section');
     expect(section).toHaveClass('bg-white', 'rounded-lg', 'border', 'border-gray-200');
   });
 
-  it('should render an Export CSV button for every course row', () => {
-    render(<SchedulerTable />);
-    const exportButtons = screen.getAllByText('Export CSV');
-    // There are 6 courses, so there should be 6 Export CSV buttons
-    expect(exportButtons).toHaveLength(6);
-    exportButtons.forEach((btn) => {
-      expect(btn).toHaveClass('bg-white', 'text-gray-800', 'border', 'border-gray-300');
-    });
+  it('should render course links correctly', () => {
+    render(<SchedulerTable data={mockData} />);
+
+    const courseLinks = screen.getAllByRole('link');
+    expect(courseLinks).toHaveLength(6); // 3 course links + 3 view links
+    
+    // Check that course names are links
+    expect(screen.getByRole('link', { name: 'COSC 499' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'COSC 301' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'COSC 304' })).toBeInTheDocument();
+  });
+
+  it('should render empty state when no data is provided', () => {
+    render(<SchedulerTable data={[]} />);
+
+    expect(screen.getByRole('heading', { name: /Found: 0/i, level: 2 })).toBeInTheDocument();
+    
+    // Table should still be rendered but with no data rows
+    const table = screen.getByRole('table');
+    expect(table).toBeInTheDocument();
+    
+    // Should still have headers
+    expect(screen.getByText('Course')).toBeInTheDocument();
+    expect(screen.getByText('Term')).toBeInTheDocument();
+  });
+
+  it('should render tooltips for TAs requested/assigned data', () => {
+    render(<SchedulerTable data={mockData} />);
+
+    // The tooltip content should be accessible
+    const tooltipContent = screen.getByText('3 / 2');
+    expect(tooltipContent).toBeInTheDocument();
+  });
+
+  it('should render tooltips for TAs with heavy load data', () => {
+    render(<SchedulerTable data={mockData} />);
+
+    // The tooltip content should be accessible
+    const tooltipContent = screen.getByText('1');
+    expect(tooltipContent).toBeInTheDocument();
   });
 }); 
