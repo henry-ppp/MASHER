@@ -6,6 +6,7 @@ import Sidebar from '@/components/ui/sidebar';
 import Calendar from '@/components/Calendar';
 import ProfileButton from '@/components/ProfileButton';
 import TaskToday from '@/components/ui/task-today';
+import CalendarWithEvents from '@/components/calendar/CalendarWithEvents';
 import { 
   Calendar as CalendarIcon, 
   CheckSquare, 

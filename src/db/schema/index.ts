@@ -8,3 +8,4 @@ export * from "./taFlow";
 export * from "./documents";
 export * from "./feedback";
 export * from "./audit";
+export * from "./events";

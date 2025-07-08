@@ -1,0 +1,259 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Calendar from './Calendar';
+import EventInfoSidebar from './EventInfoSidebar';
+
+interface CalendarEvent {
+  id?: string;
+  title: string;
+  start: Date;
+  end: Date;
+  onDelete?: (event: CalendarEvent) => void;
+  isTemporary?: boolean;
+  assignedTAs?: string[];
+  description?: string;
+  type?: string;
+  location?: string;
+  status?: string;
+  instructor?: string;
+  createdBy?: string;
+  notes?: string;
+}
+
+// Helper to generate a valid UUID v4 (not cryptographically secure)
+function generateTempUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+// Helper to ensure an event always has a UUID
+function ensureEventUUID(event: CalendarEvent): CalendarEvent {
+  if (!event.id) {
+    return { ...event, id: generateTempUUID() };
+  }
+  return event;
+}
+
+// Custom hook to determine if an event is being edited
+function useIsEditingEvent(events: CalendarEvent[], event: CalendarEvent | null): boolean {
+  if (!event || !event.id) return false;
+  return events.some(e => e.id === event.id);
+}
+
+export const CalendarWithEvents: React.FC = () => {
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const [isAddingFromSlot, setIsAddingFromSlot] = useState(false);
+  const [slotDates, setSlotDates] = useState<{ start: Date; end: Date } | null>(null);
+  const [temporaryEvent, setTemporaryEvent] = useState<CalendarEvent | null>(null);
+  const [externalEditEvent, setExternalEditEvent] = useState<CalendarEvent | null>(null);
+  const [externalEditMode, setExternalEditMode] = useState(false);
+
+  // Fetch events from API on mount
+  useEffect(() => {
+    fetch('/api/calendar/events')
+      .then(res => res.json())
+      .then(data => {
+        setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+      });
+  }, []);
+
+  const refreshEvents = () => {
+    fetch('/api/calendar/events')
+      .then(res => res.json())
+      .then(data => {
+        setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+      });
+  };
+
+  const handleAddEvent = async (newEvent: CalendarEvent) => {
+    const payload = {
+      ...newEvent,
+      start: newEvent.start instanceof Date ? newEvent.start.toISOString() : newEvent.start,
+      end: newEvent.end instanceof Date ? newEvent.end.toISOString() : newEvent.end,
+      assignedTAs: Array.isArray(newEvent.assignedTAs) ? newEvent.assignedTAs : [],
+    };
+    const res = await fetch('/api/calendar/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const createdEvent = await res.json();
+      setEvents(events => events.map(e => e.id === newEvent.id ? { ...createdEvent, start: new Date(createdEvent.start), end: new Date(createdEvent.end) } : e));
+    }
+    refreshEvents();
+    setIsAddingFromSlot(false);
+    setSlotDates(null);
+    setTemporaryEvent(null);
+  };
+
+  const handleDeleteEvent = async (eventToDelete: CalendarEvent) => {
+    await fetch('/api/calendar/events', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: eventToDelete.id }),
+    });
+    refreshEvents();
+    if (selectedEvent?.id === eventToDelete.id) {
+      setSelectedEvent(null);
+    }
+  };
+
+  const handleEventClick = (event: CalendarEvent | null) => {
+    setSelectedEvent(event);
+    setIsAddingFromSlot(false);
+    setSlotDates(null);
+    setTemporaryEvent(null);
+  };
+
+  const handleSlotSelect = (start: Date, end: Date) => {
+    const tempEvent: CalendarEvent = {
+      id: generateTempUUID(),
+      title: 'New Event',
+      start,
+      end,
+      isTemporary: true
+    };
+    setSlotDates({ start, end });
+    setTemporaryEvent(tempEvent);
+    setIsAddingFromSlot(true);
+    setSelectedEvent(null);
+  };
+
+  const handleEventDrop = (event: CalendarEvent, start: Date, end: Date) => {
+    if (event.isTemporary) {
+      const updatedTempEvent = { ...event, start, end };
+      setTemporaryEvent(updatedTempEvent);
+      setSlotDates({ start, end });
+    } else {
+      handleUpdateEvent({ ...event, start, end });
+    }
+  };
+
+  const handleUpdateEvent = async (event: CalendarEvent) => {
+    const payload = {
+      ...event,
+      start: event.start instanceof Date ? event.start.toISOString() : event.start,
+      end: event.end instanceof Date ? event.end.toISOString() : event.end,
+      assignedTAs: Array.isArray(event.assignedTAs) ? event.assignedTAs : [],
+    };
+    const res = await fetch('/api/calendar/events', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const updatedEvent = await res.json();
+      console.log('PUT response:', updatedEvent);
+      setEvents(events => events.map(e => e.id === updatedEvent.id ? { ...updatedEvent, start: new Date(updatedEvent.start), end: new Date(updatedEvent.end) } : e));
+    }
+    refreshEvents();
+  };
+
+  const handleCancelAdd = () => {
+    setIsAddingFromSlot(false);
+    setSlotDates(null);
+    setTemporaryEvent(null);
+  };
+
+  const handleTitleChange = (title: string) => {
+    if (temporaryEvent) {
+      setTemporaryEvent({
+        ...temporaryEvent,
+        title: title || 'New Event'
+      });
+    }
+  };
+
+  const handleSaveEvent = async (event: CalendarEvent) => {
+    const eventWithId = ensureEventUUID(event);
+    const isEditing = useIsEditingEvent(events, eventWithId);
+    if (isEditing) {
+      handleUpdateEvent(eventWithId);
+    } else {
+      handleAddEvent(eventWithId);
+    }
+    setIsAddingFromSlot(false);
+    setSlotDates(null);
+    setTemporaryEvent(null);
+  };
+
+  // Helper to fetch TA name by id
+  async function fetchTANameById(taId: string): Promise<string | null> {
+    try {
+      const res = await fetch('/api/calendar/tas');
+      const tas = await res.json();
+      const ta = tas.find((t: any) => t.id === taId);
+      return ta ? ta.name : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Handler for dropping a TA onto an event box
+  const handleTADrop = async (eventId: string, taId: string) => {
+    const taName = await fetchTANameById(taId);
+    if (!taName) return;
+    if (temporaryEvent && temporaryEvent.id === eventId) {
+      const assignedTAs = temporaryEvent.assignedTAs || [];
+      if (!assignedTAs.includes(taName)) {
+        setTemporaryEvent({ ...temporaryEvent, assignedTAs: [...assignedTAs, taName] });
+      }
+      return;
+    }
+    const event = events.find(e => e.id === eventId);
+    if (!event) return;
+    const assignedTAs = event.assignedTAs || [];
+    let newAssignedTAs = assignedTAs;
+    if (!assignedTAs.includes(taName)) {
+      newAssignedTAs = [...assignedTAs, taName];
+    }
+    setExternalEditEvent({ ...event, assignedTAs: newAssignedTAs });
+    setExternalEditMode(true);
+    setSelectedEvent(event);
+  };
+
+  const allEvents = temporaryEvent ? [...events, temporaryEvent] : events;
+
+  return (
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 p-4 lg:p-6 min-h-screen w-full flex-1">
+      {/* Calendar Component - Full width on mobile, flex-1 on desktop */}
+      <div className="flex-1 min-w-0">
+        <Calendar 
+          events={allEvents}
+          onEventClick={handleEventClick}
+          onDeleteEvent={handleDeleteEvent}
+          onAddEvent={handleAddEvent}
+          onSlotSelect={handleSlotSelect}
+          onEventDrop={handleEventDrop}
+          onTADrop={handleTADrop}
+        />
+      </div>
+      
+      {/* EventInfoSidebar Component - Full width on mobile, fixed width on desktop */}
+      <div className="w-full lg:w-96 lg:flex-shrink-0">
+        <EventInfoSidebar
+          events={events}
+          onAddEvent={handleSaveEvent}
+          onDeleteEvent={handleDeleteEvent}
+          onEventClick={handleEventClick}
+          selectedEvent={selectedEvent}
+          isAddingFromSlot={isAddingFromSlot}
+          slotDates={slotDates}
+          onCancelAdd={handleCancelAdd}
+          onTitleChange={handleTitleChange}
+          externalEditEvent={externalEditEvent}
+          externalEditMode={externalEditMode}
+          onExternalEditEnd={() => setExternalEditMode(false)}
+          temporaryEvent={temporaryEvent}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default CalendarWithEvents; 

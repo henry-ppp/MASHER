@@ -1,0 +1,161 @@
+'use client';
+
+import React, { useState } from 'react';
+import EventListView from './EventListView';
+import EventDetails from './EventDetails';
+import { Button } from '@/components/ui/button';
+import BackToListButton from './BackToListButton';
+
+interface CalendarEvent {
+  id?: string;
+  title: string;
+  start: Date;
+  end: Date;
+  onDelete?: (event: CalendarEvent) => void;
+}
+
+interface EventInfoSidebarProps {
+  events: CalendarEvent[];
+  onAddEvent: (event: CalendarEvent) => void;
+  onDeleteEvent: (event: CalendarEvent) => void;
+  onEditEvent?: (event: CalendarEvent) => void;
+  onEventClick?: (event: CalendarEvent) => void;
+  selectedEvent?: CalendarEvent | null;
+  isAddingFromSlot?: boolean;
+  slotDates?: { start: Date; end: Date } | null;
+  onCancelAdd?: () => void;
+  onTitleChange?: (title: string) => void;
+  externalEditEvent?: CalendarEvent | null;
+  externalEditMode?: boolean;
+  onExternalEditEnd?: () => void;
+  temporaryEvent?: CalendarEvent | null;
+}
+
+export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
+  events,
+  onAddEvent,
+  onDeleteEvent,
+  onEditEvent,
+  onEventClick,
+  selectedEvent,
+  isAddingFromSlot = false,
+  slotDates,
+  onCancelAdd,
+  onTitleChange,
+  externalEditEvent,
+  externalEditMode,
+  onExternalEditEnd,
+  temporaryEvent
+}) => {
+  const [mode, setMode] = useState<'list' | 'add' | 'view' | 'edit'>('list');
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+
+  // Sync mode with selectedEvent, slot selection, and external edit
+  React.useEffect(() => {
+    if (externalEditMode && externalEditEvent) {
+      setEditingEvent(externalEditEvent);
+      setMode('edit');
+    } else if (isAddingFromSlot) {
+      setMode('add');
+    } else if (selectedEvent) {
+      setMode('view');
+    } else {
+      setMode('list');
+    }
+  }, [selectedEvent, isAddingFromSlot, externalEditMode, externalEditEvent]);
+
+  const handleAddEventClick = () => setMode('add');
+  const handleSaveEvent = (newEvent: CalendarEvent) => {
+    onAddEvent(newEvent);
+    setMode('list');
+    if (onExternalEditEnd) onExternalEditEnd();
+  };
+  const handleCancelAdd = () => {
+    setMode('list');
+    if (onCancelAdd) onCancelAdd();
+    if (onExternalEditEnd) onExternalEditEnd();
+  };
+  const handleEventClick = (event: CalendarEvent) => {
+    if (onEventClick) onEventClick(event);
+    setMode('view');
+  };
+  const handleBackToList = () => {
+    if (onEventClick) onEventClick(null as any);
+    setMode('list');
+  };
+  const handleEditEvent = (event: CalendarEvent) => {
+    setEditingEvent(event);
+    setMode('edit');
+  };
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
+      {/* Only show the top bar in list mode */}
+      {mode === 'list' && (
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+          <h2 className="text-xl font-semibold text-gray-800">Event List</h2>
+          <button
+            onClick={handleAddEventClick}
+            className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-500 border border-green-500 rounded-lg hover:bg-green-600 transition-colors"
+          >
+            Add Event
+          </button>
+        </div>
+      )}
+
+      {/* Conditional Rendering: Add Event Form, Edit Event Form, Event Details, or Event List */}
+      {mode === 'add' ? (
+        <>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <BackToListButton onClick={handleBackToList} />
+          </div>
+          <EventDetails
+            onSave={handleSaveEvent}
+            onCancel={handleCancelAdd}
+            preFilledDates={slotDates}
+            preFilledEvent={temporaryEvent}
+            onTitleChange={onTitleChange}
+          />
+        </>
+      ) : mode === 'edit' ? (
+        <>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <BackToListButton onClick={handleBackToList} />
+          </div>
+          <EventDetails
+            onSave={handleSaveEvent}
+            onCancel={handleCancelAdd}
+            preFilledEvent={editingEvent}
+            onTitleChange={onTitleChange}
+          />
+        </>
+      ) : selectedEvent && mode === 'view' ? (
+        <>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <BackToListButton onClick={handleBackToList} />
+          </div>
+          <EventDetails
+            preFilledEvent={selectedEvent}
+            readOnly
+            onSave={() => {}}
+            onCancel={() => {}}
+            onEdit={handleEditEvent}
+            onDelete={onDeleteEvent}
+          />
+        </>
+      ) : (
+        <EventListView
+          events={events}
+          onEventClick={handleEventClick}
+          onDeleteEvent={onDeleteEvent}
+          onEditEvent={handleEditEvent}
+        />
+      )}
+    </div>
+  );
+};
+
+export default EventInfoSidebar; 

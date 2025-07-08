@@ -3,12 +3,6 @@ import "./globals.css";
 import SeedNavigation from "@/components/SeedNavigation";
 
 export default function Home() {
-  // 🟣 TypeScript Test – Uncomment to test type error
-  // const number: number = "oops"; // ❌ Type error should be caught
-
-  // 🟡 ESLint Test – Uncomment to test ESLint unused var
-  const unused = 42;
-
   return (
     <>
       <main className="flex min-h-screen flex-col items-center justify-center p-24">
