@@ -1,6 +1,6 @@
 # Academic Profile Tests Overview
 
-This directory contains **UI and workflow tests** for the Academic Profile step of the TA Application process, located in `src/tests/application-workflow/academic-profile/`. These tests ensure that the academic profile form renders correctly, validates input, and integrates properly with the overall application workflow.
+This file documents **UI and workflow tests** for the Academic Profile step of the TA Application process, located in `src/tests/application-workflow/academic-profile/`. These tests ensure that the academic profile form renders correctly, validates input, and integrates properly with the overall application workflow.
 
 ## What is tested here?
 
