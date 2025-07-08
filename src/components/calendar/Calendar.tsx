@@ -231,6 +231,9 @@ export default function Calendar({
     }))
     .reverse();
 
+  // Set min and max time for calendar grid
+  const minTime = new Date(1970, 0, 1, 6, 0, 0); // 6:00 AM
+
   return (
     <div className="w-full flex flex-col h-[600px]">
       <div className="flex-1 min-h-0">
@@ -252,7 +255,7 @@ export default function Calendar({
           selectable={true}
           components={{
             toolbar: CustomToolbar,
-            event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />,
+            event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />, 
           }}
           eventPropGetter={eventPropGetter}
           // Enable drag and drop features
@@ -260,6 +263,7 @@ export default function Calendar({
           // Default event duration (1 hour)
           step={60}
           timeslots={1}
+          min={minTime}
         />
       </div>
       <TAList />
