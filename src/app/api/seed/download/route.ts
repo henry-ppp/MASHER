@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/db/db";
-import { users, terms, courses, courseOfferings, courseMeetings, taRequests, taApplications, taAllocations, instructors, termSchedulers } from "@/db/schema";
-import bcrypt from "bcrypt";
+import { db } from "@/db/index";
+import { users, terms, courses, courseOfferings, courseMeetings, taRequests, taApplications, taAllocations, instructors, termSchedulers, roles } from "@/db/schema";
+import { createHash, randomBytes } from "crypto";
+import { eq } from "drizzle-orm";
+
+// Hash function for password (matching the login system)
+function sha256(str: string) {
+  return createHash("sha256").update(str).digest("hex");
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,10 +20,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Hash password for test users
-    const hashedPassword = await bcrypt.hash("password123", 10);
-
-    // Create test users
+    // Create test users with SHA-256 password hashes (matching login system)
     const testUsers = [
       {
         ubcEmail: "admin@ubc.ca",
@@ -25,7 +28,12 @@ export async function POST(request: NextRequest) {
         legalFirst: "Admin",
         legalLast: "User",
         preferredName: "Admin",
-        passwordHash: hashedPassword,
+        passwordHash: (() => {
+          const salt = randomBytes(16).toString("hex");
+          const hash = sha256(salt + "password123");
+          console.log(`Admin password hash: ${salt}:${hash}`);
+          return `${salt}:${hash}`;
+        })(),
         phone: "604-555-0001",
         isVerified: true,
       },
@@ -35,7 +43,10 @@ export async function POST(request: NextRequest) {
         legalFirst: "John",
         legalLast: "Smith",
         preferredName: "John",
-        passwordHash: hashedPassword,
+        passwordHash: (() => {
+          const salt = randomBytes(16).toString("hex");
+          return `${salt}:${sha256(salt + "password123")}`;
+        })(),
         phone: "604-555-0002",
         isVerified: true,
       },
@@ -45,7 +56,10 @@ export async function POST(request: NextRequest) {
         legalFirst: "Sarah",
         legalLast: "Johnson",
         preferredName: "Sarah",
-        passwordHash: hashedPassword,
+        passwordHash: (() => {
+          const salt = randomBytes(16).toString("hex");
+          return `${salt}:${sha256(salt + "password123")}`;
+        })(),
         phone: "604-555-0003",
         isVerified: true,
       },
@@ -55,7 +69,10 @@ export async function POST(request: NextRequest) {
         legalFirst: "Michael",
         legalLast: "Brown",
         preferredName: "Mike",
-        passwordHash: hashedPassword,
+        passwordHash: (() => {
+          const salt = randomBytes(16).toString("hex");
+          return `${salt}:${sha256(salt + "password123")}`;
+        })(),
         phone: "604-555-0004",
         isVerified: true,
       },
@@ -65,7 +82,10 @@ export async function POST(request: NextRequest) {
         legalFirst: "Emily",
         legalLast: "Davis",
         preferredName: "Emily",
-        passwordHash: hashedPassword,
+        passwordHash: (() => {
+          const salt = randomBytes(16).toString("hex");
+          return `${salt}:${sha256(salt + "password123")}`;
+        })(),
         phone: "604-555-0005",
         isVerified: true,
       },
@@ -75,7 +95,10 @@ export async function POST(request: NextRequest) {
         legalFirst: "Alex",
         legalLast: "Wilson",
         preferredName: "Alex",
-        passwordHash: hashedPassword,
+        passwordHash: (() => {
+          const salt = randomBytes(16).toString("hex");
+          return `${salt}:${sha256(salt + "password123")}`;
+        })(),
         phone: "604-555-0006",
         isVerified: true,
       },
@@ -85,13 +108,36 @@ export async function POST(request: NextRequest) {
         legalFirst: "David",
         legalLast: "Miller",
         preferredName: "David",
-        passwordHash: hashedPassword,
+        passwordHash: (() => {
+          const salt = randomBytes(16).toString("hex");
+          return `${salt}:${sha256(salt + "password123")}`;
+        })(),
         phone: "604-555-0007",
         isVerified: true,
       },
     ];
 
     const createdUsers = await db.insert(users).values(testUsers).returning();
+    console.log('Created users:', createdUsers.map(u => ({ id: u.id, email: u.ubcEmail })));
+
+    // Create user roles
+    const rolesToInsert = [
+      { userId: createdUsers[0].id, role: 'admin' as const },           // admin
+      { userId: createdUsers[1].id, role: 'instructor' as const },      // instructor1
+      { userId: createdUsers[2].id, role: 'instructor' as const },      // instructor2
+      { userId: createdUsers[3].id, role: 'ta' as const },              // ta1
+      { userId: createdUsers[4].id, role: 'ta' as const },              // ta2
+      { userId: createdUsers[5].id, role: 'student' as const },         // student1
+      { userId: createdUsers[6].id, role: 'ta_scheduler' as const },    // scheduler
+    ];
+
+    try {
+      await db.insert(roles).values(rolesToInsert);
+      console.log('Successfully created roles for all users');
+    } catch (error) {
+      console.error('Error creating roles:', error);
+      throw error;
+    }
 
     // Create academic terms
     const testTerms = [
@@ -261,6 +307,32 @@ export async function POST(request: NextRequest) {
     const requestCount = await db.select().from(taRequests);
     const applicationCount = await db.select().from(taApplications);
     const allocationCount = await db.select().from(taAllocations);
+
+    // Test: Verify admin user can be found and password is correct
+    const adminUser = await db.query.users.findFirst({
+      where: eq(users.ubcEmail, "admin@ubc.ca")
+    });
+    
+    if (adminUser) {
+      console.log('Admin user found:', { 
+        id: adminUser.id, 
+        email: adminUser.ubcEmail,
+        isVerified: adminUser.isVerified,
+        passwordHashLength: adminUser.passwordHash?.length 
+      });
+      
+      // Test password verification
+      const [salt, storedHash] = adminUser.passwordHash.split(':');
+      const testPasswordHash = sha256(salt + "password123");
+      console.log('Password verification test:', {
+        salt: salt?.substring(0, 8) + '...',
+        storedHash: storedHash?.substring(0, 8) + '...',
+        testHash: testPasswordHash?.substring(0, 8) + '...',
+        matches: testPasswordHash === storedHash
+      });
+    } else {
+      console.log('Admin user NOT found in database');
+    }
 
     return NextResponse.json({
       message: "Database seeded successfully!",
