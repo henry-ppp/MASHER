@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '@/components/ui/sidebar';
-import ProfileIcon from '@/components/ProfileButton';
+import ProfileButton from '@/components/ProfileButton';
 import TARequestForm from '@/components/instructor/TARequestForm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -23,6 +23,7 @@ import {
   FileText,
   CheckSquare
 } from 'lucide-react';
+import { NotificationsButton } from "@/components/NotificationsButton";
 
 interface InstructorStats {
   totalCourses: number;
@@ -297,7 +298,7 @@ export default function InstructorDashboard() {
               <RefreshCw className={`w-4 h-4 mr-2 ${statsLoading ? 'animate-spin' : ''}`} />
               {statsLoading ? 'Loading...' : 'Refresh'}
             </Button>
-            <ProfileIcon />
+            <ProfileButton />
           </div>
         </header>
         

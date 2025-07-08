@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import Sidebar from '@/components/ui/sidebar';
-import ProfileIcon from '@/components/ProfileButton';
+import ProfileButton from '@/components/ProfileButton';
 import { 
   User, 
   Mail, 
@@ -374,7 +374,7 @@ export default function ProfilePage() {
             </h1>
             <p className="text-gray-600">Manage your account information</p>
           </motion.div>
-          <ProfileIcon />
+          <ProfileButton />
         </header>
         
         <main className="flex-1 overflow-y-auto relative z-10">
