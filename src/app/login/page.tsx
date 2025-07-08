@@ -101,7 +101,7 @@ export default function LoginPage() {
       } else if (data.user.roles?.includes('ta_scheduler')) {
         router.push('/ta-scheduler');
       } else {
-        router.push('/ta-application');
+        router.push('/dashboard');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');

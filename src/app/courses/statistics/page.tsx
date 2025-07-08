@@ -201,7 +201,6 @@ export default function StatisticsPage() {
         <div className="flex-1 flex flex-col overflow-auto">
           <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center">
             <h1 className="text-2xl font-bold">Statistics Courses</h1>
-            <ProfileIcon />
           </header>
           <main className="flex-1 p-6 flex items-center justify-center">
             <Card className="max-w-md">
@@ -215,7 +214,7 @@ export default function StatisticsPage() {
                 <p className="text-gray-600 mb-4">{error}</p>
                 <button 
                   onClick={() => window.location.reload()} 
-                  className="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+                  className="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
                 >
                   Retry
                 </button>

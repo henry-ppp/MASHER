@@ -52,7 +52,6 @@ export default function TASchedulerPage() {
             <p className="text-gray-600">Manage and monitor TA assignments across all courses</p>
           </div>
           <div className="flex items-center space-x-4">
-            <NotificationsButton />
             <ProfileButton />
           </div>
         </header>
