@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Sidebar from '@/components/ui/sidebar';
-import ProfileIcon from '@/components/ProfileButton';
+import ProfileButton from '@/components/ProfileButton';
 import { 
   Code2, 
   Cpu, 
@@ -135,7 +135,6 @@ export default function ComputerSciencePage() {
         <div className="flex-1 flex flex-col overflow-auto">
           <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center">
             <h1 className="text-2xl font-bold">Computer Science Courses</h1>
-            <ProfileIcon />
           </header>
           <main className="flex-1 p-6 flex items-center justify-center">
             <Card className="max-w-md">
@@ -170,7 +169,7 @@ export default function ComputerSciencePage() {
             <h1 className="text-2xl font-bold">Computer Science Courses</h1>
             <p className="text-gray-600">Explore the world of computing</p>
           </div>
-          <ProfileIcon />
+          <ProfileButton />
         </header>
         
         <main className="flex-1 overflow-y-auto">

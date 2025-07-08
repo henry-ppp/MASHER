@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/db';
+import { db } from '@/db/index';
 import { courses } from '@/db/schema/academic';
+import { courseOfferings } from '@/db/schema/academic';
 import { testCourses } from '@/lib/seed-data';
 
 // Only allow in development
@@ -14,7 +15,10 @@ export async function POST() {
   try {
     checkEnvironment();
 
-    // Clear existing courses
+    // Clear existing data in correct order (due to foreign key constraints)
+    // Delete dependent records first
+    await db.delete(courseOfferings);
+    // Then delete courses
     await db.delete(courses);
 
     // Transform test data to match schema
@@ -65,7 +69,8 @@ export async function DELETE() {
   try {
     checkEnvironment();
 
-    // Delete courses
+    // Delete in correct order to avoid foreign key constraints
+    await db.delete(courseOfferings);
     await db.delete(courses);
 
     return NextResponse.json({

@@ -98,6 +98,8 @@ export default function LoginPage() {
         router.push('/admin');
       } else if (data.user.roles?.includes('instructor')) {
         router.push('/instructor');
+      } else if (data.user.roles?.includes('ta_scheduler')) {
+        router.push('/ta-scheduler');
       } else {
         router.push('/dashboard');
       }
@@ -289,6 +291,7 @@ export default function LoginPage() {
 
               <div className="text-sm">
                 <button
+                  type="button"
                   onClick={handleForgotPassword}
                   className="font-medium text-indigo-600 hover:text-indigo-500 transition duration-150 ease-in-out"
                 >

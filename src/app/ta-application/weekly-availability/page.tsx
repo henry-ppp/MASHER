@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import AnalyticsSidebar from "@/app/components/analytics/sidebar";
+import Sidebar from "@/components/ui/sidebar";
 import WeeklyAvailabilityForm from "../../../components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
@@ -59,59 +59,74 @@ export default function WeeklyAvailabilityPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <AnalyticsSidebar />
-      <ProfileButton />
-      <NotificationsButton />
-      <main className="flex-1 p-8">
-        <ApplicationTimeline currentStep="Weekly Availability" />
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-4 text-gray-800">Weekly Availability</h1>
-            <p className="text-gray-600 text-lg leading-relaxed">
-              Please indicate your weekly availability for TA positions. This helps us schedule you for appropriate teaching assignments.
-            </p>
+    <div className="flex h-screen overflow-hidden">
+      <Sidebar />
+      <div className="flex-1 flex flex-col relative">
+        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
+              TA Application - Weekly Availability
+            </h1>
+            <p className="text-gray-600">Step 5: Schedule Preferences</p>
           </div>
-          
-          <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
-          
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            <WeeklyAvailabilityForm data={localFormData} onChange={handleFormChange} />
+          <div className="flex items-center space-x-4">
+            <NotificationsButton />
+            <ProfileButton />
           </div>
-          
-          <div className="mt-8 flex justify-between items-center">
-            <button 
-              onClick={handleBack}
-              className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-            >
-              Back
-            </button>
-            <div className="flex space-x-4">
-              <button 
-                onClick={handleSaveDraft}
-                className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                Save Draft
-              </button>
-              {fromConfirmation ? (
-                <button
-                  onClick={() => router.push("/ta-application/confirmation")}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-                >
-                  Return to Confirmation
-                </button>
-              ) : (
+        </header>
+        
+        <main className="flex-1 overflow-y-auto relative z-10">
+          <div className="p-8">
+            <ApplicationTimeline currentStep="Weekly Availability" />
+            <div className="max-w-4xl mx-auto">
+              <div className="mb-8">
+                <h2 className="text-3xl font-bold mb-4 text-gray-800">Weekly Availability</h2>
+                <p className="text-gray-600 text-lg leading-relaxed">
+                  Please indicate your weekly availability for TA positions. This helps us schedule you for appropriate teaching assignments.
+                </p>
+              </div>
+              
+              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
+              
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                <WeeklyAvailabilityForm data={localFormData} onChange={handleFormChange} />
+              </div>
+              
+              <div className="mt-8 flex justify-between items-center">
                 <button 
-                  onClick={handleContinue}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                  onClick={handleBack}
+                  className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
                 >
-                  Continue
+                  Back
                 </button>
-              )}
+                <div className="flex space-x-4">
+                  <button 
+                    onClick={handleSaveDraft}
+                    className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                  >
+                    Save Draft
+                  </button>
+                  {fromConfirmation ? (
+                    <button
+                      onClick={() => router.push("/ta-application/confirmation")}
+                      className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-md hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 shadow-md"
+                    >
+                      Return to Confirmation
+                    </button>
+                  ) : (
+                    <button 
+                      onClick={handleContinue}
+                      className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-md hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 shadow-md"
+                    >
+                      Continue
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

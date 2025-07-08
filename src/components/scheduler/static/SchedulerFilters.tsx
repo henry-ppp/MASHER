@@ -71,7 +71,7 @@ const Checkbox = ({ label, checked, onChange }: {
   <label className="flex items-center gap-2 text-gray-600">
     <input 
       type="checkbox" 
-      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
+      className="w-4 h-4 text-orange-600 bg-gray-100 border-gray-300 rounded focus:ring-orange-500" 
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
     />
@@ -120,7 +120,7 @@ export default function SchedulerFilters({ filters, setFilters, courseData }: Sc
         <button 
           className={`px-4 py-2 border rounded-lg ${
             filters.heavyLoad 
-              ? 'border-blue-600 bg-blue-600 text-white' 
+              ? 'border-orange-500 bg-orange-500 text-white' 
               : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
           }`}
           onClick={() => setFilters(prev => ({ ...prev, heavyLoad: !prev.heavyLoad }))}

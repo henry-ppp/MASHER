@@ -12,8 +12,8 @@ export default function TAPanel({ taList, selectedTab, setSelectedTab, selectedT
   return (
     <aside className="w-[370px] flex flex-col bg-white rounded-xl shadow-lg p-6 border border-gray-200">
       <div className="flex mb-4 rounded-lg overflow-hidden border border-gray-200">
-        <button onClick={() => setSelectedTab("TAs")} className={`flex-1 py-2 text-sm font-semibold ${selectedTab === "TAs" ? "bg-blue-600 text-white" : "bg-white text-gray-700"}`}>TAs</button>
-        <button onClick={() => setSelectedTab("Instructors")} className={`flex-1 py-2 text-sm font-semibold ${selectedTab === "Instructors" ? "bg-blue-600 text-white" : "bg-white text-gray-700"}`}>Instructors</button>
+        <button onClick={() => setSelectedTab("TAs")} className={`flex-1 py-2 text-sm font-semibold ${selectedTab === "TAs" ? "bg-orange-500 text-white" : "bg-white text-gray-700"}`}>TAs</button>
+        <button onClick={() => setSelectedTab("Instructors")} className={`flex-1 py-2 text-sm font-semibold ${selectedTab === "Instructors" ? "bg-orange-500 text-white" : "bg-white text-gray-700"}`}>Instructors</button>
       </div>
       <div className="flex flex-col gap-4 mb-6">
         {taList.map((ta, idx) => (
@@ -30,7 +30,7 @@ export default function TAPanel({ taList, selectedTab, setSelectedTab, selectedT
       {selectedTA !== null && (
         <div className="flex gap-3 mt-auto">
           <Button variant="outline" className="flex-1" onClick={() => setSelectedTA(null)}>Cancel</Button>
-          <Button className="flex-1 bg-green-500 hover:bg-green-600 text-white">Assign</Button>
+          <Button className="flex-1 bg-orange-500 hover:bg-orange-600 text-white">Assign</Button>
         </div>
       )}
     </aside>
