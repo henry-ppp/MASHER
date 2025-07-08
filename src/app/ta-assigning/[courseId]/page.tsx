@@ -23,7 +23,20 @@ export default function TAAssigningCoursePage() {
     setLoading(true);
     setError(null);
     setCourseData(null);
-    fetch(`/api/ta-assigning/${encodeURIComponent(courseId)}`)
+
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    if (!token) {
+      setError('Authentication required');
+      setLoading(false);
+      return;
+    }
+
+    fetch(`/api/ta-assigning/${encodeURIComponent(courseId)}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    })
       .then(async (res) => {
         if (!res.ok) {
           const data = await res.json();
