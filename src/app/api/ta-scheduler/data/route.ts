@@ -10,6 +10,7 @@ async function fetchOfferingsWithData() {
   try {
     return await db
       .select({
+        courseId: schema.courses.id, // Add course UUID
         offeringId: schema.courseOfferings.id,
         courseCode: sql<string>`(${schema.courses.subject} || ' ' || ${schema.courses.number})`.as('courseCode'),
         courseTitle: schema.courses.title,
@@ -141,6 +142,7 @@ async function getCourseData() {
       const hasConflicts = offeringAllocations.some(a => a.status === 'declined');
 
       return {
+        id: offering.courseId, // Add UUID to each course object
         course: offering.courseCode,
         term: offering.termCode,
         section: offering.section,
