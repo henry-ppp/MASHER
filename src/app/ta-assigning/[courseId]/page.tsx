@@ -90,6 +90,7 @@ export default function TAAssigningCoursePage() {
             selectedTA={selectedTA}
             setSelectedTA={setSelectedTA}
             setViewingTA={setViewingTA}
+            courseId={courseId}
           />
           {viewingTA !== null && (
             <TAApplicationSidebar ta={courseData.taList[viewingTA]} onClose={() => setViewingTA(null)} />
