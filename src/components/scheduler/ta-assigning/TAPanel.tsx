@@ -127,27 +127,27 @@ export default function TAPanel({
 
   return (
     <>
-      <aside className="w-[370px] flex flex-col bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-        <div className="flex mb-4 rounded-lg overflow-hidden border border-gray-200">
+    <aside className="w-[370px] flex flex-col bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+      <div className="flex mb-4 rounded-lg overflow-hidden border border-gray-200">
           <button onClick={() => setSelectedTab("Applicants")} className={`flex-1 py-2 text-sm font-semibold ${selectedTab === "Applicants" ? "bg-orange-500 text-white" : "bg-white text-gray-700"}`}>Applicants</button>
           <button onClick={() => setSelectedTab("Assigned")} className={`flex-1 py-2 text-sm font-semibold ${selectedTab === "Assigned" ? "bg-orange-500 text-white" : "bg-white text-gray-700"}`}>Assigned</button>
-        </div>
-        <div className="flex flex-col gap-4 mb-6">
+      </div>
+      <div className="flex flex-col gap-4 mb-6">
           {filteredTAs.map((ta, idx) => (
-            <div key={ta.name}>
-              <TACard
-                ta={ta}
-                isSelected={idx === selectedTA}
-                onSelect={() => setSelectedTA(idx)}
-                onViewApplication={e => { e.stopPropagation(); setViewingTA(idx); }}
+          <div key={ta.name}>
+            <TACard
+              ta={ta}
+              isSelected={idx === selectedTA}
+              onSelect={() => setSelectedTA(idx)}
+              onViewApplication={e => { e.stopPropagation(); setViewingTA(idx); }}
                 onUnassign={() => handleUnassign(ta)}
-              />
-            </div>
-          ))}
-        </div>
+            />
+          </div>
+        ))}
+      </div>
         {selectedTA !== null && !filteredTAs[selectedTA]?.isAssigned && (
-          <div className="flex gap-3 mt-auto">
-            <Button variant="outline" className="flex-1" onClick={() => setSelectedTA(null)}>Cancel</Button>
+        <div className="flex gap-3 mt-auto">
+          <Button variant="outline" className="flex-1" onClick={() => setSelectedTA(null)}>Cancel</Button>
             <Button 
               className="flex-1 bg-orange-500 hover:bg-orange-600 text-white"
               onClick={handleAssign}
