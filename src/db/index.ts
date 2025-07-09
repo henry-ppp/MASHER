@@ -1,13 +1,9 @@
 import "dotenv/config";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { db, pool } from "./db";
 import * as schema from "./schema";
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
-
-export const db = drizzle(pool, { schema });
+// Re-export the db instance and pool from db.ts to avoid multiple pools
+export { db, pool };
 
 // Export schema for use in other files
 export { schema };

@@ -17,6 +17,7 @@ describe('TA Scheduler API', () => {
     await db.delete(schema.instructors);
     await db.delete(schema.courseOfferings);
     await db.delete(schema.courses);
+    await db.delete(schema.documents);
     await db.delete(schema.users);
     await db.delete(schema.terms);
 
