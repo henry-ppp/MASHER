@@ -31,7 +31,7 @@ describe('Admin Page', () => {
     expect(screen.getByText(/ta application/i)).toBeInTheDocument();
   });
 
-  it('displays the profile link', () => {
+  it('displays the  link', () => {
     render(<AdminPage />);
     expect(screen.getByText(/profile/i)).toBeInTheDocument();
   });
