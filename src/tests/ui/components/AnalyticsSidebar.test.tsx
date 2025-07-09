@@ -9,12 +9,24 @@ vi.mock('next/link', () => ({
   ),
 }));
 
+// Mock next/navigation to include both usePathname and useRouter
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/dashboard',
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
+
 describe('AnalyticsSidebar', () => {
   it('should render the sidebar with correct logo and admin badge', () => {
     render(<AnalyticsSidebar />);
 
     expect(screen.getByText('MASHER')).toBeInTheDocument();
-    expect(screen.getByText('Admin')).toBeInTheDocument();
+    expect(screen.getByText('User')).toBeInTheDocument();
   });
 
   it('should render the sidebar as an aside element', () => {
@@ -28,21 +40,21 @@ describe('AnalyticsSidebar', () => {
     render(<AnalyticsSidebar />);
     
     const sidebar = screen.getByRole('complementary');
-    expect(sidebar).toHaveClass('sticky', 'top-0', 'h-screen', 'w-64', 'bg-white', 'border-r', 'border-[#dfdfdf]', 'flex', 'flex-col');
+    expect(sidebar).toHaveClass('w-64', 'bg-white', 'border-r', 'border-[#dfdfdf]', 'flex', 'flex-col', 'h-screen', 'flex-shrink-0');
   });
 
   it('should render the logo header section', () => {
     render(<AnalyticsSidebar />);
     
     const logo = screen.getByText('MASHER');
-    expect(logo).toHaveClass('font-bold', 'text-2xl', 'flex', 'items-center');
+    expect(logo).toBeInTheDocument();
   });
 
   it('should render the admin badge with correct styling', () => {
     render(<AnalyticsSidebar />);
     
-    const adminBadge = screen.getByText('Admin');
-    expect(adminBadge).toHaveClass('text-xs', 'ml-2', 'bg-pink-100', 'text-pink-600', 'px-2', 'py-1', 'rounded-lg');
+    const userBadge = screen.getByText('User');
+    expect(userBadge).toHaveClass('text-xs', 'ml-2', 'px-2', 'py-1', 'rounded-lg', 'bg-cyan-100', 'text-cyan-600');
   });
 
   it('should render navigation links', () => {

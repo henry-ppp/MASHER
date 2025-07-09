@@ -1,15 +1,14 @@
 import { beforeEach, afterEach, afterAll, expect } from "vitest";
 import path from "path";
 import { config } from "dotenv";
-import { Pool } from "pg";
-import { drizzle } from "drizzle-orm/node-postgres";
+import { db, pool } from "../../db/db";
 import * as schema from "../../db/schema";
 
 // Load the same .env.test
 config({ path: path.resolve(__dirname, "../../../.env.test") });
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL! });
-export const db = drizzle(pool, { schema });
+// Use the same db instance and pool from db.ts to avoid multiple pools
+export { db };
 
 beforeEach(async () => {
   await pool.query("BEGIN");
@@ -20,7 +19,8 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await pool.end();
+  // Don't end the pool here as it's shared with the main app
+  // The pool will be ended when the app shuts down
 });
 
 // Extend expect if needed
