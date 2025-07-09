@@ -131,6 +131,7 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
         status: app.status,
         cvUrl: app.cvUrl,
         coverLetter: app.coverLetter,
+        isAssigned: allocation?.status === 'accepted',
       };
     });
     // Compose calendar events (optional, for schedule)
