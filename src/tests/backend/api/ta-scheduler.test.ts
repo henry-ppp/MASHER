@@ -18,6 +18,7 @@ describe('TA Scheduler API', () => {
     await db.delete(schema.courseOfferings);
     await db.delete(schema.courses);
     await db.delete(schema.documents);
+    await db.delete(schema.auditLogs); // Added to fix FK constraint
     await db.delete(schema.users);
     await db.delete(schema.terms);
 
@@ -97,6 +98,8 @@ describe('TA Scheduler API', () => {
     await db.delete(schema.instructors);
     await db.delete(schema.courseOfferings);
     await db.delete(schema.courses);
+    await db.delete(schema.documents);
+    await db.delete(schema.auditLogs); // Added to fix FK constraint
     await db.delete(schema.users);
     await db.delete(schema.terms);
   });
