@@ -112,7 +112,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null }
                         {data.map((row, index) => (
                             <tr key={index} className="text-sm text-gray-800 hover:bg-gray-50">
                                 <td className="p-4 font-medium">
-                                    <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>
+                                    <Link href={`/ta-assigning/${encodeURIComponent(row.id || row.course)}`} passHref legacyBehavior>
                                       <a className="text-blue-600 hover:underline">{row.course}</a>
                                     </Link>
                                 </td>
@@ -148,7 +148,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null }
                                     <button className="px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition">
                                         Export CSV
                                     </button>
-                                    <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>
+                                    <Link href={`/ta-assigning/${encodeURIComponent(row.id || row.course)}`} passHref legacyBehavior>
                                       <a className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
                                         View
                                       </a>
