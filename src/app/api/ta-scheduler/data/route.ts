@@ -134,7 +134,7 @@ async function getCourseData() {
         } else if (assignedTAs > 0) {
           courseStatus = 'Partially Assigned';
         } else if (request.status === 'submitted') {
-          courseStatus = 'Pending';
+          courseStatus = 'Unassigned';
         }
       }
 
