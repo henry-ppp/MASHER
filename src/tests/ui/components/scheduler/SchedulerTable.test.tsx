@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import SchedulerTable from '@/components/scheduler/SchedulerTable';
+import SchedulerTable from '../../../../components/scheduler/SchedulerTable';
 
 // Mock data for testing new UI (matches CourseData interface)
 const mockCourseData = [
   {
+    id: '1',
     course: 'CPSC 210',
     term: '2024S',
     section: '001',
@@ -12,12 +13,13 @@ const mockCourseData = [
     tasAssigned: 0,
     tasWithHeavyLoad: 0,
     avgSectionsPerTA: 0.0,
-    courseStatus: 'Assigned',
+    courseStatus: 'Assigned' as const,
     offeringId: '1',
     totalHoursRequested: 10,
     totalHoursAssigned: 0,
   },
   {
+    id: '2',
     course: 'CPSC 320',
     term: '2024W2',
     section: '001',
@@ -25,12 +27,13 @@ const mockCourseData = [
     tasAssigned: 0,
     tasWithHeavyLoad: 0,
     avgSectionsPerTA: 0.0,
-    courseStatus: 'Unassigned',
+    courseStatus: 'Unassigned' as const,
     offeringId: '2',
     totalHoursRequested: 0,
     totalHoursAssigned: 0,
   },
   {
+    id: '3',
     course: 'CPSC 110',
     term: '2024W1',
     section: '001',
@@ -38,7 +41,7 @@ const mockCourseData = [
     tasAssigned: 1,
     tasWithHeavyLoad: 0,
     avgSectionsPerTA: 10.0,
-    courseStatus: 'Partially Assigned',
+    courseStatus: 'Partially Assigned' as const,
     offeringId: '3',
     totalHoursRequested: 60,
     totalHoursAssigned: 10,
