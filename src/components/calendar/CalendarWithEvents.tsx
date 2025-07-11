@@ -21,6 +21,13 @@ interface CalendarEvent {
   notes?: string;
 }
 
+interface Course {
+  id: string;
+  title: string;
+  subject?: string;
+  number?: string;
+}
+
 // Helper to generate a valid UUID v4 (not cryptographically secure)
 function generateTempUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -44,6 +51,8 @@ function useIsEditingEvent(events: CalendarEvent[], event: CalendarEvent | null)
 }
 
 export const CalendarWithEvents: React.FC = () => {
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [isAddingFromSlot, setIsAddingFromSlot] = useState(false);
@@ -52,14 +61,27 @@ export const CalendarWithEvents: React.FC = () => {
   const [externalEditEvent, setExternalEditEvent] = useState<CalendarEvent | null>(null);
   const [externalEditMode, setExternalEditMode] = useState(false);
 
-  // Fetch events from API on mount
+  // Fetch courses on mount
   useEffect(() => {
-    fetch('/api/calendar/events')
+    fetch('/api/calendar/courses')
+      .then(res => res.json())
+      .then(data => {
+        setCourses(data.courses || data);
+        if ((data.courses || data).length > 0) {
+          setSelectedCourseId((data.courses || data)[0].id);
+        }
+      });
+  }, []);
+
+  // Fetch events for selected course
+  useEffect(() => {
+    if (!selectedCourseId) return;
+    fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
         setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
       });
-  }, []);
+  }, [selectedCourseId]);
 
   const refreshEvents = () => {
     fetch('/api/calendar/events')
@@ -72,6 +94,7 @@ export const CalendarWithEvents: React.FC = () => {
   const handleAddEvent = async (newEvent: CalendarEvent) => {
     const payload = {
       ...newEvent,
+      courseId: selectedCourseId,
       start: newEvent.start instanceof Date ? newEvent.start.toISOString() : newEvent.start,
       end: newEvent.end instanceof Date ? newEvent.end.toISOString() : newEvent.end,
       assignedTAs: Array.isArray(newEvent.assignedTAs) ? newEvent.assignedTAs : [],
@@ -137,6 +160,7 @@ export const CalendarWithEvents: React.FC = () => {
   const handleUpdateEvent = async (event: CalendarEvent) => {
     const payload = {
       ...event,
+      courseId: selectedCourseId,
       start: event.start instanceof Date ? event.start.toISOString() : event.start,
       end: event.end instanceof Date ? event.end.toISOString() : event.end,
       assignedTAs: Array.isArray(event.assignedTAs) ? event.assignedTAs : [],
@@ -220,37 +244,53 @@ export const CalendarWithEvents: React.FC = () => {
   const allEvents = temporaryEvent ? [...events, temporaryEvent] : events;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 p-4 lg:p-6 min-h-screen w-full flex-1">
-      {/* Calendar Component - Full width on mobile, flex-1 on desktop */}
-      <div className="flex-1 min-w-0">
-        <Calendar 
-          events={allEvents}
-          onEventClick={handleEventClick}
-          onDeleteEvent={handleDeleteEvent}
-          onAddEvent={handleAddEvent}
-          onSlotSelect={handleSlotSelect}
-          onEventDrop={handleEventDrop}
-          onTADrop={handleTADrop}
-        />
+    <div className="p-4 lg:p-6 min-h-screen w-full flex flex-col">
+      {/* Dropdown at the top */}
+      <div className="w-full mb-4">
+        <label htmlFor="course-select" className="block text-sm font-medium text-gray-700 mb-1">Select Course:</label>
+        <select
+          id="course-select"
+          className="border rounded px-2 py-1"
+          value={selectedCourseId || ''}
+          onChange={e => setSelectedCourseId(e.target.value)}
+        >
+          {courses.map(course => (
+            <option key={course.id} value={course.id}>
+              {course.subject && course.number ? `${course.subject} ${course.number} - ${course.title}` : course.title}
+            </option>
+          ))}
+        </select>
       </div>
-      
-      {/* EventInfoSidebar Component - Full width on mobile, fixed width on desktop */}
-      <div className="w-full lg:w-96 lg:flex-shrink-0">
-        <EventInfoSidebar
-          events={events}
-          onAddEvent={handleSaveEvent}
-          onDeleteEvent={handleDeleteEvent}
-          onEventClick={handleEventClick}
-          selectedEvent={selectedEvent}
-          isAddingFromSlot={isAddingFromSlot}
-          slotDates={slotDates}
-          onCancelAdd={handleCancelAdd}
-          onTitleChange={handleTitleChange}
-          externalEditEvent={externalEditEvent}
-          externalEditMode={externalEditMode}
-          onExternalEditEnd={() => setExternalEditMode(false)}
-          temporaryEvent={temporaryEvent}
-        />
+      {/* Main content: calendar and sidebar side by side */}
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">
+        <div className="flex-1 min-w-0">
+          <Calendar 
+            events={allEvents}
+            onEventClick={handleEventClick}
+            onDeleteEvent={handleDeleteEvent}
+            onAddEvent={handleAddEvent}
+            onSlotSelect={handleSlotSelect}
+            onEventDrop={handleEventDrop}
+            onTADrop={handleTADrop}
+          />
+        </div>
+        <div className="w-full lg:w-96 lg:flex-shrink-0">
+          <EventInfoSidebar
+            events={events}
+            onAddEvent={handleSaveEvent}
+            onDeleteEvent={handleDeleteEvent}
+            onEventClick={handleEventClick}
+            selectedEvent={selectedEvent}
+            isAddingFromSlot={isAddingFromSlot}
+            slotDates={slotDates}
+            onCancelAdd={handleCancelAdd}
+            onTitleChange={handleTitleChange}
+            externalEditEvent={externalEditEvent}
+            externalEditMode={externalEditMode}
+            onExternalEditEnd={() => setExternalEditMode(false)}
+            temporaryEvent={temporaryEvent}
+          />
+        </div>
       </div>
     </div>
   );

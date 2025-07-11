@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { events } from '@/db/schema/events';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { validate as validateUUID } from 'uuid';
 
 // Helper to safely convert to ISO string or throw error
@@ -18,8 +18,15 @@ function toISOStringSafe(val: any, fieldName: string): string {
   throw new Error(`Invalid or missing date for ${fieldName}`);
 }
 
-export async function GET() {
-  const allEvents = await db.select().from(events);
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const courseId = url.searchParams.get('courseId');
+  let allEvents = [];
+  if (courseId) {
+    allEvents = await db.select().from(events).where(eq(events.courseId, courseId));
+  } else {
+    allEvents = [];
+  }
   return NextResponse.json({ events: allEvents });
 }
 
