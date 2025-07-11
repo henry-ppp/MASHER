@@ -13,6 +13,7 @@ import {
   DialogDescription,
   DialogClose
 } from '@/components/ui/dialog';
+import EventCard from './EventCard';
 
 interface CalendarEvent {
   id?: string;
@@ -61,44 +62,14 @@ export const EventListView: React.FC<EventListViewProps> = ({
           <h3 className="text-sm font-medium text-gray-600 mb-3">Scheduled Events</h3>
           <div className="space-y-2">
             {eventsWithDates.map((event) => (
-              <div
+              <EventCard
                 key={event.id}
-                onClick={() => onEventClick(event)}
-                className="bg-blue-50 border border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-colors"
-              >
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <h4 className="font-medium text-blue-900">{event.title}</h4>
-                    <p className="text-sm text-blue-700">
-                      {event.start && event.end
-                        ? `${safeFormat(event.start, 'MMM dd, yyyy')} - ${safeFormat(event.end, 'MMM dd, yyyy')}`
-                        : 'No date assigned'}
-                    </p>
-                  </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEventToDelete(event);
-                    }}
-                    className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
-                    title="Delete event"
-                  >
-                    <Trash2Icon className="w-4 h-4" />
-                  </button>
-                  {onEditEvent && (
-                    <button
-                      onClick={e => {
-                        e.stopPropagation();
-                        onEditEvent(event);
-                      }}
-                      className="text-blue-500 hover:text-blue-700 text-sm font-bold ml-2"
-                      title="Edit event"
-                    >
-                      <PencilIcon className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
+                event={event}
+                onEventClick={onEventClick}
+                onDelete={onDeleteEvent}
+                onEdit={onEditEvent}
+                isScheduled={true}
+              />
             ))}
           </div>
         </div>
@@ -110,40 +81,14 @@ export const EventListView: React.FC<EventListViewProps> = ({
           <h3 className="text-sm font-medium text-gray-600 mb-3">Unscheduled Events</h3>
           <div className="space-y-2">
             {eventsWithoutDates.map((event) => (
-              <div
+              <EventCard
                 key={event.id}
-                onClick={() => onEventClick(event)}
-                className="bg-gray-50 border border-gray-200 rounded-lg p-3 cursor-pointer hover:bg-gray-100 transition-colors"
-              >
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <h4 className="font-medium text-gray-900">{event.title}</h4>
-                    <p className="text-sm text-gray-600">No date assigned</p>
-                  </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEventToDelete(event);
-                    }}
-                    className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
-                    title="Delete event"
-                  >
-                    <Trash2Icon className="w-4 h-4" />
-                  </button>
-                  {onEditEvent && (
-                    <button
-                      onClick={e => {
-                        e.stopPropagation();
-                        onEditEvent(event);
-                      }}
-                      className="text-blue-500 hover:text-blue-700 text-sm font-bold ml-2"
-                      title="Edit event"
-                    >
-                      <PencilIcon className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
+                event={event}
+                onEventClick={onEventClick}
+                onDelete={onDeleteEvent}
+                onEdit={onEditEvent}
+                isScheduled={false}
+              />
             ))}
           </div>
         </div>
