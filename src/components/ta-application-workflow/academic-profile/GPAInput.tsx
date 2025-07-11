@@ -14,7 +14,7 @@ const GPAInput: React.FC<GPAInputProps> = ({ value, onChange }) => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
-    // Allow empty for now (let parent handle required) small change
+    // Allow empty for now (let parent handle required) 
     if (raw === "") {
       setError("");
       onChange(raw);
