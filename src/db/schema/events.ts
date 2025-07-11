@@ -1,5 +1,6 @@
 import { pgTable, uuid, varchar, text, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { users } from "./users";
+import { courses } from "./academic";
 
 export const events = pgTable("events", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -14,4 +15,5 @@ export const events = pgTable("events", {
   instructor: varchar("instructor", { length: 255 }),
   createdBy: uuid("created_by").references(() => users.id),
   notes: text("notes"),
+  courseId: uuid("course_id").references(() => courses.id, { onDelete: "cascade" }),
 }); 
