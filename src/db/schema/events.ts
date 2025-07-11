@@ -15,5 +15,5 @@ export const events = pgTable("events", {
   instructor: varchar("instructor", { length: 255 }),
   createdBy: uuid("created_by").references(() => users.id),
   notes: text("notes"),
-  courseId: uuid("course_id").references(() => courses.id, { onDelete: "cascade" }),
+  courseId: uuid("course_id").notNull().references(() => courses.id, { onDelete: "cascade" }),
 }); 
