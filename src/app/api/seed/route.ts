@@ -36,6 +36,12 @@ export async function GET() {
         estimatedCount: 50
       },
       {
+        name: 'assignments',
+        endpoint: '/api/seed/assignments',
+        description: 'Instructor and TA assignments',
+        estimatedCount: 10
+      },
+      {
         name: 'workflows',
         endpoint: '/api/seed/workflows',
         description: 'TA workflows',
