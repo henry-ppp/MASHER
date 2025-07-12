@@ -234,11 +234,12 @@ export const CalendarWithEvents: React.FC = () => {
   // Helper to fetch TA name by id
   async function fetchTANameById(taId: string): Promise<string | null> {
     try {
-      const res = await fetch('/api/calendar/tas');
+      const res = await fetch(`/api/calendar/tas?courseId=${selectedCourseId}`);
       const tas = await res.json();
       const ta = tas.find((t: any) => t.id === taId);
       return ta ? ta.name : null;
-    } catch {
+    } catch (error) {
+      console.error('Error fetching TA name:', error);
       return null;
     }
   }
@@ -297,6 +298,7 @@ export const CalendarWithEvents: React.FC = () => {
             onSlotSelect={handleSlotSelect}
             onEventDrop={handleEventDrop}
             onTADrop={handleTADrop}
+            courseId={selectedCourseId}
           />
         </div>
         <div className="w-full lg:w-96 lg:flex-shrink-0">

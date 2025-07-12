@@ -159,7 +159,8 @@ export default function Calendar({
   onAddEvent,
   onSlotSelect,
   onEventDrop,
-  onTADrop
+  onTADrop,
+  courseId
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -168,6 +169,7 @@ export default function Calendar({
   onSlotSelect?: (start: Date, end: Date) => void;
   onEventDrop?: (event: CalendarEvent, start: Date, end: Date) => void;
   onTADrop?: (eventId: string, taId: string) => void;
+  courseId?: string | null;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -266,7 +268,7 @@ export default function Calendar({
           min={minTime}
         />
       </div>
-      <TAList />
+      <TAList courseId={courseId} />
     </div>
   );
 }
