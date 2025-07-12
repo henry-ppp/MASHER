@@ -27,6 +27,7 @@ interface CalendarEvent {
   description?: string;
   location?: string;
   dayOfWeek?: number;
+  offeringId?: string; // Added offeringId for deduplication
 }
 
 interface EventListViewProps {
@@ -44,8 +45,22 @@ export const EventListView: React.FC<EventListViewProps> = ({
 }) => {
   const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
 
-  // Separate course meetings from regular events
-  const courseMeetings = events.filter(event => event.isCourseMeeting);
+  // Deduplicate course meetings by offeringId, dayOfWeek, start, and end
+  const uniqueMeetingsMap = new Map();
+  events.forEach(event => {
+    if (event.isCourseMeeting) {
+      const key = [
+        event.offeringId,
+        event.dayOfWeek,
+        event.start instanceof Date ? event.start.getHours() + ':' + event.start.getMinutes() : '',
+        event.end instanceof Date ? event.end.getHours() + ':' + event.end.getMinutes() : ''
+      ].join('|');
+      if (!uniqueMeetingsMap.has(key)) {
+        uniqueMeetingsMap.set(key, event);
+      }
+    }
+  });
+  const courseMeetings = Array.from(uniqueMeetingsMap.values());
   const regularEvents = events.filter(event => !event.isCourseMeeting);
 
   // Separate regular events with dates and without dates
