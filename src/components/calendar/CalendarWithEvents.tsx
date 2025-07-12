@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Calendar from './Calendar';
 import EventInfoSidebar from './EventInfoSidebar';
 import { CourseMeeting, convertMeetingsToEvents, CalendarEvent } from '@/lib/calendar-helpers';
@@ -39,7 +39,6 @@ export const CalendarWithEvents: React.FC = () => {
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [regularEvents, setRegularEvents] = useState<CalendarEvent[]>([]);
   const [courseMeetings, setCourseMeetings] = useState<CourseMeeting[]>([]);
-  const [meetingEvents, setMeetingEvents] = useState<CalendarEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | CourseMeeting[] | null>(null);
   const [isAddingFromSlot, setIsAddingFromSlot] = useState(false);
   const [slotDates, setSlotDates] = useState<{ start: Date; end: Date } | null>(null);
@@ -96,28 +95,11 @@ export const CalendarWithEvents: React.FC = () => {
       });
   }, [selectedCourseId]);
 
-  // Convert course meetings to calendar events when meetings or date range changes
-  useEffect(() => {
-    console.log('Course meetings or date range changed:', {
-      courseMeetingsCount: courseMeetings.length,
-      currentDateRange
-    });
-    
-    if (courseMeetings.length > 0 && currentDateRange) {
-      const events = convertMeetingsToEvents(
-        courseMeetings,
-        currentDateRange.start,
-        currentDateRange.end
-      );
-      console.log('Setting meeting events:', events.length);
-      setMeetingEvents(events);
-    } else {
-      console.log('No course meetings or date range, clearing meeting events');
-      setMeetingEvents([]);
-    }
-  }, [courseMeetings, currentDateRange]);
-
   // Combine regular events and meeting events
+  const meetingEvents = courseMeetings.length > 0 && currentDateRange
+    ? convertMeetingsToEvents(courseMeetings, currentDateRange.start, currentDateRange.end)
+    : [];
+  
   const allEvents = [...regularEvents, ...meetingEvents];
   const displayEvents = temporaryEvent ? [...allEvents, temporaryEvent] : allEvents;
   
@@ -204,12 +186,14 @@ export const CalendarWithEvents: React.FC = () => {
       const offeringMeetings = courseMeetings.filter(meeting => meeting.offeringId === event.offeringId);
       if (offeringMeetings.length > 0) {
         setSelectedEvent(offeringMeetings);
-      } else {
-        setSelectedEvent(event);
+        setIsAddingFromSlot(false);
+        setSlotDates(null);
+        setTemporaryEvent(null);
+        return;
       }
-    } else {
-      setSelectedEvent(event);
     }
+    // For regular events or if no meetings found, just set the event
+    setSelectedEvent(event);
     setIsAddingFromSlot(false);
     setSlotDates(null);
     setTemporaryEvent(null);
@@ -338,9 +322,9 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   // Handler for date range changes from calendar
-  const handleDateRangeChange = (start: Date, end: Date) => {
+  const handleDateRangeChange = useCallback((start: Date, end: Date) => {
     setCurrentDateRange({ start, end });
-  };
+  }, []);
 
   return (
     <div className="p-4 lg:p-6 min-h-screen w-full flex flex-col">

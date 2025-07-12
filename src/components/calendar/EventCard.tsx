@@ -11,7 +11,7 @@ interface CalendarEvent {
 
 interface EventCardProps {
   event: CalendarEvent;
-  onEventClick: (event: CalendarEvent) => void;
+  onEventClick: (event: CalendarEvent | any[]) => void;
   onDelete: (event: CalendarEvent) => void;
   onEdit?: (event: CalendarEvent) => void;
   isScheduled?: boolean;
