@@ -103,6 +103,13 @@ export const CalendarWithEvents: React.FC = () => {
   const allEvents = [...regularEvents, ...meetingEvents];
   const displayEvents = temporaryEvent ? [...allEvents, temporaryEvent] : allEvents;
   
+  // Extract selected event ID for highlighting
+  const selectedEventId = selectedEvent 
+    ? Array.isArray(selectedEvent) 
+      ? selectedEvent[0]?.offeringId // For course meetings, use offeringId
+      : selectedEvent.id // For regular events, use id
+    : null;
+  
   console.log('Combined events:', {
     regularEventsCount: regularEvents.length,
     meetingEventsCount: meetingEvents.length,
@@ -357,6 +364,7 @@ export const CalendarWithEvents: React.FC = () => {
             onTADrop={handleTADrop}
             courseId={selectedCourseId}
             onDateRangeChange={handleDateRangeChange}
+            selectedEventId={selectedEventId}
           />
         </div>
         <div className="w-full lg:w-96 lg:flex-shrink-0">

@@ -162,7 +162,8 @@ export default function Calendar({
   onEventDrop,
   onTADrop,
   courseId,
-  onDateRangeChange
+  onDateRangeChange,
+  selectedEventId
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -173,6 +174,7 @@ export default function Calendar({
   onTADrop?: (eventId: string, taId: string) => void;
   courseId?: string | null;
   onDateRangeChange?: (start: Date, end: Date) => void;
+  selectedEventId?: string | null;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -222,32 +224,63 @@ export default function Calendar({
 
   // Event prop getter for styling temporary events and course meetings
   const eventPropGetter = (event: CalendarEvent) => {
+    const isSelected = selectedEventId && event.id === selectedEventId;
+    const isDimmed = selectedEventId && !isSelected;
+    
+    let baseStyle: React.CSSProperties = {};
+    
     if (event.isTemporary) {
+      baseStyle = {
+        backgroundColor: '#f3f4f6',
+        border: '1px solid #d1d5db',
+        color: '#6b7280',
+        fontStyle: 'italic'
+      };
+    } else if (event.isCourseMeeting) {
+      baseStyle = {
+        backgroundColor: '#dbeafe',
+        border: '1px solid #3b82f6',
+        color: '#1e40af',
+        fontWeight: '500'
+      };
+    } else {
+      baseStyle = {
+        backgroundColor: '#3b82f6',
+        border: '1px solid #2563eb',
+        color: '#ffffff'
+      };
+    }
+    
+    // Apply highlighting or dimming
+    if (isSelected) {
       return {
-        className: 'temporary-event',
+        className: 'selected-event',
         style: {
-          backgroundColor: '#f3f4f6',
-          border: '1px solid #d1d5db',
-          color: '#6b7280',
-          fontStyle: 'italic'
+          ...baseStyle,
+          backgroundColor: '#10b981', // Green highlight
+          border: '2px solid #059669',
+          boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+          transform: 'scale(1.02)',
+          zIndex: 10
+        }
+      };
+    } else if (isDimmed) {
+      return {
+        className: 'dimmed-event',
+        style: {
+          ...baseStyle,
+          opacity: 0.3,
+          filter: 'grayscale(50%)',
+          backgroundColor: baseStyle.backgroundColor ? `${baseStyle.backgroundColor}40` : '#e5e7eb',
+          color: '#6b7280'
         }
       };
     }
     
-    // Style course meetings differently
-    if (event.isCourseMeeting) {
-      return {
-        className: 'course-meeting-event',
-        style: {
-          backgroundColor: '#dbeafe',
-          border: '1px solid #3b82f6',
-          color: '#1e40af',
-          fontWeight: '500'
-        }
-      };
-    }
-    
-    return {};
+    return {
+      className: event.isTemporary ? 'temporary-event' : event.isCourseMeeting ? 'course-meeting-event' : 'regular-event',
+      style: baseStyle
+    };
   };
 
   // Handle event drop (moving existing events)
