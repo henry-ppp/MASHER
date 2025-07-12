@@ -2,7 +2,7 @@ import React from 'react';
 import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon } from 'lucide-react';
 
 interface SectionDetailsProps {
-  meeting: any;
+  meeting: any | any[];
 }
 
 const getDayName = (dayOfWeek: number): string => {
@@ -21,85 +21,101 @@ const formatTime = (time: string) => {
 const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 const valueClass = "text-gray-800 min-h-[1.5em]";
 
-const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting }) => (
-  <form className="space-y-4">
-    {/* Title */}
-    <div>
-      <label className={labelClass}>Course & Title</label>
-      <div className={valueClass + " flex items-center gap-2"}>
-        <BookOpenIcon className="w-5 h-5 text-blue-600" />
-        <span>
-          {(meeting.courseSubject || '') + ' ' + (meeting.courseNumber || '')} - {meeting.courseTitle || meeting.title || 'Untitled Section'}
-        </span>
-      </div>
-    </div>
-    {/* Description */}
-    {meeting.description && (
+const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting }) => {
+  // Handle both single meeting and array of meetings
+  const meetings = Array.isArray(meeting) ? meeting : [meeting];
+  const firstMeeting = meetings[0];
+  
+  if (!firstMeeting) {
+    return <div className="text-gray-500">No meeting information available</div>;
+  }
+
+  return (
+    <form className="space-y-4">
+      {/* Section (course + section) */}
       <div>
-        <label className={labelClass}>Description</label>
-        <div className={valueClass}>{meeting.description}</div>
-      </div>
-    )}
-    {/* Type */}
-    {meeting.type && (
-      <div>
-        <label className={labelClass}>Type</label>
-        <div className={valueClass}>{meeting.type.charAt(0).toUpperCase() + meeting.type.slice(1)}</div>
-      </div>
-    )}
-    {/* Section */}
-    <div>
-      <label className={labelClass}>Section</label>
-      <div className={valueClass}>{meeting.offeringSection || meeting.section || 'N/A'}</div>
-    </div>
-    {/* Day & Time */}
-    <div>
-      <label className={labelClass}>Day & Time</label>
-      <div className={valueClass + " flex items-center gap-2"}>
-        <ClockIcon className="w-4 h-4 text-blue-600" />
-        <span>{getDayName(meeting.dayOfWeek)}</span>
-        <span>
-          {meeting.startTime && meeting.endTime
-            ? `${formatTime(meeting.startTime)} - ${formatTime(meeting.endTime)}`
-            : 'Time TBD'}
-        </span>
-      </div>
-    </div>
-    {/* Location */}
-    {meeting.location && (
-      <div>
-        <label className={labelClass}>Location</label>
-        <div className={valueClass + " flex items-center gap-2"}>
-          <MapPinIcon className="w-4 h-4 text-blue-600" />
-          <span>{meeting.location}</span>
+        <label className={labelClass}>Section</label>
+        <div className={valueClass}>
+          {(firstMeeting.courseSubject || '') + ' ' + (firstMeeting.courseNumber || '')}
+          {firstMeeting.offeringSection || firstMeeting.section
+            ? ' - ' + (firstMeeting.offeringSection || firstMeeting.section)
+            : ''}
         </div>
       </div>
-    )}
-    {/* Term */}
-    <div>
-      <label className={labelClass}>Term</label>
-      <div className={valueClass}>
-        {(meeting.termCode || '') + (meeting.termName ? ' - ' + meeting.termName : '')}
-      </div>
-    </div>
-    {/* Instructor */}
-    {meeting.instructor && (
+      {/* Title */}
       <div>
-        <label className={labelClass}>Instructor</label>
+        <label className={labelClass}>Title</label>
         <div className={valueClass + " flex items-center gap-2"}>
-          <UserIcon className="w-4 h-4 text-blue-600" />
-          <span>{meeting.instructor}</span>
+          <span>{firstMeeting.courseTitle || firstMeeting.title || 'Untitled Section'}</span>
         </div>
       </div>
-    )}
-    {/* Notes */}
-    {meeting.notes && (
+      {/* Description */}
+      {firstMeeting.description && (
+        <div>
+          <label className={labelClass}>Description</label>
+          <div className={valueClass}>{firstMeeting.description}</div>
+        </div>
+      )}
+      {/* Type */}
+      {firstMeeting.type && (
+        <div>
+          <label className={labelClass}>Type</label>
+          <div className={valueClass}>{firstMeeting.type.charAt(0).toUpperCase() + firstMeeting.type.slice(1)}</div>
+        </div>
+      )}
+      {/* Meeting Times */}
       <div>
-        <label className={labelClass}>Notes</label>
-        <div className={valueClass}>{meeting.notes}</div>
+        <label className={labelClass}>Meeting Times</label>
+        <div className={valueClass}>
+          {meetings.map((m, idx) => (
+            <div key={idx} className="flex items-center gap-2 mb-1">
+              <ClockIcon className="w-4 h-4 text-blue-600" />
+              <span>{getDayName(m.dayOfWeek)}</span>
+              <span>
+                {m.startTime && m.endTime
+                  ? `${formatTime(m.startTime)} - ${formatTime(m.endTime)}`
+                  : 'Time TBD'}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
-    )}
-  </form>
-);
+      {/* Location */}
+      {firstMeeting.location && (
+        <div>
+          <label className={labelClass}>Location</label>
+          <div className={valueClass + " flex items-center gap-2"}>
+            <MapPinIcon className="w-4 h-4 text-blue-600" />
+            <span>{firstMeeting.location}</span>
+          </div>
+        </div>
+      )}
+      {/* Term */}
+      <div>
+        <label className={labelClass}>Term</label>
+        <div className={valueClass}>
+          {(firstMeeting.termCode || '') + (firstMeeting.termName ? ' - ' + firstMeeting.termName : '')}
+        </div>
+      </div>
+      {/* Instructor */}
+      {firstMeeting.instructor && (
+        <div>
+          <label className={labelClass}>Instructor</label>
+          <div className={valueClass + " flex items-center gap-2"}>
+            <UserIcon className="w-4 h-4 text-blue-600" />
+            <span>{firstMeeting.instructor}</span>
+          </div>
+        </div>
+      )}
+      {/* Notes */}
+      {firstMeeting.notes && (
+        <div>
+          <label className={labelClass}>Notes</label>
+          <div className={valueClass}>{firstMeeting.notes}</div>
+        </div>
+      )}
+    </form>
+  );
+};
 
 export default SectionDetails; 

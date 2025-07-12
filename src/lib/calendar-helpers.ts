@@ -93,7 +93,7 @@ export function convertMeetingsToEvents(
           end: eventEnd,
           description: `${meeting.courseTitle} - Section ${meeting.offeringSection}`,
           type: 'section',
-          location: `Section ${meeting.offeringSection}`,
+          location: meeting.offeringSection,
           status: 'scheduled',
           instructor: 'Course Instructor',
           isCourseMeeting: true,

@@ -34,7 +34,7 @@ interface CalendarEvent {
 interface EventListViewProps {
   events: CalendarEvent[];
   allCourseMeetings: any[];
-  onEventClick: (event: CalendarEvent) => void;
+  onEventClick: (event: CalendarEvent | any[]) => void;
   onDeleteEvent: (event: CalendarEvent) => void;
   onEditEvent?: (event: CalendarEvent) => void;
 }
@@ -104,7 +104,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
               <SectionCard
                 key={meetingsArr[0].offeringId}
                 meetings={meetingsArr}
-                onMeetingClick={() => onEventClick(meetingsArr[0])}
+                onMeetingClick={() => onEventClick(meetingsArr)}
               />
             ))}
           </div>

@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import EventListView from './EventListView';
+import { CourseMeeting } from '@/lib/calendar-helpers';
 import EventDetails from './EventDetails';
 import SectionDetails from './SectionDetails';
-import { Button } from '@/components/ui/button';
+import EventListView from './EventListView';
 import BackToListButton from './BackToListButton';
+import { Button } from '@/components/ui/button';
 
 interface CalendarEvent {
   id?: string;
@@ -21,8 +22,8 @@ interface EventInfoSidebarProps {
   onAddEvent: (event: CalendarEvent) => void;
   onDeleteEvent: (event: CalendarEvent) => void;
   onEditEvent?: (event: CalendarEvent) => void;
-  onEventClick?: (event: CalendarEvent) => void;
-  selectedEvent?: CalendarEvent | null;
+  onEventClick?: (event: CalendarEvent | CourseMeeting[]) => void;
+  selectedEvent?: CalendarEvent | CourseMeeting[] | null;
   isAddingFromSlot?: boolean;
   slotDates?: { start: Date; end: Date } | null;
   onCancelAdd?: () => void;
@@ -35,7 +36,11 @@ interface EventInfoSidebarProps {
 
 // Helper to detect if selectedEvent is a section/meeting (from backend)
 function isSectionMeeting(obj: any): boolean {
+  if (Array.isArray(obj)) {
+    return obj.length > 0 && isSectionMeeting(obj[0]);
+  }
   return obj && (
+    obj.isCourseMeeting === true ||
     (typeof obj.courseSubject === 'string' && typeof obj.courseNumber === 'string') ||
     (typeof obj.courseTitle === 'string' && typeof obj.offeringSection === 'string')
   );
@@ -86,7 +91,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
     if (onCancelAdd) onCancelAdd();
     if (onExternalEditEnd) onExternalEditEnd();
   };
-  const handleEventClick = (event: CalendarEvent) => {
+  const handleEventClick = (event: CalendarEvent | CourseMeeting[]) => {
     if (onEventClick) onEventClick(event);
     setMode('view');
   };
@@ -152,7 +157,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
             <SectionDetails meeting={selectedEvent} />
           ) : (
             <EventDetails
-              preFilledEvent={selectedEvent}
+              preFilledEvent={Array.isArray(selectedEvent) ? null : selectedEvent}
               readOnly
               onSave={() => {}}
               onCancel={() => {}}

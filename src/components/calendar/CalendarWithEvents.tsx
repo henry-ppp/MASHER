@@ -40,7 +40,7 @@ export const CalendarWithEvents: React.FC = () => {
   const [regularEvents, setRegularEvents] = useState<CalendarEvent[]>([]);
   const [courseMeetings, setCourseMeetings] = useState<CourseMeeting[]>([]);
   const [meetingEvents, setMeetingEvents] = useState<CalendarEvent[]>([]);
-  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | CourseMeeting[] | null>(null);
   const [isAddingFromSlot, setIsAddingFromSlot] = useState(false);
   const [slotDates, setSlotDates] = useState<{ start: Date; end: Date } | null>(null);
   const [temporaryEvent, setTemporaryEvent] = useState<CalendarEvent | null>(null);
@@ -193,13 +193,23 @@ export const CalendarWithEvents: React.FC = () => {
       body: JSON.stringify({ id: eventToDelete.id }),
     });
     refreshEvents();
-    if (selectedEvent?.id === eventToDelete.id) {
+    if (selectedEvent && !Array.isArray(selectedEvent) && selectedEvent.id === eventToDelete.id) {
       setSelectedEvent(null);
     }
   };
 
-  const handleEventClick = (event: CalendarEvent | null) => {
-    setSelectedEvent(event);
+  const handleEventClick = (event: CalendarEvent | CourseMeeting[] | null) => {
+    // If it's a course meeting event from calendar, find all meetings for that offering
+    if (event && !Array.isArray(event) && event.isCourseMeeting && event.offeringId) {
+      const offeringMeetings = courseMeetings.filter(meeting => meeting.offeringId === event.offeringId);
+      if (offeringMeetings.length > 0) {
+        setSelectedEvent(offeringMeetings);
+      } else {
+        setSelectedEvent(event);
+      }
+    } else {
+      setSelectedEvent(event);
+    }
     setIsAddingFromSlot(false);
     setSlotDates(null);
     setTemporaryEvent(null);
