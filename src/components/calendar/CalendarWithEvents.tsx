@@ -3,23 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Calendar from './Calendar';
 import EventInfoSidebar from './EventInfoSidebar';
-
-interface CalendarEvent {
-  id?: string;
-  title: string;
-  start: Date;
-  end: Date;
-  onDelete?: (event: CalendarEvent) => void;
-  isTemporary?: boolean;
-  assignedTAs?: string[];
-  description?: string;
-  type?: string;
-  location?: string;
-  status?: string;
-  instructor?: string;
-  createdBy?: string;
-  notes?: string;
-}
+import { CourseMeeting, convertMeetingsToEvents, CalendarEvent } from '@/lib/calendar-helpers';
 
 interface Course {
   id: string;
@@ -53,13 +37,19 @@ function useIsEditingEvent(events: CalendarEvent[], event: CalendarEvent | null)
 export const CalendarWithEvents: React.FC = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [regularEvents, setRegularEvents] = useState<CalendarEvent[]>([]);
+  const [courseMeetings, setCourseMeetings] = useState<CourseMeeting[]>([]);
+  const [meetingEvents, setMeetingEvents] = useState<CalendarEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [isAddingFromSlot, setIsAddingFromSlot] = useState(false);
   const [slotDates, setSlotDates] = useState<{ start: Date; end: Date } | null>(null);
   const [temporaryEvent, setTemporaryEvent] = useState<CalendarEvent | null>(null);
   const [externalEditEvent, setExternalEditEvent] = useState<CalendarEvent | null>(null);
   const [externalEditMode, setExternalEditMode] = useState(false);
+  const [currentDateRange, setCurrentDateRange] = useState<{ start: Date; end: Date }>({
+    start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
+  });
 
   // Fetch courses on mount
   useEffect(() => {
@@ -73,19 +63,70 @@ export const CalendarWithEvents: React.FC = () => {
       });
   }, []);
 
+  // Fetch course meetings for selected course
+  useEffect(() => {
+    if (!selectedCourseId) return;
+    
+    console.log('Fetching course meetings for courseId:', selectedCourseId);
+    
+    fetch(`/api/calendar/meetings?courseId=${selectedCourseId}`)
+      .then(res => res.json())
+      .then(data => {
+        console.log('Course meetings API response:', data);
+        setCourseMeetings(data.meetings || []);
+      })
+      .catch(error => {
+        console.error('Error fetching course meetings:', error);
+        setCourseMeetings([]);
+      });
+  }, [selectedCourseId]);
+
   // Fetch events for selected course
   useEffect(() => {
     if (!selectedCourseId) return;
     fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
-        setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+        const events = (data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) }));
+        setRegularEvents(events);
       })
       .catch(error => {
         console.error('Error fetching events:', error);
-        setEvents([]);
+        setRegularEvents([]);
       });
   }, [selectedCourseId]);
+
+  // Convert course meetings to calendar events when meetings or date range changes
+  useEffect(() => {
+    console.log('Course meetings or date range changed:', {
+      courseMeetingsCount: courseMeetings.length,
+      currentDateRange
+    });
+    
+    if (courseMeetings.length > 0 && currentDateRange) {
+      const events = convertMeetingsToEvents(
+        courseMeetings,
+        currentDateRange.start,
+        currentDateRange.end
+      );
+      console.log('Setting meeting events:', events.length);
+      setMeetingEvents(events);
+    } else {
+      console.log('No course meetings or date range, clearing meeting events');
+      setMeetingEvents([]);
+    }
+  }, [courseMeetings, currentDateRange]);
+
+  // Combine regular events and meeting events
+  const allEvents = [...regularEvents, ...meetingEvents];
+  const displayEvents = temporaryEvent ? [...allEvents, temporaryEvent] : allEvents;
+  
+  console.log('Combined events:', {
+    regularEventsCount: regularEvents.length,
+    meetingEventsCount: meetingEvents.length,
+    allEventsCount: allEvents.length,
+    displayEventsCount: displayEvents.length
+  });
 
   const refreshEvents = () => {
     if (!selectedCourseId) return;
@@ -93,7 +134,7 @@ export const CalendarWithEvents: React.FC = () => {
     fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
-        setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+        setRegularEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
       })
       .catch(error => {
         console.error('Error refreshing events:', error);
@@ -127,7 +168,7 @@ export const CalendarWithEvents: React.FC = () => {
         start: new Date(createdEvent.start), 
         end: new Date(createdEvent.end) 
       };
-      setEvents(prevEvents => [...prevEvents, eventWithDates]);
+      setRegularEvents(prevEvents => [...prevEvents, eventWithDates]);
     } else {
       console.error('Failed to create event:', res.status, res.statusText);
       const errorData = await res.json();
@@ -140,6 +181,12 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   const handleDeleteEvent = async (eventToDelete: CalendarEvent) => {
+    // Don't allow deletion of course meetings
+    if (eventToDelete.isCourseMeeting) {
+      console.log('Cannot delete course meetings');
+      return;
+    }
+    
     await fetch('/api/calendar/events', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
@@ -173,6 +220,12 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   const handleEventDrop = (event: CalendarEvent, start: Date, end: Date) => {
+    // Don't allow dragging of course meetings
+    if (event.isCourseMeeting) {
+      console.log('Cannot drag course meetings');
+      return;
+    }
+    
     if (event.isTemporary) {
       const updatedTempEvent = { ...event, start, end };
       setTemporaryEvent(updatedTempEvent);
@@ -183,6 +236,12 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   const handleUpdateEvent = async (event: CalendarEvent) => {
+    // Don't allow updating of course meetings
+    if (event.isCourseMeeting) {
+      console.log('Cannot update course meetings');
+      return;
+    }
+    
     const payload = {
       ...event,
       courseId: selectedCourseId,
@@ -198,7 +257,7 @@ export const CalendarWithEvents: React.FC = () => {
     if (res.ok) {
       const updatedEvent = await res.json();
       console.log('PUT response:', updatedEvent);
-      setEvents(events => events.map(e => e.id === updatedEvent.id ? { ...updatedEvent, start: new Date(updatedEvent.start), end: new Date(updatedEvent.end) } : e));
+      setRegularEvents(prevEvents => prevEvents.map(e => e.id === updatedEvent.id ? { ...updatedEvent, start: new Date(updatedEvent.start), end: new Date(updatedEvent.end) } : e));
     }
     refreshEvents();
   };
@@ -220,7 +279,7 @@ export const CalendarWithEvents: React.FC = () => {
 
   const handleSaveEvent = async (event: CalendarEvent) => {
     const eventWithId = ensureEventUUID(event);
-    const isEditing = useIsEditingEvent(events, eventWithId);
+    const isEditing = useIsEditingEvent(regularEvents, eventWithId);
     if (isEditing) {
       handleUpdateEvent(eventWithId);
     } else {
@@ -248,6 +307,7 @@ export const CalendarWithEvents: React.FC = () => {
   const handleTADrop = async (eventId: string, taId: string) => {
     const taName = await fetchTANameById(taId);
     if (!taName) return;
+
     if (temporaryEvent && temporaryEvent.id === eventId) {
       const assignedTAs = temporaryEvent.assignedTAs || [];
       if (!assignedTAs.includes(taName)) {
@@ -255,7 +315,7 @@ export const CalendarWithEvents: React.FC = () => {
       }
       return;
     }
-    const event = events.find(e => e.id === eventId);
+    const event = regularEvents.find(e => e.id === eventId);
     if (!event) return;
     const assignedTAs = event.assignedTAs || [];
     let newAssignedTAs = assignedTAs;
@@ -267,7 +327,10 @@ export const CalendarWithEvents: React.FC = () => {
     setSelectedEvent(event);
   };
 
-  const allEvents = temporaryEvent ? [...events, temporaryEvent] : events;
+  // Handler for date range changes from calendar
+  const handleDateRangeChange = (start: Date, end: Date) => {
+    setCurrentDateRange({ start, end });
+  };
 
   return (
     <div className="p-4 lg:p-6 min-h-screen w-full flex flex-col">
@@ -291,7 +354,7 @@ export const CalendarWithEvents: React.FC = () => {
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">
         <div className="flex-1 min-w-0">
           <Calendar 
-            events={allEvents}
+            events={displayEvents}
             onEventClick={handleEventClick}
             onDeleteEvent={handleDeleteEvent}
             onAddEvent={handleAddEvent}
@@ -299,11 +362,12 @@ export const CalendarWithEvents: React.FC = () => {
             onEventDrop={handleEventDrop}
             onTADrop={handleTADrop}
             courseId={selectedCourseId}
+            onDateRangeChange={handleDateRangeChange}
           />
         </div>
         <div className="w-full lg:w-96 lg:flex-shrink-0">
           <EventInfoSidebar
-            events={events}
+            events={allEvents}
             onAddEvent={handleSaveEvent}
             onDeleteEvent={handleDeleteEvent}
             onEventClick={handleEventClick}

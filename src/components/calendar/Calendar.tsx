@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Calendar as BigCalendar,
   dateFnsLocalizer,
@@ -35,6 +35,7 @@ interface CalendarEvent {
   onDelete?: (event: CalendarEvent) => void;
   isTemporary?: boolean;
   onTADrop?: (eventId: string, taId: string) => void;
+  isCourseMeeting?: boolean; // Added for course meetings
 }
 
 // Custom Event Component
@@ -160,7 +161,8 @@ export default function Calendar({
   onSlotSelect,
   onEventDrop,
   onTADrop,
-  courseId
+  courseId,
+  onDateRangeChange
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -170,9 +172,47 @@ export default function Calendar({
   onEventDrop?: (event: CalendarEvent, start: Date, end: Date) => void;
   onTADrop?: (eventId: string, taId: string) => void;
   courseId?: string | null;
+  onDateRangeChange?: (start: Date, end: Date) => void;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
+
+  // Calculate date range based on current view and date
+  const calculateDateRange = (currentDate: Date, currentView: View) => {
+    let start: Date, end: Date;
+    
+    switch (currentView) {
+      case 'day':
+        start = new Date(currentDate);
+        start.setHours(0, 0, 0, 0);
+        end = new Date(currentDate);
+        end.setHours(23, 59, 59, 999);
+        break;
+      case 'week':
+        const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 }); // Monday
+        start = new Date(weekStart);
+        end = new Date(weekStart);
+        end.setDate(end.getDate() + 6);
+        end.setHours(23, 59, 59, 999);
+        break;
+      case 'month':
+      default:
+        start = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+        end = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+        end.setHours(23, 59, 59, 999);
+        break;
+    }
+    
+    return { start, end };
+  };
+
+  // Notify parent of date range changes
+  useEffect(() => {
+    if (onDateRangeChange) {
+      const { start, end } = calculateDateRange(date, view);
+      onDateRangeChange(start, end);
+    }
+  }, [date, view, onDateRangeChange]);
 
   const handleDeleteEvent = (eventToDelete: CalendarEvent) => {
     if (onDeleteEvent) {
@@ -180,7 +220,7 @@ export default function Calendar({
     }
   };
 
-  // Event prop getter for styling temporary events
+  // Event prop getter for styling temporary events and course meetings
   const eventPropGetter = (event: CalendarEvent) => {
     if (event.isTemporary) {
       return {
@@ -193,6 +233,20 @@ export default function Calendar({
         }
       };
     }
+    
+    // Style course meetings differently
+    if (event.isCourseMeeting) {
+      return {
+        className: 'course-meeting-event',
+        style: {
+          backgroundColor: '#dbeafe',
+          border: '1px solid #3b82f6',
+          color: '#1e40af',
+          fontWeight: '500'
+        }
+      };
+    }
+    
     return {};
   };
 

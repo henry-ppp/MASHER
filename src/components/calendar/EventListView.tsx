@@ -14,6 +14,7 @@ import {
   DialogClose
 } from '@/components/ui/dialog';
 import EventCard from './EventCard';
+import SectionCard from './SectionCard';
 
 interface CalendarEvent {
   id?: string;
@@ -21,6 +22,11 @@ interface CalendarEvent {
   start: Date;
   end: Date;
   onDelete?: (event: CalendarEvent) => void;
+  isCourseMeeting?: boolean;
+  type?: string;
+  description?: string;
+  location?: string;
+  dayOfWeek?: number;
 }
 
 interface EventListViewProps {
@@ -38,9 +44,13 @@ export const EventListView: React.FC<EventListViewProps> = ({
 }) => {
   const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
 
-  // Separate events with dates and without dates
-  const eventsWithDates = events.filter(event => event.start && event.end);
-  const eventsWithoutDates = events.filter(event => !event.start || !event.end);
+  // Separate course meetings from regular events
+  const courseMeetings = events.filter(event => event.isCourseMeeting);
+  const regularEvents = events.filter(event => !event.isCourseMeeting);
+
+  // Separate regular events with dates and without dates
+  const eventsWithDates = regularEvents.filter(event => event.start && event.end);
+  const eventsWithoutDates = regularEvents.filter(event => !event.start || !event.end);
 
   // Helper to safely format dates
   const safeFormat = (date: any, fmt: string) => {
@@ -55,11 +65,33 @@ export const EventListView: React.FC<EventListViewProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Events with Dates */}
+    <div className="space-y-6">
+      {/* Course Meetings/Sections */}
+      {courseMeetings.length > 0 && (
+        <div>
+          <h3 className="text-lg font-semibold text-blue-800 mb-3 flex items-center gap-2">
+            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+            Course Sections
+          </h3>
+          <div className="space-y-3">
+            {courseMeetings.map((meeting) => (
+              <SectionCard
+                key={meeting.id}
+                meeting={meeting}
+                onMeetingClick={onEventClick}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Regular Events with Dates */}
       {eventsWithDates.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium text-gray-600 mb-3">Scheduled Events</h3>
+          <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            Scheduled Events
+          </h3>
           <div className="space-y-2">
             {eventsWithDates.map((event) => (
               <EventCard
@@ -75,10 +107,13 @@ export const EventListView: React.FC<EventListViewProps> = ({
         </div>
       )}
 
-      {/* Events without Dates */}
+      {/* Regular Events without Dates */}
       {eventsWithoutDates.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium text-gray-600 mb-3">Unscheduled Events</h3>
+          <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+            Unscheduled Events
+          </h3>
           <div className="space-y-2">
             {eventsWithoutDates.map((event) => (
               <EventCard
@@ -97,8 +132,8 @@ export const EventListView: React.FC<EventListViewProps> = ({
       {/* Empty State */}
       {events.length === 0 && (
         <div className="text-center py-8">
-          <p className="text-gray-500">No events yet</p>
-          <p className="text-sm text-gray-400 mt-1">Click "Add Event" to create your first event</p>
+          <p className="text-gray-500">No events or course sections yet</p>
+          <p className="text-sm text-gray-400 mt-1">Course sections will appear automatically when available</p>
         </div>
       )}
 

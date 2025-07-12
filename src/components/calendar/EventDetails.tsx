@@ -29,6 +29,10 @@ interface CalendarEvent {
   start: Date;
   end: Date;
   onDelete?: (event: CalendarEvent) => void;
+  isCourseMeeting?: boolean;
+  meetingId?: string;
+  offeringId?: string;
+  dayOfWeek?: number;
 }
 
 interface EventDetailsProps {
@@ -181,8 +185,21 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
       }}
       onDrop={handleTADrop}
     >
+      {/* Course Meeting Indicator */}
+      {preFilledEvent?.isCourseMeeting && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+          <div className="flex items-center gap-2 text-blue-800">
+            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+            <span className="font-medium">Course Meeting</span>
+          </div>
+          <p className="text-sm text-blue-600 mt-1">
+            This is a recurring course meeting. Course meetings cannot be edited or deleted.
+          </p>
+        </div>
+      )}
+      
       <form onSubmit={handleSubmit} className="space-y-4">
-        {readOnly && (onEdit || onDelete) && (
+        {readOnly && (onEdit || onDelete) && !preFilledEvent?.isCourseMeeting && (
           <div className="absolute top-0 right-0 flex gap-2 p-2">
             {onDelete && (
               <button
@@ -206,7 +223,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         )}
         <div>
         <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{title || <span className="text-gray-400">No Title</span>}</div>
           ) : (
             <input
@@ -223,7 +240,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         {/* Event Description */}
         <div>
           <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{description || <span className="text-gray-400">No description</span>}</div>
           ) : (
             <textarea
@@ -272,7 +289,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         {/* Event Type */}
         <div>
           <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-1">Event Type</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{type}</div>
           ) : (
             <select
@@ -291,7 +308,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         {/* Event Location */}
         <div>
           <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{location || <span className="text-gray-400">No location</span>}</div>
           ) : (
             <input
@@ -308,7 +325,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         {/* Assigned TAs */}
         <div>
           <label htmlFor="assignedTAs" className="block text-sm font-medium text-gray-700 mb-1">Assigned TAs</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{assignedTAs.length > 0 ? assignedTAs.join(', ') : <span className="text-gray-400">None</span>}</div>
           ) : (
             <div
@@ -339,7 +356,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         {/* Event Status */}
         <div>
           <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-1">Event Status</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{status || <span className="text-gray-400">No status</span>}</div>
           ) : (
             <input
@@ -356,7 +373,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         {/* Instructor */}
         <div>
           <label htmlFor="instructor" className="block text-sm font-medium text-gray-700 mb-1">Instructor</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{instructor || <span className="text-gray-400">No instructor</span>}</div>
           ) : (
             <input
@@ -373,7 +390,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         {/* Created By */}
         <div>
           <label htmlFor="createdBy" className="block text-sm font-medium text-gray-700 mb-1">Created By</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{createdBy || <span className="text-gray-400">Unknown</span>}</div>
           ) : (
             <input
@@ -390,7 +407,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         {/* Notes/Comments */}
         <div>
           <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">Notes/Comments</label>
-          {readOnly ? (
+          {readOnly || preFilledEvent?.isCourseMeeting ? (
             <div className="text-gray-800 min-h-[1.5em]">{notes || <span className="text-gray-400">No notes</span>}</div>
           ) : (
             <textarea
@@ -404,7 +421,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
           )}
         </div>
 
-        {!readOnly && (
+        {!readOnly && !preFilledEvent?.isCourseMeeting && (
           <div className="flex justify-end space-x-2">
             <button
               type="button"

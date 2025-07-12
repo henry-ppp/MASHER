@@ -18,7 +18,9 @@ export async function GET(req: NextRequest) {
       const allTAs = await db
         .select({
           id: users.id,
-          name: users.legalFirst,
+          firstName: users.legalFirst,
+          lastName: users.legalLast,
+          name: users.legalFirst, // Will be updated to full name
           email: users.ubcEmail,
           role: roles.role
         })
@@ -26,15 +28,23 @@ export async function GET(req: NextRequest) {
         .innerJoin(roles, eq(users.id, roles.userId))
         .where(eq(roles.role, 'ta'));
       
-      console.log(`Found ${allTAs.length} total TAs`);
-      return NextResponse.json(allTAs);
+      // Combine first and last names
+      const tasWithFullNames = allTAs.map(ta => ({
+        ...ta,
+        name: `${ta.firstName} ${ta.lastName}`.trim()
+      }));
+      
+      console.log(`Found ${tasWithFullNames.length} total TAs`);
+      return NextResponse.json(tasWithFullNames);
     }
 
     // Get TAs assigned to the specific course through the TA workflow
     const courseTAs = await db
       .select({
         id: users.id,
-        name: users.legalFirst,
+        firstName: users.legalFirst,
+        lastName: users.legalLast,
+        name: users.legalFirst, // Will be updated to full name
         email: users.ubcEmail,
         role: roles.role,
         assignedHours: taAllocations.assignedHours,
@@ -52,15 +62,23 @@ export async function GET(req: NextRequest) {
         eq(taAllocations.status, 'accepted')
       ));
 
-    console.log(`Found ${courseTAs.length} TAs for course ${courseId}`);
+    // Combine first and last names
+    const courseTAsWithFullNames = courseTAs.map(ta => ({
+      ...ta,
+      name: `${ta.firstName} ${ta.lastName}`.trim()
+    }));
+
+    console.log(`Found ${courseTAsWithFullNames.length} TAs for course ${courseId}`);
 
     // If no course-specific TAs found, fall back to all TAs for development
-    if (courseTAs.length === 0) {
+    if (courseTAsWithFullNames.length === 0) {
       console.log('No course-specific TAs found, falling back to all TAs');
       const allTAs = await db
         .select({
           id: users.id,
-          name: users.legalFirst,
+          firstName: users.legalFirst,
+          lastName: users.legalLast,
+          name: users.legalFirst, // Will be updated to full name
           email: users.ubcEmail,
           role: roles.role
         })
@@ -68,10 +86,16 @@ export async function GET(req: NextRequest) {
         .innerJoin(roles, eq(users.id, roles.userId))
         .where(eq(roles.role, 'ta'));
       
-      return NextResponse.json(allTAs);
+      // Combine first and last names
+      const tasWithFullNames = allTAs.map(ta => ({
+        ...ta,
+        name: `${ta.firstName} ${ta.lastName}`.trim()
+      }));
+      
+      return NextResponse.json(tasWithFullNames);
     }
 
-    return NextResponse.json(courseTAs);
+    return NextResponse.json(courseTAsWithFullNames);
   } catch (error) {
     console.error('Error fetching TAs:', error);
     return NextResponse.json(
