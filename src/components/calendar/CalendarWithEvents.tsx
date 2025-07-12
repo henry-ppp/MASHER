@@ -368,6 +368,7 @@ export const CalendarWithEvents: React.FC = () => {
         <div className="w-full lg:w-96 lg:flex-shrink-0">
           <EventInfoSidebar
             events={allEvents}
+            allCourseMeetings={courseMeetings}
             onAddEvent={handleSaveEvent}
             onDeleteEvent={handleDeleteEvent}
             onEventClick={handleEventClick}

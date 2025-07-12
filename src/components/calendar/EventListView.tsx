@@ -14,6 +14,7 @@ import {
   DialogClose
 } from '@/components/ui/dialog';
 import EventCard from './EventCard';
+import SectionDetails from './SectionDetails';
 import SectionCard from './SectionCard';
 
 interface CalendarEvent {
@@ -32,6 +33,7 @@ interface CalendarEvent {
 
 interface EventListViewProps {
   events: CalendarEvent[];
+  allCourseMeetings: any[];
   onEventClick: (event: CalendarEvent) => void;
   onDeleteEvent: (event: CalendarEvent) => void;
   onEditEvent?: (event: CalendarEvent) => void;
@@ -39,25 +41,25 @@ interface EventListViewProps {
 
 export const EventListView: React.FC<EventListViewProps> = ({
   events,
+  allCourseMeetings = [],
   onEventClick,
   onDeleteEvent,
   onEditEvent
 }) => {
   const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
 
-  // Deduplicate course meetings by offeringId, dayOfWeek, start, and end
+  // Deduplicate course meetings by offeringId, dayOfWeek, startTime, endTime, and type
   const uniqueMeetingsMap = new Map();
-  events.forEach(event => {
-    if (event.isCourseMeeting) {
-      const key = [
-        event.offeringId,
-        event.dayOfWeek,
-        event.start instanceof Date ? event.start.getHours() + ':' + event.start.getMinutes() : '',
-        event.end instanceof Date ? event.end.getHours() + ':' + event.end.getMinutes() : ''
-      ].join('|');
-      if (!uniqueMeetingsMap.has(key)) {
-        uniqueMeetingsMap.set(key, event);
-      }
+  allCourseMeetings.forEach(meeting => {
+    const key = [
+      meeting.offeringId,
+      meeting.dayOfWeek,
+      meeting.startTime,
+      meeting.endTime,
+      meeting.type
+    ].join('|');
+    if (!uniqueMeetingsMap.has(key)) {
+      uniqueMeetingsMap.set(key, meeting);
     }
   });
   const courseMeetings = Array.from(uniqueMeetingsMap.values());
@@ -66,6 +68,15 @@ export const EventListView: React.FC<EventListViewProps> = ({
   // Separate regular events with dates and without dates
   const eventsWithDates = regularEvents.filter(event => event.start && event.end);
   const eventsWithoutDates = regularEvents.filter(event => !event.start || !event.end);
+
+  // Group meetings by offeringId
+  const offeringMap = new Map();
+  allCourseMeetings.forEach(meeting => {
+    const key = meeting.offeringId;
+    if (!offeringMap.has(key)) offeringMap.set(key, []);
+    offeringMap.get(key).push(meeting);
+  });
+  const courseOfferings = Array.from(offeringMap.values());
 
   // Helper to safely format dates
   const safeFormat = (date: any, fmt: string) => {
@@ -82,18 +93,18 @@ export const EventListView: React.FC<EventListViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Course Meetings/Sections */}
-      {courseMeetings.length > 0 && (
+      {courseOfferings.length > 0 && (
         <div>
           <h3 className="text-lg font-semibold text-blue-800 mb-3 flex items-center gap-2">
             <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
             Course Sections
           </h3>
           <div className="space-y-3">
-            {courseMeetings.map((meeting) => (
+            {courseOfferings.map((meetingsArr) => (
               <SectionCard
-                key={meeting.id}
-                meeting={meeting}
-                onMeetingClick={onEventClick}
+                key={meetingsArr[0].offeringId}
+                meetings={meetingsArr}
+                onMeetingClick={() => onEventClick(meetingsArr[0])}
               />
             ))}
           </div>
@@ -145,7 +156,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
       )}
 
       {/* Empty State */}
-      {events.length === 0 && (
+      {events.length === 0 && courseOfferings.length === 0 && (
         <div className="text-center py-8">
           <p className="text-gray-500">No events or course sections yet</p>
           <p className="text-sm text-gray-400 mt-1">Course sections will appear automatically when available</p>

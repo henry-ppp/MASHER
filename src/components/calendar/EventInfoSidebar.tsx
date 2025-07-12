@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import EventListView from './EventListView';
 import EventDetails from './EventDetails';
+import SectionDetails from './SectionDetails';
 import { Button } from '@/components/ui/button';
 import BackToListButton from './BackToListButton';
 
@@ -16,6 +17,7 @@ interface CalendarEvent {
 
 interface EventInfoSidebarProps {
   events: CalendarEvent[];
+  allCourseMeetings: any[];
   onAddEvent: (event: CalendarEvent) => void;
   onDeleteEvent: (event: CalendarEvent) => void;
   onEditEvent?: (event: CalendarEvent) => void;
@@ -31,8 +33,17 @@ interface EventInfoSidebarProps {
   temporaryEvent?: CalendarEvent | null;
 }
 
+// Helper to detect if selectedEvent is a section/meeting (from backend)
+function isSectionMeeting(obj: any): boolean {
+  return obj && (
+    (typeof obj.courseSubject === 'string' && typeof obj.courseNumber === 'string') ||
+    (typeof obj.courseTitle === 'string' && typeof obj.offeringSection === 'string')
+  );
+}
+
 export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   events,
+  allCourseMeetings = [],
   onAddEvent,
   onDeleteEvent,
   onEditEvent,
@@ -137,18 +148,23 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
             <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
-          <EventDetails
-            preFilledEvent={selectedEvent}
-            readOnly
-            onSave={() => {}}
-            onCancel={() => {}}
-            onEdit={handleEditEvent}
-            onDelete={onDeleteEvent}
-          />
+          {isSectionMeeting(selectedEvent) ? (
+            <SectionDetails meeting={selectedEvent} />
+          ) : (
+            <EventDetails
+              preFilledEvent={selectedEvent}
+              readOnly
+              onSave={() => {}}
+              onCancel={() => {}}
+              onEdit={handleEditEvent}
+              onDelete={onDeleteEvent}
+            />
+          )}
         </>
       ) : (
         <EventListView
           events={events}
+          allCourseMeetings={allCourseMeetings}
           onEventClick={handleEventClick}
           onDeleteEvent={onDeleteEvent}
           onEditEvent={handleEditEvent}

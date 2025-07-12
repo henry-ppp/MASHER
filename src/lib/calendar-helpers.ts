@@ -86,21 +86,13 @@ export function convertMeetingsToEvents(
         const eventEnd = new Date(currentDate);
         eventEnd.setHours(endHour, endMinute, 0, 0);
         
-        // Determine meeting type based on time
-        let meetingType = 'lecture';
-        if (startHour >= 13 && startHour < 16) {
-          meetingType = 'lab';
-        } else if (startHour >= 14 && startHour < 16) {
-          meetingType = 'tutorial';
-        }
-        
         const event: CalendarEvent = {
           id: `meeting-${meeting.id}-${currentDate.toISOString().split('T')[0]}`,
-          title: `${meeting.courseSubject} ${meeting.courseNumber} - ${meetingType.charAt(0).toUpperCase() + meetingType.slice(1)}`,
+          title: `${meeting.courseSubject} ${meeting.courseNumber} - ${meeting.offeringSection}`,
           start: eventStart,
           end: eventEnd,
           description: `${meeting.courseTitle} - Section ${meeting.offeringSection}`,
-          type: meetingType,
+          type: 'section',
           location: `Section ${meeting.offeringSection}`,
           status: 'scheduled',
           instructor: 'Course Instructor',
