@@ -80,14 +80,23 @@ export const CalendarWithEvents: React.FC = () => {
       .then(res => res.json())
       .then(data => {
         setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+      })
+      .catch(error => {
+        console.error('Error fetching events:', error);
+        setEvents([]);
       });
   }, [selectedCourseId]);
 
   const refreshEvents = () => {
-    fetch('/api/calendar/events')
+    if (!selectedCourseId) return;
+    
+    fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
         setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+      })
+      .catch(error => {
+        console.error('Error refreshing events:', error);
       });
   };
 
@@ -99,16 +108,32 @@ export const CalendarWithEvents: React.FC = () => {
       end: newEvent.end instanceof Date ? newEvent.end.toISOString() : newEvent.end,
       assignedTAs: Array.isArray(newEvent.assignedTAs) ? newEvent.assignedTAs : [],
     };
+    
+    console.log('Creating event with payload:', payload);
+    
     const res = await fetch('/api/calendar/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+    
     if (res.ok) {
       const createdEvent = await res.json();
-      setEvents(events => events.map(e => e.id === newEvent.id ? { ...createdEvent, start: new Date(createdEvent.start), end: new Date(createdEvent.end) } : e));
+      console.log('Event created successfully:', createdEvent);
+      
+      // Add the new event to the local state immediately
+      const eventWithDates = { 
+        ...createdEvent, 
+        start: new Date(createdEvent.start), 
+        end: new Date(createdEvent.end) 
+      };
+      setEvents(prevEvents => [...prevEvents, eventWithDates]);
+    } else {
+      console.error('Failed to create event:', res.status, res.statusText);
+      const errorData = await res.json();
+      console.error('Error details:', errorData);
     }
-    refreshEvents();
+    
     setIsAddingFromSlot(false);
     setSlotDates(null);
     setTemporaryEvent(null);
