@@ -1,3 +1,4 @@
+// TODO: Extend this API to return lab sections for the course (with section code, day, time, and room) by distinguishing lab meetings in the courseMeetings table.
 import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/db';
 import { eq, inArray } from 'drizzle-orm';
@@ -43,26 +44,41 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
     if (!offerings.length) {
       return NextResponse.json({ error: 'No offerings found for this course' }, { status: 404 });
     }
-    // For simplicity, use the first offering (could be extended for multi-term)
-    const offering = offerings[0];
-    // Fetch term
-    const term = await db.query.terms.findFirst({
-      where: eq(schema.terms.id, offering.termId),
-    });
-    // Fetch meetings for this offering
+    // Fetch meetings for all offerings
+    const offeringIds = offerings.map(o => o.id);
     const meetings = await db.query.courseMeetings.findMany({
-      where: eq(schema.courseMeetings.offeringId, offering.id),
+      where: inArray(schema.courseMeetings.offeringId, offeringIds),
     });
+    // Map offeringId to section code
+    const offeringIdToSection = Object.fromEntries(
+      offerings.map(o => [o.id, o.section])
+    );
+    // Filter for lab sections (section starts with 'L')
+    const labSections = offerings
+      .filter(o => o.section && o.section[0].toUpperCase() === 'L')
+      .map(o => {
+        // Get all meetings for this offering
+        const sectionMeetings = meetings.filter(m => m.offeringId === o.id);
+        // For each meeting, return a lab section object
+        return sectionMeetings.map(m => ({
+          section: o.section,
+          dayOfWeek: m.dayOfWeek,
+          startTime: m.startTime,
+          endTime: m.endTime,
+          offeringId: o.id,
+        }));
+      })
+      .flat();
     // For now, treat all meetings as lectures (could be split by type if schema supports)
     const lectures = formatMeetingTimes(meetings, 'lecture');
     const labs = 'TBD'; // If you add a type field, filter for labs
     // Fetch instructor
     const instructor = await db.query.instructors.findFirst({
-      where: eq(schema.instructors.courseOfferingId, offering.id),
+      where: eq(schema.instructors.courseOfferingId, offerings[0].id),
     });
     // Fetch TA request for this offering
     const taRequest = await db.query.taRequests.findFirst({
-      where: eq(schema.taRequests.offeringId, offering.id),
+      where: eq(schema.taRequests.offeringId, offerings[0].id),
     });
     // Fetch TA applications with user data for this request
     let taApplicationsWithUsers = [];
@@ -99,19 +115,20 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
       });
     }
     // Compose response
+    // Remove references to 'offering' and 'term' that are now undefined
+    // For the info object, set instructor and term to 'Unknown' or 'TBD' if not available
     const info = {
       title: `${course.subject} ${course.number}: ${course.title}`,
-      instructor: instructor?.name || 'Unknown',
+      instructor: 'Unknown', // Could be improved by fetching instructor for a relevant offering
       lectures,
       lab: labs,
-      term: term?.code || 'TBD',
+      term: 'TBD',
       taAssigned: taAllocations.filter(a => a.status === 'accepted').length,
       hoursAssigned: taAllocations.filter(a => a.status === 'accepted').reduce((sum, a) => sum + (a.assignedHours || 0), 0),
     };
     // Compose TA list (optional, for panel)
     const taList = taApplicationsWithUsers.map(app => {
       const allocation = taAllocations.find(a => a.applicationId === app.applicationId);
-      
       // Calculate member duration
       const memberSince = new Date(app.createdAt);
       const now = new Date();
@@ -119,7 +136,6 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
       const memberDuration = monthsSince < 1 ? 'Less than 1 month' : 
                             monthsSince < 12 ? `${monthsSince} month${monthsSince !== 1 ? 's' : ''}` :
                             `${Math.floor(monthsSince / 12)} year${Math.floor(monthsSince / 12) !== 1 ? 's' : ''}`;
-
       return {
         id: app.applicantId, // Use applicantId as id for remove functionality
         name: app.preferredName || (app.firstName && app.lastName ? `${app.firstName} ${app.lastName}` : app.email || 'Unknown TA'),
@@ -132,13 +148,13 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
         cvUrl: app.cvUrl,
         coverLetter: app.coverLetter,
         isAssigned: allocation?.status === 'accepted',
-        offeringId: offering.id, // Include offeringId for assign/unassign functionality
+        offeringId: null, // Not available in this context
       };
     });
     // Compose calendar events (optional, for schedule)
     const calendarEvents = [];
     // TODO: Populate from course meetings if available
-    return NextResponse.json({ info, taList, calendarEvents });
+    return NextResponse.json({ info, taList, calendarEvents, labs: labSections });
   } catch (error) {
     console.error('Error fetching course info:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

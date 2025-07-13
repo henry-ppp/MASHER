@@ -6,6 +6,7 @@ import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
+import TALabAssignSidebar from "@/components/scheduler/ta-assigning/TALabAssignSidebar";
 import { useState, useEffect } from "react";
 
 export default function TAAssigningCoursePage() {
@@ -14,6 +15,15 @@ export default function TAAssigningCoursePage() {
   const [selectedTab, setSelectedTab] = useState("TAs");
   const [selectedTA, setSelectedTA] = useState(0);
   const [viewingTA, setViewingTA] = useState<number | null>(null);
+  const [assignSidebarOpen, setAssignSidebarOpen] = useState(false);
+  const [assigningTAIdx, setAssigningTAIdx] = useState<number | null>(null);
+
+  // Mock lab sections (replace with real data when backend is ready)
+  const mockLabSections = [
+    { section: 'LAB A', day: 'Monday', time: '10:00–12:00', room: 'SCI 101', offeringId: 'labA', hasConflict: false },
+    { section: 'LAB B', day: 'Wednesday', time: '14:00–16:00', room: 'SCI 102', offeringId: 'labB', hasConflict: false },
+    { section: 'LAB C', day: 'Friday', time: '09:00–11:00', room: 'SCI 103', offeringId: 'labC', hasConflict: true },
+  ];
 
   const [courseData, setCourseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -91,10 +101,29 @@ export default function TAAssigningCoursePage() {
             setSelectedTA={setSelectedTA}
             setViewingTA={setViewingTA}
             courseId={courseId}
+            // Add new prop to trigger sidebar
+            onAssignTA={() => {
+              setAssigningTAIdx(selectedTA);
+              setAssignSidebarOpen(true);
+            }}
           />
           {viewingTA !== null && (
             <TAApplicationSidebar ta={courseData.taList[viewingTA]} onClose={() => setViewingTA(null)} />
           )}
+          {/* Lab Assign Sidebar */}
+          <TALabAssignSidebar
+            open={assignSidebarOpen}
+            onClose={() => setAssignSidebarOpen(false)}
+            ta={assigningTAIdx !== null ? courseData.taList[assigningTAIdx] : null}
+            courseId={courseId}
+            labSections={courseData.labs || []} // <-- Use dynamic labs from backend
+            onAssigned={() => {
+              setAssignSidebarOpen(false);
+              setAssigningTAIdx(null);
+              // Optionally refresh data here
+              window.location.reload();
+            }}
+          />
         </main>
       </div>
     </div>

@@ -9,7 +9,8 @@ export default function TAPanel({
   selectedTA, 
   setSelectedTA, 
   setViewingTA,
-  courseId 
+  courseId,
+  onAssignTA,
 }: {
   taList: any[];
   selectedTab: string;
@@ -18,6 +19,7 @@ export default function TAPanel({
   setSelectedTA: (idx: number | null) => void;
   setViewingTA: (idx: number) => void;
   courseId: string;
+  onAssignTA?: () => void;
 }) {
   const [loading, setLoading] = useState(false);
   const [showHoursModal, setShowHoursModal] = useState(false);
@@ -42,6 +44,11 @@ export default function TAPanel({
     
     const ta = filteredTAs[selectedTA];
     if (!ta || ta.isAssigned) return;
+
+    if (onAssignTA) {
+      onAssignTA();
+      return;
+    }
 
     setShowHoursModal(true);
   };
