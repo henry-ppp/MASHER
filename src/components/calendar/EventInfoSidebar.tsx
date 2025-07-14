@@ -109,7 +109,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       {/* Only show the top bar in list mode */}
       {mode === 'list' && (
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-          <h2 className="text-xl font-semibold text-gray-800">Event List</h2>
+          <h2 className="text-xl font-semibold text-gray-800">Schedule</h2>
         </div>
       )}
 
@@ -117,7 +117,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       {mode === 'add' ? (
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
           <EventDetails
@@ -131,7 +131,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       ) : mode === 'edit' ? (
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
           <EventDetails
@@ -144,7 +144,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       ) : selectedEvent && mode === 'view' ? (
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
           {isSectionMeeting(selectedEvent) ? (

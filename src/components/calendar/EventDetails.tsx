@@ -68,6 +68,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [showDateInfo, setShowDateInfo] = useState(false);
   const [isTADragOver, setIsTADragOver] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // For external TA drop
   const handleTADrop = async (e: React.DragEvent<HTMLDivElement>) => {
@@ -134,6 +135,11 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!startDate || !endDate) {
+      setError('Please select time for the event.');
+      return;
+    }
+    setError(null);
     if (title) {
       onSave({
         id: preFilledEvent?.id ?? (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)),
@@ -282,7 +288,12 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onSave, onCancel, preFilled
         </div>
         {showDateInfo && !readOnly && (
           <div className="mt-2 text-sm text-blue-700 bg-blue-50 border border-blue-200 rounded px-3 py-2 transition-opacity duration-300">
-            Select dates by dragging on the calendar.
+            Select time by dragging on the calendar.
+          </div>
+        )}
+        {error && (
+          <div className="mt-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2 transition-opacity duration-300">
+            {error}
           </div>
         )}
         
