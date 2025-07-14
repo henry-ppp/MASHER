@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { events } from '@/db/schema/events';
 import { users } from '@/db/schema/users';
 import { eq } from 'drizzle-orm';
+import { courses } from '@/db/schema/academic';
 
 // Sample event data
 const sampleEvents = [
@@ -45,15 +46,34 @@ const sampleEvents = [
 ];
 
 export async function POST() {
-  // Only allow in development
-  if (process.env.NODE_ENV === 'production') {
-    return NextResponse.json({ error: 'Seed endpoints are not available in production' }, { status: 403 });
+  try {
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json({ error: 'Seed endpoints are not available in production' }, { status: 403 });
+    }
+    await db.delete(events);
+    // Ensure at least one course exists
+    let [course] = await db.select().from(courses).limit(1);
+    if (!course) {
+      [course] = await db.insert(courses).values({
+        subject: 'TEST',
+        number: '100',
+        title: 'Test Course',
+        description: 'A course for event seeding.'
+      }).returning();
+    }
+    // Insert sample events with courseId, omitting id and createdBy
+    const eventsWithCourse = sampleEvents.map(e => ({
+      ...e,
+      courseId: course.id
+    }));
+    const inserted = await db.insert(events).values(eventsWithCourse).returning();
+    return NextResponse.json({ message: `Seeded ${inserted.length} events`, events: inserted });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : String(err) },
+      { status: 500 }
+    );
   }
-  // Clear existing events
-  await db.delete(events);
-  // Insert sample events
-  const inserted = await db.insert(events).values(sampleEvents).returning();
-  return NextResponse.json({ message: `Seeded ${inserted.length} events`, events: inserted });
 }
 
 export async function GET() {

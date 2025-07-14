@@ -36,9 +36,6 @@ export const taApplications = pgTable(
     applicantId: uuid("applicant_id").references(() => users.id, {
       onDelete: "cascade",
     }),
-    requestId: uuid("request_id").references(() => taRequests.id, {
-      onDelete: "cascade",
-    }),
     cvUrl: text("cv_url"),
     coverLetter: text("cover_letter"),
     status: appStatusEnum("status").default("pending"),
@@ -46,9 +43,6 @@ export const taApplications = pgTable(
     reviewedAt: timestamp("reviewed_at"),
     appliedAt: timestamp("applied_at").defaultNow(),
   },
-  (t) => ({
-    uq: uniqueIndex("uq_applicant_request").on(t.applicantId, t.requestId),
-  }),
 );
 
 export const taAllocations = pgTable(
@@ -56,6 +50,9 @@ export const taAllocations = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     applicationId: uuid("application_id").references(() => taApplications.id, {
+      onDelete: "cascade",
+    }),
+    requestId: uuid("request_id").references(() => taRequests.id, {
       onDelete: "cascade",
     }),
     assignedHours: integer("assigned_hours").notNull(),

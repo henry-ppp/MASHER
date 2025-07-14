@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import EventListView from './EventListView';
+import { CourseMeeting } from '@/lib/calendar-helpers';
 import EventDetails from './EventDetails';
-import { Button } from '@/components/ui/button';
+import SectionDetails from './SectionDetails';
+import EventListView from './EventListView';
 import BackToListButton from './BackToListButton';
+import { Button } from '@/components/ui/button';
 
 interface CalendarEvent {
   id?: string;
@@ -16,11 +18,12 @@ interface CalendarEvent {
 
 interface EventInfoSidebarProps {
   events: CalendarEvent[];
+  allCourseMeetings: any[];
   onAddEvent: (event: CalendarEvent) => void;
   onDeleteEvent: (event: CalendarEvent) => void;
   onEditEvent?: (event: CalendarEvent) => void;
-  onEventClick?: (event: CalendarEvent) => void;
-  selectedEvent?: CalendarEvent | null;
+  onEventClick?: (event: CalendarEvent | CourseMeeting[]) => void;
+  selectedEvent?: CalendarEvent | CourseMeeting[] | null;
   isAddingFromSlot?: boolean;
   slotDates?: { start: Date; end: Date } | null;
   onCancelAdd?: () => void;
@@ -31,8 +34,21 @@ interface EventInfoSidebarProps {
   temporaryEvent?: CalendarEvent | null;
 }
 
+// Helper to detect if selectedEvent is a section/meeting (from backend)
+function isSectionMeeting(obj: any): boolean {
+  if (Array.isArray(obj)) {
+    return obj.length > 0 && isSectionMeeting(obj[0]);
+  }
+  return obj && (
+    obj.isCourseMeeting === true ||
+    (typeof obj.courseSubject === 'string' && typeof obj.courseNumber === 'string') ||
+    (typeof obj.courseTitle === 'string' && typeof obj.offeringSection === 'string')
+  );
+}
+
 export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   events,
+  allCourseMeetings = [],
   onAddEvent,
   onDeleteEvent,
   onEditEvent,
@@ -75,7 +91,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
     if (onCancelAdd) onCancelAdd();
     if (onExternalEditEnd) onExternalEditEnd();
   };
-  const handleEventClick = (event: CalendarEvent) => {
+  const handleEventClick = (event: CalendarEvent | CourseMeeting[]) => {
     if (onEventClick) onEventClick(event);
     setMode('view');
   };
@@ -88,18 +104,22 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
     setMode('edit');
   };
 
+  // Section edit/delete handlers
+  const handleEditSection = (meetings: any[]) => {
+    alert('Edit section: ' + (meetings[0]?.offeringSection || ''));
+  };
+  const handleDeleteSection = (meetings: any[]) => {
+    if (window.confirm('Are you sure you want to delete this section?')) {
+      alert('Delete section: ' + (meetings[0]?.offeringSection || ''));
+    }
+  };
+
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
       {/* Only show the top bar in list mode */}
       {mode === 'list' && (
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-          <h2 className="text-xl font-semibold text-gray-800">Event List</h2>
-          <button
-            onClick={handleAddEventClick}
-            className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-500 border border-green-500 rounded-lg hover:bg-green-600 transition-colors"
-          >
-            Add Event
-          </button>
+          <h2 className="text-xl font-semibold text-gray-800">Schedule</h2>
         </div>
       )}
 
@@ -107,7 +127,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       {mode === 'add' ? (
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
           <EventDetails
@@ -121,7 +141,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       ) : mode === 'edit' ? (
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
           <EventDetails
@@ -134,24 +154,32 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       ) : selectedEvent && mode === 'view' ? (
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Event Details</h2>
+            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
             <BackToListButton onClick={handleBackToList} />
           </div>
-          <EventDetails
-            preFilledEvent={selectedEvent}
-            readOnly
-            onSave={() => {}}
-            onCancel={() => {}}
-            onEdit={handleEditEvent}
-            onDelete={onDeleteEvent}
-          />
+          {isSectionMeeting(selectedEvent) ? (
+            <SectionDetails meeting={selectedEvent} onEdit={handleEditSection} onDelete={handleDeleteSection} />
+          ) : (
+            <EventDetails
+              preFilledEvent={Array.isArray(selectedEvent) ? null : selectedEvent}
+              readOnly
+              onSave={() => {}}
+              onCancel={() => {}}
+              onEdit={handleEditEvent}
+              onDelete={onDeleteEvent}
+            />
+          )}
         </>
       ) : (
         <EventListView
           events={events}
+          allCourseMeetings={allCourseMeetings}
           onEventClick={handleEventClick}
           onDeleteEvent={onDeleteEvent}
           onEditEvent={handleEditEvent}
+          onAddEventClick={handleAddEventClick}
+          onEditSection={handleEditSection}
+          onDeleteSection={handleDeleteSection}
         />
       )}
     </div>

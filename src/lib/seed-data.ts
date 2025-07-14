@@ -480,7 +480,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/alice-brown.pdf',
     coverLetter: 'I have strong programming skills and experience with Java. I would love to help students learn.',
     status: 'pending',
@@ -491,7 +491,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/bob-wilson.pdf',
     coverLetter: 'I have a strong mathematics background and experience teaching calculus.',
     status: 'interview',
@@ -502,7 +502,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/carol-davis.pdf',
     coverLetter: 'I have experience with Python and enjoy helping students understand programming concepts.',
     status: 'offered',
@@ -513,7 +513,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/david-miller.pdf',
     coverLetter: 'I have a strong background in physics and lab experience.',
     status: 'pending',
@@ -524,7 +524,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/eve-taylor.pdf',
     coverLetter: 'I have experience with statistics and R programming.',
     status: 'interview',
@@ -539,6 +539,7 @@ export const testTAAllocations = [
   {
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
+    requestId: '', // Will be set dynamically
     assignedHours: 10,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
@@ -548,6 +549,7 @@ export const testTAAllocations = [
   {
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
+    requestId: '', // Will be set dynamically
     assignedHours: 8,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
@@ -557,6 +559,7 @@ export const testTAAllocations = [
   {
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
+    requestId: '', // Will be set dynamically
     assignedHours: 12,
     status: 'pending',
     assignedBy: '', // Will be set dynamically (scheduler ID)
@@ -566,6 +569,7 @@ export const testTAAllocations = [
   {
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
+    requestId: '', // Will be set dynamically
     assignedHours: 6,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
@@ -875,15 +879,16 @@ export function linkRelatedData(
   const taUsers = users.filter(user => user.roles.includes('ta'));
   const linkedApplications = applications.map((application, index) => ({
     ...application,
-    requestId: linkedRequests[index % linkedRequests.length].id,
+    // requestId: linkedRequests[index % linkedRequests.length].id, // REMOVE
     applicantId: taUsers[index % taUsers.length].id
   }));
 
-  // Link allocations to applications and schedulers
+  // Link allocations to applications, requests, and schedulers
   const schedulerUsers = users.filter(user => user.roles.includes('ta_scheduler'));
   const linkedAllocations = allocations.map((allocation, index) => ({
     ...allocation,
     applicationId: linkedApplications[index % linkedApplications.length].id,
+    requestId: linkedApplications[index % linkedApplications.length].requestId || linkedRequests[index % linkedRequests.length].id,
     assignedBy: schedulerUsers[index % schedulerUsers.length].id
   }));
 
