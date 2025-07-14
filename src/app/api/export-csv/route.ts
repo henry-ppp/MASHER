@@ -4,19 +4,10 @@ import { eq } from 'drizzle-orm';
 
 function formatMeetingTime(meetings: any[]): string {
   if (!meetings.length) return '';
-  // Group by type (lecture/lab/other)
-  const typeMap: Record<string, any[]> = {};
-  meetings.forEach(m => {
-    const type = m.type || 'other';
-    if (!typeMap[type]) typeMap[type] = [];
-    typeMap[type].push(m);
-  });
-  return Object.entries(typeMap)
-    .map(([type, meetings]) => {
-      const times = meetings.map(m => `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][m.dayOfWeek]} ${m.startTime}-${m.endTime}`).join('; ');
-      return `${type.charAt(0).toUpperCase() + type.slice(1)}: ${times}`;
-    })
-    .join(' | ');
+  // List all times, regardless of type
+  return meetings
+    .map(m => `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][m.dayOfWeek]} ${m.startTime}-${m.endTime}`)
+    .join('; ');
 }
 
 export async function GET(req: NextRequest) {
@@ -100,7 +91,7 @@ export async function GET(req: NextRequest) {
       'Term',
       'Section',
       'Instructor',
-      'Lecture and lab times',
+      'Meeting times',
       'TAs requested',
       'TAs assigned',
       'TAs with heavy load',
