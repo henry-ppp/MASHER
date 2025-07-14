@@ -50,6 +50,60 @@ export const CalendarWithEvents: React.FC = () => {
     end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
   });
 
+  // Add logic to auto-navigate calendar to selected event/section if not visible
+  const [calendarDate, setCalendarDate] = useState<Date>(new Date());
+  const [lastNavigatedSelection, setLastNavigatedSelection] = useState<any>(null);
+  const [selectionSource, setSelectionSource] = useState<'calendar' | 'sidebar' | null>(null);
+
+  useEffect(() => {
+    if (!selectedEvent) return;
+    // Only auto-navigate if the selection has changed and came from the sidebar
+    if (selectedEvent === lastNavigatedSelection || selectionSource !== 'sidebar') return;
+    // Helper to check if a date range overlaps with the current calendar view
+    const isRangeInView = (rangeStart: Date, rangeEnd: Date) => {
+      return (
+        rangeEnd >= currentDateRange.start &&
+        rangeStart <= currentDateRange.end
+      );
+    };
+    let navigated = false;
+    if (Array.isArray(selectedEvent)) {
+      // Section: use the term start/end as the period
+      const firstMeeting = selectedEvent[0];
+      if (!firstMeeting) return;
+      const termStart = new Date(firstMeeting.termStartDate);
+      const termEnd = new Date(firstMeeting.termEndDate);
+      if (!isRangeInView(termStart, termEnd)) {
+        // Jump to the first occurrence as before
+        const meetingDay = firstMeeting.dayOfWeek;
+        let firstOccurrence = new Date(termStart);
+        while (firstOccurrence.getDay() !== meetingDay) {
+          firstOccurrence.setDate(firstOccurrence.getDate() + 1);
+        }
+        setCalendarDate(firstOccurrence);
+        navigated = true;
+      }
+    } else {
+      // Regular event: check if any part of the event is in view
+      if (!isRangeInView(selectedEvent.start, selectedEvent.end)) {
+        setCalendarDate(selectedEvent.start);
+        navigated = true;
+      }
+    }
+    if (navigated) {
+      setLastNavigatedSelection(selectedEvent);
+      setSelectionSource(null); // Reset after navigation
+    }
+  }, [selectedEvent, currentDateRange.start, currentDateRange.end, lastNavigatedSelection, selectionSource]);
+
+  // When selection is cleared, reset lastNavigatedSelection and selectionSource
+  useEffect(() => {
+    if (!selectedEvent && lastNavigatedSelection) {
+      setLastNavigatedSelection(null);
+      setSelectionSource(null);
+    }
+  }, [selectedEvent, lastNavigatedSelection]);
+
   // Fetch courses on mount
   useEffect(() => {
     fetch('/api/calendar/courses')
@@ -215,6 +269,16 @@ export const CalendarWithEvents: React.FC = () => {
     setTemporaryEvent(null);
   };
 
+  // Wrapped event click handlers to set selection source
+  const handleEventClickFromCalendar = (event: CalendarEvent | CourseMeeting[] | null) => {
+    setSelectionSource('calendar');
+    handleEventClick(event);
+  };
+  const handleEventClickFromSidebar = (event: CalendarEvent | CourseMeeting[] | null) => {
+    setSelectionSource('sidebar');
+    handleEventClick(event);
+  };
+
   const handleSlotSelect = (start: Date, end: Date) => {
     const tempEvent: CalendarEvent = {
       id: generateTempUUID(),
@@ -365,7 +429,7 @@ export const CalendarWithEvents: React.FC = () => {
         <div className="flex-1 min-w-0">
           <Calendar 
             events={displayEvents}
-            onEventClick={handleEventClick}
+            onEventClick={handleEventClickFromCalendar}
             onDeleteEvent={handleDeleteEvent}
             onAddEvent={handleAddEvent}
             onSlotSelect={handleSlotSelect}
@@ -374,6 +438,7 @@ export const CalendarWithEvents: React.FC = () => {
             courseId={selectedCourseId}
             onDateRangeChange={handleDateRangeChange}
             selectedEventId={selectedEventId}
+            date={calendarDate}
           />
         </div>
         <div className="w-full lg:w-96 lg:flex-shrink-0">
@@ -382,7 +447,7 @@ export const CalendarWithEvents: React.FC = () => {
             allCourseMeetings={courseMeetings}
             onAddEvent={handleSaveEvent}
             onDeleteEvent={handleDeleteEvent}
-            onEventClick={handleEventClick}
+            onEventClick={handleEventClickFromSidebar}
             selectedEvent={selectedEvent}
             isAddingFromSlot={isAddingFromSlot}
             slotDates={slotDates}

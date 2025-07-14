@@ -164,7 +164,8 @@ export default function Calendar({
   onTADrop,
   courseId,
   onDateRangeChange,
-  selectedEventId
+  selectedEventId,
+  date: controlledDate
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -176,10 +177,18 @@ export default function Calendar({
   courseId?: string | null;
   onDateRangeChange?: (start: Date, end: Date) => void;
   selectedEventId?: string | null;
+  date?: Date;
 }) {
   const [view, setView] = useState<View>('month');
-  const [date, setDate] = useState(new Date());
+  const [date, setDate] = useState<Date>(controlledDate || new Date());
   const [isClearingSelection, setIsClearingSelection] = useState(false);
+
+  // Keep local date in sync with controlledDate
+  useEffect(() => {
+    if (controlledDate && controlledDate.getTime() !== date.getTime()) {
+      setDate(controlledDate);
+    }
+  }, [controlledDate]);
 
   // Handle background click to clear selection
   const handleBackgroundClick = (e: React.MouseEvent) => {
