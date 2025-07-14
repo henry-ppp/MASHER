@@ -17,14 +17,6 @@ export default function TAAssigningCoursePage() {
   const [viewingTA, setViewingTA] = useState<number | null>(null);
   const [assignSidebarOpen, setAssignSidebarOpen] = useState(false);
   const [assigningTAIdx, setAssigningTAIdx] = useState<number | null>(null);
-
-  // Mock lab sections (replace with real data when backend is ready)
-  const mockLabSections = [
-    { section: 'LAB A', day: 'Monday', time: '10:00–12:00', room: 'SCI 101', offeringId: 'labA', hasConflict: false },
-    { section: 'LAB B', day: 'Wednesday', time: '14:00–16:00', room: 'SCI 102', offeringId: 'labB', hasConflict: false },
-    { section: 'LAB C', day: 'Friday', time: '09:00–11:00', room: 'SCI 103', offeringId: 'labC', hasConflict: true },
-  ];
-
   const [courseData, setCourseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
