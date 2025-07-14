@@ -1,8 +1,10 @@
 import React from 'react';
-import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon, CalendarIcon } from 'lucide-react';
+import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon, CalendarIcon, Trash2Icon, PencilIcon } from 'lucide-react';
 
 interface SectionDetailsProps {
   meeting: any | any[];
+  onEdit?: (meeting: any[]) => void;
+  onDelete?: (meeting: any[]) => void;
 }
 
 const getDayName = (dayOfWeek: number): string => {
@@ -44,7 +46,7 @@ const calculateTotalHoursPerWeek = (meetings: any[]): number => {
 const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 const valueClass = "text-gray-800 min-h-[1.5em]";
 
-const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting }) => {
+const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDelete }) => {
   // Handle both single meeting and array of meetings
   const meetings = Array.isArray(meeting) ? meeting : [meeting];
   const firstMeeting = meetings[0];
@@ -55,8 +57,44 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting }) => {
 
   const totalHoursPerWeek = calculateTotalHoursPerWeek(meetings);
 
+  const [userRoles, setUserRoles] = React.useState<string[]>([]);
+  React.useEffect(() => {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    setUserRoles(user.roles || []);
+  }, []);
+  const isAdminOrScheduler = userRoles.includes('admin') || userRoles.includes('ta_scheduler');
+
   return (
-    <form className="space-y-4">
+    <form className="space-y-4 relative">
+      {/* Edit/Delete buttons for admin/scheduler */}
+      {isAdminOrScheduler && (onEdit || onDelete) && (
+        <div className="absolute top-0 right-0 flex gap-2 p-2 z-10">
+          {onDelete && (
+            <button
+              onClick={e => {
+                e.preventDefault();
+                onDelete(meetings);
+              }}
+              className="text-red-500 hover:text-red-700 text-sm font-bold ml-2"
+              title="Delete section"
+            >
+              <Trash2Icon className="w-4 h-4" />
+            </button>
+          )}
+          {onEdit && (
+            <button
+              onClick={e => {
+                e.preventDefault();
+                onEdit(meetings);
+              }}
+              className="text-blue-500 hover:text-blue-700 text-sm font-bold ml-2"
+              title="Edit section"
+            >
+              <PencilIcon className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      )}
       {/* Section (course + section) */}
       <div>
         <label className={labelClass}>Section</label>

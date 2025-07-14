@@ -107,6 +107,8 @@ export const EventListView: React.FC<EventListViewProps> = ({
                 key={meetingsArr[0].offeringId}
                 meetings={meetingsArr}
                 onMeetingClick={() => onEventClick(meetingsArr)}
+                onEdit={() => {}}
+                onDelete={() => {}}
               />
             ))}
           </div>

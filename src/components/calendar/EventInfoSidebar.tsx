@@ -148,7 +148,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
             <BackToListButton onClick={handleBackToList} />
           </div>
           {isSectionMeeting(selectedEvent) ? (
-            <SectionDetails meeting={selectedEvent} />
+            <SectionDetails meeting={selectedEvent} onEdit={() => {}} onDelete={() => {}} />
           ) : (
             <EventDetails
               preFilledEvent={Array.isArray(selectedEvent) ? null : selectedEvent}

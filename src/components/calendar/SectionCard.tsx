@@ -1,6 +1,6 @@
 import React from 'react';
 import { format } from 'date-fns';
-import { BookOpenIcon, ClockIcon, MapPinIcon } from 'lucide-react';
+import { BookOpenIcon, ClockIcon, MapPinIcon, Trash2Icon, PencilIcon } from 'lucide-react';
 
 interface CourseMeeting {
   id?: string;
@@ -26,6 +26,8 @@ interface CourseMeeting {
 interface SectionCardProps {
   meetings: CourseMeeting[];
   onMeetingClick: (meetings: CourseMeeting[]) => void;
+  onEdit?: (meetings: CourseMeeting[]) => void;
+  onDelete?: (meetings: CourseMeeting[]) => void;
 }
 
 const getDayName = (dayOfWeek: number): string => {
@@ -56,12 +58,19 @@ const formatTime = (time?: string) => {
   return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 };
 
-export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingClick }) => {
+export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingClick, onEdit, onDelete }) => {
   const first = meetings[0];
   const title = first.courseTitle || first.title || 'Untitled Section';
   const section = first.offeringSection || first.section || '';
   const term = (first.termCode || '') + (first.termName ? ' - ' + first.termName : '');
   const instructor = first.instructor;
+
+  const [userRoles, setUserRoles] = React.useState<string[]>([]);
+  React.useEffect(() => {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    setUserRoles(user.roles || []);
+  }, []);
+  const isAdminOrScheduler = userRoles.includes('admin') || userRoles.includes('ta_scheduler');
 
   return (
     <div
@@ -105,8 +114,37 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
             ))}
           </ul>
         </div>
-        {/* Visual indicator */}
-        <div className="w-2 h-2 bg-blue-500 rounded-full ml-2 mt-1"></div>
+        {/* Visual indicator and action buttons */}
+        <div className="flex flex-col items-end gap-2">
+          {isAdminOrScheduler && (
+            <div className="flex gap-2">
+              {onDelete && (
+                <button
+                  onClick={e => {
+                    e.stopPropagation();
+                    onDelete(meetings);
+                  }}
+                  className="text-red-500 hover:text-red-700 text-sm font-bold"
+                  title="Delete section"
+                >
+                  <Trash2Icon className="w-4 h-4" />
+                </button>
+              )}
+              {onEdit && (
+                <button
+                  onClick={e => {
+                    e.stopPropagation();
+                    onEdit(meetings);
+                  }}
+                  className="text-blue-500 hover:text-blue-700 text-sm font-bold"
+                  title="Edit section"
+                >
+                  <PencilIcon className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
