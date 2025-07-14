@@ -3,6 +3,7 @@ import { ArrowDown, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { CourseData } from "@/types/ta-scheduler";
 import { useCallback } from "react";
+import ExportCSVButton from './ExportCSVButton';
 
 interface SchedulerTableProps {
   data: CourseData[];
@@ -197,11 +198,11 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                     {getStatusBadge(row.courseStatus)}
                                 </td>
                                 <td className="p-4 text-right flex gap-2">
-                                    <button className="px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition"
-                                        onClick={() => handleExportCSV(row.offeringId)}
+                                    <ExportCSVButton 
+                                        offeringId={row.offeringId}
                                     >
                                         Export CSV
-                                    </button>
+                                    </ExportCSVButton>
                                     {onCourseClick ? (
                                         <button
                                             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
