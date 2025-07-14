@@ -82,7 +82,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
         );
     }
 
-    // CSV export handler
+    // CSV export handler for a single course
     const handleExportCSV = useCallback(async (offeringId: string) => {
         try {
             const res = await fetch(`/api/export-csv?offeringId=${offeringId}`);
@@ -101,12 +101,33 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
         }
     }, []);
 
+    // CSV export handler for all courses
+    const handleExportAllCSV = useCallback(async () => {
+        try {
+            const res = await fetch(`/api/export-csv/all`);
+            if (!res.ok) throw new Error("Failed to export all courses CSV");
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `all_courses.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            alert("Failed to export all courses CSV");
+        }
+    }, []);
+
     return (
         <section className="bg-white rounded-lg border border-gray-200">
             <div className="p-6 flex justify-between items-center">
                 <h2 className="text-xl font-semibold">Found: {data.length}</h2>
                 <div className="flex gap-4">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50">
+                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50"
+                        onClick={handleExportAllCSV}
+                    >
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
                     </button>
