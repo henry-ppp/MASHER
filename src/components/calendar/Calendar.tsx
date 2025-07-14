@@ -36,6 +36,7 @@ interface CalendarEvent {
   isTemporary?: boolean;
   onTADrop?: (eventId: string, taId: string) => void;
   isCourseMeeting?: boolean; // Added for course meetings
+  offeringId?: string; // Added for course meetings
 }
 
 // Custom Event Component
@@ -178,6 +179,35 @@ export default function Calendar({
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
+  const [isClearingSelection, setIsClearingSelection] = useState(false);
+
+  // Handle background click to clear selection
+  const handleBackgroundClick = (e: React.MouseEvent) => {
+    // Check if we clicked on an event or event-related element
+    const target = e.target as HTMLElement;
+    const isEventClick = target.closest('.rbc-event') || 
+                        target.closest('.rbc-event-content') ||
+                        target.closest('.rbc-event-label') ||
+                        target.classList.contains('rbc-event') ||
+                        target.classList.contains('rbc-event-content') ||
+                        target.classList.contains('rbc-event-label');
+    
+    // Check if we clicked on calendar background areas (day cells, time slots, etc.)
+    const isCalendarBackground = target.closest('.rbc-day-bg') ||
+                                target.closest('.rbc-time-slot') ||
+                                target.closest('.rbc-time-header') ||
+                                target.closest('.rbc-month-view') ||
+                                target.closest('.rbc-time-view') ||
+                                target.closest('.rbc-day-view');
+    
+    // Only clear selection if clicking on the calendar background (not on events)
+    if (!isEventClick && isCalendarBackground && selectedEventId && onEventClick) {
+      setIsClearingSelection(true);
+      onEventClick(null as any); // Clear selection
+      // Reset the flag after a short delay
+      setTimeout(() => setIsClearingSelection(false), 100);
+    }
+  };
 
   // Calculate date range based on current view and date
   const calculateDateRange = (currentDate: Date, currentView: View) => {
@@ -224,7 +254,12 @@ export default function Calendar({
 
   // Event prop getter for styling temporary events and course meetings
   const eventPropGetter = (event: CalendarEvent) => {
-    const isSelected = selectedEventId && event.id === selectedEventId;
+    // For course meetings, check offeringId; for regular events, check id
+    const isSelected = selectedEventId && (
+      event.isCourseMeeting 
+        ? event.offeringId === selectedEventId
+        : event.id === selectedEventId
+    );
     const isDimmed = selectedEventId && !isSelected;
     
     let baseStyle: React.CSSProperties = {};
@@ -253,6 +288,22 @@ export default function Calendar({
     
     // Apply highlighting or dimming
     if (isSelected) {
+      // Special styling for selected temporary events
+      if (event.isTemporary) {
+        return {
+          className: 'selected-event temporary-event',
+          style: {
+            backgroundColor: '#10b981', // Green highlight
+            border: '2px solid #059669',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+            transform: 'scale(1.02)',
+            zIndex: 10,
+            color: '#ffffff',
+            fontStyle: 'normal'
+          }
+        };
+      }
+      
       return {
         className: 'selected-event',
         style: {
@@ -307,6 +358,11 @@ export default function Calendar({
   const handleSelectSlot = (slotInfo: SlotInfo) => {
     const { start, end } = slotInfo;
     
+    // Don't create new events if we're in the process of clearing a selection
+    if (isClearingSelection) {
+      return;
+    }
+    
     if (onSlotSelect) {
       onSlotSelect(start, end);
     }
@@ -325,7 +381,7 @@ export default function Calendar({
 
   return (
     <div className="w-full flex flex-col h-[600px] min-h-[80vh]">
-      <div className="flex-1 min-h-0">
+      <div className="flex-1 min-h-0" onClick={handleBackgroundClick}>
         <BigCalendar
           localizer={localizer}
           events={eventsWithDeleteHandler}

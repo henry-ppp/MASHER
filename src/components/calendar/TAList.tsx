@@ -50,7 +50,7 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
   if (!courseId) {
     return (
       <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col items-center mt-4">
-        <div className="font-semibold text-gray-800 mb-2 text-lg">Available TAs</div>
+        <div className="font-semibold text-gray-800 mb-2 text-lg">TAs in the Course</div>
         <div className="text-gray-500 text-sm">Select a course to view TAs</div>
       </div>
     );
@@ -59,7 +59,7 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
   if (loading) {
     return (
       <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col items-center mt-4">
-        <div className="font-semibold text-gray-800 mb-2 text-lg">Available TAs</div>
+        <div className="font-semibold text-gray-800 mb-2 text-lg">TAs in the Course</div>
         <div className="text-gray-500">Loading TAs...</div>
       </div>
     );
@@ -68,7 +68,7 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
   if (error) {
     return (
       <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col items-center mt-4">
-        <div className="font-semibold text-gray-800 mb-2 text-lg">Available TAs</div>
+        <div className="font-semibold text-gray-800 mb-2 text-lg">TAs in the Course</div>
         <div className="text-red-500">{error}</div>
       </div>
     );
@@ -77,7 +77,7 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
   return (
     <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col items-center mt-4">
       <div className="font-semibold text-gray-800 mb-2 text-lg">
-        Available TAs {tas.length > 0 && `(${tas.length})`}
+        TAs in the Course {tas.length > 0 && `(${tas.length})`}
       </div>
       {tas.length === 0 ? (
         <div className="text-gray-500 text-sm">No TAs assigned to this course</div>

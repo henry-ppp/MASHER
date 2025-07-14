@@ -190,34 +190,3 @@
     @apply bg-background text-foreground;
   }
 }
-
-/* Calendar Event Highlighting Styles */
-.selected-event {
-  transition: all 0.2s ease-in-out !important;
-}
-
-.selected-event:hover {
-  transform: scale(1.05) !important;
-  box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
-}
-
-.dimmed-event {
-  transition: all 0.3s ease-in-out !important;
-  pointer-events: none !important;
-}
-
-.dimmed-event:hover {
-  opacity: 0.4 !important;
-  transform: none !important;
-}
-
-/* Ensure smooth transitions for all calendar events */
-.rbc-event {
-  transition: all 0.2s ease-in-out !important;
-}
-
-/* Make sure selected events are always on top */
-.rbc-event.selected-event {
-  z-index: 1000 !important;
-  position: relative !important;
-}

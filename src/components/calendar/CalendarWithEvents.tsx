@@ -108,7 +108,7 @@ export const CalendarWithEvents: React.FC = () => {
     ? Array.isArray(selectedEvent) 
       ? selectedEvent[0]?.offeringId // For course meetings, use offeringId
       : selectedEvent.id // For regular events, use id
-    : null;
+    : temporaryEvent?.id || null; // Include temporary events for highlighting
   
   console.log('Combined events:', {
     regularEventsCount: regularEvents.length,
@@ -188,8 +188,17 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   const handleEventClick = (event: CalendarEvent | CourseMeeting[] | null) => {
+    // If event is null, clear the selection
+    if (!event) {
+      setSelectedEvent(null);
+      setIsAddingFromSlot(false);
+      setSlotDates(null);
+      setTemporaryEvent(null);
+      return;
+    }
+    
     // If it's a course meeting event from calendar, find all meetings for that offering
-    if (event && !Array.isArray(event) && event.isCourseMeeting && event.offeringId) {
+    if (!Array.isArray(event) && event.isCourseMeeting && event.offeringId) {
       const offeringMeetings = courseMeetings.filter(meeting => meeting.offeringId === event.offeringId);
       if (offeringMeetings.length > 0) {
         setSelectedEvent(offeringMeetings);

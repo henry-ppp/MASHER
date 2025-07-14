@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon } from 'lucide-react';
+import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon, CalendarIcon } from 'lucide-react';
 
 interface SectionDetailsProps {
   meeting: any | any[];
@@ -18,6 +18,29 @@ const formatTime = (time: string) => {
   return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 };
 
+const calculateTotalHoursPerWeek = (meetings: any[]): number => {
+  let totalMinutes = 0;
+  
+  meetings.forEach(meeting => {
+    if (meeting.startTime && meeting.endTime) {
+      const [startHour, startMinute] = meeting.startTime.split(':').map(Number);
+      const [endHour, endMinute] = meeting.endTime.split(':').map(Number);
+      
+      const startMinutes = startHour * 60 + startMinute;
+      const endMinutes = endHour * 60 + endMinute;
+      
+      // Handle cases where end time is on the next day
+      const duration = endMinutes >= startMinutes 
+        ? endMinutes - startMinutes 
+        : (24 * 60 - startMinutes) + endMinutes;
+      
+      totalMinutes += duration;
+    }
+  });
+  
+  return totalMinutes / 60; // Convert to hours
+};
+
 const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 const valueClass = "text-gray-800 min-h-[1.5em]";
 
@@ -29,6 +52,8 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting }) => {
   if (!firstMeeting) {
     return <div className="text-gray-500">No meeting information available</div>;
   }
+
+  const totalHoursPerWeek = calculateTotalHoursPerWeek(meetings);
 
   return (
     <form className="space-y-4">
@@ -63,6 +88,14 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting }) => {
           <div className={valueClass}>{firstMeeting.type.charAt(0).toUpperCase() + firstMeeting.type.slice(1)}</div>
         </div>
       )}
+      {/* Total Hours Per Week */}
+      <div>
+        <label className={labelClass}>Total Hours Per Week</label>
+        <div className={valueClass + " flex items-center gap-2"}>
+          <CalendarIcon className="w-4 h-4 text-blue-600" />
+          <span>{totalHoursPerWeek.toFixed(1)} hours</span>
+        </div>
+      </div>
       {/* Meeting Times */}
       <div>
         <label className={labelClass}>Meeting Times</label>
