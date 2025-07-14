@@ -38,6 +38,8 @@ interface EventListViewProps {
   onDeleteEvent: (event: CalendarEvent) => void;
   onEditEvent?: (event: CalendarEvent) => void;
   onAddEventClick?: () => void;
+  onEditSection?: (meetings: any[]) => void;
+  onDeleteSection?: (meetings: any[]) => void;
 }
 
 export const EventListView: React.FC<EventListViewProps> = ({
@@ -46,7 +48,9 @@ export const EventListView: React.FC<EventListViewProps> = ({
   onEventClick,
   onDeleteEvent,
   onEditEvent,
-  onAddEventClick
+  onAddEventClick,
+  onEditSection,
+  onDeleteSection
 }) => {
   const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
 
@@ -107,8 +111,8 @@ export const EventListView: React.FC<EventListViewProps> = ({
                 key={meetingsArr[0].offeringId}
                 meetings={meetingsArr}
                 onMeetingClick={() => onEventClick(meetingsArr)}
-                onEdit={() => {}}
-                onDelete={() => {}}
+                onEdit={onEditSection}
+                onDelete={onDeleteSection}
               />
             ))}
           </div>

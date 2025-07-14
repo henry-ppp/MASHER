@@ -67,6 +67,7 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
   return (
     <form className="space-y-4 relative">
       {/* Edit/Delete buttons for admin/scheduler */}
+      {/*
       {isAdminOrScheduler && (onEdit || onDelete) && (
         <div className="absolute top-0 right-0 flex gap-2 p-2 z-10">
           {onDelete && (
@@ -95,6 +96,7 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
           )}
         </div>
       )}
+      */}
       {/* Section (course + section) */}
       <div>
         <label className={labelClass}>Section</label>

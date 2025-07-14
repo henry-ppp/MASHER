@@ -115,7 +115,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
           </ul>
         </div>
         {/* Visual indicator and action buttons */}
-        <div className="flex flex-col items-end gap-2">
+        {/* <div className="flex flex-col items-end gap-2">
           {isAdminOrScheduler && (
             <div className="flex gap-2">
               {onDelete && (
@@ -144,7 +144,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
               )}
             </div>
           )}
-        </div>
+        </div> */}
       </div>
     </div>
   );

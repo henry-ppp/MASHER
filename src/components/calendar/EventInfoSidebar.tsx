@@ -104,6 +104,16 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
     setMode('edit');
   };
 
+  // Section edit/delete handlers
+  const handleEditSection = (meetings: any[]) => {
+    alert('Edit section: ' + (meetings[0]?.offeringSection || ''));
+  };
+  const handleDeleteSection = (meetings: any[]) => {
+    if (window.confirm('Are you sure you want to delete this section?')) {
+      alert('Delete section: ' + (meetings[0]?.offeringSection || ''));
+    }
+  };
+
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
       {/* Only show the top bar in list mode */}
@@ -148,7 +158,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
             <BackToListButton onClick={handleBackToList} />
           </div>
           {isSectionMeeting(selectedEvent) ? (
-            <SectionDetails meeting={selectedEvent} onEdit={() => {}} onDelete={() => {}} />
+            <SectionDetails meeting={selectedEvent} onEdit={handleEditSection} onDelete={handleDeleteSection} />
           ) : (
             <EventDetails
               preFilledEvent={Array.isArray(selectedEvent) ? null : selectedEvent}
@@ -168,6 +178,8 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
           onDeleteEvent={onDeleteEvent}
           onEditEvent={handleEditEvent}
           onAddEventClick={handleAddEventClick}
+          onEditSection={handleEditSection}
+          onDeleteSection={handleDeleteSection}
         />
       )}
     </div>
