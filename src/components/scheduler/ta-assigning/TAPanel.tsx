@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import TACard from "./TACard";
+import TACard from "../../calendar/TACard";
 
 export default function TAPanel({ taList, selectedTab, setSelectedTab, selectedTA, setSelectedTA, setViewingTA }: {
   taList: any[];

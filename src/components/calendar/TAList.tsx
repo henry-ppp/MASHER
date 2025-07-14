@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import TACard from './TACard';
 
 interface TA {
   id: string;
@@ -75,27 +76,16 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
   }
 
   return (
-    <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col items-center mt-4">
+    <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col mt-4">
       <div className="font-semibold text-gray-800 mb-2 text-lg">
         TAs in the Course {tas.length > 0 && `(${tas.length})`}
       </div>
       {tas.length === 0 ? (
         <div className="text-gray-500 text-sm">No TAs assigned to this course</div>
       ) : (
-        <div className="flex flex-wrap gap-2 justify-center">
+        <div className="flex flex-col gap-4">
           {tas.map(ta => (
-            <div
-              key={ta.id}
-              className="px-3 py-1 bg-blue-100 text-blue-800 rounded-lg shadow cursor-grab hover:bg-blue-200 select-none"
-              draggable
-              onDragStart={e => {
-                e.dataTransfer.setData('text/plain', ta.id);
-                if (onDragStartTA) onDragStartTA(ta);
-              }}
-              title={`${ta.name}${ta.assignedHours ? ` - ${ta.assignedHours}h` : ''}`}
-            >
-              {ta.name}
-            </div>
+            <TACard key={ta.id} ta={ta} onDragStart={onDragStartTA} />
           ))}
         </div>
       )}
