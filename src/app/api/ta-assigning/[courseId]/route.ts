@@ -25,7 +25,7 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
     const token = authHeader.substring(7);
     const payload = verifyToken(token);
     
-    if (!payload || !payload.roles.includes('ta_scheduler')) {
+    if (!payload || !payload.roles.includes('ta_scheduler')) { // Edit as needed
       return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
     }
 

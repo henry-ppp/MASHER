@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowDown, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { CourseData } from "@/types/ta-scheduler";
+import { useCallback } from "react";
 
 interface SchedulerTableProps {
   data: CourseData[];
@@ -81,6 +82,25 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
         );
     }
 
+    // CSV export handler
+    const handleExportCSV = useCallback(async (offeringId: string) => {
+        try {
+            const res = await fetch(`/api/export-csv?offeringId=${offeringId}`);
+            if (!res.ok) throw new Error("Failed to export CSV");
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `course_${offeringId}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            alert("Failed to export CSV");
+        }
+    }, []);
+
     return (
         <section className="bg-white rounded-lg border border-gray-200">
             <div className="p-6 flex justify-between items-center">
@@ -156,7 +176,9 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                     {getStatusBadge(row.courseStatus)}
                                 </td>
                                 <td className="p-4 text-right flex gap-2">
-                                    <button className="px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition">
+                                    <button className="px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition"
+                                        onClick={() => handleExportCSV(row.offeringId)}
+                                    >
                                         Export CSV
                                     </button>
                                     {onCourseClick ? (
