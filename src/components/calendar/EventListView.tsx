@@ -37,6 +37,7 @@ interface EventListViewProps {
   onEventClick: (event: CalendarEvent | any[]) => void;
   onDeleteEvent: (event: CalendarEvent) => void;
   onEditEvent?: (event: CalendarEvent) => void;
+  onAddEventClick?: () => void;
 }
 
 export const EventListView: React.FC<EventListViewProps> = ({
@@ -44,7 +45,8 @@ export const EventListView: React.FC<EventListViewProps> = ({
   allCourseMeetings = [],
   onEventClick,
   onDeleteEvent,
-  onEditEvent
+  onEditEvent,
+  onAddEventClick
 }) => {
   const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
 
@@ -118,6 +120,14 @@ export const EventListView: React.FC<EventListViewProps> = ({
             <div className="w-2 h-2 bg-green-500 rounded-full"></div>
             Scheduled Events
           </h3>
+          {/* Add Event Button */}
+          <button
+            className="w-full mb-2 px-4 py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-900 font-medium flex items-center justify-center gap-2 hover:bg-blue-100 hover:border-blue-300 transition-colors"
+            onClick={onAddEventClick}
+            type="button"
+          >
+            <span className="text-lg font-bold">+</span> Add Event
+          </button>
           <div className="space-y-2">
             {eventsWithDates.map((event) => (
               <EventCard

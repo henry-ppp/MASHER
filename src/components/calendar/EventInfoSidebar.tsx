@@ -110,12 +110,6 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       {mode === 'list' && (
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
           <h2 className="text-xl font-semibold text-gray-800">Event List</h2>
-          <button
-            onClick={handleAddEventClick}
-            className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-green-500 border border-green-500 rounded-lg hover:bg-green-600 transition-colors"
-          >
-            Add Event
-          </button>
         </div>
       )}
 
@@ -173,6 +167,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
           onEventClick={handleEventClick}
           onDeleteEvent={onDeleteEvent}
           onEditEvent={handleEditEvent}
+          onAddEventClick={handleAddEventClick}
         />
       )}
     </div>
