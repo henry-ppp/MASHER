@@ -9,7 +9,7 @@ export default function CourseInfo({ courseInfo }: { courseInfo: any }) {
         <div className="flex gap-2 items-center">
           <span className="px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-semibold">Partially Assigned</span>
           <ExportCSVButton 
-            offeringId={courseInfo.id}
+            courseId={courseInfo.id}
           >
             Export to CSV
           </ExportCSVButton>

@@ -143,7 +143,6 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                         <tr className="text-left text-xs text-gray-500 uppercase tracking-wider">
                             <th className="p-4">Course</th>
                             <th className="p-4">Term</th>
-                            <th className="p-4">Section</th>
                             <th className="p-4">TAs requested / assigned</th>
                             <th className="p-4">TAs with heavy load</th>
                             <th className="p-4">Avg. sections per TA</th>
@@ -170,7 +169,6 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                     )}
                                 </td>
                                 <td className="p-4">{row.term}</td>
-                                <td className="p-4">{row.section}</td>
                                 <td className="p-4">
                                     <Tooltip content={`${row.totalHoursRequested || 0} hours requested, ${row.totalHoursAssigned || 0} hours assigned`}>
                                         <span className="font-medium">
@@ -199,7 +197,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                 </td>
                                 <td className="p-4 text-right flex gap-2">
                                     <ExportCSVButton 
-                                        offeringId={row.offeringId}
+                                        courseId={row.id}
                                     >
                                         Export CSV
                                     </ExportCSVButton>

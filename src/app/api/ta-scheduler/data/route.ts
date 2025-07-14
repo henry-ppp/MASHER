@@ -85,7 +85,7 @@ async function fetchTAAllocations(appIds: string[]) {
   }
 }
 
-// Refactored getCourseData
+// Refactored getCourseData - now groups by course instead of individual sections
 async function getCourseData() {
   try {
     const offeringsWithData = await fetchOfferingsWithData();
@@ -99,8 +99,29 @@ async function getCourseData() {
 
     const allocations = await fetchTAAllocations(appIds);
 
-    // Combine data for each offering
-    return offeringsWithData.map(offering => {
+    // Group offerings by course
+    const courseMap = new Map();
+    
+    offeringsWithData.forEach(offering => {
+      const courseKey = offering.courseCode;
+      if (!courseMap.has(courseKey)) {
+        courseMap.set(courseKey, {
+          id: offering.courseId,
+          course: offering.courseCode,
+          title: offering.courseTitle,
+          term: offering.termCode,
+          sections: [],
+          totalTasRequested: 0,
+          totalTasAssigned: 0,
+          totalTasWithHeavyLoad: 0,
+          totalHoursRequested: 0,
+          totalHoursAssigned: 0,
+          courseStatus: 'Unassigned',
+          hasConflicts: false
+        });
+      }
+      
+      const course = courseMap.get(courseKey);
       const request = requests.find(r => r.offeringId === offering.offeringId);
       const offeringApplications = applications.filter(a => {
         const req = requests.find(r => r.id === a.requestId);
@@ -110,13 +131,12 @@ async function getCourseData() {
         offeringApplications.some(app => app.id === a.applicationId)
       );
 
-      // Calculate metrics
+      // Calculate metrics for this section
       const acceptedAllocations = offeringAllocations.filter(a => a.status === 'accepted');
       const assignedTAs = acceptedAllocations.length;
       const totalAssignedHours = acceptedAllocations.reduce((sum, a) => sum + a.assignedHours, 0);
-      const avgAssignmentsPerTA = assignedTAs > 0 ? (totalAssignedHours / assignedTAs) : 0;
       
-      // Calculate TAs with heavy load (TAs assigned to multiple courses)
+      // Calculate TAs with heavy load for this section
       const taAssignmentCounts: Record<string, number> = {};
       acceptedAllocations.forEach(allocation => {
         const app = offeringApplications.find(app => app.id === allocation.applicationId);
@@ -126,36 +146,75 @@ async function getCourseData() {
       });
       const tasWithHeavyLoad = Object.values(taAssignmentCounts).filter(count => count > 1).length;
       
-      // Determine course status
-      let courseStatus = 'Unassigned';
+      // Determine section status
+      let sectionStatus = 'Unassigned';
       if (request) {
         if (assignedTAs >= request.numberOfTAs) {
-          courseStatus = 'Assigned';
+          sectionStatus = 'Assigned';
         } else if (assignedTAs > 0) {
-          courseStatus = 'Partially Assigned';
+          sectionStatus = 'Partially Assigned';
         } else if (request.status === 'submitted') {
-          courseStatus = 'Unassigned';
+          sectionStatus = 'Unassigned';
         }
       }
-
-      // Check for conflicts (simplified - could be enhanced)
       const hasConflicts = offeringAllocations.some(a => a.status === 'declined');
 
-      return {
-        id: offering.courseId, // Add UUID to each course object
-        course: offering.courseCode,
-        term: offering.termCode,
+      // Add section data
+      course.sections.push({
+        offeringId: offering.offeringId,
         section: offering.section,
+        instructorName: offering.instructorName,
         tasRequested: request?.numberOfTAs || 0,
         tasAssigned: assignedTAs,
         tasWithHeavyLoad,
+        hoursRequested: request?.totalHours || 0,
+        hoursAssigned: totalAssignedHours,
+        status: hasConflicts ? 'Conflicts' : sectionStatus
+      });
+
+      // Aggregate course-level metrics
+      course.totalTasRequested += request?.numberOfTAs || 0;
+      course.totalTasAssigned += assignedTAs;
+      course.totalTasWithHeavyLoad += tasWithHeavyLoad;
+      course.totalHoursRequested += request?.totalHours || 0;
+      course.totalHoursAssigned += totalAssignedHours;
+      course.hasConflicts = course.hasConflicts || hasConflicts;
+    });
+
+    // Convert to array and calculate course-level status
+    const courseData = Array.from(courseMap.values()).map(course => {
+      // Determine overall course status
+      let courseStatus = 'Unassigned';
+      if (course.totalTasAssigned >= course.totalTasRequested && course.totalTasRequested > 0) {
+        courseStatus = 'Assigned';
+      } else if (course.totalTasAssigned > 0) {
+        courseStatus = 'Partially Assigned';
+      }
+      if (course.hasConflicts) {
+        courseStatus = 'Conflicts';
+      }
+
+      // Calculate average assignments per TA
+      const avgAssignmentsPerTA = course.totalTasAssigned > 0 ? 
+        (course.totalHoursAssigned / course.totalTasAssigned) : 0;
+
+      return {
+        id: course.id,
+        course: course.course,
+        title: course.title,
+        term: course.term,
+        tasRequested: course.totalTasRequested,
+        tasAssigned: course.totalTasAssigned,
+        tasWithHeavyLoad: course.totalTasWithHeavyLoad,
         avgSectionsPerTA: avgAssignmentsPerTA,
-        courseStatus: hasConflicts ? 'Conflicts' : courseStatus,
-        offeringId: offering.offeringId,
-        totalHoursRequested: request?.totalHours || 0,
-        totalHoursAssigned: totalAssignedHours,
+        courseStatus: courseStatus,
+        totalHoursRequested: course.totalHoursRequested,
+        totalHoursAssigned: course.totalHoursAssigned,
+        sections: course.sections // Include all sections for export
       };
     });
+
+    return courseData;
   } catch (error) {
     console.error('Error in getCourseData:', error);
     return [];

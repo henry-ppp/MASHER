@@ -1,23 +1,23 @@
 import React from 'react';
 
 interface ExportCSVButtonProps {
-  offeringId: string;
+  courseId: string;
   filename?: string;
   children?: React.ReactNode;
   className?: string;
 }
 
-const ExportCSVButton: React.FC<ExportCSVButtonProps> = ({ offeringId, filename, children, className }) => {
+const ExportCSVButton: React.FC<ExportCSVButtonProps> = ({ courseId, filename, children, className }) => {
   const handleExportCSV = async () => {
-    if (!offeringId) return;
+    if (!courseId) return;
     try {
-      const res = await fetch(`/api/export-csv?offeringId=${offeringId}`);
+      const res = await fetch(`/api/export-csv?courseId=${courseId}`);
       if (!res.ok) throw new Error('Failed to export CSV');
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename || `course_${offeringId}.csv`;
+      a.download = filename || `course_${courseId}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
