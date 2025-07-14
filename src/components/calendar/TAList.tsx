@@ -7,6 +7,7 @@ interface TA {
   email?: string;
   assignedHours?: number;
   status?: string;
+  section?: string; // e.g., "CPSC 110 - 001"
 }
 
 interface TAListProps {
@@ -83,7 +84,7 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
       {tas.length === 0 ? (
         <div className="text-gray-500 text-sm">No TAs assigned to this course</div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 max-h-96 overflow-y-auto pr-2">
           {tas.map(ta => (
             <TACard key={ta.id} ta={ta} onDragStart={onDragStartTA} />
           ))}

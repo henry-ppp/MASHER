@@ -5,6 +5,7 @@ import { roles } from '@/db/schema/roles';
 import { taRequests, taApplications, taAllocations } from '@/db/schema/taFlow';
 import { courseOfferings, courses } from '@/db/schema/academic';
 import { eq, and } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 
 export async function GET(req: NextRequest) {
   try {
@@ -48,7 +49,8 @@ export async function GET(req: NextRequest) {
         email: users.ubcEmail,
         role: roles.role,
         assignedHours: taAllocations.assignedHours,
-        status: taAllocations.status
+        status: taAllocations.status,
+        section: sql`${courses.subject} || ' ' || ${courses.number} || ' - ' || ${courseOfferings.section}`.as('section')
       })
       .from(users)
       .innerJoin(roles, eq(users.id, roles.userId))
@@ -56,6 +58,7 @@ export async function GET(req: NextRequest) {
       .innerJoin(taAllocations, eq(taApplications.id, taAllocations.applicationId))
       .innerJoin(taRequests, eq(taApplications.requestId, taRequests.id))
       .innerJoin(courseOfferings, eq(taRequests.offeringId, courseOfferings.id))
+      .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
       .where(and(
         eq(roles.role, 'ta'),
         eq(courseOfferings.courseId, courseId),
