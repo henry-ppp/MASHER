@@ -118,6 +118,7 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
     // Remove references to 'offering' and 'term' that are now undefined
     // For the info object, set instructor and term to 'Unknown' or 'TBD' if not available
     const info = {
+      id: offerings[0].id, // Add offeringId for export functionality
       title: `${course.subject} ${course.number}: ${course.title}`,
       instructor: 'Unknown', // Could be improved by fetching instructor for a relevant offering
       lectures,
