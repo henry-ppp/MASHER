@@ -80,6 +80,60 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
   });
   const isAssignDisabled = !newDuty.duty || !newDuty.time || !newDuty.ta || !newDuty.hours;
 
+  // --- Duty Items State (Persistent, per section) ---
+  // Use a unique key for this section (offeringId or section)
+  const sectionKey = `duties_${firstMeeting.offeringId || firstMeeting.section || firstMeeting.id || 'unknown'}`;
+  const [duties, setDuties] = React.useState<any[]>([]);
+
+  // Load duties from localStorage on mount
+  React.useEffect(() => {
+    const stored = localStorage.getItem(sectionKey);
+    if (stored) {
+      try {
+        setDuties(JSON.parse(stored));
+      } catch {
+        setDuties([]);
+      }
+    } else {
+      setDuties([]);
+    }
+  }, [sectionKey]);
+
+  // Helper to persist duties
+  const persistDuties = (newDuties: any[]) => {
+    setDuties(newDuties);
+    localStorage.setItem(sectionKey, JSON.stringify(newDuties));
+  };
+
+  // Add new duty
+  const handleAssignDuty = () => {
+    const newId = Date.now();
+    const duty = {
+      id: newId,
+      duty: newDuty.duty,
+      time: newDuty.time,
+      name: newDuty.ta,
+      hours: Number(newDuty.hours)
+    };
+    persistDuties([...duties, duty]);
+    setShowAddDuty(false);
+    setNewDuty({ duty: '', time: '', ta: '', hours: '' });
+  };
+
+  // Edit duty
+  const handleEditDuty = (id: number, updated: any) => {
+    const newDuties = duties.map(d => d.id === id ? { ...d, ...updated } : d);
+    persistDuties(newDuties);
+    setEditingDutyId(null);
+  };
+
+  // Delete duty
+  const handleDeleteDuty = (id: number) => {
+    const newDuties = duties.filter(d => d.id !== id);
+    persistDuties(newDuties);
+    setEditingDutyId(null);
+  };
+
   return (
     <form className="space-y-4 relative">
       {/* Edit/Delete buttons for admin/scheduler */}
@@ -285,6 +339,7 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
                     type="button"
                     className="bg-blue-600 text-white px-4 py-1 rounded hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={isAssignDisabled}
+                    onClick={handleAssignDuty}
                   >
                     Assign
                   </button>
@@ -296,20 +351,39 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
             </div>
           )}
           <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Assigned TAs</label>
-          {/* Mockup data for now */}
-          {[
-            { id: 1, name: 'Alice Brown', duty: 'Marking', time: 'Same as section', hours: 4 },
-            { id: 2, name: 'Bob Wilson', duty: 'Lab Supervision', time: 'Flexible', hours: 6 },
-          ].map((item) => (
+          {/* Duty items (dynamic, persistent) */}
+          {duties.length === 0 && <div className="text-gray-500">No TAs assigned yet.</div>}
+          {duties.map((item) => (
             <div key={item.id} className="p-3 border rounded-lg bg-blue-50 w-full relative">
               <div className="flex flex-col gap-y-2 w-full">
                 <div className="flex flex-col w-full">
                   <label className="text-xs text-gray-600 mb-1">TA Duty</label>
-                  <input type="text" className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.duty} onFocus={() => setEditingDutyId(item.id)} />
+                  <input
+                    type="text"
+                    className="border rounded px-2 py-1 w-full min-w-0"
+                    value={editingDutyId === item.id ? item.duty : item.duty}
+                    disabled={editingDutyId !== item.id}
+                    onChange={e => {
+                      if (editingDutyId === item.id) {
+                        handleEditDuty(item.id, { duty: e.target.value });
+                      }
+                    }}
+                    onFocus={() => setEditingDutyId(item.id)}
+                  />
                 </div>
                 <div className="flex flex-col w-full">
                   <label className="text-xs text-gray-600 mb-1">Time</label>
-                  <select className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.time} onFocus={() => setEditingDutyId(item.id)}>
+                  <select
+                    className="border rounded px-2 py-1 w-full min-w-0"
+                    value={item.time}
+                    disabled={editingDutyId !== item.id}
+                    onChange={e => {
+                      if (editingDutyId === item.id) {
+                        handleEditDuty(item.id, { time: e.target.value });
+                      }
+                    }}
+                    onFocus={() => setEditingDutyId(item.id)}
+                  >
                     <option value="Same as section">Same as section</option>
                     <option value="Flexible">Flexible</option>
                   </select>
@@ -320,7 +394,17 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
                     <button type="button" className="p-1 rounded hover:bg-blue-100" title="Find TAs available for this schedule">
                       <RefreshCwIcon className="w-4 h-4 text-blue-600" />
                     </button>
-                    <select className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.name} onFocus={() => setEditingDutyId(item.id)}>
+                    <select
+                      className="border rounded px-2 py-1 w-full min-w-0"
+                      value={item.name}
+                      disabled={editingDutyId !== item.id}
+                      onChange={e => {
+                        if (editingDutyId === item.id) {
+                          handleEditDuty(item.id, { name: e.target.value });
+                        }
+                      }}
+                      onFocus={() => setEditingDutyId(item.id)}
+                    >
                       <option value="" disabled>Select TA</option>
                       {mockTAs.map(ta => (
                         <option key={ta.id} value={ta.name}>{ta.name}</option>
@@ -334,14 +418,26 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
                 <div className="flex flex-row items-end gap-x-2 w-full">
                   <div className="flex flex-col w-full max-w-xs">
                     <label className="text-xs text-gray-600 mb-1">TA Hours</label>
-                    <input type="number" className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.hours} min={0} onFocus={() => setEditingDutyId(item.id)} />
+                    <input
+                      type="number"
+                      className="border rounded px-2 py-1 w-full min-w-0"
+                      value={item.hours}
+                      min={0}
+                      disabled={editingDutyId !== item.id}
+                      onChange={e => {
+                        if (editingDutyId === item.id) {
+                          handleEditDuty(item.id, { hours: Number(e.target.value) });
+                        }
+                      }}
+                      onFocus={() => setEditingDutyId(item.id)}
+                    />
                   </div>
                   {editingDutyId === item.id && (
                     <div className="flex flex-row gap-2 ml-2 mb-1">
-                      <button type="button" className="p-1 rounded hover:bg-gray-200" title="Cancel" onClick={() => setEditingDutyId(null)}>
-                        <XIcon className="w-5 h-5 text-red-500" />
+                      <button type="button" className="p-1 rounded hover:bg-gray-200" title="Delete" onClick={() => handleDeleteDuty(item.id)}>
+                        <Trash2Icon className="w-5 h-5 text-red-500" />
                       </button>
-                      <button type="button" className="p-1 rounded hover:bg-gray-200" title="Confirm" onClick={() => setEditingDutyId(null)}>
+                      <button type="button" className="p-1 rounded hover:bg-gray-200" title="Done" onClick={() => setEditingDutyId(null)}>
                         <CheckIcon className="w-5 h-5 text-green-600" />
                       </button>
                     </div>
