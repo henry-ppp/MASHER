@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
       .innerJoin(roles, eq(users.id, roles.userId))
       .innerJoin(taApplications, eq(users.id, taApplications.applicantId))
       .innerJoin(taAllocations, eq(taApplications.id, taAllocations.applicationId))
-      .innerJoin(taRequests, eq(taApplications.requestId, taRequests.id))
+      .innerJoin(taRequests, eq(taAllocations.requestId, taRequests.id))
       .innerJoin(courseOfferings, eq(taRequests.offeringId, courseOfferings.id))
       .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
       .where(and(
