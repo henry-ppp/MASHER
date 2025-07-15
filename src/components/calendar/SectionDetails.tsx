@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon, CalendarIcon, Trash2Icon, PencilIcon } from 'lucide-react';
+import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon, CalendarIcon, Trash2Icon, PencilIcon, RefreshCwIcon, XIcon, CheckIcon, EyeIcon } from 'lucide-react';
 
 interface SectionDetailsProps {
   meeting: any | any[];
@@ -46,6 +46,12 @@ const calculateTotalHoursPerWeek = (meetings: any[]): number => {
 const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 const valueClass = "text-gray-800 min-h-[1.5em]";
 
+const mockTAs = [
+  { id: 1, name: 'Alice Brown' },
+  { id: 2, name: 'Bob Wilson' },
+  { id: 3, name: 'Carol Davis' },
+];
+
 const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDelete }) => {
   // Handle both single meeting and array of meetings
   const meetings = Array.isArray(meeting) ? meeting : [meeting];
@@ -63,6 +69,8 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
     setUserRoles(user.roles || []);
   }, []);
   const isAdminOrScheduler = userRoles.includes('admin') || userRoles.includes('ta_scheduler');
+
+  const [editingDutyId, setEditingDutyId] = React.useState<number | null>(null);
 
   return (
     <form className="space-y-4 relative">
@@ -188,6 +196,108 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
           <div className={valueClass}>{firstMeeting.notes}</div>
         </div>
       )}
+
+      {/* Duty Items (TA Assignments) */}
+      <div>
+        <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Duty Items (TA Assignments)</label>
+        <div className="space-y-3">
+          {/* Add New Duty Card */}
+          <div className="p-3 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50 w-full flex flex-col items-stretch">
+            <div className="flex flex-col gap-y-2 w-full">
+              <div className="flex flex-col w-full">
+                <label className="text-xs text-gray-600 mb-1">Time</label>
+                <select className="border rounded px-2 py-1 w-full min-w-0" defaultValue="">
+                  <option value="" disabled>Select time</option>
+                  <option value="Same as section">Same as section</option>
+                  <option value="Flexible">Flexible</option>
+                </select>
+              </div>
+              <div className="flex flex-col w-full">
+                <label className="text-xs text-gray-600 mb-1">TA Name</label>
+                <div className="flex flex-row items-center gap-x-2">
+                  <button type="button" className="p-1 rounded hover:bg-blue-100" title="Find TAs available for this schedule">
+                    <RefreshCwIcon className="w-4 h-4 text-blue-600" />
+                  </button>
+                  <select className="border rounded px-2 py-1 w-full min-w-0">
+                    <option value="" disabled selected>Select TA</option>
+                    {mockTAs.map(ta => (
+                      <option key={ta.id} value={ta.name}>{ta.name}</option>
+                    ))}
+                  </select>
+                  <button type="button" className="p-1 rounded hover:bg-gray-200 border border-gray-300" title="View TA Details">
+                    <EyeIcon className="w-4 h-4 text-blue-700" />
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col w-full">
+                <label className="text-xs text-gray-600 mb-1">TA Duty</label>
+                <input type="text" className="border rounded px-2 py-1 w-full min-w-0" placeholder="Enter duty" />
+              </div>
+              <div className="flex flex-row items-end gap-x-2 w-full">
+                <div className="flex flex-col w-full max-w-xs">
+                  <label className="text-xs text-gray-600 mb-1">TA Hours</label>
+                  <input type="number" className="border rounded px-2 py-1 w-full min-w-0" placeholder="0" min={0} />
+                </div>
+                <button type="button" className="bg-blue-600 text-white px-4 py-1 rounded hover:bg-blue-700 transition mb-1">Add</button>
+              </div>
+            </div>
+          </div>
+          {/* Mockup data for now */}
+          {[
+            { id: 1, name: 'Alice Brown', duty: 'Marking', time: 'Same as section', hours: 4 },
+            { id: 2, name: 'Bob Wilson', duty: 'Lab Supervision', time: 'Flexible', hours: 6 },
+          ].map((item) => (
+            <div key={item.id} className="p-3 border rounded-lg bg-blue-50 w-full relative">
+              <div className="flex flex-col gap-y-2 w-full">
+                <div className="flex flex-col w-full">
+                  <label className="text-xs text-gray-600 mb-1">Time</label>
+                  <select className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.time} onFocus={() => setEditingDutyId(item.id)}>
+                    <option value="Same as section">Same as section</option>
+                    <option value="Flexible">Flexible</option>
+                  </select>
+                </div>
+                <div className="flex flex-col w-full">
+                  <label className="text-xs text-gray-600 mb-1">TA Name</label>
+                  <div className="flex flex-row items-center gap-x-2">
+                    <button type="button" className="p-1 rounded hover:bg-blue-100" title="Find TAs available for this schedule">
+                      <RefreshCwIcon className="w-4 h-4 text-blue-600" />
+                    </button>
+                    <select className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.name} onFocus={() => setEditingDutyId(item.id)}>
+                      <option value="" disabled>Select TA</option>
+                      {mockTAs.map(ta => (
+                        <option key={ta.id} value={ta.name}>{ta.name}</option>
+                      ))}
+                    </select>
+                    <button type="button" className="p-1 rounded hover:bg-gray-200 border border-gray-300" title="View TA Details">
+                      <EyeIcon className="w-4 h-4 text-blue-700" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-col w-full">
+                  <label className="text-xs text-gray-600 mb-1">TA Duty</label>
+                  <input type="text" className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.duty} onFocus={() => setEditingDutyId(item.id)} />
+                </div>
+                <div className="flex flex-row items-end gap-x-2 w-full">
+                  <div className="flex flex-col w-full max-w-xs">
+                    <label className="text-xs text-gray-600 mb-1">TA Hours</label>
+                    <input type="number" className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.hours} min={0} onFocus={() => setEditingDutyId(item.id)} />
+                  </div>
+                  {editingDutyId === item.id && (
+                    <div className="flex flex-row gap-2 ml-2 mb-1">
+                      <button type="button" className="p-1 rounded bg-white hover:bg-gray-200 border border-gray-300" title="Cancel" onClick={() => setEditingDutyId(null)}>
+                        <XIcon className="w-5 h-5 text-red-500" />
+                      </button>
+                      <button type="button" className="p-1 rounded bg-white hover:bg-gray-200 border border-gray-300" title="Confirm" onClick={() => setEditingDutyId(null)}>
+                        <CheckIcon className="w-5 h-5 text-green-600" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </form>
   );
 };
