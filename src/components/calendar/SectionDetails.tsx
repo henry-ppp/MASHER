@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon, CalendarIcon, Trash2Icon, PencilIcon, RefreshCwIcon, XIcon, CheckIcon, EyeIcon } from 'lucide-react';
+import { BookOpenIcon, ClockIcon, MapPinIcon, UserIcon, CalendarIcon, Trash2Icon, PencilIcon, RefreshCwIcon, XIcon, CheckIcon, EyeIcon, PlusIcon } from 'lucide-react';
 
 interface SectionDetailsProps {
   meeting: any | any[];
@@ -207,21 +207,22 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
 
       {/* Duty Items (TA Assignments) */}
       <div>
-        <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Assigned Duties</label>
+          <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Assigned Duties</label>
         <div className="space-y-3">
           {/* Add New Duty Card or Button */}
           {!showAddDuty ? (
-            <div className="flex justify-end mb-2">
+              <div className="flex justify-end mb-2">
               <button
                 type="button"
-                className="w-full border border-blue-300 bg-blue-50 px-4 py-2 rounded-lg text-blue-800 font-semibold shadow-sm hover:bg-blue-100 transition flex items-center justify-center"
+                className="w-full border bg-blue-50 px-4 py-2 rounded-lg text-blue-800 font-semibold shadow-sm hover:bg-blue-100 transition flex items-center justify-center"
                 onClick={() => setShowAddDuty(true)}
               >
-                Assign new duty
+                <PlusIcon className="w-5 h-5 mr-2" />
+                Assign TA
               </button>
             </div>
           ) : (
-            <div className="p-3 border border-blue-300 rounded-lg bg-blue-50 w-full flex flex-col items-stretch mb-2">
+            <div className="p-3 border rounded-lg bg-blue-50 w-full flex flex-col items-stretch mb-2">
               <div className="flex flex-col gap-y-2 w-full">
                 <div className="flex flex-col w-full">
                   <label className="text-xs text-gray-600 mb-1">TA Duty</label>
