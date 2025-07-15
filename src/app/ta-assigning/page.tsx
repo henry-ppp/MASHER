@@ -29,12 +29,27 @@ export default function TASchedulingPage() {
   const [selectedApplicant, setSelectedApplicant] = useState<any>(null);
   const [availableApplicants, setAvailableApplicants] = useState<any[]>([]);
   const [loadingApplicants, setLoadingApplicants] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
 
   const router = useRouter();
 
+  // Authorization check
   useEffect(() => {
-    fetchCourses();
-  }, []);
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+    if (!userData?.roles?.includes("ta_scheduler") && !userData?.roles?.includes("admin")) {
+      router.push("/login");
+      return;
+    }
+    setUser(userData);
+    setAuthLoading(false);
+  }, [router]);
+
+  useEffect(() => {
+    if (!authLoading) {
+      fetchCourses();
+    }
+  }, [authLoading]);
 
   useEffect(() => {
     if (selectedCourse) {
@@ -275,6 +290,20 @@ export default function TASchedulingPage() {
       alert(`Failed to remove TA: ${error.message}`);
     }
   };
+
+  if (authLoading) {
+    return (
+      <div className="flex h-screen overflow-hidden">
+        <Sidebar />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading authorization...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { db, schema } from '@/db';
 import { eq, inArray, sql, and, count } from 'drizzle-orm';
+import { verifyToken } from '@/lib/auth/jwt';
 
 // Helper to get the current term code (hardcoded for demo)
 const CURRENT_TERM_CODE = '2025W1';
@@ -55,12 +57,10 @@ async function fetchTAApplications(requestIds: string[]) {
     return await db
       .select({
         id: schema.taApplications.id,
-        requestId: schema.taApplications.requestId,
         applicantId: schema.taApplications.applicantId,
         status: schema.taApplications.status,
       })
-      .from(schema.taApplications)
-      .where(inArray(schema.taApplications.requestId, requestIds));
+      .from(schema.taApplications);
   } catch (error) {
     console.error('Error fetching TA applications:', error);
     return [];
@@ -74,6 +74,7 @@ async function fetchTAAllocations(appIds: string[]) {
       .select({
         id: schema.taAllocations.id,
         applicationId: schema.taAllocations.applicationId,
+        requestId: schema.taAllocations.requestId,
         assignedHours: schema.taAllocations.assignedHours,
         status: schema.taAllocations.status,
       })
@@ -123,9 +124,14 @@ async function getCourseData() {
       
       const course = courseMap.get(courseKey);
       const request = requests.find(r => r.offeringId === offering.offeringId);
+      // Get applications for this offering through allocations
       const offeringApplications = applications.filter(a => {
-        const req = requests.find(r => r.id === a.requestId);
-        return req && req.offeringId === offering.offeringId;
+        const allocation = allocations.find(alloc => alloc.applicationId === a.id);
+        if (allocation) {
+          const req = requests.find(r => r.id === allocation.requestId);
+          return req && req.offeringId === offering.offeringId;
+        }
+        return false;
       });
       const offeringAllocations = allocations.filter(a => 
         offeringApplications.some(app => app.id === a.applicationId)
@@ -221,8 +227,21 @@ async function getCourseData() {
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    // Verify authentication
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const token = authHeader.substring(7);
+    const payload = verifyToken(token);
+    
+    if (!payload || (!payload.roles.includes('ta_scheduler') && !payload.roles.includes('admin'))) {
+      return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
+    }
+
     const courseData = await getCourseData();
 
     return NextResponse.json({ courseData });
