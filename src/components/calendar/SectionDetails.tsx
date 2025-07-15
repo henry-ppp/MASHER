@@ -71,6 +71,14 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
   const isAdminOrScheduler = userRoles.includes('admin') || userRoles.includes('ta_scheduler');
 
   const [editingDutyId, setEditingDutyId] = React.useState<number | null>(null);
+  const [showAddDuty, setShowAddDuty] = React.useState(false);
+  const [newDuty, setNewDuty] = React.useState({
+    duty: '',
+    time: '',
+    ta: '',
+    hours: ''
+  });
+  const isAssignDisabled = !newDuty.duty || !newDuty.time || !newDuty.ta || !newDuty.hours;
 
   return (
     <form className="space-y-4 relative">
@@ -199,49 +207,93 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
 
       {/* Duty Items (TA Assignments) */}
       <div>
-        <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Duty Items (TA Assignments)</label>
+        <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Assigned Duties</label>
         <div className="space-y-3">
-          {/* Add New Duty Card */}
-          <div className="p-3 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50 w-full flex flex-col items-stretch">
-            <div className="flex flex-col gap-y-2 w-full">
-              <div className="flex flex-col w-full">
-                <label className="text-xs text-gray-600 mb-1">Time</label>
-                <select className="border rounded px-2 py-1 w-full min-w-0" defaultValue="">
-                  <option value="" disabled>Select time</option>
-                  <option value="Same as section">Same as section</option>
-                  <option value="Flexible">Flexible</option>
-                </select>
-              </div>
-              <div className="flex flex-col w-full">
-                <label className="text-xs text-gray-600 mb-1">TA Name</label>
-                <div className="flex flex-row items-center gap-x-2">
-                  <button type="button" className="p-1 rounded hover:bg-blue-100" title="Find TAs available for this schedule">
-                    <RefreshCwIcon className="w-4 h-4 text-blue-600" />
-                  </button>
-                  <select className="border rounded px-2 py-1 w-full min-w-0">
-                    <option value="" disabled selected>Select TA</option>
-                    {mockTAs.map(ta => (
-                      <option key={ta.id} value={ta.name}>{ta.name}</option>
-                    ))}
+          {/* Add New Duty Card or Button */}
+          {!showAddDuty ? (
+            <div className="flex justify-end mb-2">
+              <button
+                type="button"
+                className="w-full border border-blue-300 bg-blue-50 px-4 py-2 rounded-lg text-blue-800 font-semibold shadow-sm hover:bg-blue-100 transition flex items-center justify-center"
+                onClick={() => setShowAddDuty(true)}
+              >
+                Assign new duty
+              </button>
+            </div>
+          ) : (
+            <div className="p-3 border border-blue-300 rounded-lg bg-blue-50 w-full flex flex-col items-stretch mb-2">
+              <div className="flex flex-col gap-y-2 w-full">
+                <div className="flex flex-col w-full">
+                  <label className="text-xs text-gray-600 mb-1">TA Duty</label>
+                  <input
+                    type="text"
+                    className="border rounded px-2 py-1 w-full min-w-0"
+                    placeholder="Enter duty"
+                    value={newDuty.duty}
+                    onChange={e => setNewDuty(d => ({ ...d, duty: e.target.value }))}
+                  />
+                </div>
+                <div className="flex flex-col w-full">
+                  <label className="text-xs text-gray-600 mb-1">Time</label>
+                  <select
+                    className="border rounded px-2 py-1 w-full min-w-0"
+                    value={newDuty.time}
+                    onChange={e => setNewDuty(d => ({ ...d, time: e.target.value }))}
+                  >
+                    <option value="" disabled>Select time</option>
+                    <option value="Same as section">Same as section</option>
+                    <option value="Flexible">Flexible</option>
                   </select>
-                  <button type="button" className="p-1 rounded hover:bg-gray-200 border border-gray-300" title="View TA Details">
-                    <EyeIcon className="w-4 h-4 text-blue-700" />
+                </div>
+                <div className="flex flex-col w-full">
+                  <label className="text-xs text-gray-600 mb-1">TA Name</label>
+                  <div className="flex flex-row items-center gap-x-2">
+                    <button type="button" className="p-1 rounded hover:bg-blue-100" title="Find TAs available for this schedule">
+                      <RefreshCwIcon className="w-4 h-4 text-blue-600" />
+                    </button>
+                    <select
+                      className="border rounded px-2 py-1 w-full min-w-0"
+                      value={newDuty.ta}
+                      onChange={e => setNewDuty(d => ({ ...d, ta: e.target.value }))}
+                    >
+                      <option value="" disabled>Select TA</option>
+                      {mockTAs.map(ta => (
+                        <option key={ta.id} value={ta.name}>{ta.name}</option>
+                      ))}
+                    </select>
+                    <button type="button" className="p-1 rounded hover:bg-gray-200" title="View TA Details">
+                      <EyeIcon className="w-4 h-4 text-blue-700" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-row items-end gap-x-2 w-full">
+                  <div className="flex flex-col w-full max-w-xs">
+                    <label className="text-xs text-gray-600 mb-1">TA Hours</label>
+                    <input
+                      type="number"
+                      className="border rounded px-2 py-1 w-full min-w-0"
+                      placeholder="0"
+                      min={0}
+                      value={newDuty.hours}
+                      onChange={e => setNewDuty(d => ({ ...d, hours: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-row justify-end gap-2 mt-2">
+                  <button
+                    type="button"
+                    className="bg-blue-600 text-white px-4 py-1 rounded hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isAssignDisabled}
+                  >
+                    Assign
+                  </button>
+                  <button type="button" className="px-3 py-1 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700" onClick={() => setShowAddDuty(false)}>
+                    Cancel
                   </button>
                 </div>
-              </div>
-              <div className="flex flex-col w-full">
-                <label className="text-xs text-gray-600 mb-1">TA Duty</label>
-                <input type="text" className="border rounded px-2 py-1 w-full min-w-0" placeholder="Enter duty" />
-              </div>
-              <div className="flex flex-row items-end gap-x-2 w-full">
-                <div className="flex flex-col w-full max-w-xs">
-                  <label className="text-xs text-gray-600 mb-1">TA Hours</label>
-                  <input type="number" className="border rounded px-2 py-1 w-full min-w-0" placeholder="0" min={0} />
-                </div>
-                <button type="button" className="bg-blue-600 text-white px-4 py-1 rounded hover:bg-blue-700 transition mb-1">Add</button>
               </div>
             </div>
-          </div>
+          )}
           {/* Mockup data for now */}
           {[
             { id: 1, name: 'Alice Brown', duty: 'Marking', time: 'Same as section', hours: 4 },
@@ -249,6 +301,10 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
           ].map((item) => (
             <div key={item.id} className="p-3 border rounded-lg bg-blue-50 w-full relative">
               <div className="flex flex-col gap-y-2 w-full">
+                <div className="flex flex-col w-full">
+                  <label className="text-xs text-gray-600 mb-1">TA Duty</label>
+                  <input type="text" className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.duty} onFocus={() => setEditingDutyId(item.id)} />
+                </div>
                 <div className="flex flex-col w-full">
                   <label className="text-xs text-gray-600 mb-1">Time</label>
                   <select className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.time} onFocus={() => setEditingDutyId(item.id)}>
@@ -268,14 +324,10 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
                         <option key={ta.id} value={ta.name}>{ta.name}</option>
                       ))}
                     </select>
-                    <button type="button" className="p-1 rounded hover:bg-gray-200 border border-gray-300" title="View TA Details">
+                    <button type="button" className="p-1 rounded hover:bg-gray-200" title="View TA Details">
                       <EyeIcon className="w-4 h-4 text-blue-700" />
                     </button>
                   </div>
-                </div>
-                <div className="flex flex-col w-full">
-                  <label className="text-xs text-gray-600 mb-1">TA Duty</label>
-                  <input type="text" className="border rounded px-2 py-1 w-full min-w-0" defaultValue={item.duty} onFocus={() => setEditingDutyId(item.id)} />
                 </div>
                 <div className="flex flex-row items-end gap-x-2 w-full">
                   <div className="flex flex-col w-full max-w-xs">
@@ -284,10 +336,10 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
                   </div>
                   {editingDutyId === item.id && (
                     <div className="flex flex-row gap-2 ml-2 mb-1">
-                      <button type="button" className="p-1 rounded bg-white hover:bg-gray-200 border border-gray-300" title="Cancel" onClick={() => setEditingDutyId(null)}>
+                      <button type="button" className="p-1 rounded hover:bg-gray-200" title="Cancel" onClick={() => setEditingDutyId(null)}>
                         <XIcon className="w-5 h-5 text-red-500" />
                       </button>
-                      <button type="button" className="p-1 rounded bg-white hover:bg-gray-200 border border-gray-300" title="Confirm" onClick={() => setEditingDutyId(null)}>
+                      <button type="button" className="p-1 rounded hover:bg-gray-200" title="Confirm" onClick={() => setEditingDutyId(null)}>
                         <CheckIcon className="w-5 h-5 text-green-600" />
                       </button>
                     </div>
