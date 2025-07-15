@@ -207,7 +207,7 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
 
       {/* Duty Items (TA Assignments) */}
       <div>
-          <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Assigned Duties</label>
+        
         <div className="space-y-3">
           {/* Add New Duty Card or Button */}
           {!showAddDuty ? (
@@ -295,6 +295,7 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
               </div>
             </div>
           )}
+          <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Assigned TAs</label>
           {/* Mockup data for now */}
           {[
             { id: 1, name: 'Alice Brown', duty: 'Marking', time: 'Same as section', hours: 4 },
