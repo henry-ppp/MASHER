@@ -84,15 +84,15 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
     }
 
     // CSV export handler for a single course
-    const handleExportCSV = useCallback(async (offeringId: string) => {
+    const handleExportCSV = useCallback(async (courseId: string) => {
         try {
-            const res = await fetch(`/api/export-csv?offeringId=${offeringId}`);
+            const res = await fetch(`/api/export-csv?courseId=${courseId}`);
             if (!res.ok) throw new Error("Failed to export CSV");
             const blob = await res.blob();
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `course_${offeringId}.csv`;
+            a.download = `course_${courseId}.csv`;
             document.body.appendChild(a);
             a.click();
             a.remove();

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/db';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 function formatMeetingTime(meetings: any[]): string {
   if (!meetings.length) return '';
@@ -72,14 +72,17 @@ export async function GET(req: NextRequest) {
         where: eq(schema.taRequests.offeringId, offering.id),
       });
 
-      // Fetch applications and allocations
-      const applications = taRequest
-        ? await db.query.taApplications.findMany({ where: eq(schema.taApplications.requestId, taRequest.id) })
+      // Fetch allocations for this TA request
+      const allocations = taRequest
+        ? await db.query.taAllocations.findMany({ where: eq(schema.taAllocations.requestId, taRequest.id) })
         : [];
-      const appIds = applications.map(a => String(a.id));
-      const allAllocations = await db.query.taAllocations.findMany({});
-      const allocations = appIds.length
-        ? allAllocations.filter(a => appIds.includes(String(a.applicationId)))
+      
+      // Get application IDs from allocations
+      const applicationIds = allocations.map(a => a.applicationId);
+      
+      // Fetch applications for these allocations
+      const applications = applicationIds.length > 0
+        ? await db.query.taApplications.findMany({ where: inArray(schema.taApplications.id, applicationIds) })
         : [];
       const acceptedAllocations = allocations.filter(a => a.status === 'accepted');
       const assignedTAs = acceptedAllocations.length;

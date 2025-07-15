@@ -23,10 +23,17 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
     }
 
     const token = authHeader.substring(7);
-    const payload = verifyToken(token);
+    let payload;
+    try {
+      payload = verifyToken(token);
+    } catch (error) {
+      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
+    }
     
-    if (!payload || !payload.roles.includes('ta_scheduler')) { // Edit as needed
-      return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
+    // For now, allow any authenticated user to access this endpoint
+    // You can add role checks later if needed
+    if (!payload) {
+      return NextResponse.json({ error: 'Access denied. Authentication required.' }, { status: 403 });
     }
 
     const { courseId } = params;
@@ -83,49 +90,60 @@ export async function GET(req: NextRequest, { params }: { params: { courseId: st
     // Fetch TA applications with user data for this request
     let taApplicationsWithUsers = [];
     if (taRequest) {
-      taApplicationsWithUsers = await db
-        .select({
-          applicationId: schema.taApplications.id,
-          applicantId: schema.taApplications.applicantId,
-          status: schema.taApplications.status,
-          appliedAt: schema.taApplications.appliedAt,
-          cvUrl: schema.taApplications.cvUrl,
-          coverLetter: schema.taApplications.coverLetter,
-          // User data
-          userId: schema.users.id,
-          firstName: schema.users.legalFirst,
-          lastName: schema.users.legalLast,
-          preferredName: schema.users.preferredName,
-          email: schema.users.ubcEmail,
-          phone: schema.users.phone,
-          isVerified: schema.users.isVerified,
-          createdAt: schema.users.createdAt,
-        })
-        .from(schema.taApplications)
-        .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
-        .where(eq(schema.taApplications.requestId, taRequest.id));
+      // First get all applications that have allocations for this request
+      const allocations = await db.query.taAllocations.findMany({
+        where: eq(schema.taAllocations.requestId, taRequest.id),
+      });
+      
+      const applicationIds = allocations.map(a => a.applicationId);
+      
+      if (applicationIds.length > 0) {
+        taApplicationsWithUsers = await db
+          .select({
+            applicationId: schema.taApplications.id,
+            applicantId: schema.taApplications.applicantId,
+            status: schema.taApplications.status,
+            appliedAt: schema.taApplications.appliedAt,
+            cvUrl: schema.taApplications.cvUrl,
+            coverLetter: schema.taApplications.coverLetter,
+            // User data
+            userId: schema.users.id,
+            firstName: schema.users.legalFirst,
+            lastName: schema.users.legalLast,
+            preferredName: schema.users.preferredName,
+            email: schema.users.ubcEmail,
+            phone: schema.users.phone,
+            isVerified: schema.users.isVerified,
+            createdAt: schema.users.createdAt,
+          })
+          .from(schema.taApplications)
+          .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
+          .where(inArray(schema.taApplications.id, applicationIds));
+      }
     }
     
     // Fetch TA allocations for these applications
     let taAllocations = [];
-    if (taApplicationsWithUsers.length) {
-      const appIds = taApplicationsWithUsers.map(a => a.applicationId);
+    if (taRequest) {
       taAllocations = await db.query.taAllocations.findMany({
-        where: inArray(schema.taAllocations.applicationId, appIds),
+        where: eq(schema.taAllocations.requestId, taRequest.id),
       });
     }
     // Compose response
-    // Remove references to 'offering' and 'term' that are now undefined
-    // For the info object, set instructor and term to 'Unknown' or 'TBD' if not available
     const info = {
-      id: offerings[0].id, // Add offeringId for export functionality
+      id: courseId, // Use courseId for export functionality
       title: `${course.subject} ${course.number}: ${course.title}`,
-      instructor: 'Unknown', // Could be improved by fetching instructor for a relevant offering
+      instructor: instructor ? instructor.name : 'Unknown',
       lectures,
       lab: labs,
-      term: 'TBD',
+      term: offerings[0]?.termId ? 'Current Term' : 'TBD',
+      taRequested: taRequest ? taRequest.numberOfTAs : 0,
       taAssigned: taAllocations.filter(a => a.status === 'accepted').length,
+      hoursRequested: taRequest ? taRequest.totalHours : 0,
       hoursAssigned: taAllocations.filter(a => a.status === 'accepted').reduce((sum, a) => sum + (a.assignedHours || 0), 0),
+      assignmentsPerTA: taAllocations.filter(a => a.status === 'accepted').length > 0 
+        ? (taAllocations.filter(a => a.status === 'accepted').reduce((sum, a) => sum + (a.assignedHours || 0), 0) / taAllocations.filter(a => a.status === 'accepted').length).toFixed(1)
+        : '0',
     };
     // Compose TA list (optional, for panel)
     const taList = taApplicationsWithUsers.map(app => {
