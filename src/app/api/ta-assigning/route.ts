@@ -1,0 +1,135 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db, schema } from '@/db';
+import { eq, and, desc } from 'drizzle-orm';
+import { verifyToken } from '@/lib/auth/jwt';
+
+export async function GET(request: NextRequest) {
+  try {
+    // Verify authentication
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const token = authHeader.substring(7);
+    const payload = verifyToken(token);
+    
+    if (!payload || !payload.roles.includes('ta_scheduler')) {
+      return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
+    }
+
+    // Fetch all courses with their offerings, instructors, and TA requests
+    const coursesWithData = await db
+      .select({
+        courseId: schema.courses.id,
+        courseCode: schema.courses.subject,
+        courseNumber: schema.courses.number,
+        courseTitle: schema.courses.title,
+        offeringId: schema.courseOfferings.id,
+        section: schema.courseOfferings.section,
+        termCode: schema.terms.code,
+        instructorName: schema.instructors.name,
+        taRequestId: schema.taRequests.id,
+        taRequestStatus: schema.taRequests.status,
+        numberOfTAs: schema.taRequests.numberOfTAs,
+        totalHours: schema.taRequests.totalHours,
+        // Add TA allocation data
+        applicationId: schema.taApplications.id,
+        allocationId: schema.taAllocations.id,
+        allocationStatus: schema.taAllocations.status,
+        assignedHours: schema.taAllocations.assignedHours,
+        // Add user data for TA names
+        taUserId: schema.users.id,
+        taFirstName: schema.users.legalFirst,
+        taLastName: schema.users.legalLast,
+      })
+      .from(schema.courses)
+      .innerJoin(schema.courseOfferings, eq(schema.courses.id, schema.courseOfferings.courseId))
+      .innerJoin(schema.terms, eq(schema.courseOfferings.termId, schema.terms.id))
+      .leftJoin(schema.instructors, eq(schema.courseOfferings.id, schema.instructors.courseOfferingId))
+      .leftJoin(schema.taRequests, eq(schema.courseOfferings.id, schema.taRequests.offeringId))
+      .leftJoin(schema.taApplications, eq(schema.taRequests.id, schema.taApplications.requestId))
+      .leftJoin(schema.taAllocations, eq(schema.taApplications.id, schema.taAllocations.applicationId))
+      .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
+      .where(
+        and(
+          eq(schema.courseOfferings.status, 'open'),
+          eq(schema.courseOfferings.isDeleted, false)
+        )
+      )
+      .orderBy(desc(schema.courses.subject), schema.courses.number);
+
+    // Group by course and calculate summary data
+    const courseMap = new Map();
+    
+    for (const row of coursesWithData) {
+      const courseKey = `${row.courseCode} ${row.courseNumber}`;
+      
+      if (!courseMap.has(courseKey)) {
+        courseMap.set(courseKey, {
+          id: row.courseId,
+          code: courseKey,
+          title: row.courseTitle,
+          offerings: [],
+          totalTAsRequested: 0,
+          totalTAsAssigned: 0,
+          totalHoursRequested: 0,
+          totalHoursAssigned: 0,
+        });
+      }
+      
+      const course = courseMap.get(courseKey);
+      
+      // Add offering if not already present
+      const offeringExists = course.offerings.some((o: any) => o.id === row.offeringId);
+      if (!offeringExists && row.offeringId) {
+        course.offerings.push({
+          id: row.offeringId,
+          section: row.section,
+          term: row.termCode,
+          instructor: row.instructorName || 'Unassigned',
+          taRequestStatus: row.taRequestStatus || 'none',
+          numberOfTAs: row.numberOfTAs || 0,
+          totalHours: row.totalHours || 0,
+        });
+      }
+      
+      // Update totals
+      if (row.taRequestId) {
+        course.totalTAsRequested += row.numberOfTAs || 0;
+        course.totalHoursRequested += row.totalHours || 0;
+      }
+      
+      // Count accepted allocations
+      if (row.allocationId && row.allocationStatus === 'accepted') {
+        course.totalTAsAssigned += 1;
+        course.totalHoursAssigned += row.assignedHours || 0;
+      }
+    }
+
+    // Convert to array and add assignment status
+    const courses = Array.from(courseMap.values()).map(course => ({
+      ...course,
+      status: course.totalTAsRequested === 0 ? 'No Request' :
+              course.totalTAsAssigned === 0 ? 'Pending' :
+              course.totalTAsAssigned < course.totalTAsRequested ? 'Partially Assigned' : 'Fully Assigned',
+    }));
+
+    return NextResponse.json({
+      courses,
+      summary: {
+        totalCourses: courses.length,
+        coursesWithRequests: courses.filter(c => c.totalTAsRequested > 0).length,
+        coursesFullyAssigned: courses.filter(c => c.status === 'Fully Assigned').length,
+        coursesPartiallyAssigned: courses.filter(c => c.status === 'Partially Assigned').length,
+        coursesPending: courses.filter(c => c.status === 'Pending').length,
+      }
+    });
+  } catch (error) {
+    console.error('Error fetching courses for TA assigning:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+} 
