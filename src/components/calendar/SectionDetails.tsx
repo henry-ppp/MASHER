@@ -136,6 +136,13 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
           <span>{totalHoursPerWeek.toFixed(1)} hours</span>
         </div>
       </div>
+        {/* Term */}
+      <div>
+            <label className={labelClass}>Term</label>
+            <div className={valueClass}>
+            {(firstMeeting.termCode || '') + (firstMeeting.termName ? ' - ' + firstMeeting.termName : '')}
+            </div>
+      </div>
       {/* Meeting Times */}
       <div>
         <label className={labelClass}>Meeting Times</label>
@@ -163,13 +170,7 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
           </div>
         </div>
       )}
-      {/* Term */}
-      <div>
-        <label className={labelClass}>Term</label>
-        <div className={valueClass}>
-          {(firstMeeting.termCode || '') + (firstMeeting.termName ? ' - ' + firstMeeting.termName : '')}
-        </div>
-      </div>
+
       {/* Instructor */}
       {firstMeeting.instructor && (
         <div>
