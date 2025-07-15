@@ -8,6 +8,17 @@ import EventListView from './EventListView';
 import BackToListButton from './BackToListButton';
 import { Button } from '@/components/ui/button';
 
+// Helper to get user roles from localStorage
+function getUserRoles(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    return user.roles || [];
+  } catch {
+    return [];
+  }
+}
+
 interface CalendarEvent {
   id?: string;
   title: string;
@@ -65,6 +76,11 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
 }) => {
   const [mode, setMode] = useState<'list' | 'add' | 'view' | 'edit'>('list');
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  const [userRoles, setUserRoles] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    setUserRoles(getUserRoles());
+  }, []);
 
   // Sync mode with selectedEvent, slot selection, and external edit
   React.useEffect(() => {
@@ -113,6 +129,9 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
       alert('Delete section: ' + (meetings[0]?.offeringSection || ''));
     }
   };
+
+  // Determine if user can see scheduled events
+  const canSeeScheduledEvents = userRoles.includes('ta') || userRoles.includes('instructor') || userRoles.includes('admin');
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
@@ -172,12 +191,12 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
         </>
       ) : (
         <EventListView
-          events={events}
+          events={canSeeScheduledEvents ? events : []}
           allCourseMeetings={allCourseMeetings}
           onEventClick={handleEventClick}
           onDeleteEvent={onDeleteEvent}
           onEditEvent={handleEditEvent}
-          onAddEventClick={handleAddEventClick}
+          onAddEventClick={canSeeScheduledEvents ? handleAddEventClick : undefined}
           onEditSection={handleEditSection}
           onDeleteSection={handleDeleteSection}
         />

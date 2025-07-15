@@ -34,6 +34,17 @@ function useIsEditingEvent(events: CalendarEvent[], event: CalendarEvent | null)
   return events.some(e => e.id === event.id);
 }
 
+// Helper to get user roles from localStorage
+function getUserRoles(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    return user.roles || [];
+  } catch {
+    return [];
+  }
+}
+
 export const CalendarWithEvents: React.FC = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
@@ -156,6 +167,13 @@ export const CalendarWithEvents: React.FC = () => {
   
   const allEvents = [...regularEvents, ...meetingEvents];
   const displayEvents = temporaryEvent ? [...allEvents, temporaryEvent] : allEvents;
+
+  // --- Only show course sections for scheduler role ---
+  const userRoles = getUserRoles();
+  const isScheduler = userRoles.includes('ta_scheduler') && !userRoles.some(r => ['admin', 'ta', 'instructor'].includes(r));
+  const calendarEvents = isScheduler
+    ? displayEvents.filter(e => e.isCourseMeeting)
+    : displayEvents;
   
   // Extract selected event ID for highlighting
   const selectedEventId = selectedEvent 
@@ -428,7 +446,7 @@ export const CalendarWithEvents: React.FC = () => {
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">
         <div className="flex-1 min-w-0">
           <Calendar 
-            events={displayEvents}
+            events={calendarEvents}
             onEventClick={handleEventClickFromCalendar}
             onDeleteEvent={handleDeleteEvent}
             onAddEvent={handleAddEvent}
