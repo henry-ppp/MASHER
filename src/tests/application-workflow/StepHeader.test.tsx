@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import StepHeader from "@/components/ta-application-workflow/StepHeader";
+import StepHeader from "../../components/ta-application-workflow/StepHeader";
 
 describe("StepHeader", () => {
   it("renders the current step with active styling", () => {

@@ -147,7 +147,7 @@ describe('SeedPage', () => {
     });
 
     // Should have called fetch for each seed endpoint
-    expect(mockFetch).toHaveBeenCalledTimes(11); // 11 seed endpoints
+    expect(mockFetch).toHaveBeenCalledTimes(12); // 12 seed endpoints
   });
 
   it('handles fetch errors gracefully', async () => {
