@@ -161,7 +161,8 @@ describe('SchedulerTable', () => {
   it('should render section data correctly', () => {
     render(<SchedulerTable data={mockData} />);
 
-    expect(screen.getByText('LEC01')).toBeInTheDocument();
+    const lec01Elements = screen.getAllByText('LEC01');
+    expect(lec01Elements).toHaveLength(2); // COSC 499 and COSC 304 both have LEC01
     expect(screen.getByText('LAB01')).toBeInTheDocument();
   });
 
@@ -234,13 +235,12 @@ describe('SchedulerTable', () => {
 
     expect(screen.getByRole('heading', { name: /Found: 0/i, level: 2 })).toBeInTheDocument();
     
-    // Table should still be rendered but with no data rows
-    const table = screen.getByRole('table');
-    expect(table).toBeInTheDocument();
+    // Should show empty state message
+    expect(screen.getByText('No courses found')).toBeInTheDocument();
+    expect(screen.getByText('There are no courses available for the current term.')).toBeInTheDocument();
     
-    // Should still have headers
-    expect(screen.getByText('Course')).toBeInTheDocument();
-    expect(screen.getByText('Term')).toBeInTheDocument();
+    // Should NOT have a table when there's no data
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('should render tooltips for TAs requested/assigned data', () => {
