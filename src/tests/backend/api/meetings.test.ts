@@ -5,6 +5,7 @@ import { offeringStatusEnum } from '@/db/schema/enums';
 import { eq } from 'drizzle-orm';
 // import { createTestToken } from '../setup/auth';
 import type { InferModel } from 'drizzle-orm';
+import { schema } from '@/db';
 
 type Course = InferModel<typeof courses>;
 type Term = InferModel<typeof terms>;
@@ -33,6 +34,7 @@ describe('Meetings API', () => {
       .returning();
     testCourse = course;
 
+    await db.delete(schema.terms); // Clean up before inserting
     // Create test term
     const [term] = await db
       .insert(terms)

@@ -180,6 +180,7 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
     }
 
     // Validate total hours (1-200 as per schema constraints)
+    console.log('DEBUG: formData.totalHours in validateForm:', formData.totalHours);
     if (formData.totalHours < 1 || formData.totalHours > 200) {
       errors.totalHours = 'Total hours must be between 1 and 200';
     }
@@ -232,6 +233,7 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
     });
 
     setValidationErrors(errors);
+    console.log('Validation errors:', errors); // DEBUG
     return Object.keys(errors).length === 0;
   };
 

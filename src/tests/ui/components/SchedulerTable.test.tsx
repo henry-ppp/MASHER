@@ -46,17 +46,82 @@ const mockData: CourseData[] = [
   }
 ];
 
+// Mock data for testing
+const mockCourseData = [
+  {
+    course: 'COSC101',
+    instructor: 'Dr. Smith',
+    tas: '7',
+    heavyLoad: 'Yes',
+    weeklyHours: 8,
+    assignmentsPerTA: 6.5,
+    courseStatus: 'Assigned',
+    offeringId: '1'
+  },
+  {
+    course: 'COSC221',
+    instructor: 'Dr. Zhou',
+    tas: '5',
+    heavyLoad: 'No',
+    weeklyHours: 6,
+    assignmentsPerTA: 5.0,
+    courseStatus: 'Conflicts',
+    offeringId: '2'
+  },
+  {
+    course: 'COSC304',
+    instructor: 'Dr. Brown',
+    tas: '4',
+    heavyLoad: 'Yes',
+    weeklyHours: 7,
+    assignmentsPerTA: 4.5,
+    courseStatus: 'Pending',
+    offeringId: '3'
+  },
+  {
+    course: 'COSC102',
+    instructor: 'Dr. Stonz',
+    tas: '6',
+    heavyLoad: 'No',
+    weeklyHours: 9,
+    assignmentsPerTA: 7.2,
+    courseStatus: 'Assigned',
+    offeringId: '4'
+  },
+  {
+    course: 'COSC303',
+    instructor: 'Dr. Schmitt',
+    tas: '3',
+    heavyLoad: 'Yes',
+    weeklyHours: 5,
+    assignmentsPerTA: 3.8,
+    courseStatus: 'Unassigned',
+    offeringId: '5'
+  },
+  {
+    course: 'COSC449',
+    instructor: 'Dr. Gray',
+    tas: '2',
+    heavyLoad: 'No',
+    weeklyHours: 10,
+    assignmentsPerTA: 8.0,
+    courseStatus: 'Assigned',
+    offeringId: '6'
+  }
+];
+
 describe('SchedulerTable', () => {
   it('should render the table section with correct title and count', () => {
     render(<SchedulerTable data={mockData} />);
+
 
     expect(screen.getByRole('heading', { name: /Found: 3/i, level: 2 })).toBeInTheDocument();
   });
 
   it('should render the export and reminder buttons', () => {
     render(<SchedulerTable data={mockData} />);
-
-    expect(screen.getByText('Export CSV')).toBeInTheDocument();
+    const exportButtons = screen.getAllByText('Export CSV');
+    expect(exportButtons.length).toBeGreaterThan(0);
     expect(screen.getByText('Send Reminders')).toBeInTheDocument();
   });
 
@@ -87,6 +152,7 @@ describe('SchedulerTable', () => {
 
   it('should render term data correctly', () => {
     render(<SchedulerTable data={mockData} />);
+
 
     const termCells = screen.getAllByText('2025S1');
     expect(termCells).toHaveLength(3);

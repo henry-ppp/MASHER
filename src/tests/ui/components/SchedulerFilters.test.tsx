@@ -110,7 +110,7 @@ describe('SchedulerFilters', () => {
       />
     );
 
-    expect(screen.getByText('Conflict')).toBeInTheDocument();
+    expect(screen.getByText('Conflicts')).toBeInTheDocument();
   });
 
   it('should render the status section with checkboxes', () => {
@@ -139,6 +139,7 @@ describe('SchedulerFilters', () => {
         courseData={mockCourseData} 
       />
     );
+
     
     const section = screen.getByText('Filters:').closest('section');
     expect(section).toHaveClass('bg-white', 'p-6', 'rounded-lg', 'border', 'border-gray-200', 'mb-6');
@@ -153,6 +154,7 @@ describe('SchedulerFilters', () => {
         courseData={mockCourseData} 
       />
     );
+
 
     const checkboxes = screen.getAllByRole('checkbox');
     expect(checkboxes).toHaveLength(4); // 4 status checkboxes
