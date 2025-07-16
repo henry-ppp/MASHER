@@ -1,0 +1,184 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db, schema } from '@/db';
+import { eq, and } from 'drizzle-orm';
+import { verifyToken } from '@/lib/auth/jwt';
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: { courseId: string } }
+) {
+  try {
+    // Verify authentication
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const token = authHeader.substring(7);
+    const payload = verifyToken(token);
+    
+    if (!payload || !payload.roles.includes('ta_scheduler')) {
+      return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
+    }
+
+    const { courseId } = params;
+    const body = await request.json();
+    const { applicantId, offeringId, assignedHours } = body;
+
+    if (!applicantId || !offeringId || !assignedHours) {
+      return NextResponse.json(
+        { error: 'Missing required fields: applicantId, offeringId, assignedHours' },
+        { status: 400 }
+      );
+    }
+
+    // Verify the course offering exists and belongs to the course
+    const offering = await db.query.courseOfferings.findFirst({
+      where: and(
+        eq(schema.courseOfferings.id, offeringId),
+        eq(schema.courseOfferings.courseId, courseId)
+      ),
+    });
+
+    if (!offering) {
+      return NextResponse.json(
+        { error: 'Course offering not found' },
+        { status: 404 }
+      );
+    }
+
+    // Find or create a TA request for this offering
+    let taRequest = await db.query.taRequests.findFirst({
+      where: eq(schema.taRequests.offeringId, offeringId),
+    });
+
+    if (!taRequest) {
+      // Create a new TA request for this offering
+      const [newRequest] = await db
+        .insert(schema.taRequests)
+        .values({
+          offeringId: offeringId,
+          requestedBy: payload.userId, // TA scheduler is requesting
+          status: 'submitted',
+          numberOfTAs: 1, // Start with 1, can be updated later
+          totalHours: assignedHours,
+          requiredSkills: ['General TA Skills'],
+          requestedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .returning();
+      taRequest = newRequest;
+    } else {
+      // Update existing request to increment numberOfTAs
+      const [updatedRequest] = await db
+        .update(schema.taRequests)
+        .set({
+          numberOfTAs: taRequest.numberOfTAs + 1,
+          totalHours: taRequest.totalHours + assignedHours,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.taRequests.id, taRequest.id))
+        .returning();
+      taRequest = updatedRequest;
+    }
+
+    // Find the general TA application for this applicant
+    const taApplication = await db.query.taApplications.findFirst({
+      where: eq(schema.taApplications.applicantId, applicantId),
+    });
+
+    if (!taApplication) {
+      return NextResponse.json(
+        { error: 'TA application not found for this applicant' },
+        { status: 404 }
+      );
+    }
+
+    // Check if TA is already allocated to this specific course
+    const existingAllocation = await db
+      .select()
+      .from(schema.taAllocations)
+      .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
+      .innerJoin(schema.taRequests, eq(schema.taApplications.requestId, schema.taRequests.id))
+      .where(
+        and(
+          eq(schema.taApplications.applicantId, applicantId),
+          eq(schema.taRequests.offeringId, offeringId)
+        )
+      );
+
+    if (existingAllocation.length > 0) {
+      return NextResponse.json(
+        { error: 'TA is already allocated to this course' },
+        { status: 409 }
+      );
+    }
+
+    // Create a new application specifically for this course request
+    const [courseSpecificApplication] = await db
+      .insert(schema.taApplications)
+      .values({
+        applicantId: applicantId,
+        requestId: taRequest.id,
+        status: 'offered',
+        reviewedBy: payload.userId,
+        reviewedAt: new Date(),
+        appliedAt: new Date(),
+      })
+      .returning();
+
+    // Create the TA allocation
+    const [newAllocation] = await db
+      .insert(schema.taAllocations)
+      .values({
+        applicationId: courseSpecificApplication.id,
+        assignedHours: assignedHours,
+        status: 'accepted',
+        assignedBy: payload.userId,
+        conflictChecked: true,
+        assignedAt: new Date(),
+      })
+      .returning();
+
+    // Update the TA request status if needed
+    const totalAllocations = await db
+      .select({
+        allocationStatus: schema.taAllocations.status,
+      })
+      .from(schema.taAllocations)
+      .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
+      .where(eq(schema.taApplications.requestId, taRequest.id));
+
+    const acceptedAllocations = totalAllocations.filter(a => a.allocationStatus === 'accepted');
+    
+    let newRequestStatus = taRequest.status;
+    if (acceptedAllocations.length >= taRequest.numberOfTAs) {
+      newRequestStatus = 'filled';
+    } else if (acceptedAllocations.length > 0) {
+      newRequestStatus = 'partially_filled';
+    }
+
+    if (newRequestStatus !== taRequest.status) {
+      await db
+        .update(schema.taRequests)
+        .set({
+          status: newRequestStatus,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.taRequests.id, taRequest.id));
+    }
+
+    return NextResponse.json({
+      message: 'TA assigned successfully',
+      allocation: newAllocation,
+      requestStatus: newRequestStatus,
+    }, { status: 201 });
+
+  } catch (error) {
+    console.error('Error assigning TA:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+} 
