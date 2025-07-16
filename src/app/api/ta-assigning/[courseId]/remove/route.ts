@@ -1,0 +1,146 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db, schema } from '@/db';
+import { eq, and } from 'drizzle-orm';
+import { verifyToken } from '@/lib/auth/jwt';
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: { courseId: string } }
+) {
+  try {
+    // Verify authentication
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const token = authHeader.substring(7);
+    const payload = verifyToken(token);
+    
+    if (!payload || !payload.roles.includes('ta_scheduler')) {
+      return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
+    }
+
+    const { courseId } = params;
+    const { searchParams } = new URL(request.url);
+    const applicantId = searchParams.get('applicantId');
+    const offeringId = searchParams.get('offeringId');
+
+    if (!applicantId || !offeringId) {
+      return NextResponse.json(
+        { error: 'Missing required parameters: applicantId, offeringId' },
+        { status: 400 }
+      );
+    }
+
+    // Verify the course offering exists and belongs to the course
+    const offering = await db.query.courseOfferings.findFirst({
+      where: and(
+        eq(schema.courseOfferings.id, offeringId),
+        eq(schema.courseOfferings.courseId, courseId)
+      ),
+    });
+
+    if (!offering) {
+      return NextResponse.json(
+        { error: 'Course offering not found' },
+        { status: 404 }
+      );
+    }
+
+    // Find the TA request for this offering
+    const taRequest = await db.query.taRequests.findFirst({
+      where: eq(schema.taRequests.offeringId, offeringId),
+    });
+
+    if (!taRequest) {
+      return NextResponse.json(
+        { error: 'No TA request found for this course' },
+        { status: 404 }
+      );
+    }
+
+    // Find the course-specific application for this applicant
+    const courseApplication = await db.query.taApplications.findFirst({
+      where: and(
+        eq(schema.taApplications.requestId, taRequest.id),
+        eq(schema.taApplications.applicantId, applicantId)
+      ),
+    });
+
+    if (!courseApplication) {
+      return NextResponse.json(
+        { error: 'TA assignment not found for this course' },
+        { status: 404 }
+      );
+    }
+
+    // Find and delete the allocation
+    const allocation = await db.query.taAllocations.findFirst({
+      where: eq(schema.taAllocations.applicationId, courseApplication.id),
+    });
+
+    // Get current allocation count BEFORE deleting
+    const currentAllocations = await db
+      .select({
+        allocationStatus: schema.taAllocations.status,
+      })
+      .from(schema.taAllocations)
+      .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
+      .where(eq(schema.taApplications.requestId, taRequest.id));
+
+    const acceptedAllocations = currentAllocations.filter(a => a.allocationStatus === 'accepted');
+    const currentAcceptedCount = acceptedAllocations.length;
+    
+    // Delete the allocation first (if it exists)
+    if (allocation) {
+      await db
+        .delete(schema.taAllocations)
+        .where(eq(schema.taAllocations.id, allocation.id));
+    }
+
+    // Delete the course-specific application
+    await db
+      .delete(schema.taApplications)
+      .where(eq(schema.taApplications.id, courseApplication.id));
+
+    // Update the TA request to decrement numberOfTAs
+    let newRequestStatus = taRequest.status;
+    const newAcceptedCount = allocation ? currentAcceptedCount - 1 : currentAcceptedCount;
+    
+    if (newAcceptedCount === 0) {
+      newRequestStatus = 'submitted';
+    } else if (newAcceptedCount < taRequest.numberOfTAs - 1) {
+      newRequestStatus = 'partially_filled';
+    }
+
+    await db
+      .update(schema.taRequests)
+      .set({
+        numberOfTAs: Math.max(0, taRequest.numberOfTAs - 1),
+        totalHours: Math.max(0, taRequest.totalHours - (allocation?.assignedHours || 0)),
+        status: newRequestStatus,
+        updatedAt: new Date(),
+      })
+      .where(eq(schema.taRequests.id, taRequest.id));
+
+    return NextResponse.json({
+      message: 'TA removed successfully',
+      requestStatus: newRequestStatus,
+    });
+
+  } catch (error) {
+    console.error('Error removing TA:', error);
+    
+    // Log more details for debugging
+    if (error instanceof Error) {
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
+    }
+    
+    return NextResponse.json(
+      { error: 'Internal server error', details: error instanceof Error ? error.message : 'Unknown error' },
+      { status: 500 }
+    );
+  }
+} 
