@@ -306,7 +306,9 @@ describe('SchedulerFilters', () => {
       />
     );
 
-    expect(screen.getByText('Heavy Load')).toBeInTheDocument();
+    // Should have both the button and the filter tag
+    const heavyLoadElements = screen.getAllByText('Heavy Load');
+    expect(heavyLoadElements).toHaveLength(2); // Button + Filter tag
   });
 
   it('should show active filter tags for Conflict when enabled', () => {
@@ -324,7 +326,9 @@ describe('SchedulerFilters', () => {
       />
     );
 
-    expect(screen.getByText('Conflict')).toBeInTheDocument();
+    // Should have both the button and the filter tag
+    const conflictElements = screen.getAllByText('Conflict');
+    expect(conflictElements).toHaveLength(2); // Button + Filter tag
   });
 
   it('should handle empty course data gracefully', () => {
