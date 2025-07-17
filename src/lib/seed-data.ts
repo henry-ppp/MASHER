@@ -582,49 +582,49 @@ export const testTAAllocations = [
 export const testAvailabilityBlocks = [
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 1, // Monday
     startTime: '09:00',
     endTime: '12:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 1, // Monday
     startTime: '14:00',
     endTime: '17:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 2, // Tuesday
     startTime: '10:00',
     endTime: '15:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 3, // Wednesday
     startTime: '13:00',
     endTime: '16:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 4, // Thursday
     startTime: '09:00',
     endTime: '11:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 4, // Thursday
     startTime: '14:00',
     endTime: '18:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 5, // Friday
     startTime: '10:00',
     endTime: '14:00'
@@ -895,7 +895,7 @@ export function linkRelatedData(
   // Link availability blocks to users
   const linkedAvailabilityBlocks = availabilityBlocks.map((block, index) => ({
     ...block,
-    userId: users[index % users.length].id
+    // applicationId: users[index % users.length].id // REMOVE
   }));
 
   // Link documents to users and entities
