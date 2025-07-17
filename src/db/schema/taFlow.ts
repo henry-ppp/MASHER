@@ -55,9 +55,13 @@ export const taAllocations = pgTable(
     requestId: uuid("request_id").references(() => taRequests.id, {
       onDelete: "cascade",
     }),
+    // Name of the duty assigned to the TA (e.g., "Lab Supervision", "Marking")
+    dutyName: text("duty_name"),
     assignedHours: integer("assigned_hours").notNull(),
     status: allocStatusEnum("status").default("pending"),
     assignedBy: uuid("assigned_by").references(() => users.id),
+    // If true, use the meeting time from the connected course offering. If false, the meeting time is flexible (not tied to a specific course meeting).
+    useCourseMeetingTime: boolean("use_course_meeting_time").default(true),
     conflictChecked: boolean("conflict_checked").default(true),
     assignedAt: timestamp("assigned_at").defaultNow(),
   }
