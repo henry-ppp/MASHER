@@ -8,10 +8,10 @@ import { courses } from '@/db/schema/academic';
 // Sample event data
 const sampleEvents = [
   {
-    title: 'Lecture: Introduction to Algorithms',
+    title: 'Short Meeting about Assignments',
     start: new Date('2024-09-10T09:00:00Z'),
     end: new Date('2024-09-10T10:30:00Z'),
-    description: 'First lecture of the term covering basic algorithmic concepts.',
+    description: 'Meeting about first lecture and assignments of the term covering basic algorithmic concepts.',
     type: 'lecture',
     location: 'Room 101',
     assignedTAs: JSON.stringify(['Alice Brown', 'Bob Wilson']),
@@ -20,10 +20,10 @@ const sampleEvents = [
     notes: 'Bring course syllabus.'
   },
   {
-    title: 'Lab: Sorting Algorithms',
+    title: 'Discussion about the first Lab',
     start: new Date('2024-09-12T14:00:00Z'),
     end: new Date('2024-09-12T16:00:00Z'),
-    description: 'Hands-on lab for sorting algorithms.',
+    description: 'Discussion about the first Lab with TAs',
     type: 'lab',
     location: 'Lab 202',
     assignedTAs: JSON.stringify(['Carol Davis']),

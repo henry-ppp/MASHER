@@ -544,7 +544,9 @@ export const testTAAllocations = [
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
-    assignedAt: new Date('2024-09-05')
+    assignedAt: new Date('2024-09-05'),
+    dutyName: 'Lab Supervision', // Example duty
+    useCourseMeetingTime: true,
   },
   {
     id: uuidv4(),
@@ -554,7 +556,9 @@ export const testTAAllocations = [
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
-    assignedAt: new Date('2024-09-06')
+    assignedAt: new Date('2024-09-06'),
+    dutyName: 'Marking',
+    useCourseMeetingTime: false,
   },
   {
     id: uuidv4(),
@@ -564,7 +568,9 @@ export const testTAAllocations = [
     status: 'pending',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: false,
-    assignedAt: new Date('2024-09-07')
+    assignedAt: new Date('2024-09-07'),
+    dutyName: 'Tutorial Support',
+    useCourseMeetingTime: true,
   },
   {
     id: uuidv4(),
@@ -574,7 +580,9 @@ export const testTAAllocations = [
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
-    assignedAt: new Date('2024-09-08')
+    assignedAt: new Date('2024-09-08'),
+    dutyName: 'Office Hours',
+    useCourseMeetingTime: false,
   }
 ];
 
