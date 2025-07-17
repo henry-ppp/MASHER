@@ -552,7 +552,7 @@ export const testTAAllocations = [
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
     requestId: '', // Will be set dynamically
-    assignedHours: 8,
+    assignedHours: 2,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
@@ -564,7 +564,7 @@ export const testTAAllocations = [
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
     requestId: '', // Will be set dynamically
-    assignedHours: 12,
+    assignedHours: 6,
     status: 'pending',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: false,
@@ -576,12 +576,12 @@ export const testTAAllocations = [
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
     requestId: '', // Will be set dynamically
-    assignedHours: 6,
+    assignedHours: 2,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
     assignedAt: new Date('2024-09-08'),
-    dutyName: 'Office Hours',
+    dutyName: 'Office Hours support',
     useCourseMeetingTime: false,
   }
 ];
