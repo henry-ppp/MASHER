@@ -5,6 +5,7 @@ interface TA {
   id: string;
   name: string;
   email?: string;
+  applicationId: string; // <-- Add applicationId
 }
 
 interface Duty {
@@ -61,16 +62,15 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
     setLoading(true);
     setError(null);
     try {
-      // Find TA applicationId and requestId if needed (for now, fake with ta.id)
-      // In a real app, you may need to fetch or select the correct application/request
+      // Find TA applicationId and requestId
       const taObj = tas.find(t => t.name === newDuty.ta);
       if (!taObj) throw new Error('TA not found');
-      // For demo, use ta.id as applicationId and sectionKey as requestId
+      if (!taObj.applicationId) throw new Error('TA applicationId not found');
       const res = await fetch(`/api/calendar/courses/duties`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          applicationId: taObj.id,
+          applicationId: taObj.applicationId,
           requestId: sectionKey,
           dutyName: newDuty.dutyName,
           assignedHours: Number(newDuty.hours),

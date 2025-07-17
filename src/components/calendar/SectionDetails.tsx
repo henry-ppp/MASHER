@@ -72,8 +72,8 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
   const isAdminOrScheduler = userRoles.includes('admin') || userRoles.includes('ta_scheduler');
 
   // --- Duty Items State (Persistent, per section) ---
-  // Use a unique key for this section (offeringId or section)
-  const sectionKey = `duties_${firstMeeting.offeringId || firstMeeting.section || firstMeeting.id || 'unknown'}`;
+  // Use the real offeringId for sectionKey
+  const sectionKey = firstMeeting.offeringId || firstMeeting.id || '';
 
   return (
     <form className="space-y-4 relative">
