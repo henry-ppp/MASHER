@@ -60,8 +60,5 @@ export const taAllocations = pgTable(
     assignedBy: uuid("assigned_by").references(() => users.id),
     conflictChecked: boolean("conflict_checked").default(true),
     assignedAt: timestamp("assigned_at").defaultNow(),
-  },
-  (t) => ({
-    uq: uniqueIndex("uq_application_alloc").on(t.applicationId),
-  }),
+  }
 );
