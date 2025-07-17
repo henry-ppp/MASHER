@@ -204,14 +204,21 @@ export default function ViewApplicationPage() {
         <div>
           <label className="block text-sm font-medium text-gray-500">Weekly Schedule</label>
           <div className="grid grid-cols-7 gap-2">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
-              <div key={day} className="text-center">
-                <div className="font-medium text-sm text-gray-700">{day}</div>
-                <div className="text-xs text-gray-500">
-                  {applicationData.weeklyAvailability?.[day.toLowerCase()]?.join(', ') || 'Unavailable'}
+            {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+              const slots = Object.values(applicationData.weeklyAvailability?.availability || {}).filter(
+                (slot: any) => slot.day === day
+              );
+              return (
+                <div key={day} className="text-center">
+                  <div className="font-medium text-sm text-gray-700">{day.slice(0,3)}</div>
+                  <div className="text-xs text-gray-500">
+                    {slots.length > 0
+                      ? slots.map((slot: any, idx: number) => <span key={idx}>{slot.time}</span>)
+                      : 'Unavailable'}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

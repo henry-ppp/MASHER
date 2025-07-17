@@ -1,6 +1,5 @@
 "use client";
 import { useParams } from 'next/navigation';
-import Header from "@/components/scheduler/ta-assigning/Header";
 import Sidebar from "@/components/ui/sidebar";
 import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
@@ -54,6 +53,7 @@ export default function TAAssigningCoursePage() {
         setError(err.message);
         setLoading(false);
       });
+
   }, [courseId]);
 
   if (loading) {
@@ -63,11 +63,37 @@ export default function TAAssigningCoursePage() {
     return <div className="p-8 text-red-600">Error: {error}</div>;
   }
   if (!courseData) {
-    return <div className="p-8">Course not found: {courseId}</div>;
+    return (
+      <div className="flex h-screen overflow-hidden">
+        <Sidebar />
+        <div className="flex-1 flex flex-col relative">
+          <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                Course Not Found
+              </h1>
+              <p className="text-gray-600">The requested course could not be found</p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <NotificationsButton />
+              <ProfileButton />
+            </div>
+          </header>
+          <main className="flex-1 overflow-y-auto relative z-10">
+            <div className="p-8">
+              <div className="text-center">
+                <h2 className="text-xl font-semibold text-gray-800 mb-2">Course not found</h2>
+                <p className="text-gray-600">Course ID: {Array.isArray(courseId) ? courseId[0] : courseId}</p>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col">
         <Header />

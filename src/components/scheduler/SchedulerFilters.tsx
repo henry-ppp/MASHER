@@ -46,7 +46,7 @@ const Checkbox = ({ label, checked, onChange }: {
   <label className="flex items-center gap-2 text-gray-600">
     <input 
       type="checkbox" 
-      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
+      className="w-4 h-4 text-orange-600 bg-gray-100 border-gray-300 rounded focus:ring-orange-500" 
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
     />

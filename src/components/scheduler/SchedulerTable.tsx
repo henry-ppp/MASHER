@@ -132,7 +132,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
                     </button>
-                    <button className="px-4 py-2 border border-blue-600 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+                    <button className="px-4 py-2 border border-orange-500 rounded-lg bg-orange-500 text-white hover:bg-orange-600">
                         Send Reminders
                     </button>
                 </div>
