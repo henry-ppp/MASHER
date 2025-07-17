@@ -1,78 +1,142 @@
 import React from 'react';
-import { PlusIcon, RefreshCwIcon, EyeIcon, Trash2Icon, CheckIcon, XIcon } from 'lucide-react';
+import { PlusIcon, RefreshCwIcon, EyeIcon, Trash2Icon, CheckIcon } from 'lucide-react';
 
-const mockTAs = [
-  { id: 1, name: 'Alice Brown' },
-  { id: 2, name: 'Bob Wilson' },
-  { id: 3, name: 'Carol Davis' },
-];
+interface TA {
+  id: string;
+  name: string;
+  email?: string;
+}
+
+interface Duty {
+  id: string;
+  dutyName: string;
+  assignedHours: number;
+  useCourseMeetingTime: boolean;
+  ta: TA;
+  status?: string;
+}
 
 interface SectionDutiesProps {
-  sectionKey: string;
+  sectionKey: string; // offeringId
   isAdminOrScheduler: boolean;
 }
 
 const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrScheduler }) => {
-  const [editingDutyId, setEditingDutyId] = React.useState<number | null>(null);
+  const [editingDutyId, setEditingDutyId] = React.useState<string | null>(null);
   const [showAddDuty, setShowAddDuty] = React.useState(false);
   const [newDuty, setNewDuty] = React.useState({
-    duty: '',
+    dutyName: '',
     time: '',
     ta: '',
     hours: ''
   });
-  const isAssignDisabled = !newDuty.duty || !newDuty.time || !newDuty.ta || !newDuty.hours;
+  const isAssignDisabled = !newDuty.dutyName || !newDuty.time || !newDuty.ta || !newDuty.hours;
 
-  const [duties, setDuties] = React.useState<any[]>([]);
+  const [duties, setDuties] = React.useState<Duty[]>([]);
+  const [tas, setTAs] = React.useState<TA[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
 
-  // Load duties from localStorage on mount
+  // Fetch TAs and duties on mount/section change
   React.useEffect(() => {
-    const stored = localStorage.getItem(sectionKey);
-    if (stored) {
-      try {
-        setDuties(JSON.parse(stored));
-      } catch {
-        setDuties([]);
-      }
-    } else {
-      setDuties([]);
-    }
+    setLoading(true);
+    setError(null);
+    Promise.all([
+      fetch(`/api/calendar/tas?offeringId=${sectionKey}`).then(res => res.json()),
+      fetch(`/api/calendar/courses/duties?offeringId=${sectionKey}`).then(res => res.json())
+    ])
+      .then(([tasData, dutiesData]) => {
+        setTAs(tasData);
+        setDuties(dutiesData);
+        setLoading(false);
+      })
+      .catch(err => {
+        setError('Failed to load TA duties or TA list');
+        setLoading(false);
+      });
   }, [sectionKey]);
 
-  // Helper to persist duties
-  const persistDuties = (newDuties: any[]) => {
-    setDuties(newDuties);
-    localStorage.setItem(sectionKey, JSON.stringify(newDuties));
-  };
-
   // Add new duty
-  const handleAssignDuty = () => {
-    const newId = Date.now();
-    const duty = {
-      id: newId,
-      duty: newDuty.duty,
-      time: newDuty.time,
-      name: newDuty.ta,
-      hours: Number(newDuty.hours)
-    };
-    persistDuties([...duties, duty]);
-    setShowAddDuty(false);
-    setNewDuty({ duty: '', time: '', ta: '', hours: '' });
+  const handleAssignDuty = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // Find TA applicationId and requestId if needed (for now, fake with ta.id)
+      // In a real app, you may need to fetch or select the correct application/request
+      const taObj = tas.find(t => t.name === newDuty.ta);
+      if (!taObj) throw new Error('TA not found');
+      // For demo, use ta.id as applicationId and sectionKey as requestId
+      const res = await fetch(`/api/calendar/courses/duties`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          applicationId: taObj.id,
+          requestId: sectionKey,
+          dutyName: newDuty.dutyName,
+          assignedHours: Number(newDuty.hours),
+          useCourseMeetingTime: newDuty.time === 'Same as section',
+        })
+      });
+      if (!res.ok) throw new Error('Failed to assign duty');
+      const created = await res.json();
+      setDuties(duties => [...duties, {
+        ...created,
+        ta: taObj
+      }]);
+      setShowAddDuty(false);
+      setNewDuty({ dutyName: '', time: '', ta: '', hours: '' });
+    } catch (err) {
+      setError('Failed to assign duty');
+    }
+    setLoading(false);
   };
 
   // Edit duty
-  const handleEditDuty = (id: number, updated: any) => {
-    const newDuties = duties.map(d => d.id === id ? { ...d, ...updated } : d);
-    persistDuties(newDuties);
-    setEditingDutyId(null);
+  const handleEditDuty = async (id: string, updated: any) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/calendar/courses/duties`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id,
+          ...updated,
+        })
+      });
+      if (!res.ok) throw new Error('Failed to update duty');
+      const updatedDuty = await res.json();
+      setDuties(duties => duties.map(d => d.id === id ? { ...d, ...updatedDuty } : d));
+      setEditingDutyId(null);
+    } catch (err) {
+      setError('Failed to update duty');
+    }
+    setLoading(false);
   };
 
   // Delete duty
-  const handleDeleteDuty = (id: number) => {
-    const newDuties = duties.filter(d => d.id !== id);
-    persistDuties(newDuties);
-    setEditingDutyId(null);
+  const handleDeleteDuty = async (id: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/calendar/courses/duties?id=${id}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) throw new Error('Failed to delete duty');
+      setDuties(duties => duties.filter(d => d.id !== id));
+      setEditingDutyId(null);
+    } catch (err) {
+      setError('Failed to delete duty');
+    }
+    setLoading(false);
   };
+
+  if (loading) {
+    return <div className="text-gray-500">Loading TA duties...</div>;
+  }
+  if (error) {
+    return <div className="text-red-500">{error}</div>;
+  }
 
   return (
     <div className="space-y-3">
@@ -97,8 +161,8 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
                 type="text"
                 className="border rounded px-2 py-1 w-full min-w-0"
                 placeholder="Enter duty"
-                value={newDuty.duty}
-                onChange={e => setNewDuty(d => ({ ...d, duty: e.target.value }))}
+                value={newDuty.dutyName}
+                onChange={e => setNewDuty(d => ({ ...d, dutyName: e.target.value }))}
               />
             </div>
             <div className="flex flex-col w-full">
@@ -125,7 +189,7 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
                   onChange={e => setNewDuty(d => ({ ...d, ta: e.target.value }))}
                 >
                   <option value="" disabled>Select TA</option>
-                  {mockTAs.map(ta => (
+                  {tas.map(ta => (
                     <option key={ta.id} value={ta.name}>{ta.name}</option>
                   ))}
                 </select>
@@ -174,11 +238,11 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
               <input
                 type="text"
                 className="border rounded px-2 py-1 w-full min-w-0"
-                value={editingDutyId === item.id ? item.duty : item.duty}
+                value={editingDutyId === item.id ? item.dutyName : item.dutyName}
                 disabled={editingDutyId !== item.id}
                 onChange={e => {
                   if (editingDutyId === item.id) {
-                    handleEditDuty(item.id, { duty: e.target.value });
+                    handleEditDuty(item.id, { dutyName: e.target.value });
                   }
                 }}
                 onFocus={() => setEditingDutyId(item.id)}
@@ -188,11 +252,11 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
               <label className="text-xs text-gray-600 mb-1">Time</label>
               <select
                 className="border rounded px-2 py-1 w-full min-w-0"
-                value={item.time}
+                value={item.useCourseMeetingTime ? 'Same as section' : 'Flexible'}
                 disabled={editingDutyId !== item.id}
                 onChange={e => {
                   if (editingDutyId === item.id) {
-                    handleEditDuty(item.id, { time: e.target.value });
+                    handleEditDuty(item.id, { useCourseMeetingTime: e.target.value === 'Same as section' });
                   }
                 }}
                 onFocus={() => setEditingDutyId(item.id)}
@@ -209,19 +273,10 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
                 </button>
                 <select
                   className="border rounded px-2 py-1 w-full min-w-0"
-                  value={item.name}
-                  disabled={editingDutyId !== item.id}
-                  onChange={e => {
-                    if (editingDutyId === item.id) {
-                      handleEditDuty(item.id, { name: e.target.value });
-                    }
-                  }}
-                  onFocus={() => setEditingDutyId(item.id)}
+                  value={item.ta.name}
+                  disabled
                 >
-                  <option value="" disabled>Select TA</option>
-                  {mockTAs.map(ta => (
-                    <option key={ta.id} value={ta.name}>{ta.name}</option>
-                  ))}
+                  <option value={item.ta.name}>{item.ta.name}</option>
                 </select>
                 <button type="button" className="p-1 rounded hover:bg-gray-200" title="View TA Details">
                   <EyeIcon className="w-4 h-4 text-blue-700" />
@@ -234,12 +289,12 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
                 <input
                   type="number"
                   className="border rounded px-2 py-1 w-full min-w-0"
-                  value={item.hours}
+                  value={item.assignedHours}
                   min={0}
                   disabled={editingDutyId !== item.id}
                   onChange={e => {
                     if (editingDutyId === item.id) {
-                      handleEditDuty(item.id, { hours: Number(e.target.value) });
+                      handleEditDuty(item.id, { assignedHours: Number(e.target.value) });
                     }
                   }}
                   onFocus={() => setEditingDutyId(item.id)}
