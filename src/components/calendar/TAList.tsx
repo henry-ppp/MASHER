@@ -84,9 +84,11 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
       {tas.length === 0 ? (
         <div className="text-gray-500 text-sm">No TAs assigned to this course</div>
       ) : (
-        <div className="flex flex-col gap-4 max-h-96 overflow-y-auto pr-2">
+        <div className="flex flex-row gap-4 overflow-x-auto py-2">
           {tas.map(ta => (
-            <TACard key={ta.id} ta={ta} onDragStart={onDragStartTA} />
+            <div key={ta.id} className="min-w-[220px] flex-shrink-0">
+              <TACard ta={ta} onDragStart={onDragStartTA} />
+            </div>
           ))}
         </div>
       )}

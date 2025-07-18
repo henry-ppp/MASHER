@@ -61,8 +61,8 @@ export async function GET(req: NextRequest) {
       .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
       .where(and(
         eq(roles.role, 'ta'),
-        eq(courseOfferings.courseId, courseId),
-        eq(taAllocations.status, 'accepted')
+        eq(courseOfferings.courseId, courseId)
+        // eq(taAllocations.status, 'accepted')
       ));
 
     // Combine first and last names
@@ -73,31 +73,7 @@ export async function GET(req: NextRequest) {
 
     console.log(`Found ${courseTAsWithFullNames.length} TAs for course ${courseId}`);
 
-    // If no course-specific TAs found, fall back to all TAs for development
-    if (courseTAsWithFullNames.length === 0) {
-      console.log('No course-specific TAs found, falling back to all TAs');
-      const allTAs = await db
-        .select({
-          id: users.id,
-          firstName: users.legalFirst,
-          lastName: users.legalLast,
-          name: users.legalFirst, // Will be updated to full name
-          email: users.ubcEmail,
-          role: roles.role
-        })
-        .from(users)
-        .innerJoin(roles, eq(users.id, roles.userId))
-        .where(eq(roles.role, 'ta'));
-      
-      // Combine first and last names
-      const tasWithFullNames = allTAs.map(ta => ({
-        ...ta,
-        name: `${ta.firstName} ${ta.lastName}`.trim()
-      }));
-      
-      return NextResponse.json(tasWithFullNames);
-    }
-
+    // Only return TAs actually assigned to this course (even if empty)
     return NextResponse.json(courseTAsWithFullNames);
   } catch (error) {
     console.error('Error fetching TAs:', error);
