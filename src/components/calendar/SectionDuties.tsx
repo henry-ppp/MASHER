@@ -1,11 +1,12 @@
 import React from 'react';
 import { PlusIcon, RefreshCwIcon, EyeIcon, Trash2Icon, CheckIcon } from 'lucide-react';
 
-interface TA {
-  id: string;
+interface TAApplication {
+  applicationId: string;
+  applicantId: string;
   name: string;
   email?: string;
-  applicationId: string; // <-- Add applicationId
+  status?: string;
 }
 
 interface Duty {
@@ -13,7 +14,7 @@ interface Duty {
   dutyName: string;
   assignedHours: number;
   useCourseMeetingTime: boolean;
-  ta: TA;
+  ta: { name: string; email?: string; id: string };
   status?: string;
 }
 
@@ -28,31 +29,31 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
   const [newDuty, setNewDuty] = React.useState({
     dutyName: '',
     time: '',
-    ta: '',
+    applicationId: '',
     hours: ''
   });
-  const isAssignDisabled = !newDuty.dutyName || !newDuty.time || !newDuty.ta || !newDuty.hours;
+  const isAssignDisabled = !newDuty.dutyName || !newDuty.time || !newDuty.applicationId || !newDuty.hours;
 
   const [duties, setDuties] = React.useState<Duty[]>([]);
-  const [tas, setTAs] = React.useState<TA[]>([]);
+  const [applications, setApplications] = React.useState<TAApplication[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  // Fetch TAs and duties on mount/section change
+  // Fetch TA applications and duties on mount/section change
   React.useEffect(() => {
     setLoading(true);
     setError(null);
     Promise.all([
-      fetch(`/api/calendar/tas?offeringId=${sectionKey}`).then(res => res.json()),
+      fetch(`/api/calendar/courses/applications?offeringId=${sectionKey}`).then(res => res.json()),
       fetch(`/api/calendar/courses/duties?offeringId=${sectionKey}`).then(res => res.json())
     ])
-      .then(([tasData, dutiesData]) => {
-        setTAs(tasData);
+      .then(([appsData, dutiesData]) => {
+        setApplications(appsData);
         setDuties(dutiesData);
         setLoading(false);
       })
       .catch(err => {
-        setError('Failed to load TA duties or TA list');
+        setError('Failed to load TA duties or applications');
         setLoading(false);
       });
   }, [sectionKey]);
@@ -62,15 +63,13 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
     setLoading(true);
     setError(null);
     try {
-      // Find TA applicationId and requestId
-      const taObj = tas.find(t => t.name === newDuty.ta);
-      if (!taObj) throw new Error('TA not found');
-      if (!taObj.applicationId) throw new Error('TA applicationId not found');
+      const app = applications.find(a => a.applicationId === newDuty.applicationId);
+      if (!app) throw new Error('TA application not found');
       const res = await fetch(`/api/calendar/courses/duties`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          applicationId: taObj.applicationId,
+          applicationId: app.applicationId,
           requestId: sectionKey,
           dutyName: newDuty.dutyName,
           assignedHours: Number(newDuty.hours),
@@ -81,10 +80,10 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
       const created = await res.json();
       setDuties(duties => [...duties, {
         ...created,
-        ta: taObj
+        ta: { id: app.applicantId, name: app.name, email: app.email }
       }]);
       setShowAddDuty(false);
-      setNewDuty({ dutyName: '', time: '', ta: '', hours: '' });
+      setNewDuty({ dutyName: '', time: '', applicationId: '', hours: '' });
     } catch (err) {
       setError('Failed to assign duty');
     }
@@ -185,12 +184,12 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
                 </button>
                 <select
                   className="border rounded px-2 py-1 w-full min-w-0"
-                  value={newDuty.ta}
-                  onChange={e => setNewDuty(d => ({ ...d, ta: e.target.value }))}
+                  value={newDuty.applicationId}
+                  onChange={e => setNewDuty(d => ({ ...d, applicationId: e.target.value }))}
                 >
                   <option value="" disabled>Select TA</option>
-                  {tas.map(ta => (
-                    <option key={ta.id} value={ta.name}>{ta.name}</option>
+                  {applications.map(app => (
+                    <option key={app.applicationId} value={app.applicationId}>{app.name}</option>
                   ))}
                 </select>
                 <button type="button" className="p-1 rounded hover:bg-gray-200" title="View TA Details">
