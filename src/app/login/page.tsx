@@ -99,7 +99,7 @@ export default function LoginPage() {
       } else if (data.user.roles?.includes('instructor')) {
         router.push('/instructor');
       } else if (data.user.roles?.includes('ta_scheduler')) {
-        router.push('/ta-scheduler');
+        router.push('/dashboard');
       } else {
         router.push('/dashboard');
       }
