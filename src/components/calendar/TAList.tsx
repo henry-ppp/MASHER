@@ -19,6 +19,13 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
   const [tas, setTAs] = useState<TA[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isTA, setIsTA] = useState(false);
+
+  useEffect(() => {
+    // Check user role on mount
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    setIsTA(Array.isArray(user.roles) && user.roles.includes('ta'));
+  }, []);
 
   useEffect(() => {
     if (!courseId) {
@@ -48,6 +55,8 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
         setLoading(false);
       });
   }, [courseId]);
+
+  if (isTA) return null;
 
   if (!courseId) {
     return (
