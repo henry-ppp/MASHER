@@ -39,13 +39,44 @@ export async function GET(req: NextRequest) {
 // POST: Add a new duty
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const { applicationId, requestId, dutyName, assignedHours, useCourseMeetingTime } = body;
-  if (!applicationId || !requestId || !dutyName || !assignedHours) {
+  const { applicationId, requestId, dutyName, assignedHours, useCourseMeetingTime, offeringId } = body;
+  
+  // Support both requestId (legacy) and offeringId (new)
+  let finalRequestId = requestId;
+  
+  if (offeringId && !requestId) {
+    // Find existing ta_request for this offering
+    const existingRequest = await db
+      .select()
+      .from(taRequests)
+      .where(eq(taRequests.offeringId, offeringId))
+      .limit(1);
+    
+    if (existingRequest.length > 0) {
+      finalRequestId = existingRequest[0].id;
+    } else {
+      // Create a new ta_request for this offering
+      const [newRequest] = await db.insert(taRequests).values({
+        offeringId,
+        requestedBy: null, // We don't have user context here, could be made optional
+        status: 'submitted',
+        numberOfTAs: 1,
+        totalHours: assignedHours || 0,
+        requiredSkills: ['General TA Skills'],
+        requestedAt: new Date(),
+        updatedAt: new Date(),
+      }).returning();
+      finalRequestId = newRequest.id;
+    }
+  }
+  
+  if (!applicationId || !finalRequestId || !dutyName || !assignedHours) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
+  
   const [allocation] = await db.insert(taAllocations).values({
     applicationId,
-    requestId,
+    requestId: finalRequestId,
     dutyName,
     assignedHours,
     useCourseMeetingTime: useCourseMeetingTime ?? true,

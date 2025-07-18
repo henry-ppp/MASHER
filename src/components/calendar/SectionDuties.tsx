@@ -71,7 +71,7 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           applicationId: app.applicationId,
-          requestId: sectionKey,
+          offeringId: sectionKey,
           dutyName: newDuty.dutyName,
           assignedHours: Number(newDuty.hours),
           useCourseMeetingTime: newDuty.time === 'Same as section',
@@ -122,13 +122,19 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
       const res = await fetch(`/api/calendar/courses/duties?id=${id}`, {
         method: 'DELETE',
       });
-      if (!res.ok) throw new Error('Failed to delete duty');
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || `HTTP ${res.status}: ${res.statusText}`);
+      }
       setDuties(duties => duties.filter(d => d.id !== id));
       setEditingDutyId(null);
     } catch (err) {
-      setError('Failed to delete duty');
+      console.error('Delete duty error:', err);
+      setError(err instanceof Error ? err.message : 'Failed to delete duty');
+      throw err; // Re-throw so the DutyCard can handle it
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   if (loading) {

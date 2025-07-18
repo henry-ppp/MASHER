@@ -23,6 +23,22 @@ const DutyCard: React.FC<DutyCardProps> = ({
   handleEditDuty,
   handleDeleteDuty,
 }) => {
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
+  const handleDelete = async () => {
+    if (window.confirm('Are you sure you want to delete this duty assignment?')) {
+      setIsDeleting(true);
+      try {
+        await handleDeleteDuty(item.id);
+      } catch (error) {
+        console.error('Failed to delete duty:', error);
+        alert('Failed to delete duty. Please try again.');
+      } finally {
+        setIsDeleting(false);
+      }
+    }
+  };
+
   return (
     <div className="p-3 border rounded-lg bg-blue-50 w-full relative">
       <div className="flex flex-col gap-y-2 w-full">
@@ -93,16 +109,22 @@ const DutyCard: React.FC<DutyCardProps> = ({
               onFocus={() => setEditingDutyId(item.id)}
             />
           </div>
-          {editingDutyId === item.id && (
-            <div className="flex flex-row gap-2 ml-2 mb-1">
-              <button type="button" className="p-1 rounded hover:bg-gray-200" title="Delete" onClick={() => handleDeleteDuty(item.id)}>
-                <Trash2Icon className="w-5 h-5 text-red-500" />
-              </button>
+          <div className="flex flex-row gap-2 ml-2 mb-1">
+            <button 
+              type="button" 
+              className="p-1 rounded hover:bg-gray-200 disabled:opacity-50" 
+              title="Delete" 
+              onClick={handleDelete}
+              disabled={isDeleting}
+            >
+              <Trash2Icon className="w-5 h-5 text-red-500" />
+            </button>
+            {editingDutyId === item.id && (
               <button type="button" className="p-1 rounded hover:bg-gray-200" title="Done" onClick={() => setEditingDutyId(null)}>
                 <CheckIcon className="w-5 h-5 text-green-600" />
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>
