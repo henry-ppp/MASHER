@@ -16,7 +16,7 @@ export async function DELETE(
     }
 
     const payload = verifyToken(token);
-    if (!payload || !payload.roles?.includes('admin')) {
+    if (!payload || !payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 

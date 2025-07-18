@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     }
 
     const payload = await verifyToken(token);
-    if (!payload.roles.includes('admin')) {
+    if (!payload.roles.includes('admin') && !payload.roles.includes('super_admin')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 

@@ -491,7 +491,6 @@ export default function AcademicManagement() {
           <TabsTrigger value="courses">Courses</TabsTrigger>
           <TabsTrigger value="offerings">Offerings</TabsTrigger>
           <TabsTrigger value="meetings">Meetings</TabsTrigger>
-          <TabsTrigger value="instructors">Instructor Assignments</TabsTrigger>
         </TabsList>
 
         <TabsContent value="hierarchy">
@@ -555,9 +554,6 @@ export default function AcademicManagement() {
           />
         </TabsContent>
 
-        <TabsContent value="instructors">
-          <InstructorAssignment />
-        </TabsContent>
       </Tabs>
 
       {showMeetingForm && (

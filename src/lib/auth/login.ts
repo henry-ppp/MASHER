@@ -59,6 +59,10 @@ export async function loginUser(req: Request): Promise<Response> {
       where: eq(roles.userId, user.id)
     });
 
+    console.log('Login - User ID:', user.id);
+    console.log('Login - User email:', user.ubcEmail);
+    console.log('Login - User roles from DB:', userRoles.map(r => r.role));
+
     // Generate JWT token
     const token = generateToken({
       id: user.id,
@@ -68,8 +72,7 @@ export async function loginUser(req: Request): Promise<Response> {
       roles: userRoles.map(r => r.role)
     }, rememberMe);
 
-    // Return user data and token
-    return NextResponse.json({
+    const userResponse = {
       user: {
         id: user.id,
         email: user.ubcEmail,
@@ -81,7 +84,12 @@ export async function loginUser(req: Request): Promise<Response> {
         roles: userRoles.map(r => r.role)
       },
       token
-    });
+    };
+
+    console.log('Login - Response being sent to frontend:', JSON.stringify(userResponse, null, 2));
+
+    // Return user data and token
+    return NextResponse.json(userResponse);
   } catch (error) {
     console.error("Login failed:", error);
     return NextResponse.json(

@@ -51,7 +51,9 @@ export default function AnalyticsSidebar() {
       {/* Logo Header */}
       <div className="p-4 border-b border-[#dfdfdf] flex-shrink-0">
         <Link href="/dashboard" className={`font-bold text-2xl flex items-center transition-colors ${
-          userRoles.includes('admin') 
+          userRoles.includes('super_admin')
+            ? 'hover:text-red-600'
+            : userRoles.includes('admin') 
             ? 'hover:text-pink-600' 
             : userRoles.includes('instructor')
             ? 'hover:text-blue-600'
@@ -61,7 +63,9 @@ export default function AnalyticsSidebar() {
         }`}>
           MASHER 
           <span className={`text-xs ml-2 px-2 py-1 rounded-lg ${
-            userRoles.includes('admin') 
+            userRoles.includes('super_admin')
+              ? 'bg-red-100 text-red-600'
+              : userRoles.includes('admin') 
               ? 'bg-pink-100 text-pink-600' 
               : userRoles.includes('instructor')
               ? 'bg-blue-100 text-blue-600'
@@ -69,7 +73,8 @@ export default function AnalyticsSidebar() {
               ? 'bg-orange-100 text-orange-600'
               : 'bg-cyan-100 text-cyan-600'
           }`}>
-            {userRoles.includes('admin') ? 'Admin' : 
+            {userRoles.includes('super_admin') ? 'Super Admin' : 
+             userRoles.includes('admin') ? 'Admin' : 
              userRoles.includes('instructor') ? 'Instructor' : 
              userRoles.includes('ta_scheduler') ? 'Scheduler' :
              'User'}
@@ -124,7 +129,62 @@ export default function AnalyticsSidebar() {
         </div>
 
         {/* Role-specific navigation */}
-        {userRoles.includes('admin') ? (
+        {userRoles.includes('super_admin') ? (
+          /* Super Admin navigation - show all admin and scheduler tools */
+          <>
+            <Link 
+              href="/dashboard"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/dashboard' ? 'bg-red-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Dashboard
+            </Link>
+
+            <Link 
+              href="/admin"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/admin' ? 'bg-red-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Admin Management
+            </Link>
+
+            <Link 
+              href="/ta-scheduler"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler' ? 'bg-red-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Scheduler Dashboard
+            </Link>
+
+            <Link 
+              href="/ta-assigning"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-assigning' ? 'bg-red-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+              </svg>
+              Assign TAs
+            </Link>
+
+            <Link 
+              href="/ta-scheduler/manage-courses-instructors"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler/manage-courses-instructors' ? 'bg-red-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Scheduler Management
+            </Link>
+          </>
+        ) : userRoles.includes('admin') ? (
           /* Admin navigation - show Dashboard and Management */
           <>
             <Link 
@@ -169,6 +229,16 @@ export default function AnalyticsSidebar() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
               </svg>
               Assign TAs
+            </Link>
+            <Link 
+              href="/ta-scheduler/manage-courses-instructors"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler/manage-courses-instructors' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Management
             </Link>
           </>
         ) : isInstructor ? (
@@ -226,7 +296,9 @@ export default function AnalyticsSidebar() {
           href="/profile"
           className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
             pathname === '/profile' 
-              ? userRoles.includes('admin')
+              ? userRoles.includes('super_admin')
+                ? 'bg-red-500 text-white'
+                : userRoles.includes('admin')
                 ? 'bg-pink-500 text-white'
                 : userRoles.includes('instructor')
                 ? 'bg-blue-500 text-white'

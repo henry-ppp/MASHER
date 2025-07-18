@@ -25,6 +25,20 @@ export const testUsers = [
   },
   {
     id: uuidv4(),
+    ubcEmail: 'sadmin@ubc.ca',
+    username: 'sadmin',
+    legalFirst: 'Super',
+    legalLast: 'Admin',
+    preferredName: 'Super Admin',
+    passwordHash: '',
+    phone: '+1-604-555-0000',
+    avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sadmin',
+    isVerified: true,
+    isDeleted: false,
+    roles: ['super_admin']
+  },
+  {
+    id: uuidv4(),
     ubcEmail: 'faculty1@ubc.ca',
     username: 'dr.smith',
     legalFirst: 'Sarah',

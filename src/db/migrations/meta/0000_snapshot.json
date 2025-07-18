@@ -1,5 +1,5 @@
 {
-  "id": "dbaa7b9a-1486-453f-ad0d-6c88bee9b58b",
+  "id": "9835d14b-96aa-4dfd-aa70-326e286f3012",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -46,8 +46,12 @@
           "name": "course_meetings_offering_id_course_offerings_id_fk",
           "tableFrom": "course_meetings",
           "tableTo": "course_offerings",
-          "columnsFrom": ["offering_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "offering_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -182,8 +186,12 @@
           "name": "course_offerings_course_id_courses_id_fk",
           "tableFrom": "course_offerings",
           "tableTo": "courses",
-          "columnsFrom": ["course_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "course_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -191,8 +199,12 @@
           "name": "course_offerings_term_id_terms_id_fk",
           "tableFrom": "course_offerings",
           "tableTo": "terms",
-          "columnsFrom": ["term_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "term_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -269,6 +281,71 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.instructors": {
+      "name": "instructors",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "course_offering_id": {
+          "name": "course_offering_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "instructors_user_id_users_id_fk": {
+          "name": "instructors_user_id_users_id_fk",
+          "tableFrom": "instructors",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "instructors_course_offering_id_course_offerings_id_fk": {
+          "name": "instructors_course_offering_id_course_offerings_id_fk",
+          "tableFrom": "instructors",
+          "tableTo": "course_offerings",
+          "columnsFrom": [
+            "course_offering_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.term_schedulers": {
       "name": "term_schedulers",
       "schema": "",
@@ -277,13 +354,13 @@
           "name": "term_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "user_id": {
           "name": "user_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         }
       },
       "indexes": {},
@@ -292,8 +369,12 @@
           "name": "term_schedulers_term_id_terms_id_fk",
           "tableFrom": "term_schedulers",
           "tableTo": "terms",
-          "columnsFrom": ["term_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "term_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -301,8 +382,12 @@
           "name": "term_schedulers_user_id_users_id_fk",
           "tableFrom": "term_schedulers",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -310,7 +395,10 @@
       "compositePrimaryKeys": {
         "term_schedulers_term_id_user_id_pk": {
           "name": "term_schedulers_term_id_user_id_pk",
-          "columns": ["term_id", "user_id"]
+          "columns": [
+            "term_id",
+            "user_id"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -361,7 +449,9 @@
         "terms_code_unique": {
           "name": "terms_code_unique",
           "nullsNotDistinct": false,
-          "columns": ["code"]
+          "columns": [
+            "code"
+          ]
         }
       },
       "policies": {},
@@ -428,8 +518,12 @@
           "name": "audit_logs_actor_id_users_id_fk",
           "tableFrom": "audit_logs",
           "tableTo": "users",
-          "columnsFrom": ["actor_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "actor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -482,8 +576,12 @@
           "name": "availability_blocks_user_id_users_id_fk",
           "tableFrom": "availability_blocks",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -603,8 +701,112 @@
           "name": "documents_uploaded_by_users_id_fk",
           "tableFrom": "documents",
           "tableTo": "users",
-          "columnsFrom": ["uploaded_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "uploaded_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.events": {
+      "name": "events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start": {
+          "name": "start",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "end": {
+          "name": "end",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "location": {
+          "name": "location",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "assigned_tas": {
+          "name": "assigned_tas",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "instructor": {
+          "name": "instructor",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "events_created_by_users_id_fk": {
+          "name": "events_created_by_users_id_fk",
+          "tableFrom": "events",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -681,8 +883,12 @@
           "name": "feedback_allocation_id_ta_allocations_id_fk",
           "tableFrom": "feedback",
           "tableTo": "ta_allocations",
-          "columnsFrom": ["allocation_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "allocation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -690,8 +896,12 @@
           "name": "feedback_filled_by_users_id_fk",
           "tableFrom": "feedback",
           "tableTo": "users",
-          "columnsFrom": ["filled_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "filled_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -803,12 +1013,16 @@
         "users_ubc_email_unique": {
           "name": "users_ubc_email_unique",
           "nullsNotDistinct": false,
-          "columns": ["ubc_email"]
+          "columns": [
+            "ubc_email"
+          ]
         },
         "users_username_unique": {
           "name": "users_username_unique",
           "nullsNotDistinct": false,
-          "columns": ["username"]
+          "columns": [
+            "username"
+          ]
         }
       },
       "policies": {},
@@ -823,7 +1037,7 @@
           "name": "user_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "role": {
           "name": "role",
@@ -852,8 +1066,12 @@
           "name": "roles_user_id_users_id_fk",
           "tableFrom": "roles",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -861,8 +1079,12 @@
           "name": "roles_assigned_by_users_id_fk",
           "tableFrom": "roles",
           "tableTo": "users",
-          "columnsFrom": ["assigned_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "assigned_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -870,7 +1092,10 @@
       "compositePrimaryKeys": {
         "roles_user_id_role_pk": {
           "name": "roles_user_id_role_pk",
-          "columns": ["user_id", "role"]
+          "columns": [
+            "user_id",
+            "role"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -886,7 +1111,7 @@
           "name": "user_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "channel": {
           "name": "channel",
@@ -909,8 +1134,12 @@
           "name": "notification_preferences_user_id_users_id_fk",
           "tableFrom": "notification_preferences",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -918,7 +1147,10 @@
       "compositePrimaryKeys": {
         "notification_preferences_user_id_channel_pk": {
           "name": "notification_preferences_user_id_channel_pk",
-          "columns": ["user_id", "channel"]
+          "columns": [
+            "user_id",
+            "channel"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -983,8 +1215,12 @@
           "name": "notifications_recipient_id_users_id_fk",
           "tableFrom": "notifications",
           "tableTo": "users",
-          "columnsFrom": ["recipient_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "recipient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1069,8 +1305,12 @@
           "name": "ta_allocations_application_id_ta_applications_id_fk",
           "tableFrom": "ta_allocations",
           "tableTo": "ta_applications",
-          "columnsFrom": ["application_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "application_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1078,8 +1318,12 @@
           "name": "ta_allocations_assigned_by_users_id_fk",
           "tableFrom": "ta_allocations",
           "tableTo": "users",
-          "columnsFrom": ["assigned_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "assigned_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1181,8 +1425,12 @@
           "name": "ta_applications_applicant_id_users_id_fk",
           "tableFrom": "ta_applications",
           "tableTo": "users",
-          "columnsFrom": ["applicant_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "applicant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1190,8 +1438,12 @@
           "name": "ta_applications_request_id_ta_requests_id_fk",
           "tableFrom": "ta_applications",
           "tableTo": "ta_requests",
-          "columnsFrom": ["request_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "request_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1199,8 +1451,12 @@
           "name": "ta_applications_reviewed_by_users_id_fk",
           "tableFrom": "ta_applications",
           "tableTo": "users",
-          "columnsFrom": ["reviewed_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "reviewed_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1294,8 +1550,12 @@
           "name": "ta_requests_offering_id_course_offerings_id_fk",
           "tableFrom": "ta_requests",
           "tableTo": "course_offerings",
-          "columnsFrom": ["offering_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "offering_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1303,8 +1563,12 @@
           "name": "ta_requests_requested_by_users_id_fk",
           "tableFrom": "ta_requests",
           "tableTo": "users",
-          "columnsFrom": ["requested_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "requested_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1320,27 +1584,53 @@
     "public.alloc_status": {
       "name": "alloc_status",
       "schema": "public",
-      "values": ["pending", "accepted", "declined"]
+      "values": [
+        "pending",
+        "accepted",
+        "declined"
+      ]
     },
     "public.app_status": {
       "name": "app_status",
       "schema": "public",
-      "values": ["pending", "interview", "offered", "rejected", "withdrawn"]
+      "values": [
+        "pending",
+        "interview",
+        "offered",
+        "rejected",
+        "withdrawn"
+      ]
     },
     "public.feedback_scale": {
       "name": "feedback_scale",
       "schema": "public",
-      "values": ["poor", "fair", "good", "very_good", "excellent"]
+      "values": [
+        "poor",
+        "fair",
+        "good",
+        "very_good",
+        "excellent"
+      ]
     },
     "public.notif_channel": {
       "name": "notif_channel",
       "schema": "public",
-      "values": ["in_app", "email", "sms", "push"]
+      "values": [
+        "in_app",
+        "email",
+        "sms",
+        "push"
+      ]
     },
     "public.offering_status": {
       "name": "offering_status",
       "schema": "public",
-      "values": ["draft", "open", "closed", "archived"]
+      "values": [
+        "draft",
+        "open",
+        "closed",
+        "archived"
+      ]
     },
     "public.request_status": {
       "name": "request_status",
@@ -1356,7 +1646,13 @@
     "public.role": {
       "name": "role",
       "schema": "public",
-      "values": ["admin", "ta_scheduler", "instructor", "student", "ta"]
+      "values": [
+        "admin",
+        "ta_scheduler",
+        "instructor",
+        "student",
+        "ta"
+      ]
     }
   },
   "schemas": {},

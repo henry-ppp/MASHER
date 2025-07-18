@@ -93,14 +93,20 @@ export default function LoginPage() {
       });
       console.log('Login: Session storage cleared for fresh animations');
 
+      console.log('Login - User roles for redirect:', data.user.roles);
+      
       // Redirect based on user roles
-      if (data.user.roles?.includes('admin')) {
+      if (data.user.roles?.includes('admin') || data.user.roles?.includes('super_admin')) {
+        console.log('Login - Redirecting admin to /admin');
         router.push('/admin');
       } else if (data.user.roles?.includes('instructor')) {
+        console.log('Login - Redirecting instructor to /instructor');
         router.push('/instructor');
       } else if (data.user.roles?.includes('ta_scheduler')) {
+        console.log('Login - Redirecting scheduler to /ta-scheduler');
         router.push('/ta-scheduler');
       } else {
+        console.log('Login - Redirecting to /dashboard (default)');
         router.push('/dashboard');
       }
     } catch (err) {
