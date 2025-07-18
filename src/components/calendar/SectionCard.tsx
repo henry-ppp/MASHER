@@ -1,6 +1,6 @@
 import React from 'react';
 import { format } from 'date-fns';
-import { BookOpenIcon, ClockIcon, MapPinIcon, Trash2Icon, PencilIcon } from 'lucide-react';
+import { BookOpenIcon, ClockIcon, MapPinIcon, Trash2Icon, PencilIcon, UsersIcon } from 'lucide-react';
 
 interface CourseMeeting {
   id?: string;
@@ -21,6 +21,14 @@ interface CourseMeeting {
   termCode?: string;
   termName?: string;
   instructor?: string;
+}
+
+interface Duty {
+  id: string;
+  dutyName: string;
+  assignedHours: number;
+  ta: { name: string; email?: string; id: string };
+  status?: string;
 }
 
 interface SectionCardProps {
@@ -64,13 +72,41 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
   const section = first.offeringSection || first.section || '';
   const term = (first.termCode || '') + (first.termName ? ' - ' + first.termName : '');
   const instructor = first.instructor;
+  const offeringId = first.offeringId;
 
   const [userRoles, setUserRoles] = React.useState<string[]>([]);
+  const [assignedTAs, setAssignedTAs] = React.useState<Duty[]>([]);
+  const [loadingTAs, setLoadingTAs] = React.useState(false);
+
   React.useEffect(() => {
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     setUserRoles(user.roles || []);
   }, []);
+
+  // Fetch assigned TAs for this section
+  React.useEffect(() => {
+    if (!offeringId) return;
+    
+    setLoadingTAs(true);
+    fetch(`/api/calendar/courses/duties?offeringId=${offeringId}`)
+      .then(res => res.json())
+      .then(data => {
+        setAssignedTAs(data);
+        setLoadingTAs(false);
+      })
+      .catch(err => {
+        console.error('Failed to fetch TA duties:', err);
+        setLoadingTAs(false);
+      });
+  }, [offeringId]);
+
   const isAdminOrScheduler = userRoles.includes('admin') || userRoles.includes('ta_scheduler');
+
+  // Get unique TA names
+  const uniqueTAs = assignedTAs
+    .filter(duty => duty.status === 'accepted' || duty.status === 'pending')
+    .map(duty => duty.ta.name)
+    .filter((name, index, arr) => arr.indexOf(name) === index);
 
   return (
     <div
@@ -113,6 +149,23 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
               </li>
             ))}
           </ul>
+          
+          {/* Assigned TAs section */}
+          <div className="mt-3 pt-2 border-t border-blue-200">
+            <div className="flex items-center gap-2 text-xs text-blue-700 mb-1">
+              <UsersIcon className="w-3 h-3" />
+              <span className="font-medium">Assigned TAs:</span>
+            </div>
+            {loadingTAs ? (
+              <div className="text-s text-blue-600">Loading...</div>
+            ) : uniqueTAs.length > 0 ? (
+              <div className="text-s text-blue-800">
+                {uniqueTAs.join(', ')}
+              </div>
+            ) : (
+              <div className="text-s text-blue-600 italic">No TAs assigned</div>
+            )}
+          </div>
         </div>
         {/* Visual indicator and action buttons */}
         {/* <div className="flex flex-col items-end gap-2">
