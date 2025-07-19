@@ -101,7 +101,8 @@ export default function LoginPage() {
       } else if (data.user.roles?.includes('ta_scheduler')) {
         router.push('/ta-scheduler');
       } else {
-        router.push('/dashboard');
+        // Students/TAs should go to the applications page
+        router.push('/student-dashboard/applications(done)');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
