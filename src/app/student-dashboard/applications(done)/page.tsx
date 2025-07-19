@@ -29,19 +29,8 @@ export default function ApplicationsPage() {
 
     return (
         <div className="flex h-screen bg-gray-50">
-            {/* Left Sidebar Navigation */}
-            <aside className="w-56 bg-white border-r border-gray-200 flex flex-col justify-between">
-                <div>
-                    <div className="p-6 font-bold text-lg text-cyan-800">Masher</div>
-                    <nav className="flex flex-col gap-2 px-4">
-                        <Link href="/student-dashboard" className="py-2 px-3 rounded hover:bg-cyan-50 font-medium">Dashboard</Link>
-                        <Link href="/student-dashboard/applications" className="py-2 px-3 rounded bg-cyan-100 text-cyan-800 font-semibold">Applications</Link>
-                    </nav>
-                </div>
-                <div className="p-4">
-                    <button className="w-full py-2 px-3 rounded bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium">Logout</button>
-                </div>
-            </aside>
+            {/* Analytics Sidebar */}
+            <AnalyticsSidebar />
 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0">
