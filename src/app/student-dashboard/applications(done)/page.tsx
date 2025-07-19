@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import AnalyticsSidebar from '@/components/ui/sidebar';
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ProfileButton from '@/components/ProfileButton';
@@ -9,6 +10,10 @@ import StudentApplicationSidebar from '@/components/student/StudentApplicationSi
 import Link from 'next/link';
 
 export default function ApplicationsPage() {
+    const router = useRouter();
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    
     // Placeholder for selected application/term
     const [selectedTerm, setSelectedTerm] = useState<string | null>(null);
     // Placeholder for applications data (to be refactored in next steps)
@@ -26,6 +31,69 @@ export default function ApplicationsPage() {
 
     // Placeholder for checking if user can apply for a new term (to be implemented)
     const canApplyForNewTerm = true;
+
+    // Check authentication on component mount
+    useEffect(() => {
+        const checkAuth = () => {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                router.push('/login');
+                return;
+            }
+            
+            try {
+                const userData = JSON.parse(user);
+                if (!userData.id) {
+                    router.push('/login');
+                    return;
+                }
+                
+                // Check if user has appropriate role for TA applications
+                // This page should only be accessible to students/TAs
+                const userRoles = userData.roles || [];
+                const isStudent = userRoles.includes('student') || userRoles.includes('ta');
+                
+                if (!isStudent) {
+                    // Redirect to appropriate page based on role
+                    if (userRoles.includes('admin')) {
+                        router.push('/admin');
+                    } else if (userRoles.includes('instructor')) {
+                        router.push('/instructor');
+                    } else if (userRoles.includes('ta_scheduler')) {
+                        router.push('/ta-scheduler');
+                    } else {
+                        router.push('/dashboard');
+                    }
+                    return;
+                }
+                
+                setIsAuthenticated(true);
+            } catch (error) {
+                router.push('/login');
+                return;
+            }
+        };
+        
+        checkAuth();
+        setIsLoading(false);
+    }, [router]);
+
+    // Show loading state while checking authentication
+    if (isLoading) {
+        return (
+            <div className="flex h-screen items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500"></div>
+                <span className="ml-3 text-gray-600">Loading...</span>
+            </div>
+        );
+    }
+
+    // Don't render the page if not authenticated
+    if (!isAuthenticated) {
+        return null;
+    }
 
     return (
         <div className="flex h-screen bg-gray-50">
