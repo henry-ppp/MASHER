@@ -131,33 +131,68 @@ export default function ApplicationStatusTable({ onSelectTerm }: ApplicationStat
         <div
           key={term}
           className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 cursor-pointer hover:shadow-xl transition"
-          onClick={() => onSelectTerm(term)}
         >
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xl font-bold text-cyan-800">{term} Application</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-cyan-800">{term}</h3>
             <Badge className={statusColor(apps[0].status)}>{apps[0].status}</Badge>
           </div>
-          <div className="ml-2">
-            {apps[0].status === 'Pending' && (
-              <div className="text-yellow-700 font-medium">Application pending review</div>
-            )}
-            {apps[0].status === 'Assigned' && apps[0].acceptedCourses.length > 0 && (
-              <div>
-                <div className="font-semibold text-gray-700 mb-1">Accepted Courses/Sections:</div>
-                <ul className="list-disc list-inside text-gray-700">
-                  {apps[0].acceptedCourses.map((course) => (
-                    <li key={course}>{course}</li>
-                  ))}
-                </ul>
+          
+          {apps[0].status === 'Pending' && (
+            <div className="text-yellow-700 font-medium">Application pending review</div>
+          )}
+          
+          {apps[0].status === 'Assigned' && apps[0].acceptedCourses.length > 0 && (
+            <div>
+              <div className="mb-3">
+                <span className="text-sm font-medium text-gray-600">View Application</span>
               </div>
-            )}
-            {apps[0].status === 'Assigned' && apps[0].acceptedCourses.length === 0 && (
-              <div className="text-gray-500">No Assignments Yet</div>
-            )}
-            {apps[0].status !== 'Pending' && apps[0].status !== 'Assigned' && (
-              <div className="text-gray-500">No Assignments Yet</div>
-            )}
-          </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-2 font-medium text-gray-700">Course</th>
+                      <th className="text-left py-2 font-medium text-gray-700">Lab Section</th>
+                      <th className="text-right py-2 font-medium text-gray-700">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {apps[0].acceptedCourses.map((course, index) => {
+                      // Parse course string to extract course name and lab section
+                      const courseMatch = course.match(/^(.+?)\s+(.+)$/);
+                      const courseName = courseMatch ? courseMatch[1] : course;
+                      const labSection = courseMatch ? courseMatch[2] : '';
+                      
+                      return (
+                        <tr key={index} className="border-b border-gray-100">
+                          <td className="py-2 text-gray-800">{courseName}</td>
+                          <td className="py-2 text-gray-600">{labSection}</td>
+                          <td className="py-2 text-right">
+                            <button 
+                              className="bg-cyan-600 hover:bg-cyan-700 text-white text-xs px-3 py-1 rounded"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSelectTerm(term);
+                              }}
+                            >
+                              View
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          
+          {apps[0].status === 'Assigned' && apps[0].acceptedCourses.length === 0 && (
+            <div className="text-gray-500">No Assignments Yet</div>
+          )}
+          
+          {apps[0].status !== 'Pending' && apps[0].status !== 'Assigned' && (
+            <div className="text-gray-500">No Assignments Yet</div>
+          )}
         </div>
       ))}
     </div>
