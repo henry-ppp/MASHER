@@ -134,7 +134,6 @@ export default function ApplicationStatusTable({ onSelectTerm }: ApplicationStat
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xl font-bold text-cyan-800">{term}</h3>
-            <Badge className={statusColor(apps[0].status)}>{apps[0].status}</Badge>
           </div>
           
           {apps[0].status === 'Pending' && (
@@ -143,8 +142,19 @@ export default function ApplicationStatusTable({ onSelectTerm }: ApplicationStat
           
           {apps[0].status === 'Assigned' && apps[0].acceptedCourses.length > 0 && (
             <div>
-              <div className="mb-3">
-                <span className="text-sm font-medium text-gray-600">View Application</span>
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-3 ml-auto">
+                  <Badge className={statusColor(apps[0].status)}>{apps[0].status}</Badge>
+                  <button 
+                    className="bg-cyan-600 hover:bg-cyan-700 text-white text-sm px-4 py-2 rounded"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectTerm(term);
+                    }}
+                  >
+                    View Application
+                  </button>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -171,7 +181,8 @@ export default function ApplicationStatusTable({ onSelectTerm }: ApplicationStat
                               className="bg-cyan-600 hover:bg-cyan-700 text-white text-xs px-3 py-1 rounded"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onSelectTerm(term);
+                                // This will be used for course-specific actions later
+                                console.log(`View course: ${courseName} ${labSection}`);
                               }}
                             >
                               View
