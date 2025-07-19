@@ -36,9 +36,6 @@ export const taApplications = pgTable(
     applicantId: uuid("applicant_id").references(() => users.id, {
       onDelete: "cascade",
     }),
-    requestId: uuid("request_id").references(() => taRequests.id, {
-      onDelete: "cascade",
-    }),
     cvUrl: text("cv_url"),
     coverLetter: text("cover_letter"),
     status: appStatusEnum("status").default("pending"),
@@ -46,9 +43,6 @@ export const taApplications = pgTable(
     reviewedAt: timestamp("reviewed_at"),
     appliedAt: timestamp("applied_at").defaultNow(),
   },
-  (t) => ({
-    uq: uniqueIndex("uq_applicant_request").on(t.applicantId, t.requestId),
-  }),
 );
 
 export const taAllocations = pgTable(
@@ -58,13 +52,17 @@ export const taAllocations = pgTable(
     applicationId: uuid("application_id").references(() => taApplications.id, {
       onDelete: "cascade",
     }),
+    requestId: uuid("request_id").references(() => taRequests.id, {
+      onDelete: "cascade",
+    }),
+    // Name of the duty assigned to the TA (e.g., "Lab Supervision", "Marking")
+    dutyName: text("duty_name"),
     assignedHours: integer("assigned_hours").notNull(),
     status: allocStatusEnum("status").default("pending"),
     assignedBy: uuid("assigned_by").references(() => users.id),
+    // If true, use the meeting time from the connected course offering. If false, the meeting time is flexible (not tied to a specific course meeting).
+    useCourseMeetingTime: boolean("use_course_meeting_time").default(true),
     conflictChecked: boolean("conflict_checked").default(true),
     assignedAt: timestamp("assigned_at").defaultNow(),
-  },
-  (t) => ({
-    uq: uniqueIndex("uq_application_alloc").on(t.applicationId),
-  }),
+  }
 );

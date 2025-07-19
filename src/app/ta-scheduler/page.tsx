@@ -5,6 +5,7 @@ import SchedulerFilters from '@/components/scheduler/SchedulerFilters';
 import SchedulerTable from '@/components/scheduler/SchedulerTable';
 import AnalyticsSidebar from '@/components/ui/sidebar';
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Filters, CourseData } from '@/types/ta-scheduler';
 
 export default function TASchedulerPage() {
@@ -24,6 +25,20 @@ export default function TASchedulerPage() {
   const [courseData, setCourseData] = useState<CourseData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const router = useRouter();
+
+  // Authorization check
+  useEffect(() => {
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+    if (!userData?.roles?.includes("ta_scheduler") && !userData?.roles?.includes("admin")) {
+      router.push("/login");
+      return;
+    }
+    setUser(userData);
+    setLoading(false);
+  }, [router]);
 
   // Fetch data from API
   useEffect(() => {
@@ -32,9 +47,27 @@ export default function TASchedulerPage() {
         setIsLoading(true);
         setError(null);
         
-        const response = await fetch('/api/ta-scheduler/data');
+        // Get auth token from localStorage
+        const token = localStorage.getItem('token');
+        if (!token) {
+          throw new Error('Authentication required');
+        }
+        
+        const response = await fetch('/api/ta-scheduler/data', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+        
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          if (response.status === 401) {
+            throw new Error('Authentication failed. Please log in again.');
+          } else if (response.status === 403) {
+            throw new Error('Access denied. TA Scheduler role required.');
+          } else {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
         }
         
         const data = await response.json();
@@ -53,8 +86,10 @@ export default function TASchedulerPage() {
       }
     };
 
-    fetchData();
-  }, []);
+    if (!loading) {
+      fetchData();
+    }
+  }, [loading]);
 
   // Filtering logic updated for new data structure
   const filteredData = useMemo(() => {
@@ -75,6 +110,20 @@ export default function TASchedulerPage() {
       return true;
     });
   }, [courseData, filters, isLoading, error]);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen">
+        <AnalyticsSidebar />
+        <div className="flex-1 flex items-center justify-center bg-gray-50">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading scheduler dashboard...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-800">

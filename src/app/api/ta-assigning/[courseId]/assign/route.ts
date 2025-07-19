@@ -94,8 +94,8 @@ export async function POST(
       );
     }
 
-    // Check if TA is already allocated to this specific course
-    const existingAllocation = await db
+    // Check if TA is already allocated to this specific course (only block if status is 'accepted')
+    const existingAcceptedAllocation = await db
       .select()
       .from(schema.taAllocations)
       .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
@@ -103,42 +103,83 @@ export async function POST(
       .where(
         and(
           eq(schema.taApplications.applicantId, applicantId),
-          eq(schema.taRequests.offeringId, offeringId)
+          eq(schema.taRequests.offeringId, offeringId),
+          eq(schema.taAllocations.status, 'accepted')
         )
       );
 
-    if (existingAllocation.length > 0) {
+    if (existingAcceptedAllocation.length > 0) {
       return NextResponse.json(
         { error: 'TA is already allocated to this course' },
         { status: 409 }
       );
     }
 
-    // Create a new application specifically for this course request
-    const [courseSpecificApplication] = await db
-      .insert(schema.taApplications)
-      .values({
-        applicantId: applicantId,
-        requestId: taRequest.id,
-        status: 'offered',
-        reviewedBy: payload.userId,
-        reviewedAt: new Date(),
-        appliedAt: new Date(),
+    // Check for an existing 'pending' allocation for this TA and course
+    const existingPending = await db
+      .select({
+        allocationId: schema.taAllocations.id,
+        applicationId: schema.taApplications.id,
       })
-      .returning();
+      .from(schema.taAllocations)
+      .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
+      .innerJoin(schema.taRequests, eq(schema.taApplications.requestId, schema.taRequests.id))
+      .where(
+        and(
+          eq(schema.taApplications.applicantId, applicantId),
+          eq(schema.taRequests.offeringId, offeringId),
+          eq(schema.taAllocations.status, 'pending')
+        )
+      );
 
-    // Create the TA allocation
-    const [newAllocation] = await db
-      .insert(schema.taAllocations)
-      .values({
+    let courseSpecificApplication;
+    let newAllocation;
+    if (existingPending.length > 0) {
+      // Update the existing application and allocation to 'accepted'
+      const { allocationId, applicationId } = existingPending[0];
+      await db
+        .update(schema.taApplications)
+        .set({ status: 'offered', reviewedBy: payload.userId, reviewedAt: new Date() })
+        .where(eq(schema.taApplications.id, applicationId));
+      const [updatedAllocation] = await db
+        .update(schema.taAllocations)
+        .set({
+          assignedHours: assignedHours,
+          status: 'accepted',
+          assignedBy: payload.userId,
+          conflictChecked: true,
+          assignedAt: new Date(),
+        })
+        .where(eq(schema.taAllocations.id, allocationId))
+        .returning();
+      courseSpecificApplication = { id: applicationId };
+      newAllocation = updatedAllocation;
+    } else {
+      // Create a new application specifically for this course request
+      const [createdApplication] = await db
+        .insert(schema.taApplications)
+        .values({
+          applicantId: applicantId,
+          requestId: taRequest.id,
+          status: 'offered',
+          reviewedBy: payload.userId,
+          reviewedAt: new Date(),
+          appliedAt: new Date(),
+        })
+        .returning();
+      courseSpecificApplication = createdApplication;
+      // Create the TA allocation
+      const newAllocation = await db.insert(schema.taAllocations).values({
         applicationId: courseSpecificApplication.id,
-        assignedHours: assignedHours,
+        requestId: taRequest.id, // Set requestId
+        assignedHours,
         status: 'accepted',
         assignedBy: payload.userId,
         conflictChecked: true,
         assignedAt: new Date(),
-      })
-      .returning();
+      }).returning();
+      newAllocation = newAllocation[0];
+    }
 
     // Update the TA request status if needed
     const totalAllocations = await db
@@ -146,8 +187,7 @@ export async function POST(
         allocationStatus: schema.taAllocations.status,
       })
       .from(schema.taAllocations)
-      .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
-      .where(eq(schema.taApplications.requestId, taRequest.id));
+      .where(eq(schema.taAllocations.requestId, taRequest.id));
 
     const acceptedAllocations = totalAllocations.filter(a => a.allocationStatus === 'accepted');
     

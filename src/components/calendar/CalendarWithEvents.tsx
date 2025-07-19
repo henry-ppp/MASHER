@@ -1,24 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Calendar from './Calendar';
 import EventInfoSidebar from './EventInfoSidebar';
+import { CourseMeeting, convertMeetingsToEvents, CalendarEvent } from '@/lib/calendar-helpers';
 
-interface CalendarEvent {
-  id?: string;
+interface Course {
+  id: string;
   title: string;
-  start: Date;
-  end: Date;
-  onDelete?: (event: CalendarEvent) => void;
-  isTemporary?: boolean;
-  assignedTAs?: string[];
-  description?: string;
-  type?: string;
-  location?: string;
-  status?: string;
-  instructor?: string;
-  createdBy?: string;
-  notes?: string;
+  subject?: string;
+  number?: string;
 }
 
 // Helper to generate a valid UUID v4 (not cryptographically secure)
@@ -43,71 +34,267 @@ function useIsEditingEvent(events: CalendarEvent[], event: CalendarEvent | null)
   return events.some(e => e.id === event.id);
 }
 
+// Helper to get user roles from localStorage
+function getUserRoles(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    return user.roles || [];
+  } catch {
+    return [];
+  }
+}
+
 export const CalendarWithEvents: React.FC = () => {
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [regularEvents, setRegularEvents] = useState<CalendarEvent[]>([]);
+  const [courseMeetings, setCourseMeetings] = useState<CourseMeeting[]>([]);
+  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | CourseMeeting[] | null>(null);
   const [isAddingFromSlot, setIsAddingFromSlot] = useState(false);
   const [slotDates, setSlotDates] = useState<{ start: Date; end: Date } | null>(null);
   const [temporaryEvent, setTemporaryEvent] = useState<CalendarEvent | null>(null);
   const [externalEditEvent, setExternalEditEvent] = useState<CalendarEvent | null>(null);
   const [externalEditMode, setExternalEditMode] = useState(false);
+  const [currentDateRange, setCurrentDateRange] = useState<{ start: Date; end: Date }>({
+    start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
+  });
 
-  // Fetch events from API on mount
+  // Add logic to auto-navigate calendar to selected event/section if not visible
+  const [calendarDate, setCalendarDate] = useState<Date>(new Date());
+  const [lastNavigatedSelection, setLastNavigatedSelection] = useState<any>(null);
+  const [selectionSource, setSelectionSource] = useState<'calendar' | 'sidebar' | null>(null);
+
   useEffect(() => {
-    fetch('/api/calendar/events')
+    if (!selectedEvent) return;
+    // Only auto-navigate if the selection has changed and came from the sidebar
+    if (selectedEvent === lastNavigatedSelection || selectionSource !== 'sidebar') return;
+    // Helper to check if a date range overlaps with the current calendar view
+    const isRangeInView = (rangeStart: Date, rangeEnd: Date) => {
+      return (
+        rangeEnd >= currentDateRange.start &&
+        rangeStart <= currentDateRange.end
+      );
+    };
+    let navigated = false;
+    if (Array.isArray(selectedEvent)) {
+      // Section: use the term start/end as the period
+      const firstMeeting = selectedEvent[0];
+      if (!firstMeeting) return;
+      const termStart = new Date(firstMeeting.termStartDate);
+      const termEnd = new Date(firstMeeting.termEndDate);
+      if (!isRangeInView(termStart, termEnd)) {
+        // Jump to the first occurrence as before
+        const meetingDay = firstMeeting.dayOfWeek;
+        let firstOccurrence = new Date(termStart);
+        while (firstOccurrence.getDay() !== meetingDay) {
+          firstOccurrence.setDate(firstOccurrence.getDate() + 1);
+        }
+        setCalendarDate(firstOccurrence);
+        navigated = true;
+      }
+    } else {
+      // Regular event: check if any part of the event is in view
+      if (!isRangeInView(selectedEvent.start, selectedEvent.end)) {
+        setCalendarDate(selectedEvent.start);
+        navigated = true;
+      }
+    }
+    if (navigated) {
+      setLastNavigatedSelection(selectedEvent);
+      setSelectionSource(null); // Reset after navigation
+    }
+  }, [selectedEvent, currentDateRange.start, currentDateRange.end, lastNavigatedSelection, selectionSource]);
+
+  // When selection is cleared, reset lastNavigatedSelection and selectionSource
+  useEffect(() => {
+    if (!selectedEvent && lastNavigatedSelection) {
+      setLastNavigatedSelection(null);
+      setSelectionSource(null);
+    }
+  }, [selectedEvent, lastNavigatedSelection]);
+
+  // Fetch courses on mount
+  useEffect(() => {
+    fetch('/api/calendar/courses')
       .then(res => res.json())
       .then(data => {
-        setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+        setCourses(data.courses || data);
+        if ((data.courses || data).length > 0) {
+          setSelectedCourseId((data.courses || data)[0].id);
+        }
       });
   }, []);
 
-  const refreshEvents = () => {
-    fetch('/api/calendar/events')
+  // Fetch course meetings for selected course
+  useEffect(() => {
+    if (!selectedCourseId) return;
+    
+    console.log('Fetching course meetings for courseId:', selectedCourseId);
+    
+    fetch(`/api/calendar/meetings?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
-        setEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+        console.log('Course meetings API response:', data);
+        setCourseMeetings(data.meetings || []);
+      })
+      .catch(error => {
+        console.error('Error fetching course meetings:', error);
+        setCourseMeetings([]);
+      });
+  }, [selectedCourseId]);
+
+  // Fetch events for selected course
+  useEffect(() => {
+    if (!selectedCourseId) return;
+    fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
+      .then(res => res.json())
+      .then(data => {
+        const events = (data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) }));
+        setRegularEvents(events);
+      })
+      .catch(error => {
+        console.error('Error fetching events:', error);
+        setRegularEvents([]);
+      });
+  }, [selectedCourseId]);
+
+  // Combine regular events and meeting events
+  const meetingEvents = courseMeetings.length > 0 && currentDateRange
+    ? convertMeetingsToEvents(courseMeetings, currentDateRange.start, currentDateRange.end)
+    : [];
+  
+  const allEvents = [...regularEvents, ...meetingEvents];
+  const displayEvents = temporaryEvent ? [...allEvents, temporaryEvent] : allEvents;
+
+  // --- Only show course sections for scheduler role ---
+  const userRoles = getUserRoles();
+  const isScheduler = userRoles.includes('ta_scheduler') && !userRoles.some(r => ['admin', 'ta', 'instructor'].includes(r));
+  const calendarEvents = isScheduler
+    ? displayEvents.filter(e => e.isCourseMeeting)
+    : displayEvents;
+  
+  // Extract selected event ID for highlighting
+  const selectedEventId = selectedEvent 
+    ? Array.isArray(selectedEvent) 
+      ? selectedEvent[0]?.offeringId // For course meetings, use offeringId
+      : selectedEvent.id // For regular events, use id
+    : temporaryEvent?.id || null; // Include temporary events for highlighting
+  
+  console.log('Combined events:', {
+    regularEventsCount: regularEvents.length,
+    meetingEventsCount: meetingEvents.length,
+    allEventsCount: allEvents.length,
+    displayEventsCount: displayEvents.length
+  });
+
+  const refreshEvents = () => {
+    if (!selectedCourseId) return;
+    
+    fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
+      .then(res => res.json())
+      .then(data => {
+        setRegularEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
+      })
+      .catch(error => {
+        console.error('Error refreshing events:', error);
       });
   };
 
   const handleAddEvent = async (newEvent: CalendarEvent) => {
     const payload = {
       ...newEvent,
+      courseId: selectedCourseId,
       start: newEvent.start instanceof Date ? newEvent.start.toISOString() : newEvent.start,
       end: newEvent.end instanceof Date ? newEvent.end.toISOString() : newEvent.end,
       assignedTAs: Array.isArray(newEvent.assignedTAs) ? newEvent.assignedTAs : [],
     };
+    
+    console.log('Creating event with payload:', payload);
+    
     const res = await fetch('/api/calendar/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+    
     if (res.ok) {
       const createdEvent = await res.json();
-      setEvents(events => events.map(e => e.id === newEvent.id ? { ...createdEvent, start: new Date(createdEvent.start), end: new Date(createdEvent.end) } : e));
+      console.log('Event created successfully:', createdEvent);
+      
+      // Add the new event to the local state immediately
+      const eventWithDates = { 
+        ...createdEvent, 
+        start: new Date(createdEvent.start), 
+        end: new Date(createdEvent.end) 
+      };
+      setRegularEvents(prevEvents => [...prevEvents, eventWithDates]);
+    } else {
+      console.error('Failed to create event:', res.status, res.statusText);
+      const errorData = await res.json();
+      console.error('Error details:', errorData);
     }
-    refreshEvents();
+    
     setIsAddingFromSlot(false);
     setSlotDates(null);
     setTemporaryEvent(null);
   };
 
   const handleDeleteEvent = async (eventToDelete: CalendarEvent) => {
+    // Don't allow deletion of course meetings
+    if (eventToDelete.isCourseMeeting) {
+      console.log('Cannot delete course meetings');
+      return;
+    }
+    
     await fetch('/api/calendar/events', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: eventToDelete.id }),
     });
     refreshEvents();
-    if (selectedEvent?.id === eventToDelete.id) {
+    if (selectedEvent && !Array.isArray(selectedEvent) && selectedEvent.id === eventToDelete.id) {
       setSelectedEvent(null);
     }
   };
 
-  const handleEventClick = (event: CalendarEvent | null) => {
+  const handleEventClick = (event: CalendarEvent | CourseMeeting[] | null) => {
+    // If event is null, clear the selection
+    if (!event) {
+      setSelectedEvent(null);
+      setIsAddingFromSlot(false);
+      setSlotDates(null);
+      setTemporaryEvent(null);
+      return;
+    }
+    
+    // If it's a course meeting event from calendar, find all meetings for that offering
+    if (!Array.isArray(event) && event.isCourseMeeting && event.offeringId) {
+      const offeringMeetings = courseMeetings.filter(meeting => meeting.offeringId === event.offeringId);
+      if (offeringMeetings.length > 0) {
+        setSelectedEvent(offeringMeetings);
+        setIsAddingFromSlot(false);
+        setSlotDates(null);
+        setTemporaryEvent(null);
+        return;
+      }
+    }
+    // For regular events or if no meetings found, just set the event
     setSelectedEvent(event);
     setIsAddingFromSlot(false);
     setSlotDates(null);
     setTemporaryEvent(null);
+  };
+
+  // Wrapped event click handlers to set selection source
+  const handleEventClickFromCalendar = (event: CalendarEvent | CourseMeeting[] | null) => {
+    setSelectionSource('calendar');
+    handleEventClick(event);
+  };
+  const handleEventClickFromSidebar = (event: CalendarEvent | CourseMeeting[] | null) => {
+    setSelectionSource('sidebar');
+    handleEventClick(event);
   };
 
   const handleSlotSelect = (start: Date, end: Date) => {
@@ -125,6 +312,12 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   const handleEventDrop = (event: CalendarEvent, start: Date, end: Date) => {
+    // Don't allow dragging of course meetings
+    if (event.isCourseMeeting) {
+      console.log('Cannot drag course meetings');
+      return;
+    }
+    
     if (event.isTemporary) {
       const updatedTempEvent = { ...event, start, end };
       setTemporaryEvent(updatedTempEvent);
@@ -135,8 +328,15 @@ export const CalendarWithEvents: React.FC = () => {
   };
 
   const handleUpdateEvent = async (event: CalendarEvent) => {
+    // Don't allow updating of course meetings
+    if (event.isCourseMeeting) {
+      console.log('Cannot update course meetings');
+      return;
+    }
+    
     const payload = {
       ...event,
+      courseId: selectedCourseId,
       start: event.start instanceof Date ? event.start.toISOString() : event.start,
       end: event.end instanceof Date ? event.end.toISOString() : event.end,
       assignedTAs: Array.isArray(event.assignedTAs) ? event.assignedTAs : [],
@@ -149,7 +349,7 @@ export const CalendarWithEvents: React.FC = () => {
     if (res.ok) {
       const updatedEvent = await res.json();
       console.log('PUT response:', updatedEvent);
-      setEvents(events => events.map(e => e.id === updatedEvent.id ? { ...updatedEvent, start: new Date(updatedEvent.start), end: new Date(updatedEvent.end) } : e));
+      setRegularEvents(prevEvents => prevEvents.map(e => e.id === updatedEvent.id ? { ...updatedEvent, start: new Date(updatedEvent.start), end: new Date(updatedEvent.end) } : e));
     }
     refreshEvents();
   };
@@ -171,7 +371,7 @@ export const CalendarWithEvents: React.FC = () => {
 
   const handleSaveEvent = async (event: CalendarEvent) => {
     const eventWithId = ensureEventUUID(event);
-    const isEditing = useIsEditingEvent(events, eventWithId);
+    const isEditing = useIsEditingEvent(regularEvents, eventWithId);
     if (isEditing) {
       handleUpdateEvent(eventWithId);
     } else {
@@ -185,11 +385,12 @@ export const CalendarWithEvents: React.FC = () => {
   // Helper to fetch TA name by id
   async function fetchTANameById(taId: string): Promise<string | null> {
     try {
-      const res = await fetch('/api/calendar/tas');
+      const res = await fetch(`/api/calendar/tas?courseId=${selectedCourseId}`);
       const tas = await res.json();
       const ta = tas.find((t: any) => t.id === taId);
       return ta ? ta.name : null;
-    } catch {
+    } catch (error) {
+      console.error('Error fetching TA name:', error);
       return null;
     }
   }
@@ -198,6 +399,7 @@ export const CalendarWithEvents: React.FC = () => {
   const handleTADrop = async (eventId: string, taId: string) => {
     const taName = await fetchTANameById(taId);
     if (!taName) return;
+
     if (temporaryEvent && temporaryEvent.id === eventId) {
       const assignedTAs = temporaryEvent.assignedTAs || [];
       if (!assignedTAs.includes(taName)) {
@@ -205,7 +407,7 @@ export const CalendarWithEvents: React.FC = () => {
       }
       return;
     }
-    const event = events.find(e => e.id === eventId);
+    const event = regularEvents.find(e => e.id === eventId);
     if (!event) return;
     const assignedTAs = event.assignedTAs || [];
     let newAssignedTAs = assignedTAs;
@@ -217,40 +419,64 @@ export const CalendarWithEvents: React.FC = () => {
     setSelectedEvent(event);
   };
 
-  const allEvents = temporaryEvent ? [...events, temporaryEvent] : events;
+  // Handler for date range changes from calendar
+  const handleDateRangeChange = useCallback((start: Date, end: Date) => {
+    setCurrentDateRange({ start, end });
+  }, []);
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 p-4 lg:p-6 min-h-screen w-full flex-1">
-      {/* Calendar Component - Full width on mobile, flex-1 on desktop */}
-      <div className="flex-1 min-w-0">
-        <Calendar 
-          events={allEvents}
-          onEventClick={handleEventClick}
-          onDeleteEvent={handleDeleteEvent}
-          onAddEvent={handleAddEvent}
-          onSlotSelect={handleSlotSelect}
-          onEventDrop={handleEventDrop}
-          onTADrop={handleTADrop}
-        />
+    <div className="p-4 lg:p-6 min-h-screen w-full flex flex-col">
+      {/* Dropdown at the top */}
+      <div className="w-full mb-4">
+        <label htmlFor="course-select" className="block text-sm font-medium text-gray-700 mb-1">Select Course:</label>
+        <select
+          id="course-select"
+          className="border rounded px-2 py-1"
+          value={selectedCourseId || ''}
+          onChange={e => setSelectedCourseId(e.target.value)}
+        >
+          {courses.map(course => (
+            <option key={course.id} value={course.id}>
+              {course.subject && course.number ? `${course.subject} ${course.number} - ${course.title}` : course.title}
+            </option>
+          ))}
+        </select>
       </div>
-      
-      {/* EventInfoSidebar Component - Full width on mobile, fixed width on desktop */}
-      <div className="w-full lg:w-96 lg:flex-shrink-0">
-        <EventInfoSidebar
-          events={events}
-          onAddEvent={handleSaveEvent}
-          onDeleteEvent={handleDeleteEvent}
-          onEventClick={handleEventClick}
-          selectedEvent={selectedEvent}
-          isAddingFromSlot={isAddingFromSlot}
-          slotDates={slotDates}
-          onCancelAdd={handleCancelAdd}
-          onTitleChange={handleTitleChange}
-          externalEditEvent={externalEditEvent}
-          externalEditMode={externalEditMode}
-          onExternalEditEnd={() => setExternalEditMode(false)}
-          temporaryEvent={temporaryEvent}
-        />
+      {/* Main content: calendar and sidebar side by side */}
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">
+        <div className="flex-1 min-w-0">
+          <Calendar 
+            events={calendarEvents}
+            onEventClick={handleEventClickFromCalendar}
+            onDeleteEvent={handleDeleteEvent}
+            onAddEvent={handleAddEvent}
+            onSlotSelect={handleSlotSelect}
+            onEventDrop={handleEventDrop}
+            onTADrop={handleTADrop}
+            courseId={selectedCourseId}
+            onDateRangeChange={handleDateRangeChange}
+            selectedEventId={selectedEventId}
+            date={calendarDate}
+          />
+        </div>
+        <div className="w-full lg:w-96 lg:flex-shrink-0">
+          <EventInfoSidebar
+            events={allEvents}
+            allCourseMeetings={courseMeetings}
+            onAddEvent={handleSaveEvent}
+            onDeleteEvent={handleDeleteEvent}
+            onEventClick={handleEventClickFromSidebar}
+            selectedEvent={selectedEvent}
+            isAddingFromSlot={isAddingFromSlot}
+            slotDates={slotDates}
+            onCancelAdd={handleCancelAdd}
+            onTitleChange={handleTitleChange}
+            externalEditEvent={externalEditEvent}
+            externalEditMode={externalEditMode}
+            onExternalEditEnd={() => setExternalEditMode(false)}
+            temporaryEvent={temporaryEvent}
+          />
+        </div>
       </div>
     </div>
   );
