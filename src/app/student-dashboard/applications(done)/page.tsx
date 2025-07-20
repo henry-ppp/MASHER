@@ -118,7 +118,7 @@ export default function ApplicationsPage() {
                             <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="text-lg font-bold text-cyan-800">Recent Applications</h3>
-                                    <Link href="/ta-application" passHref legacyBehavior>
+                                    <Link href="/student-dashboard/ta-application" passHref legacyBehavior>
                                         <button
                                             className="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold px-4 py-2 rounded shadow disabled:bg-gray-300"
                                             disabled={!canApplyForNewTerm}
