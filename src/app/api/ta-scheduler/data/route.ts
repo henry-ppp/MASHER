@@ -5,7 +5,7 @@ import { eq, inArray, sql, and, count } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
 
 // Helper to get the current term code (hardcoded for demo)
-const CURRENT_TERM_CODE = '2025W1';
+const CURRENT_TERM_CODE = '2024W1';
 
 // Modular fetch functions
 async function fetchOfferingsWithData() {

@@ -11,7 +11,7 @@ import { Filters, CourseData } from '@/types/ta-scheduler';
 export default function TASchedulerPage() {
   const [filters, setFilters] = useState<Filters>({
     course: '',
-    term: '',
+    term: '2024W1', // Set default term to match seeded data
     heavyLoad: false,
     conflict: false,
     status: {
@@ -133,7 +133,7 @@ export default function TASchedulerPage() {
         <main className="p-8">
           <section className="mb-6">
             <h2 className="text-xl font-semibold mb-4">Term Summary</h2>
-            <TASchedulerSummaryCards />
+            <TASchedulerSummaryCards term={filters.term} />
           </section>
 
           <SchedulerFilters 

@@ -22,8 +22,13 @@ export async function GET(req: NextRequest) {
         
         console.log("Decoded User ID:", userId);
 
-        // Get the current term
-        const [term] = await db.select().from(schema.terms).where(eq(schema.terms.code, CURRENT_TERM_CODE));
+        // Get term code from query string, default to '2024W1'
+        const url = new URL(req.url);
+        const termCode = url.searchParams.get('term') || '2024W1';
+        console.log("Summary API called with termCode:", termCode);
+
+        // Get the selected term
+        const [term] = await db.select().from(schema.terms).where(eq(schema.terms.code, termCode));
         if (!term) {
             return NextResponse.json({
                 totalTAsAssigned: 0,
@@ -33,20 +38,22 @@ export async function GET(req: NextRequest) {
             });
         }
 
-        // Get all offerings for the term
-        const offerings = await db.select().from(schema.courseOfferings).where(eq(schema.courseOfferings.termId, term.id));
+        // Get all offerings (for all terms, not just the filtered term)
+        const offerings = await db.select().from(schema.courseOfferings);
         const offeringIds = offerings.map(o => o.id);
+        console.log(`Found ${offerings.length} total offerings across all terms`);
 
         // Get all TA requests for these offerings
         const requests = await db.select().from(schema.taRequests).where(inArray(schema.taRequests.offeringId, offeringIds));
         const requestIds = requests.map(r => r.id);
+        console.log(`Found ${requests.length} total TA requests across all terms`);
 
-        // Get all applications for these requests
-        const applications = await db.select().from(schema.taApplications).where(inArray(schema.taApplications.requestId, requestIds));
-        const appIds = applications.map(a => a.id);
+        // Get all applications and allocations for these requests
+        const allocations = await db.select().from(schema.taAllocations).where(inArray(schema.taAllocations.requestId, requestIds));
+        const appIds = allocations.map(a => a.applicationId);
         
-        // Get all allocations for these applications
-        const allocations = await db.select().from(schema.taAllocations).where(inArray(schema.taAllocations.applicationId, appIds));
+        // Get all applications for these allocations
+        const applications = await db.select().from(schema.taApplications).where(inArray(schema.taApplications.id, appIds));
 
         // --- 1. Total TAs Assigned ---
         // Only consider allocations with status = 'accepted'
@@ -55,6 +62,7 @@ export async function GET(req: NextRequest) {
         const assignedApps = applications.filter(a => assignedAppIds.includes(a.id));
         const uniqueTAs = new Set(assignedApps.map(a => a.applicantId));
         const totalTAsAssigned = uniqueTAs.size;
+        console.log(`Total TAs assigned across all terms: ${totalTAsAssigned}`);
 
         // --- 2. Sections per TA ---
         // Numerator: total assigned allocations
@@ -69,8 +77,11 @@ export async function GET(req: NextRequest) {
             // Find requests for this offering
             const offeringRequests = requests.filter(r => r.offeringId === offering.id);
             const offeringRequestIds = offeringRequests.map(r => r.id);
-            // Find applications for these requests
-            const offeringApplications = applications.filter(a => offeringRequestIds.includes(a.requestId));
+            // Find applications for these requests via allocations
+            const offeringApplications = applications.filter(a => {
+                const allocation = allocations.find(alloc => alloc.applicationId === a.id);
+                return allocation && offeringRequestIds.includes(allocation.requestId);
+            });
             const offeringAppIds = offeringApplications.map(a => a.id);
             // Find assigned allocations for these applications
             const hasAssigned = assignedAllocations.some(a => offeringAppIds.includes(a.applicationId));
@@ -88,10 +99,13 @@ export async function GET(req: NextRequest) {
         const taStats: Record<string, { hours: number; offerings: Set<string>; sections: number }> = {};
         // Build mapping from applicationId to application
         const appIdToApp = new Map(applications.map(a => [a.id, a]));
-        // Build mapping from applicationId to request
+        // Build mapping from applicationId to request via allocations
         const appIdToRequest = new Map();
         for (const app of applications) {
-            appIdToRequest.set(app.id, requests.find(r => r.id === app.requestId));
+            const allocation = allocations.find(a => a.applicationId === app.id);
+            if (allocation) {
+                appIdToRequest.set(app.id, requests.find(r => r.id === allocation.requestId));
+            }
         }
         for (const alloc of assignedAllocations) {
             const app = appIdToApp.get(alloc.applicationId);

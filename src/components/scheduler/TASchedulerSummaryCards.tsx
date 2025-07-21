@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default function TASchedulerSummaryCards() {
+export default function TASchedulerSummaryCards({ term = "" }: { term?: string }) {
     const [summary, setSummary] = useState([
         { label: "Total TAs Assigned", value: 0 },
         { label: "Avg. Assign-per Student", value: "0" },
@@ -19,8 +19,9 @@ export default function TASchedulerSummaryCards() {
                     console.error("No token found");
                     return;
                 }
-
-                const res = await fetch("/api/ta-scheduler/summary", {
+                const url = term ? `/api/ta-scheduler/summary?term=${encodeURIComponent(term)}` : "/api/ta-scheduler/summary";
+                console.log("Fetching summary with term:", term, "URL:", url);
+                const res = await fetch(url, {
                     headers: {
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`,
@@ -30,6 +31,7 @@ export default function TASchedulerSummaryCards() {
                 if (!res.ok) throw new Error("Failed to fetch summary");
 
                 const data = await res.json();
+                console.log("Summary data received:", data);
 
                 setSummary([
                     {
@@ -55,7 +57,7 @@ export default function TASchedulerSummaryCards() {
         }
 
         fetchSummary();
-    }, []);
+    }, [term]);
 
     return (
         <section
