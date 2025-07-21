@@ -69,10 +69,20 @@ export async function GET(req: NextRequest) {
         // Denominator: unique TAs assigned
         const sectionsPerTA = totalTAsAssigned > 0 ? (assignedAllocations.length / totalTAsAssigned).toFixed(2) : '0';
 
+        // Parse filters from query string
+        const statusFilters = {
+            assigned: url.searchParams.get('status_assigned') === 'true',
+            partiallyAssigned: url.searchParams.get('status_partiallyAssigned') === 'true',
+            unassigned: url.searchParams.get('status_unassigned') === 'true',
+            conflicts: url.searchParams.get('status_conflicts') === 'true',
+        };
+        const filterConflict = url.searchParams.get('conflict') === 'true';
+
         // --- 3. Unassigned Courses ---
         // Offerings with zero assigned allocations
         // For each offering, check if there is any allocation (via joins) with status = 'assigned'
         const offeringIdToHasAssigned = new Map();
+        const offeringIdToHasConflict = new Map();
         for (const offering of offerings) {
             // Find requests for this offering
             const offeringRequests = requests.filter(r => r.offeringId === offering.id);
@@ -86,8 +96,26 @@ export async function GET(req: NextRequest) {
             // Find assigned allocations for these applications
             const hasAssigned = assignedAllocations.some(a => offeringAppIds.includes(a.applicationId));
             offeringIdToHasAssigned.set(offering.id, hasAssigned);
+            // Find conflicts for this offering
+            const hasConflict = allocations.some(a => offeringRequestIds.includes(a.requestId) && a.status === 'declined');
+            offeringIdToHasConflict.set(offering.id, hasConflict);
         }
-        const unassignedCourses = Array.from(offeringIdToHasAssigned.values()).filter(v => !v).length;
+        // Now filter offerings by the same logic as the table
+        let unassignedCourses = 0;
+        for (const offering of offerings) {
+            const hasAssigned = offeringIdToHasAssigned.get(offering.id);
+            const hasConflict = offeringIdToHasConflict.get(offering.id);
+            let include = false;
+            if (statusFilters.unassigned && !hasAssigned && !hasConflict) include = true;
+            if (statusFilters.assigned && hasAssigned && !hasConflict) include = true;
+            if (statusFilters.conflicts && hasConflict) include = true;
+            // (Optionally add partiallyAssigned logic here if needed)
+            if (include) {
+                if (!filterConflict || hasConflict) {
+                    unassignedCourses++;
+                }
+            }
+        }
 
         // --- 4. Students with Heavy Workload ---
         // For each TA (applicantId):

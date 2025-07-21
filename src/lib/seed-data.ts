@@ -402,50 +402,105 @@ export const testTARequests = Array.from({ length: 40 }, (_, index) => ({
   isDeleted: false
 }));
 
-// TA Applications Data - Generate 120 applications (3 per request on average)
-export const testTAApplications = Array.from({ length: 120 }, (_, index) => ({
+// --- MANUAL REALISTIC TA ASSIGNMENTS ---
+// Find user IDs for Alice and Bob
+const alice = testUsers.find(u => u.username === 'ta.alice');
+const bob = testUsers.find(u => u.username === 'ta.bob');
+// Find course and offering IDs for CPSC 110 and CPSC 121
+const cpsc110 = testCourses.find(c => c.courseCode === 'CPSC 110');
+const cpsc121 = testCourses.find(c => c.courseCode === 'CPSC 121');
+const cpsc110OfferingIds = testOfferings.filter(o => o.courseId === cpsc110?.id).slice(0, 3).map(o => o.id);
+const cpsc121OfferingId = testOfferings.find(o => o.courseId === cpsc121?.id)?.id;
+// Find requests for these offerings
+const cpsc110Requests = testTARequests.filter(r => cpsc110OfferingIds.includes(r.offeringId));
+const cpsc121Request = testTARequests.find(r => r.offeringId === cpsc121OfferingId);
+// Create applications for Alice and Bob for these requests
+const aliceApplications = cpsc110Requests.map(r => ({
   id: uuidv4(),
-  applicantId: '', // Will be set dynamically (TA ID)
-  // requestId: '', // Will be set dynamically
-  cvUrl: `https://example.com/cv/applicant-${index + 1}.pdf`,
-  coverLetter: [
-    'I have strong programming skills and experience with Java. I would love to help students learn.',
-    'I have a strong mathematics background and experience teaching calculus.',
-    'I have experience with Python and enjoy helping students understand programming concepts.',
-    'I have a strong background in physics and lab experience.',
-    'I have experience with statistics and R programming.',
-    'I am passionate about computer science and have experience with multiple programming languages.',
-    'I have a background in chemistry and enjoy laboratory work.',
-    'I have experience in biology and can assist with lab sessions effectively.'
-  ][index % 8],
-  status: ['pending', 'interview', 'offered', 'rejected'][index % 4],
-  reviewedBy: index % 4 === 0 ? null : '', // Will be set dynamically
-  reviewedAt: index % 4 === 0 ? null : new Date('2024-09-01'),
+  applicantId: alice?.id,
+  cvUrl: 'https://example.com/cv/alice.pdf',
+  coverLetter: 'I am Alice and I love teaching CPSC 110.',
+  status: 'offered',
+  reviewedBy: null,
+  reviewedAt: null,
   appliedAt: new Date('2024-08-30')
 }));
-
-// TA Allocations Data - Generate 80 allocations (2 per request on average)
-export const testTAAllocations = Array.from({ length: 80 }, (_, index) => ({
+const bobApplication = {
   id: uuidv4(),
-  applicationId: '', // Will be set dynamically
-  requestId: '', // Will be set dynamically
-  assignedHours: 5 + Math.floor(Math.random() * 15), // 5-20 hours per allocation
-  status: ['accepted', 'pending', 'declined'][index % 3],
-  assignedBy: '', // Will be set dynamically (scheduler ID)
-  conflictChecked: index % 3 !== 1, // pending allocations not checked
+  applicantId: bob?.id,
+  cvUrl: 'https://example.com/cv/bob.pdf',
+  coverLetter: 'I am Bob and I love teaching CPSC 121.',
+  status: 'offered',
+  reviewedBy: null,
+  reviewedAt: null,
+  appliedAt: new Date('2024-08-30')
+};
+// Create allocations for Alice (heavy workload)
+const aliceAllocations = aliceApplications.map((app, i) => ({
+  id: uuidv4(),
+  applicationId: app.id,
+  requestId: cpsc110Requests[i].id,
+  assignedHours: 15,
+  status: 'accepted',
+  assignedBy: '',
+  conflictChecked: true,
   assignedAt: new Date('2024-09-05'),
-  dutyName: [
-    'Lab Supervision',
-    'Marking',
-    'Tutorial Support',
-    'Office Hours',
-    'Grading',
-    'Lab Assistance',
-    'Discussion Leading',
-    'Exam Proctoring'
-  ][index % 8],
-  useCourseMeetingTime: index % 2 === 0, // Alternate between true/false
+  dutyName: 'Lab Supervision',
+  useCourseMeetingTime: true
 }));
+// Create allocation for Bob (light workload)
+const bobAllocation = {
+  id: uuidv4(),
+  applicationId: bobApplication.id,
+  requestId: cpsc121Request?.id,
+  assignedHours: 8,
+  status: 'accepted',
+  assignedBy: '',
+  conflictChecked: true,
+  assignedAt: new Date('2024-09-05'),
+  dutyName: 'Tutorial Support',
+  useCourseMeetingTime: true
+};
+// Add these to the testTAApplications and testTAAllocations arrays
+export const testTAApplications = [
+  ...aliceApplications,
+  bobApplication,
+  // ...existing random applications (slice to avoid duplicates)
+  ...Array.from({ length: 117 }, (_, index) => ({
+    id: uuidv4(),
+    applicantId: '', // Will be set dynamically
+    cvUrl: `https://example.com/cv/applicant-${index + 3}.pdf`,
+    coverLetter: 'Random application',
+    status: ['pending', 'interview', 'offered', 'rejected'][index % 4],
+    reviewedBy: null,
+    reviewedAt: null,
+    appliedAt: new Date('2024-08-30')
+  }))
+];
+export const testTAAllocations = [
+  ...aliceAllocations,
+  bobAllocation,
+  // ...existing random allocations (slice to avoid duplicates)
+  ...Array.from({ length: 78 }, (_, index) => {
+    // Only about 1/9th have conflicts
+    let status;
+    if (index % 9 === 0) status = 'declined'; // ~1/9th have conflicts
+    else if (index % 2 === 0) status = 'accepted';
+    else status = 'pending';
+    return {
+      id: uuidv4(),
+      applicationId: '', // Will be set dynamically
+      requestId: '', // Will be set dynamically
+      assignedHours: 5 + Math.floor(Math.random() * 15),
+      status,
+      assignedBy: '',
+      conflictChecked: status !== 'pending',
+      assignedAt: new Date('2024-09-05'),
+      dutyName: 'Random Duty',
+      useCourseMeetingTime: true
+    };
+  })
+];
 
 // Availability Blocks Data
 export const testAvailabilityBlocks = [
