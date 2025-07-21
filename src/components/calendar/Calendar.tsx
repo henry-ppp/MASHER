@@ -165,7 +165,8 @@ export default function Calendar({
   courseId,
   onDateRangeChange,
   selectedEventId,
-  date: controlledDate
+  date: controlledDate,
+  collapsed = false
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -178,6 +179,7 @@ export default function Calendar({
   onDateRangeChange?: (start: Date, end: Date) => void;
   selectedEventId?: string | null;
   date?: Date;
+  collapsed?: boolean;
 }) {
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState<Date>(controlledDate || new Date());
@@ -389,8 +391,9 @@ export default function Calendar({
   const minTime = new Date(1970, 0, 1, 6, 0, 0); // 6:00 AM
 
   return (
-    <div className="w-full flex flex-col h-[600px] min-h-[80vh]">
-      <div className="flex-1 min-h-0" onClick={handleBackgroundClick}>
+    <div className={collapsed ? 'w-0 min-w-0 max-w-0 transition-all duration-500 overflow-hidden relative' : 'w-full flex flex-col h-[600px] min-h-[80vh] transition-all duration-500 relative'}>
+      {/* Only render calendar content if not collapsed */}
+      <div className={collapsed ? 'hidden' : 'flex-1 min-h-0'} onClick={handleBackgroundClick}>
         <BigCalendar
           localizer={localizer}
           events={eventsWithDeleteHandler}
@@ -412,15 +415,13 @@ export default function Calendar({
             event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />,
           }}
           eventPropGetter={eventPropGetter}
-          // Enable drag and drop features
           popup={true}
-          // Default event duration (1 hour)
           step={60}
           timeslots={1}
           min={minTime}
         />
       </div>
-      <TAList courseId={courseId} />
+      {!collapsed && <TAList courseId={courseId} />}
     </div>
   );
 }

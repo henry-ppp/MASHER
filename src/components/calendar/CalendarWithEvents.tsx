@@ -4,6 +4,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Calendar from './Calendar';
 import EventInfoSidebar from './EventInfoSidebar';
 import { CourseMeeting, convertMeetingsToEvents, CalendarEvent } from '@/lib/calendar-helpers';
+import clsx from 'clsx';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 interface Course {
   id: string;
@@ -65,6 +67,7 @@ export const CalendarWithEvents: React.FC = () => {
   const [calendarDate, setCalendarDate] = useState<Date>(new Date());
   const [lastNavigatedSelection, setLastNavigatedSelection] = useState<any>(null);
   const [selectionSource, setSelectionSource] = useState<'calendar' | 'sidebar' | null>(null);
+  const [calendarCollapsed, setCalendarCollapsed] = useState(false);
 
   useEffect(() => {
     if (!selectedEvent) return;
@@ -425,7 +428,7 @@ export const CalendarWithEvents: React.FC = () => {
   }, []);
 
   return (
-    <div className="p-4 lg:p-6 min-h-screen w-full flex flex-col">
+    <div className="p-4 lg:p-6 w-full flex flex-col">
       {/* Dropdown at the top */}
       <div className="w-full mb-4">
         <label htmlFor="course-select" className="block text-sm font-medium text-gray-700 mb-1">Select Course:</label>
@@ -444,22 +447,8 @@ export const CalendarWithEvents: React.FC = () => {
       </div>
       {/* Main content: calendar and sidebar side by side */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">
-        <div className="flex-1 min-w-0">
-          <Calendar 
-            events={calendarEvents}
-            onEventClick={handleEventClickFromCalendar}
-            onDeleteEvent={handleDeleteEvent}
-            onAddEvent={handleAddEvent}
-            onSlotSelect={handleSlotSelect}
-            onEventDrop={handleEventDrop}
-            onTADrop={handleTADrop}
-            courseId={selectedCourseId}
-            onDateRangeChange={handleDateRangeChange}
-            selectedEventId={selectedEventId}
-            date={calendarDate}
-          />
-        </div>
-        <div className="w-full lg:w-96 lg:flex-shrink-0">
+        {/* Sidebar expands when calendar is collapsed */}
+        <div className={calendarCollapsed ? 'w-full transition-all duration-500' : 'w-full lg:w-96 lg:flex-shrink-0 transition-all duration-500'} style={{ minWidth: 0 }}>
           <EventInfoSidebar
             events={allEvents}
             allCourseMeetings={courseMeetings}
@@ -475,6 +464,34 @@ export const CalendarWithEvents: React.FC = () => {
             externalEditMode={externalEditMode}
             onExternalEditEnd={() => setExternalEditMode(false)}
             temporaryEvent={temporaryEvent}
+          />
+        </div>
+        {/* Collapse button always visible between columns */}
+        <div className="flex flex-col justify-center items-center px-1">
+          <button
+            className="bg-white border border-gray-300 rounded-full shadow p-1 flex items-center justify-center hover:bg-gray-100 transition-colors"
+            onClick={() => setCalendarCollapsed(c => !c)}
+            type="button"
+            aria-label={calendarCollapsed ? 'Expand Calendar' : 'Collapse Calendar'}
+          >
+            {calendarCollapsed ? <ChevronLeftIcon className="w-6 h-6" /> : <ChevronRightIcon className="w-6 h-6" />}
+          </button>
+        </div>
+        {/* Calendar animates width horizontally */}
+        <div className={calendarCollapsed ? 'w-0 min-w-0 max-w-0 overflow-hidden transition-all duration-500' : 'flex-1 min-w-0 transition-all duration-500'} style={{ minWidth: 0 }}>
+          <Calendar 
+            events={calendarEvents}
+            onEventClick={handleEventClickFromCalendar}
+            onDeleteEvent={handleDeleteEvent}
+            onAddEvent={handleAddEvent}
+            onSlotSelect={handleSlotSelect}
+            onEventDrop={handleEventDrop}
+            onTADrop={handleTADrop}
+            courseId={selectedCourseId}
+            onDateRangeChange={handleDateRangeChange}
+            selectedEventId={selectedEventId}
+            date={calendarDate}
+            collapsed={calendarCollapsed}
           />
         </div>
       </div>
