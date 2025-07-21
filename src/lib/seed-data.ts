@@ -332,63 +332,16 @@ export const testCourses = [
   }
 ];
 
-// Course Offerings Data
-export const testOfferings = [
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 200,
-    enrolled: 180,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '002',
-    capacity: 200,
-    enrolled: 175,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 150,
-    enrolled: 120,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 180,
-    enrolled: 160,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 120,
-    enrolled: 95,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 100,
-    enrolled: 85,
-    isActive: true
-  }
-];
+// Course Offerings Data - Generate 40 offerings
+export const testOfferings = Array.from({ length: 40 }, (_, index) => ({
+  id: uuidv4(),
+  courseId: '', // Will be set dynamically
+  termId: '', // Will be set dynamically
+  section: String(index + 1).padStart(3, '0'), // 001, 002, 003, etc.
+  capacity: 100 + Math.floor(Math.random() * 200), // Random capacity between 100-300
+  enrolled: 80 + Math.floor(Math.random() * 120), // Random enrollment between 80-200
+  isActive: true
+}));
 
 // Course Meetings Data
 export const testMeetings = [
@@ -427,164 +380,72 @@ export const testMeetings = [
   }
 ];
 
-// TA Requests Data
-export const testTARequests = [
-  {
-    id: uuidv4(),
-    offeringId: '', // Will be set dynamically
-    requestedBy: '', // Will be set dynamically (faculty ID)
-    status: 'submitted',
-    numberOfTAs: 3,
-    totalHours: 30,
-    requiredSkills: ['Java', 'Python', 'Teaching experience'],
-    requestedAt: new Date('2024-08-15'),
-    isDeleted: false
-  },
-  {
-    id: uuidv4(),
-    offeringId: '', // Will be set dynamically
-    requestedBy: '', // Will be set dynamically (faculty ID)
-    status: 'submitted',
-    numberOfTAs: 2,
-    totalHours: 20,
-    requiredSkills: ['Mathematics', 'Calculus', 'Tutoring experience'],
-    requestedAt: new Date('2024-08-20'),
-    isDeleted: false
-  },
-  {
-    id: uuidv4(),
-    offeringId: '', // Will be set dynamically
-    requestedBy: '', // Will be set dynamically (faculty ID)
-    status: 'draft',
-    numberOfTAs: 1,
-    totalHours: 10,
-    requiredSkills: ['Physics', 'Lab experience'],
-    requestedAt: new Date('2024-08-25'),
-    isDeleted: false
-  },
-  {
-    id: uuidv4(),
-    offeringId: '', // Will be set dynamically
-    requestedBy: '', // Will be set dynamically (faculty ID)
-    status: 'submitted',
-    numberOfTAs: 2,
-    totalHours: 16,
-    requiredSkills: ['Statistics', 'R programming'],
-    requestedAt: new Date('2024-08-18'),
-    isDeleted: false
-  }
-];
+// TA Requests Data - Generate 40 requests (one per offering)
+export const testTARequests = Array.from({ length: 40 }, (_, index) => ({
+  id: uuidv4(),
+  offeringId: '', // Will be set dynamically
+  requestedBy: '', // Will be set dynamically (faculty ID)
+  status: index < 30 ? 'submitted' : (index < 35 ? 'draft' : 'filled'), // 30 submitted, 5 draft, 5 filled
+  numberOfTAs: 1 + Math.floor(Math.random() * 4), // 1-4 TAs per request
+  totalHours: 10 + Math.floor(Math.random() * 30), // 10-40 hours per request
+  requiredSkills: [
+    ['Java', 'Python', 'Teaching experience'],
+    ['Mathematics', 'Calculus', 'Tutoring experience'],
+    ['Physics', 'Lab experience'],
+    ['Statistics', 'R programming'],
+    ['Computer Science', 'Programming'],
+    ['Chemistry', 'Lab supervision'],
+    ['Biology', 'Lab assistance'],
+    ['Economics', 'Statistics']
+  ][index % 8],
+  requestedAt: new Date('2024-08-15'),
+  isDeleted: false
+}));
 
-// TA Applications Data
-export const testTAApplications = [
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/alice-brown.pdf',
-    coverLetter: 'I have strong programming skills and experience with Java. I would love to help students learn.',
-    status: 'pending',
-    reviewedBy: null,
-    reviewedAt: null,
-    appliedAt: new Date('2024-08-30')
-  },
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/bob-wilson.pdf',
-    coverLetter: 'I have a strong mathematics background and experience teaching calculus.',
-    status: 'interview',
-    reviewedBy: '', // Will be set dynamically
-    reviewedAt: new Date('2024-09-01'),
-    appliedAt: new Date('2024-08-28')
-  },
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/carol-davis.pdf',
-    coverLetter: 'I have experience with Python and enjoy helping students understand programming concepts.',
-    status: 'offered',
-    reviewedBy: '', // Will be set dynamically
-    reviewedAt: new Date('2024-09-02'),
-    appliedAt: new Date('2024-08-29')
-  },
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/david-miller.pdf',
-    coverLetter: 'I have a strong background in physics and lab experience.',
-    status: 'pending',
-    reviewedBy: null,
-    reviewedAt: null,
-    appliedAt: new Date('2024-08-31')
-  },
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/eve-taylor.pdf',
-    coverLetter: 'I have experience with statistics and R programming.',
-    status: 'interview',
-    reviewedBy: '', // Will be set dynamically
-    reviewedAt: new Date('2024-09-03'),
-    appliedAt: new Date('2024-08-27')
-  }
-];
+// TA Applications Data - Generate 120 applications (3 per request on average)
+export const testTAApplications = Array.from({ length: 120 }, (_, index) => ({
+  id: uuidv4(),
+  applicantId: '', // Will be set dynamically (TA ID)
+  // requestId: '', // Will be set dynamically
+  cvUrl: `https://example.com/cv/applicant-${index + 1}.pdf`,
+  coverLetter: [
+    'I have strong programming skills and experience with Java. I would love to help students learn.',
+    'I have a strong mathematics background and experience teaching calculus.',
+    'I have experience with Python and enjoy helping students understand programming concepts.',
+    'I have a strong background in physics and lab experience.',
+    'I have experience with statistics and R programming.',
+    'I am passionate about computer science and have experience with multiple programming languages.',
+    'I have a background in chemistry and enjoy laboratory work.',
+    'I have experience in biology and can assist with lab sessions effectively.'
+  ][index % 8],
+  status: ['pending', 'interview', 'offered', 'rejected'][index % 4],
+  reviewedBy: index % 4 === 0 ? null : '', // Will be set dynamically
+  reviewedAt: index % 4 === 0 ? null : new Date('2024-09-01'),
+  appliedAt: new Date('2024-08-30')
+}));
 
-// TA Allocations Data
-export const testTAAllocations = [
-  {
-    id: uuidv4(),
-    applicationId: '', // Will be set dynamically
-    requestId: '', // Will be set dynamically
-    assignedHours: 10,
-    status: 'accepted',
-    assignedBy: '', // Will be set dynamically (scheduler ID)
-    conflictChecked: true,
-    assignedAt: new Date('2024-09-05'),
-    dutyName: 'Lab Supervision', // Example duty
-    useCourseMeetingTime: true,
-  },
-  {
-    id: uuidv4(),
-    applicationId: '', // Will be set dynamically
-    requestId: '', // Will be set dynamically
-    assignedHours: 2,
-    status: 'accepted',
-    assignedBy: '', // Will be set dynamically (scheduler ID)
-    conflictChecked: true,
-    assignedAt: new Date('2024-09-06'),
-    dutyName: 'Marking',
-    useCourseMeetingTime: false,
-  },
-  {
-    id: uuidv4(),
-    applicationId: '', // Will be set dynamically
-    requestId: '', // Will be set dynamically
-    assignedHours: 6,
-    status: 'pending',
-    assignedBy: '', // Will be set dynamically (scheduler ID)
-    conflictChecked: false,
-    assignedAt: new Date('2024-09-07'),
-    dutyName: 'Tutorial Support',
-    useCourseMeetingTime: true,
-  },
-  {
-    id: uuidv4(),
-    applicationId: '', // Will be set dynamically
-    requestId: '', // Will be set dynamically
-    assignedHours: 2,
-    status: 'accepted',
-    assignedBy: '', // Will be set dynamically (scheduler ID)
-    conflictChecked: true,
-    assignedAt: new Date('2024-09-08'),
-    dutyName: 'Office Hours support',
-    useCourseMeetingTime: false,
-  }
-];
+// TA Allocations Data - Generate 80 allocations (2 per request on average)
+export const testTAAllocations = Array.from({ length: 80 }, (_, index) => ({
+  id: uuidv4(),
+  applicationId: '', // Will be set dynamically
+  requestId: '', // Will be set dynamically
+  assignedHours: 5 + Math.floor(Math.random() * 15), // 5-20 hours per allocation
+  status: ['accepted', 'pending', 'declined'][index % 3],
+  assignedBy: '', // Will be set dynamically (scheduler ID)
+  conflictChecked: index % 3 !== 1, // pending allocations not checked
+  assignedAt: new Date('2024-09-05'),
+  dutyName: [
+    'Lab Supervision',
+    'Marking',
+    'Tutorial Support',
+    'Office Hours',
+    'Grading',
+    'Lab Assistance',
+    'Discussion Leading',
+    'Exam Proctoring'
+  ][index % 8],
+  useCourseMeetingTime: index % 2 === 0, // Alternate between true/false
+}));
 
 // Availability Blocks Data
 export const testAvailabilityBlocks = [
