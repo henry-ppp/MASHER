@@ -26,6 +26,7 @@ export default function TASchedulerPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedTermName, setSelectedTermName] = useState('');
   const [user, setUser] = useState<any>(null);
   const router = useRouter();
 
@@ -91,6 +92,44 @@ export default function TASchedulerPage() {
     }
   }, [loading]);
 
+  // Fetch term name when term is selected
+  useEffect(() => {
+    const fetchTermName = async () => {
+      if (!filters.term) {
+        setSelectedTermName('');
+        return;
+      }
+
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        const response = await fetch(`/api/admin/terms?code=${filters.term}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (response.ok) {
+          const terms = await response.json();
+          if (terms.length > 0) {
+            setSelectedTermName(terms[0].name);
+          } else {
+            setSelectedTermName(filters.term); // Fallback to code if name not found
+          }
+        } else {
+          setSelectedTermName(filters.term); // Fallback to code if API fails
+        }
+      } catch (error) {
+        console.error('Error fetching term name:', error);
+        setSelectedTermName(filters.term); // Fallback to code
+      }
+    };
+
+    fetchTermName();
+  }, [filters.term]);
+
   // Filtering logic updated for new data structure
   const filteredData = useMemo(() => {
     if (isLoading || error) return [];
@@ -135,7 +174,9 @@ export default function TASchedulerPage() {
         <Header />
         <main className="p-8">
           <section className="mb-6">
-            <h2 className="text-xl font-semibold mb-4">Term Summary</h2>
+            <h2 className="text-xl font-semibold mb-4">
+              {selectedTermName ? `${selectedTermName} Summary` : 'All Terms Summary'}
+            </h2>
             {isValidTerm ? (
               <TASchedulerSummaryCards term={filters.term} filters={filters} />
             ) : (
