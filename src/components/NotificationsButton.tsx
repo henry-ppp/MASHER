@@ -1,38 +1,217 @@
 "use client";
-import React from "react";
-import { useRouter } from "next/navigation";
+import React, { useEffect, useState, useRef } from "react";
+import { Bell, X, Check } from "lucide-react";
+
+interface Notification {
+  id: string;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+  channel: string;
+}
 
 export function NotificationsButton() {
-  const router = useRouter();
+  const [hasUnread, setHasUnread] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const goToNotifications = () => {
-    router.push("/notifications");
+  useEffect(() => {
+    async function fetchNotifications() {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          setIsLoading(false);
+          return;
+        }
+
+        const response = await fetch("/api/notifications", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          setNotifications(data.notifications || []);
+          // Check if there are any unread notifications
+          const hasUnreadNotifications = Array.isArray(data.notifications) &&
+            data.notifications.some((notification: Notification) => !notification.isRead);
+          setHasUnread(hasUnreadNotifications);
+        }
+      } catch (error) {
+        console.error("Failed to fetch notifications:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchNotifications();
+  }, []);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const toggleDropdown = () => {
+    setIsOpen(!isOpen);
+  };
+
+  const markAsRead = async (notificationId?: string) => {
+    try {
+      const token = localStorage.getItem("token");
+      if (token) {
+        await fetch("/api/notifications", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ notificationId }),
+        });
+
+        // Update local state
+        if (notificationId) {
+          setNotifications(prev =>
+            prev.map(n => n.id === notificationId ? { ...n, isRead: true } : n)
+          );
+        } else {
+          setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+        }
+
+        // Update unread status
+        const updatedNotifications = notificationId
+          ? notifications.map(n => n.id === notificationId ? { ...n, isRead: true } : n)
+          : notifications.map(n => ({ ...n, isRead: true }));
+
+        setHasUnread(updatedNotifications.some(n => !n.isRead));
+      }
+    } catch (error) {
+      console.error("Failed to mark notifications as read:", error);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+
+    if (diffInHours < 1) return "Just now";
+    if (diffInHours < 24) return `${diffInHours}h ago`;
+    if (diffInHours < 48) return "Yesterday";
+    return date.toLocaleDateString();
   };
 
   return (
-    <button
-      onClick={goToNotifications}
-      aria-label="Go to notifications"
-      className="relative w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-md hover:bg-rose-50 transition-all"
-    >
-      {/* Bell Icon */}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-6 h-6 text-[#555]"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={2}
+    <div className="relative" ref={dropdownRef}>
+      <button
+        onClick={toggleDropdown}
+        aria-label="Notifications"
+        className="relative w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-md hover:bg-rose-50 transition-all"
+        disabled={isLoading}
       >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.437L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-        />
-      </svg>
+        <Bell className="w-6 h-6 text-[#555]" />
 
-      {/* Notification Dot */}
-      <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-pink-500 border border-white" />
-    </button>
+        {/* Notification Dot - only show if there are unread notifications */}
+        {hasUnread && (
+          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-pink-500 border border-white" />
+        )}
+      </button>
+
+      {/* Dropdown Menu */}
+      {isOpen && (
+        <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-96 overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
+            <div className="flex items-center space-x-2">
+              {hasUnread && (
+                <button
+                  onClick={() => markAsRead()}
+                  className="text-sm text-blue-600 hover:text-blue-800 flex items-center"
+                >
+                  <Check className="w-4 h-4 mr-1" />
+                  Mark all read
+                </button>
+              )}
+              <button
+                onClick={() => setIsOpen(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Notifications List */}
+          <div className="max-h-80 overflow-y-auto">
+            {isLoading ? (
+              <div className="p-4 text-center text-gray-500">
+                Loading notifications...
+              </div>
+            ) : notifications.length === 0 ? (
+              <div className="p-4 text-center text-gray-500">
+                No notifications
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-100">
+                {notifications.map((notification) => (
+                  <div
+                    key={notification.id}
+                    className={`p-4 hover:bg-gray-50 transition-colors ${!notification.isRead ? 'bg-blue-50' : ''
+                      }`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-sm font-medium text-gray-900 truncate">
+                            {notification.title}
+                          </h4>
+                          <span className="text-xs text-gray-500 ml-2">
+                            {formatDate(notification.createdAt)}
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+                          {notification.body}
+                        </p>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-xs text-gray-400 capitalize">
+                            {notification.channel}
+                          </span>
+                          {!notification.isRead && (
+                            <button
+                              onClick={() => markAsRead(notification.id)}
+                              className="text-xs text-blue-600 hover:text-blue-800"
+                            >
+                              Mark as read
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {!notification.isRead && (
+                        <div className="w-2 h-2 bg-blue-500 rounded-full ml-2 flex-shrink-0" />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

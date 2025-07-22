@@ -19,7 +19,8 @@
     "test:backend": "vitest run --config=vitest.backend.config.ts",
     "test:backend:watch": "vitest --config=vitest.backend.config.ts",
     "test:all": "pnpm test:ui && pnpm test:backend",
-    "db:reset:test": "bash ./scripts/reset-test-db.sh"
+    "db:reset:test": "bash ./scripts/reset-test-db.sh",
+    "notifications:run": "tsx scripts/run-notifications.ts"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.2",

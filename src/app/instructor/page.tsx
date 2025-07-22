@@ -10,12 +10,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { 
-  Loader2, 
-  AlertCircle, 
-  CheckCircle, 
-  Clock, 
-  Users, 
+import {
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Users,
   BookOpen,
   RefreshCw,
   AlertTriangle,
@@ -49,11 +49,11 @@ const InstructorLoadingAnimation = () => (
         >
           <div className="relative">
             <motion.div
-              animate={{ 
+              animate={{
                 rotate: 360,
                 scale: [1, 1.1, 1]
               }}
-              transition={{ 
+              transition={{
                 rotate: { duration: 3, repeat: Infinity, ease: "linear" },
                 scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
               }}
@@ -158,23 +158,23 @@ export default function InstructorDashboard() {
       hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
       hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
     });
-    
+
     const userData = JSON.parse(localStorage.getItem("user") || "{}");
     console.log('User data:', userData);
-    
+
     if (!userData?.roles?.includes("instructor")) {
       console.log('User is not an instructor, redirecting to login');
       router.push("/login");
       return;
     }
-    
+
     console.log('User is instructor, setting user and loading...');
     setUser(userData);
-    
+
     // Force clear session storage on first load after login to ensure animation shows
     const hasVisitedInstructor = sessionStorage.getItem('hasVisitedInstructor');
     console.log('Has visited instructor before:', hasVisitedInstructor);
-    
+
     // If this is the first time loading the page after login, show animation
     if (hasVisitedInstructor !== 'true') {
       console.log('First visit - showing full animation');
@@ -182,7 +182,7 @@ export default function InstructorDashboard() {
         console.log('Setting session storage to true after animation starts');
         sessionStorage.setItem('hasVisitedInstructor', 'true');
       }, 1000); // Set session storage after 1 second, not immediately
-      
+
       setTimeout(() => {
         console.log('Minimum loading time complete, setting loading to false');
         setLoading(false);
@@ -199,7 +199,7 @@ export default function InstructorDashboard() {
       console.log('loadStats: Starting...');
       setStatsLoading(true);
       setError(null);
-      
+
       const token = localStorage.getItem('token');
       if (!token) {
         console.log('No token found');
@@ -208,7 +208,7 @@ export default function InstructorDashboard() {
       }
 
       console.log('Loading instructor stats...');
-      
+
       // Load instructor's course offerings
       const offeringsResponse = await fetch('/api/instructor/offerings', {
         headers: {
@@ -216,9 +216,9 @@ export default function InstructorDashboard() {
           'Content-Type': 'application/json',
         },
       });
-      
+
       console.log('Offerings response:', offeringsResponse.status);
-      
+
       // Load instructor's TA requests
       const requestsResponse = await fetch('/api/instructor/ta-requests', {
         headers: {
@@ -226,16 +226,16 @@ export default function InstructorDashboard() {
           'Content-Type': 'application/json',
         },
       });
-      
+
       console.log('Requests response:', requestsResponse.status);
-      
+
       if (offeringsResponse.ok && requestsResponse.ok) {
         const offerings = await offeringsResponse.json();
         const requests = await requestsResponse.json();
-        
+
         console.log('Offerings:', offerings);
         console.log('Requests:', requests);
-        
+
         const stats: InstructorStats = {
           totalCourses: offerings.length,
           activeCourses: offerings.filter((off: any) => off.status === 'open').length,
@@ -244,7 +244,7 @@ export default function InstructorDashboard() {
           filledRequests: requests.filter((req: any) => req.status === 'filled' && !req.isDeleted).length,
           cancelledRequests: requests.filter((req: any) => req.status === 'cancelled' && !req.isDeleted).length,
         };
-        
+
         console.log('Calculated stats:', stats);
         setStats(stats);
         setError(null);
@@ -298,10 +298,11 @@ export default function InstructorDashboard() {
               <RefreshCw className={`w-4 h-4 mr-2 ${statsLoading ? 'animate-spin' : ''}`} />
               {statsLoading ? 'Loading...' : 'Refresh'}
             </Button>
+            <NotificationsButton />
             <ProfileButton />
           </div>
         </header>
-        
+
         <main className="flex-1 overflow-y-auto">
           <div className="p-6">
             {/* Error Display */}
@@ -311,10 +312,10 @@ export default function InstructorDashboard() {
                   <AlertTriangle className="h-4 w-4" />
                   <AlertDescription>
                     <strong>Error:</strong> {error}
-                    <Button 
-                      onClick={loadStats} 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      onClick={loadStats}
+                      variant="outline"
+                      size="sm"
                       className="ml-2"
                       disabled={statsLoading}
                     >
@@ -342,7 +343,7 @@ export default function InstructorDashboard() {
                       </div>
                     </CardContent>
                   </Card>
-                  
+
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center">
@@ -355,7 +356,7 @@ export default function InstructorDashboard() {
                       </div>
                     </CardContent>
                   </Card>
-                  
+
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center">
@@ -368,7 +369,7 @@ export default function InstructorDashboard() {
                       </div>
                     </CardContent>
                   </Card>
-                  
+
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center">
@@ -381,7 +382,7 @@ export default function InstructorDashboard() {
                       </div>
                     </CardContent>
                   </Card>
-                  
+
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center">
@@ -396,7 +397,7 @@ export default function InstructorDashboard() {
                       </div>
                     </CardContent>
                   </Card>
-                  
+
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center">
@@ -434,12 +435,12 @@ export default function InstructorDashboard() {
                   <Alert>
                     <AlertTriangle className="h-4 w-4" />
                     <AlertDescription>
-                      <strong>No Active Courses:</strong> You don't have any course offerings that are currently open for TA requests. 
+                      <strong>No Active Courses:</strong> You don't have any course offerings that are currently open for TA requests.
                       Contact your department administrator if you need to open a course for TA requests.
                     </AlertDescription>
                   </Alert>
                 )}
-                
+
                 {stats.draftRequests > 0 && (
                   <Alert>
                     <Clock className="h-4 w-4" />
