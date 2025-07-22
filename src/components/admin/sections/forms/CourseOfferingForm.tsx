@@ -17,6 +17,8 @@ interface CourseOfferingFormProps {
   onSubmit: (data: Partial<CourseOffering>) => void;
   courses: Course[];
   terms: Term[];
+  lockCourse?: boolean;
+  lockedCourseId?: string;
 }
 
 export default function CourseOfferingForm({ 
@@ -24,7 +26,9 @@ export default function CourseOfferingForm({
   setFormData, 
   onSubmit, 
   courses, 
-  terms 
+  terms, 
+  lockCourse = false, 
+  lockedCourseId 
 }: CourseOfferingFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,17 +47,18 @@ export default function CourseOfferingForm({
         <Label htmlFor="courseId" className="block text-sm font-medium text-gray-700">Course</Label>
         <div className="relative rounded-md shadow-sm">
           <Select
-            value={formData.courseId}
+            value={lockCourse ? lockedCourseId : formData.courseId}
             onValueChange={(value) => {
-              setFormData({ ...formData, courseId: value });
+              if (!lockCourse) setFormData({ ...formData, courseId: value });
             }}
+            disabled={lockCourse}
           >
-            <SelectTrigger className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out">
+            <SelectTrigger className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out" disabled={lockCourse}>
               <SelectValue placeholder="Select a course" />
             </SelectTrigger>
             <SelectContent>
               {courses.map((course) => (
-                <SelectItem key={course.id} value={course.id}>
+                <SelectItem key={course.id} value={course.id} disabled={lockCourse && course.id !== lockedCourseId}>
                   {course.subject} {course.number} - {course.title}
                 </SelectItem>
               ))}

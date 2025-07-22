@@ -56,6 +56,7 @@ export function UserManagement({ className }: UserManagementProps) {
     roles: [] as string[],
   });
   const [error, setError] = useState<string | null>(null);
+  const [currentUserRoles, setCurrentUserRoles] = useState<string[]>([]);
 
   const fetchUsers = async () => {
     try {
@@ -84,6 +85,9 @@ export function UserManagement({ className }: UserManagementProps) {
 
   useEffect(() => {
     fetchUsers();
+    // Get current user's roles from localStorage
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    setCurrentUserRoles(user.roles || []);
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -170,10 +174,25 @@ export function UserManagement({ className }: UserManagementProps) {
   const handleRoleChange = (role: string) => {
     setFormData(prev => ({
       ...prev,
-      roles: prev.roles.includes(role)
-        ? prev.roles.filter(r => r !== role)
-        : [...prev.roles, role],
+      roles: [role],
     }));
+  };
+
+  const getRoleDisplayName = (role: string) => {
+    switch (role) {
+      case 'super_admin':
+        return 'Head Admin';
+      case 'admin':
+        return 'Admin';
+      case 'ta_scheduler':
+        return 'Scheduler';
+      case 'instructor':
+        return 'Instructor';
+      case 'student':
+        return 'Student';
+      default:
+        return role;
+    }
   };
 
   const filteredUsers = users.filter(user => {
@@ -279,18 +298,58 @@ export function UserManagement({ className }: UserManagementProps) {
                 </div>
                 <div className="space-y-2">
                   <Label>Roles</Label>
-                  <div className="flex gap-4">
-                    {roleEnum.enumValues.map((role) => (
-                      <div key={role} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={role}
-                          checked={formData.roles.includes(role)}
-                          onCheckedChange={() => handleRoleChange(role)}
-                        />
-                        <Label htmlFor={role}>{role}</Label>
-                      </div>
-                    ))}
-                  </div>
+                  {editingUser && editingUser.roles.includes('admin') && !editingUser.roles.includes('super_admin') ? (
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="admin"
+                        name="role"
+                        value="admin"
+                        checked={true}
+                        disabled
+                      />
+                      <Label htmlFor="admin" className="text-gray-500">
+                        <span className="inline-block px-2 py-1 text-xs font-medium rounded-full bg-pink-100 text-pink-800">
+                          Admin (Protected)
+                        </span>
+                      </Label>
+                    </div>
+                  ) : (
+                    <div className="flex gap-4">
+                      {roleEnum.enumValues
+                        .filter(role => role !== 'ta')
+                        .filter(role => {
+                          // Only super admins can create admin or super_admin
+                          if (currentUserRoles.includes('super_admin')) return true;
+                          // Regular admins can only create instructor, scheduler, student
+                          return ['instructor', 'ta_scheduler', 'student'].includes(role);
+                        })
+                        .map((role) => (
+                          <div key={role} className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              id={role}
+                              name="role"
+                              value={role}
+                              checked={formData.roles[0] === role}
+                              onChange={() => setFormData(prev => ({ ...prev, roles: [role] }))}
+                            />
+                            <Label htmlFor={role}>
+                              <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${
+                                role === 'super_admin' ? 'bg-purple-200 text-purple-700' :
+                                role === 'admin' ? 'bg-pink-100 text-pink-800' :
+                                role === 'instructor' ? 'bg-blue-100 text-blue-800' :
+                                role === 'ta_scheduler' ? 'bg-orange-100 text-orange-800' :
+                                role === 'student' ? 'bg-cyan-100 text-cyan-800' :
+                                'bg-gray-100 text-gray-800'
+                              }`}>
+                                {getRoleDisplayName(role)}
+                              </span>
+                            </Label>
+                          </div>
+                        ))}
+                    </div>
+                  )}
                 </div>
                 {error && <p className="text-red-500 text-sm">{error}</p>}
                 <div className="flex justify-end gap-2">
@@ -330,7 +389,23 @@ export function UserManagement({ className }: UserManagementProps) {
                     ? `${user.preferredName} (${user.legalFirst} ${user.legalLast})`
                     : `${user.legalFirst} ${user.legalLast}`}
                 </TableCell>
-                <TableCell>{user.roles.join(', ')}</TableCell>
+                <TableCell>
+                  {user.roles.map(role => (
+                    <span
+                      key={role}
+                      className={`inline-block px-2 py-1 text-xs font-medium rounded-full mr-1 ${
+                        role === 'super_admin' ? 'bg-purple-200 text-purple-700' :
+                        role === 'admin' ? 'bg-pink-100 text-pink-800' :
+                        role === 'instructor' ? 'bg-blue-100 text-blue-800' :
+                        role === 'ta_scheduler' ? 'bg-orange-100 text-orange-800' :
+                        role === 'student' ? 'bg-cyan-100 text-cyan-800' :
+                        'bg-gray-100 text-gray-800'
+                      }`}
+                    >
+                      {getRoleDisplayName(role)}
+                    </span>
+                  ))}
+                </TableCell>
                 <TableCell>
                   {user.isDeleted ? (
                     <span className="text-red-500">Deleted</span>
@@ -348,7 +423,27 @@ export function UserManagement({ className }: UserManagementProps) {
                   >
                     Edit
                   </Button>
-                  {!user.isDeleted && (
+                  {/* Super Admins cannot be deleted by anyone */}
+                  {user.roles.includes('super_admin') && (
+                    <span className="text-gray-400 text-sm">Protected</span>
+                  )}
+                  {/* Only super admins can delete admins */}
+                  {!user.isDeleted && user.roles.includes('admin') && !user.roles.includes('super_admin') && currentUserRoles.includes('super_admin') && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-red-500 hover:text-red-700"
+                      onClick={() => handleDelete(user.id)}
+                    >
+                      Delete
+                    </Button>
+                  )}
+                  {/* Admins cannot be deleted by non-super-admins */}
+                  {!user.isDeleted && user.roles.includes('admin') && !user.roles.includes('super_admin') && !currentUserRoles.includes('super_admin') && (
+                    <span className="text-gray-400 text-sm">Protected</span>
+                  )}
+                  {/* All other users can be deleted by anyone */}
+                  {!user.isDeleted && !user.roles.includes('admin') && !user.roles.includes('super_admin') && (
                     <Button
                       variant="ghost"
                       size="sm"

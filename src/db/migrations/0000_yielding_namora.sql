@@ -37,9 +37,16 @@ CREATE TABLE "courses" (
 	"description" text
 );
 --> statement-breakpoint
+CREATE TABLE "instructors" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
+	"course_offering_id" uuid NOT NULL,
+	"name" varchar(128) NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "term_schedulers" (
-	"term_id" uuid,
-	"user_id" uuid,
+	"term_id" uuid NOT NULL,
+	"user_id" uuid NOT NULL,
 	CONSTRAINT "term_schedulers_term_id_user_id_pk" PRIMARY KEY("term_id","user_id")
 );
 --> statement-breakpoint
@@ -85,6 +92,21 @@ CREATE TABLE "documents" (
 	"uploaded_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
+CREATE TABLE "events" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"title" varchar(255) NOT NULL,
+	"start" timestamp with time zone NOT NULL,
+	"end" timestamp with time zone NOT NULL,
+	"description" text,
+	"type" varchar(50),
+	"location" varchar(255),
+	"assigned_tas" jsonb,
+	"status" varchar(50),
+	"instructor" varchar(255),
+	"created_by" uuid,
+	"notes" text
+);
+--> statement-breakpoint
 CREATE TABLE "feedback" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"allocation_id" uuid,
@@ -114,7 +136,7 @@ CREATE TABLE "users" (
 );
 --> statement-breakpoint
 CREATE TABLE "roles" (
-	"user_id" uuid,
+	"user_id" uuid NOT NULL,
 	"role" "role" NOT NULL,
 	"assigned_by" uuid,
 	"assigned_at" timestamp DEFAULT now(),
@@ -122,7 +144,7 @@ CREATE TABLE "roles" (
 );
 --> statement-breakpoint
 CREATE TABLE "notification_preferences" (
-	"user_id" uuid,
+	"user_id" uuid NOT NULL,
 	"channel" "notif_channel" NOT NULL,
 	"is_enabled" boolean DEFAULT true,
 	CONSTRAINT "notification_preferences_user_id_channel_pk" PRIMARY KEY("user_id","channel")
@@ -177,11 +199,14 @@ CREATE TABLE "ta_requests" (
 ALTER TABLE "course_meetings" ADD CONSTRAINT "course_meetings_offering_id_course_offerings_id_fk" FOREIGN KEY ("offering_id") REFERENCES "public"."course_offerings"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "course_offerings" ADD CONSTRAINT "course_offerings_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "course_offerings" ADD CONSTRAINT "course_offerings_term_id_terms_id_fk" FOREIGN KEY ("term_id") REFERENCES "public"."terms"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "instructors" ADD CONSTRAINT "instructors_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "instructors" ADD CONSTRAINT "instructors_course_offering_id_course_offerings_id_fk" FOREIGN KEY ("course_offering_id") REFERENCES "public"."course_offerings"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "term_schedulers" ADD CONSTRAINT "term_schedulers_term_id_terms_id_fk" FOREIGN KEY ("term_id") REFERENCES "public"."terms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "term_schedulers" ADD CONSTRAINT "term_schedulers_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_actor_id_users_id_fk" FOREIGN KEY ("actor_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "availability_blocks" ADD CONSTRAINT "availability_blocks_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "documents" ADD CONSTRAINT "documents_uploaded_by_users_id_fk" FOREIGN KEY ("uploaded_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "events" ADD CONSTRAINT "events_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "feedback" ADD CONSTRAINT "feedback_allocation_id_ta_allocations_id_fk" FOREIGN KEY ("allocation_id") REFERENCES "public"."ta_allocations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "feedback" ADD CONSTRAINT "feedback_filled_by_users_id_fk" FOREIGN KEY ("filled_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "roles" ADD CONSTRAINT "roles_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

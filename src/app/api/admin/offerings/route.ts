@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
+    if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const body = await request.json();
