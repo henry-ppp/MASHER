@@ -5,7 +5,6 @@ import { eq, inArray, sql, and, count } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
 
 // Helper to get the current term code (hardcoded for demo)
-const CURRENT_TERM_CODE = '2024W1';
 
 // Modular fetch functions
 async function fetchOfferingsWithData() {
@@ -188,7 +187,7 @@ async function getCourseData() {
 
     // Compute global heavy workload TAs (summary card logic)
     // 1. Build global TA stats from all accepted allocations
-    const globalTAStats = {};
+    const globalTAStats: Record<string, { hours: number; offerings: Set<string>; sections: number }> = {};
     const appIdToApplicantGlobal = {};
     applications.forEach(app => {
       appIdToApplicantGlobal[app.id] = app.applicantId;
@@ -228,7 +227,7 @@ async function getCourseData() {
       }
 
       // Calculate per-TA stats for heavy workload (scoped to this course)
-      const taStats = {};
+      const taStats: Record<string, { hours: number; offerings: Set<string>; sections: number }> = {};
       // Map applicationId to applicantId for this course
       const appIdToApplicant = {};
       (course._offeringApplications || []).forEach(app => {
