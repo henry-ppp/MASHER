@@ -110,7 +110,7 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
       
       {/* Month/Year label - Centered */}
       <div className="flex justify-center items-center order-2 sm:order-none">
-        <div className="text-lg font-semibold text-gray-800 truncate px-2">
+        <div className="text-sm font-semibold text-gray-800 truncate px-2">
           {toolbar.label}
         </div>
       </div>

@@ -117,7 +117,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
       <div className="flex items-start justify-between">
         <div className="flex-1">
           {/* Section label and number, left-aligned, bold, normal size */}
-          <div className="font-bold text-blue-800 mb-1 text-base">
+          <div className="font-bold text-blue-800 mb-1 text-sm">
             Section {section}
           </div>
           {/* Course title, small and secondary */}

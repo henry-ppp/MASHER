@@ -447,13 +447,13 @@ export const CalendarWithEvents: React.FC = () => {
   // You would call setSelectedSectionId(sectionId) when a section is clicked in the sidebar
 
   return (
-    <div className="p-4 lg:p-6 w-full flex flex-col">
+    <div className="p-4 lg:p-6 w-full flex flex-col text-xs">
       {/* Dropdown at the top */}
       <div className="w-full mb-4 flex flex-col md:flex-row md:items-center gap-1">
         {/* Course select */}
         <select
           id="course-select"
-          className="border rounded px-4 py-2 text-lg min-w-[280px]"
+          className="border rounded px-4 py-2 text-sm min-w-[280px]"
           value={selectedCourseId || ''}
           onChange={e => {
             setSelectedCourseId(e.target.value);
@@ -467,14 +467,14 @@ export const CalendarWithEvents: React.FC = () => {
           ))}
         </select>
         <label
-          className="rounded text-lg"
+          className="rounded text-sm"
         >
           /
         </label>
         {/* Section select */}
         <select
           id="section-select"
-          className="border rounded px-4 py-2 text-lg min-w-[180px]"
+          className="border rounded px-4 py-2 text-sm min-w-[180px]"
           value={selectedSectionId || ''}
           onChange={handleSectionSelect}
         >

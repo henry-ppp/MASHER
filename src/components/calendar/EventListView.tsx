@@ -101,7 +101,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
       {/* Course Meetings/Sections */}
       {courseOfferings.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-blue-800 mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-blue-800 mb-3 flex items-center gap-2">
             <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
             Course Sections
           </h3>
@@ -123,7 +123,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
       {/* Regular Events with Dates */}
       {eventsWithDates.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
             <div className="w-2 h-2 bg-green-500 rounded-full"></div>
             Scheduled Events
           </h3>
@@ -133,7 +133,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
             onClick={onAddEventClick}
             type="button"
           >
-            <span className="text-lg font-bold">+</span> Add Event
+            <span className="text-sm font-bold">+</span> Add Event
           </button>
           <div className="flex flex-row flex-wrap gap-6">
             {eventsWithDates.map((event) => (
@@ -154,7 +154,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
       {/* Regular Events without Dates */}
       {eventsWithoutDates.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
             <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
             Unscheduled Events
           </h3>
