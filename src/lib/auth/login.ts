@@ -54,6 +54,14 @@ export async function loginUser(req: Request): Promise<Response> {
       );
     }
 
+    // Check if user is deactivated
+    if (user.isDeleted) {
+      return NextResponse.json(
+        { error: "Your account has been deactivated. Please contact an administrator." },
+        { status: 403 }
+      );
+    }
+
     // Get user roles
     const userRoles = await db.query.roles.findMany({
       where: eq(roles.userId, user.id)

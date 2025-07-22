@@ -49,6 +49,18 @@ export async function POST(req: Request) {
     // Delete OTP from Redis
     await deleteOTP(email);
 
+    // Check if user is deactivated
+    const user = await db.query.users.findFirst({
+      where: eq(users.ubcEmail, email)
+    });
+
+    if (user?.isDeleted) {
+      return NextResponse.json(
+        { error: "Your account has been deactivated. Please contact an administrator." },
+        { status: 403 }
+      );
+    }
+
     // Update user's isVerified status
     await db.update(users)
       .set({ isVerified: true })

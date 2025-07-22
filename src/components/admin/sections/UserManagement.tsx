@@ -46,6 +46,7 @@ export function UserManagement({ className }: UserManagementProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [showImport, setShowImport] = useState(false);
+  const [showDeactivated, setShowDeactivated] = useState(false);
   const [formData, setFormData] = useState({
     ubcEmail: '',
     username: '',
@@ -141,8 +142,8 @@ export function UserManagement({ className }: UserManagementProps) {
     setIsDialogOpen(true);
   };
 
-  const handleDelete = async (userId: string) => {
-    if (!confirm('Are you sure you want to delete this user?')) {
+  const handleDeactivate = async (userId: string) => {
+    if (!confirm('Are you sure you want to deactivate this user? They will no longer be able to access the system.')) {
       return;
     }
 
@@ -160,14 +161,44 @@ export function UserManagement({ className }: UserManagementProps) {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to delete user');
+        throw new Error('Failed to deactivate user');
       }
 
-      toast.success('User deleted successfully');
+      toast.success('User deactivated successfully');
       fetchUsers();
     } catch (error) {
-      console.error('Error deleting user:', error);
-      toast.error('Failed to delete user');
+      console.error('Error deactivating user:', error);
+      toast.error('Failed to deactivate user');
+    }
+  };
+
+  const handleReactivate = async (userId: string) => {
+    if (!confirm('Are you sure you want to reactivate this user? They will be able to access the system again.')) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('No authentication token found');
+      }
+
+      const response = await fetch(`/api/admin/users?id=${userId}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to reactivate user');
+      }
+
+      toast.success('User reactivated successfully');
+      fetchUsers();
+    } catch (error) {
+      console.error('Error reactivating user:', error);
+      toast.error('Failed to reactivate user');
     }
   };
 
@@ -190,6 +221,8 @@ export function UserManagement({ className }: UserManagementProps) {
         return 'Instructor';
       case 'student':
         return 'Student';
+      case 'grad_student':
+        return 'Graduate Student';
       default:
         return role;
     }
@@ -197,13 +230,18 @@ export function UserManagement({ className }: UserManagementProps) {
 
   const filteredUsers = users.filter(user => {
     const searchLower = searchQuery.toLowerCase();
-    return (
+    const matchesSearch = (
       user.ubcEmail.toLowerCase().includes(searchLower) ||
       user.username.toLowerCase().includes(searchLower) ||
       user.legalFirst.toLowerCase().includes(searchLower) ||
       user.legalLast.toLowerCase().includes(searchLower) ||
       (user.preferredName?.toLowerCase().includes(searchLower) ?? false)
     );
+    
+    // Filter by deactivation status
+    const matchesDeactivationFilter = showDeactivated ? user.isDeleted : !user.isDeleted;
+    
+    return matchesSearch && matchesDeactivationFilter;
   });
 
   return (
@@ -211,13 +249,6 @@ export function UserManagement({ className }: UserManagementProps) {
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-bold">List of Users</h2>
         <div className="flex gap-4">
-          <Input
-            type="search"
-            placeholder="Search users..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-64"
-          />
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button onClick={() => {
@@ -316,7 +347,7 @@ export function UserManagement({ className }: UserManagementProps) {
                     </div>
                   ) : (
                     <div className="flex gap-4">
-                      {roleEnum.enumValues
+                      {(roleEnum.enumValues || ["super_admin", "admin", "ta_scheduler", "instructor", "student", "ta", "grad_student"])
                         .filter(role => role !== 'ta')
                         .filter(role => {
                           // Only super admins can create admin or super_admin
@@ -366,6 +397,90 @@ export function UserManagement({ className }: UserManagementProps) {
         </div>
       </div>
 
+      <div className="mb-6">     
+        <div className="flex items-center justify-between gap-4">
+          {/* Enhanced Search Bar */}
+          <div className="relative group flex-1">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <svg 
+                className="h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors duration-200" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <Input
+              type="search"
+              placeholder="Search users by name, email, or username..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 bg-white/80 backdrop-blur-sm border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all duration-300 rounded-xl shadow-sm hover:shadow-md focus:shadow-lg text-left"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 transition-colors duration-200"
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
+          </div>
+
+          {/* Enhanced Filter Toggle */}
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <input
+                type="checkbox"
+                id="showDeactivated"
+                checked={showDeactivated}
+                onChange={(e) => setShowDeactivated(e.target.checked)}
+                className="sr-only"
+              />
+              <label
+                htmlFor="showDeactivated"
+                className={`relative inline-flex items-center justify-center w-14 h-7 rounded-full cursor-pointer transition-all duration-300 ease-in-out ${
+                  showDeactivated 
+                    ? 'bg-gradient-to-r from-red-500 to-pink-500 shadow-lg shadow-red-500/25' 
+                    : 'bg-gray-200 hover:bg-gray-300'
+                }`}
+              >
+                <span
+                  className={`absolute left-1 w-5 h-5 bg-white rounded-full shadow-md transition-all duration-300 ease-in-out transform ${
+                    showDeactivated ? 'translate-x-7' : 'translate-x-0'
+                  }`}
+                />
+                {/* Icons */}
+                <svg 
+                  className={`absolute left-1.5 w-3 h-3 transition-all duration-300 ${
+                    showDeactivated ? 'text-red-500 opacity-0 scale-0' : 'text-gray-400 opacity-100 scale-100'
+                  }`}
+                  fill="currentColor" 
+                  viewBox="0 0 20 20"
+                >
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                </svg>
+                <svg 
+                  className={`absolute right-1.5 w-3 h-3 transition-all duration-300 ${
+                    showDeactivated ? 'text-red-500 opacity-100 scale-100' : 'text-gray-400 opacity-0 scale-0'
+                  }`}
+                  fill="currentColor" 
+                  viewBox="0 0 20 20"
+                >
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </label>
+            </div>
+            <span className="text-sm font-medium text-gray-700 transition-colors duration-200">
+              {showDeactivated ? 'Deactivated users' : 'Active users'}
+            </span>
+          </div>
+        </div>
+      </div>
+
 
       <div className="border rounded-lg">
         <Table>
@@ -399,6 +514,7 @@ export function UserManagement({ className }: UserManagementProps) {
                         role === 'instructor' ? 'bg-blue-100 text-blue-800' :
                         role === 'ta_scheduler' ? 'bg-orange-100 text-orange-800' :
                         role === 'student' ? 'bg-cyan-100 text-cyan-800' :
+                        role === 'grad_student' ? 'bg-emerald-100 text-emerald-800' :
                         'bg-gray-100 text-gray-800'
                       }`}
                     >
@@ -408,7 +524,7 @@ export function UserManagement({ className }: UserManagementProps) {
                 </TableCell>
                 <TableCell>
                   {user.isDeleted ? (
-                    <span className="text-red-500">Deleted</span>
+                    <span className="text-red-500">Deactivated</span>
                   ) : user.isVerified ? (
                     <span className="text-green-500">Verified</span>
                   ) : (
@@ -423,34 +539,44 @@ export function UserManagement({ className }: UserManagementProps) {
                   >
                     Edit
                   </Button>
-                  {/* Super Admins cannot be deleted by anyone */}
+                  {/* Super Admins cannot be deactivated by anyone */}
                   {user.roles.includes('super_admin') && (
                     <span className="text-gray-400 text-sm">Protected</span>
                   )}
-                  {/* Only super admins can delete admins */}
+                  {/* Only super admins can deactivate admins */}
                   {!user.isDeleted && user.roles.includes('admin') && !user.roles.includes('super_admin') && currentUserRoles.includes('super_admin') && (
                     <Button
                       variant="ghost"
                       size="sm"
                       className="text-red-500 hover:text-red-700"
-                      onClick={() => handleDelete(user.id)}
+                      onClick={() => handleDeactivate(user.id)}
                     >
-                      Delete
+                      Deactivate
                     </Button>
                   )}
-                  {/* Admins cannot be deleted by non-super-admins */}
+                  {/* Admins cannot be deactivated by non-super-admins */}
                   {!user.isDeleted && user.roles.includes('admin') && !user.roles.includes('super_admin') && !currentUserRoles.includes('super_admin') && (
                     <span className="text-gray-400 text-sm">Protected</span>
                   )}
-                  {/* All other users can be deleted by anyone */}
+                  {/* All other users can be deactivated by anyone */}
                   {!user.isDeleted && !user.roles.includes('admin') && !user.roles.includes('super_admin') && (
                     <Button
                       variant="ghost"
                       size="sm"
                       className="text-red-500 hover:text-red-700"
-                      onClick={() => handleDelete(user.id)}
+                      onClick={() => handleDeactivate(user.id)}
                     >
-                      Delete
+                      Deactivate
+                    </Button>
+                  )}
+                  {user.isDeleted && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-green-500 hover:text-green-700"
+                      onClick={() => handleReactivate(user.id)}
+                    >
+                      Reactivate
                     </Button>
                   )}
                 </TableCell>
