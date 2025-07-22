@@ -71,7 +71,7 @@ async function fetchCommonPasswords(): Promise<string[]> {
 
 export interface PasswordValidationResult {
   isValid: boolean;
-  score: number; // 0-4 (very weak to very strong)
+  score: number; // 0-5 (very weak to very strong)
   requirements: {
     length: boolean;
     uppercase: boolean;
@@ -92,7 +92,13 @@ export async function validatePassword(password: string): Promise<PasswordValida
     lowercase: /[a-z]/.test(password),
     number: /\d/.test(password),
     symbol: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
-    notCommon: !commonPasswords.includes(password.toLowerCase())
+    notCommon: password.length >= 8 && 
+               /[A-Z]/.test(password) && 
+               /[a-z]/.test(password) && 
+               /\d/.test(password) && 
+               /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password) 
+               ? !commonPasswords.includes(password.toLowerCase()) 
+               : true
   };
 
   const feedback: string[] = [];
@@ -102,23 +108,42 @@ export async function validatePassword(password: string): Promise<PasswordValida
   if (!requirements.lowercase) feedback.push('One lowercase letter');
   if (!requirements.number) feedback.push('One number');
   if (!requirements.symbol) feedback.push('One special character');
-  if (!requirements.notCommon) feedback.push('Not a common password');
+  
+  // Check if all basic requirements are met
+  const allBasicRequirementsMet = requirements.length && requirements.uppercase && requirements.lowercase && requirements.number && requirements.symbol;
+  
+  // Only show "Not a common password" feedback if all other requirements are met
+  if (allBasicRequirementsMet && !requirements.notCommon) feedback.push('Not a common password');
 
-  // Calculate strength score (0-4)
+  // Calculate strength score (0-4) - More strict scoring
   let score = 0;
-  if (requirements.length) score++;
-  if (requirements.uppercase) score++;
-  if (requirements.lowercase) score++;
-  if (requirements.number) score++;
-  if (requirements.symbol) score++;
-  if (requirements.notCommon) score++;
-
-  // Bonus points for length
-  if (password.length >= 12) score++;
-  if (password.length >= 16) score++;
-
-  // Cap at 4
-  score = Math.min(score, 4);
+  
+  // Basic requirements (each worth 0.5 points)
+  if (requirements.length) score += 0.5;
+  if (requirements.uppercase) score += 0.5;
+  if (requirements.lowercase) score += 0.5;
+  if (requirements.number) score += 0.5;
+  if (requirements.symbol) score += 0.5;
+  
+  // Length bonus (more strict)
+  if (password.length >= 10) score += 0.5;
+  if (password.length >= 12) score += 0.5;
+  if (password.length >= 16) score += 0.5;
+  
+  // Complexity bonus (check for mixed case, numbers, symbols)
+  const hasMixedCase = /[A-Z]/.test(password) && /[a-z]/.test(password);
+  const hasNumbersAndSymbols = /\d/.test(password) && /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+  const hasNoRepeatingChars = !/(.)\1{2,}/.test(password); // No 3+ repeating characters
+  
+  if (hasMixedCase) score += 0.5;
+  if (hasNumbersAndSymbols) score += 0.5;
+  if (hasNoRepeatingChars) score += 0.5;
+  
+  // Only count "notCommon" if all basic requirements are met (worth 1 point)
+  if (allBasicRequirementsMet && requirements.notCommon) score += 1;
+  
+  // Cap at 5 and round to nearest integer
+  score = Math.min(Math.round(score), 5);
 
   const isValid = Object.values(requirements).every(req => req);
 
@@ -137,6 +162,7 @@ export function getPasswordStrengthText(score: number): string {
     case 2: return 'Fair';
     case 3: return 'Good';
     case 4: return 'Strong';
+    case 5: return 'Very Strong';
     default: return 'Very Weak';
   }
 }
@@ -148,6 +174,7 @@ export function getPasswordStrengthColor(score: number): string {
     case 2: return 'bg-yellow-500';
     case 3: return 'bg-blue-500';
     case 4: return 'bg-green-500';
+    case 5: return 'bg-emerald-500';
     default: return 'bg-gray-300';
   }
 }
