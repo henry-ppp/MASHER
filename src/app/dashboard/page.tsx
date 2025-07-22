@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '@/components/ui/sidebar';
-// import Calendar from '@/components/Calendar';
-import Header from '@/components/Header';
+import Calendar from '@/components/Calendar';
+import ProfileButton from '@/components/ProfileButton';
 import TaskToday from '@/components/ui/task-today';
 import CalendarWithEvents from '@/components/calendar/CalendarWithEvents';
 import { 
@@ -186,7 +186,19 @@ export default function DashboardPage() {
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-auto">
-        <Header />
+        <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold">
+              {isInstructor ? 'Instructor Dashboard' : 'Dashboard'}
+            </h1>
+            {isInstructor && (
+              <p className="text-gray-600">
+                Welcome back, {user?.legal_first_name || user?.preferred_name || 'Instructor'}
+              </p>
+            )}
+          </div>
+          <ProfileButton />
+        </header>
         <main className="flex-1 p-6 flex gap-6">
           <CalendarWithEvents />
         </main>

@@ -44,6 +44,7 @@ export default function AnalyticsSidebar() {
       const mobile = window.innerWidth < 1280; // Tailwind md breakpoint
       setIsMobile(mobile);
       if (mobile) {
+        console.log("Mobile");
         setIsSidebarOpen(false);
       } else {
         setIsSidebarOpen(true);
@@ -53,21 +54,6 @@ export default function AnalyticsSidebar() {
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-    };
-
-    const handleToggleSidebar = () => toggleSidebar();
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('toggle-sidebar', handleToggleSidebar as EventListener);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('toggle-sidebar', handleToggleSidebar as EventListener);
-    };
   }, []);
 
   const isInstructor = userRoles.includes('instructor');
@@ -86,11 +72,20 @@ export default function AnalyticsSidebar() {
 
   return (
     <>
+      {/* Sidebar toggle arrow - positioned at right edge of sidebar */}
+      <button
+        onClick={toggleSidebar}
+        className="fixed left-64 top-1/2 -translate-y-1/2 z-50 p-1 rounded-r-md bg-white border border-l-0 shadow-md xl:hidden transition-all duration-300 hover:bg-gray-50 hover:shadow-lg"
+        aria-label={isSidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+        style={{ left: isSidebarOpen ? '256px' : '0px', transition: 'left 300ms ease-in-out' }}
+      >
+        {isSidebarOpen ? '✕' : '☰'}
+      </button>
 
       {/* Overlay */}
       {isMobile && isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          className="fixed inset-0 bg-black/50 z-30 xl:hidden"
           onClick={toggleSidebar}
         />
       )}
