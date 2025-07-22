@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import VerifyOTPPopup from './verify-otp-popup';
 import MasherLogo from '@/components/MasherLogo';
+import { LoginHero } from '@/components/ui/login-hero';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -187,7 +188,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex">
+    <div className="h-screen flex">
       {/* Left side - Form */}
       <div 
         className={`flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-white transition-transform duration-500 ease-in-out ${
@@ -340,23 +341,8 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right side - Gradient */}
-      <div 
-        className={`hidden lg:block relative w-0 flex-1 transition-transform duration-500 ease-in-out ${
-          isVisible ? 'translate-x-0' : 'translate-x-full'
-        } ${isExiting ? 'translate-x-full' : ''}`}
-      >
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600">
-          <div className="absolute inset-0 bg-opacity-75 flex flex-col justify-center px-12">
-            <h2 className="text-4xl font-bold text-white mb-4">
-              Welcome to UBC TA Management
-            </h2>
-            <p className="text-xl text-white opacity-90">
-              Streamline your teaching assistant experience with our comprehensive management platform.
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* Right side - Hero with Shooting Stars */}
+      <LoginHero isVisible={isVisible} isExiting={isExiting} />
 
       {/* OTP Verification Popup */}
       <VerifyOTPPopup
