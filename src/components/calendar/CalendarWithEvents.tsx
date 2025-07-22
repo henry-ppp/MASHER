@@ -50,6 +50,7 @@ function getUserRoles(): string[] {
 export const CalendarWithEvents: React.FC = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [regularEvents, setRegularEvents] = useState<CalendarEvent[]>([]);
   const [courseMeetings, setCourseMeetings] = useState<CourseMeeting[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | CourseMeeting[] | null>(null);
@@ -427,16 +428,37 @@ export const CalendarWithEvents: React.FC = () => {
     setCurrentDateRange({ start, end });
   }, []);
 
+  // Find the selected course and section objects
+  const selectedCourse = courses.find(c => c.id === selectedCourseId);
+  // Gather all sections for the selected course
+  const allSections = courseMeetings
+    .map(m => ({ id: m.offeringId, name: m.offeringSection }))
+    .filter((s, idx, arr) => s.id && arr.findIndex(x => x.id === s.id) === idx);
+  const selectedSection = allSections.find(s => s.id === selectedSectionId);
+
+  // Handler for selecting a section from the dropdown
+  const handleSectionSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value || null;
+    setSelectedSectionId(val);
+    // Optionally, scroll to or highlight the section in the sidebar
+  };
+
+  // Handler for selecting a section from the sidebar (if you have this logic)
+  // You would call setSelectedSectionId(sectionId) when a section is clicked in the sidebar
+
   return (
     <div className="p-4 lg:p-6 w-full flex flex-col">
       {/* Dropdown at the top */}
-      <div className="w-full mb-4">
-        <label htmlFor="course-select" className="block text-sm font-medium text-gray-700 mb-1">Select Course:</label>
+      <div className="w-full mb-4 flex flex-col md:flex-row md:items-center gap-1">
+        {/* Course select */}
         <select
           id="course-select"
-          className="border rounded px-2 py-1"
+          className="border rounded px-4 py-2 text-lg min-w-[280px]"
           value={selectedCourseId || ''}
-          onChange={e => setSelectedCourseId(e.target.value)}
+          onChange={e => {
+            setSelectedCourseId(e.target.value);
+            setSelectedSectionId(null); // Reset section when course changes
+          }}
         >
           {courses.map(course => (
             <option key={course.id} value={course.id}>
@@ -444,6 +466,24 @@ export const CalendarWithEvents: React.FC = () => {
             </option>
           ))}
         </select>
+        <label
+          className="rounded text-lg"
+        >
+          /
+        </label>
+        {/* Section select */}
+        <select
+          id="section-select"
+          className="border rounded px-4 py-2 text-lg min-w-[180px]"
+          value={selectedSectionId || ''}
+          onChange={handleSectionSelect}
+        >
+          <option value="">Select Section</option>
+          {allSections.map(section => (
+            <option key={section.id} value={section.id}>{section.name || section.id}</option>
+          ))}
+        </select>
+        {/* Display selection as CourseName / SectionName if section is selected */}
       </div>
       {/* Main content: calendar and sidebar side by side */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">
