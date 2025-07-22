@@ -209,7 +209,7 @@ export default function LoginPage() {
               Welcome Back
             </h2>
             <p className="mt-2 text-center text-sm text-gray-600">
-              Sign in with your email or username
+              Sign in with your UBC email or username
             </p>
           </div>
 
@@ -217,7 +217,7 @@ export default function LoginPage() {
             <div className="space-y-4">
               <div>
                 <label htmlFor="emailOrUsername" className="block text-sm font-medium text-gray-700">
-                  Email or Username
+                  UBC Email or Username
                 </label>
                 <div className="mt-1 relative rounded-md shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
