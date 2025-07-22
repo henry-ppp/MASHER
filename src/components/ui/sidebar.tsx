@@ -59,6 +59,8 @@ export default function AnalyticsSidebar() {
             ? 'hover:text-blue-600'
             : userRoles.includes('ta_scheduler')
             ? 'hover:text-orange-600'
+            : userRoles.includes('grad_student')
+            ? 'hover:text-emerald-600'
             : 'hover:text-cyan-600'
         }`}>
           MASHER 
@@ -71,12 +73,15 @@ export default function AnalyticsSidebar() {
               ? 'bg-blue-100 text-blue-600'
               : userRoles.includes('ta_scheduler')
               ? 'bg-orange-100 text-orange-600'
+              : userRoles.includes('grad_student')
+              ? 'bg-emerald-100 text-emerald-600'
               : 'bg-cyan-100 text-cyan-600'
           }`}>
             {userRoles.includes('super_admin') ? 'Head Admin' : 
              userRoles.includes('admin') ? 'Admin' : 
              userRoles.includes('instructor') ? 'Instructor' : 
              userRoles.includes('ta_scheduler') ? 'Scheduler' :
+             userRoles.includes('grad_student') ? 'Graduate' :
              'User'}
           </span>
         </Link>
@@ -186,15 +191,6 @@ export default function AnalyticsSidebar() {
               </svg>
               Management
             </Link>
-            <Link 
-              href="/ta-scheduler"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler' ? 'bg-pink-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              Scheduler Dashboard
-            </Link>
           </>
         ) : isScheduler ? (
           /* Scheduler navigation - show Dashboard and Scheduler tools */
@@ -252,6 +248,38 @@ export default function AnalyticsSidebar() {
               TA Requests
             </Link>
           </>
+        ) : userRoles.includes('grad_student') ? (
+          /* Graduate Student navigation - show Dashboard and TA Application (same as regular user) */
+          <>
+            <Link 
+              href="/dashboard"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/dashboard' ? 'bg-emerald-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Dashboard
+            </Link>
+
+            <Link 
+              href="/ta-application"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/ta-application') ? 'bg-emerald-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              TA Application
+            </Link>
+            <Link 
+              href="/student-dashboard/final-exam-availability"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/student-dashboard/final-exam-availability') ? 'bg-emerald-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Final Exam Availability
+            </Link>
+          </>
         ) : (
           /* Regular user navigation - show Dashboard and TA Application */
           <>
@@ -292,6 +320,8 @@ export default function AnalyticsSidebar() {
                 ? 'bg-blue-500 text-white'
                 : userRoles.includes('ta_scheduler')
                 ? 'bg-orange-500 text-white'
+                : userRoles.includes('grad_student')
+                ? 'bg-emerald-500 text-white'
                 : 'bg-cyan-500 text-white'
               : 'text-[#71717a] hover:bg-gray-50'
           }`}
