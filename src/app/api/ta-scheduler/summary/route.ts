@@ -22,26 +22,32 @@ export async function GET(req: NextRequest) {
         
         console.log("Decoded User ID:", userId);
 
-        // Get term code from query string, default to '2024W1'
+        // Get term code from query string, now optional
         const url = new URL(req.url);
-        const termCode = url.searchParams.get('term') || '2024W1';
+        const termCode = url.searchParams.get('term');
         console.log("Summary API called with termCode:", termCode);
 
-        // Get the selected term
-        const [term] = await db.select().from(schema.terms).where(eq(schema.terms.code, termCode));
-        if (!term) {
-            return NextResponse.json({
-                totalTAsAssigned: 0,
-                avgAssignPerStudent: '0',
-                unassignedCourses: 0,
-                studentsWithHeavyWorkloads: 0,
-            });
+        // Get the selected term if provided
+        let offerings;
+        if (termCode) {
+            // Get the term object
+            const [term] = await db.select().from(schema.terms).where(eq(schema.terms.code, termCode));
+            if (!term) {
+                return NextResponse.json({
+                    totalTAsAssigned: 0,
+                    avgAssignPerStudent: '0',
+                    unassignedCourses: 0,
+                    studentsWithHeavyWorkloads: 0,
+                });
+            }
+            // Only offerings for the selected term
+            offerings = await db.select().from(schema.courseOfferings).where(eq(schema.courseOfferings.termId, term.id));
+        } else {
+            // All offerings
+            offerings = await db.select().from(schema.courseOfferings);
         }
-
-        // Get all offerings (for all terms, not just the filtered term)
-        const offerings = await db.select().from(schema.courseOfferings);
         const offeringIds = offerings.map(o => o.id);
-        console.log(`Found ${offerings.length} total offerings across all terms`);
+        console.log(`Found ${offerings.length} total offerings${termCode ? ` for term ${termCode}` : ' across all terms'}`);
 
         // Get all TA requests for these offerings
         const requests = await db.select().from(schema.taRequests).where(inArray(schema.taRequests.offeringId, offeringIds));

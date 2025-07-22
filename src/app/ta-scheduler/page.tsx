@@ -11,7 +11,7 @@ import { Filters, CourseData } from '@/types/ta-scheduler';
 export default function TASchedulerPage() {
   const [filters, setFilters] = useState<Filters>({
     course: '',
-    term: '2024W1', // Set default term to match seeded data
+    term: '', // No default term - allow viewing all terms
     heavyLoad: false,
     conflict: false,
     status: {
@@ -111,6 +111,9 @@ export default function TASchedulerPage() {
     });
   }, [courseData, filters, isLoading, error]);
 
+  const availableTerms = Array.from(new Set(courseData.map(c => c.term)));
+  const isValidTerm = filters.term && availableTerms.includes(filters.term);
+
   if (loading) {
     return (
       <div className="flex h-screen">
@@ -133,7 +136,11 @@ export default function TASchedulerPage() {
         <main className="p-8">
           <section className="mb-6">
             <h2 className="text-xl font-semibold mb-4">Term Summary</h2>
-            <TASchedulerSummaryCards term={filters.term} />
+            {isValidTerm ? (
+              <TASchedulerSummaryCards term={filters.term} filters={filters} />
+            ) : (
+              <TASchedulerSummaryCards filters={filters} />
+            )}
           </section>
 
           <SchedulerFilters 

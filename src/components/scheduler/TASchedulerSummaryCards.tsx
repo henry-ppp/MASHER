@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default function TASchedulerSummaryCards({ term = "" }: { term?: string }) {
+export default function TASchedulerSummaryCards({ term, filters = {} }: { term?: string, filters?: any }) {
     const [summary, setSummary] = useState([
         { label: "Total TAs Assigned", value: 0 },
         { label: "Avg. Assign-per Student", value: "0" },
@@ -13,14 +13,27 @@ export default function TASchedulerSummaryCards({ term = "" }: { term?: string }
 
     useEffect(() => {
         async function fetchSummary() {
+            // Only fetch if term is not required
             try {
                 const token = localStorage.getItem("token");
                 if (!token) {
                     console.error("No token found");
                     return;
                 }
-                const url = term ? `/api/ta-scheduler/summary?term=${encodeURIComponent(term)}` : "/api/ta-scheduler/summary";
-                console.log("Fetching summary with term:", term, "URL:", url);
+                // Build query string from filters
+                const params = new URLSearchParams();
+                if (term) params.append('term', term);
+                if (filters.status) {
+                  params.append('status_assigned', String(filters.status.assigned));
+                  params.append('status_partiallyAssigned', String(filters.status.partiallyAssigned));
+                  params.append('status_unassigned', String(filters.status.unassigned));
+                  params.append('status_conflicts', String(filters.status.conflicts));
+                }
+                if (filters.conflict !== undefined) {
+                  params.append('conflict', String(filters.conflict));
+                }
+                // Add more filters as needed
+                const url = `/api/ta-scheduler/summary?${params.toString()}`;
                 const res = await fetch(url, {
                     headers: {
                         "Content-Type": "application/json",
@@ -31,7 +44,6 @@ export default function TASchedulerSummaryCards({ term = "" }: { term?: string }
                 if (!res.ok) throw new Error("Failed to fetch summary");
 
                 const data = await res.json();
-                console.log("Summary data received:", data);
 
                 setSummary([
                     {
@@ -57,7 +69,7 @@ export default function TASchedulerSummaryCards({ term = "" }: { term?: string }
         }
 
         fetchSummary();
-    }, [term]);
+    }, [term, JSON.stringify(filters)]);
 
     return (
         <section
