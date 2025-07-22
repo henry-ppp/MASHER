@@ -15,6 +15,20 @@
       "when": 1752797115510,
       "tag": "0001_heavy_maginty",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1752535135835,
+      "tag": "0004_aromatic_leper_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1752793994355,
+      "tag": "0005_elite_guardian",
+      "breakpoints": true
     }
   ]
 }

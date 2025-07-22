@@ -2,11 +2,14 @@ import React from "react";
 import { ArrowDown, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { CourseData } from "@/types/ta-scheduler";
+import { useCallback } from "react";
+import ExportCSVButton from './ExportCSVButton';
 
 interface SchedulerTableProps {
   data: CourseData[];
   isLoading?: boolean;
   error?: string | null;
+  onCourseClick?: (course: CourseData) => void;
 }
 
 function getStatusBadge(status: string) {
@@ -36,7 +39,7 @@ const Tooltip = ({ children, content }: { children: React.ReactNode; content: st
   );
 };
 
-export default function SchedulerTable({ data, isLoading = false, error = null }: SchedulerTableProps) {
+export default function SchedulerTable({ data, isLoading = false, error = null, onCourseClick }: SchedulerTableProps) {
     if (isLoading) {
         return (
             <section className="bg-white rounded-lg border border-gray-200">
@@ -80,12 +83,52 @@ export default function SchedulerTable({ data, isLoading = false, error = null }
         );
     }
 
+    // CSV export handler for a single course
+    const handleExportCSV = useCallback(async (courseId: string) => {
+        try {
+            const res = await fetch(`/api/export-csv?courseId=${courseId}`);
+            if (!res.ok) throw new Error("Failed to export CSV");
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `course_${courseId}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            alert("Failed to export CSV");
+        }
+    }, []);
+
+    // CSV export handler for all courses
+    const handleExportAllCSV = useCallback(async () => {
+        try {
+            const res = await fetch(`/api/export-csv/all`);
+            if (!res.ok) throw new Error("Failed to export all courses CSV");
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `all_courses.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            alert("Failed to export all courses CSV");
+        }
+    }, []);
+
     return (
         <section className="bg-white rounded-lg border border-gray-200">
             <div className="p-6 flex justify-between items-center">
                 <h2 className="text-xl font-semibold">Found: {data.length}</h2>
                 <div className="flex gap-4">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50">
+                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50"
+                        onClick={handleExportAllCSV}
+                    >
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
                     </button>
@@ -100,7 +143,6 @@ export default function SchedulerTable({ data, isLoading = false, error = null }
                         <tr className="text-left text-xs text-gray-500 uppercase tracking-wider">
                             <th className="p-4">Course</th>
                             <th className="p-4">Term</th>
-                            <th className="p-4">Section</th>
                             <th className="p-4">TAs requested / assigned</th>
                             <th className="p-4">TAs with heavy load</th>
                             <th className="p-4">Avg. sections per TA</th>
@@ -112,12 +154,21 @@ export default function SchedulerTable({ data, isLoading = false, error = null }
                         {data.map((row, index) => (
                             <tr key={index} className="text-sm text-gray-800 hover:bg-gray-50">
                                 <td className="p-4 font-medium">
-                                    <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>
-                                      <a className="text-blue-600 hover:underline">{row.course}</a>
-                                    </Link>
+                                    {onCourseClick ? (
+                                        <button
+                                            className="text-blue-600 hover:underline bg-transparent border-none p-0 m-0 cursor-pointer"
+                                            onClick={() => onCourseClick(row)}
+                                            type="button"
+                                        >
+                                            {row.course}
+                                        </button>
+                                    ) : (
+                                        <Link href={`/ta-assigning/${encodeURIComponent(row.id)}`} passHref legacyBehavior>
+                                            <a className="text-blue-600 hover:underline">{row.course}</a>
+                                        </Link>
+                                    )}
                                 </td>
                                 <td className="p-4">{row.term}</td>
-                                <td className="p-4">{row.section}</td>
                                 <td className="p-4">
                                     <Tooltip content={`${row.totalHoursRequested || 0} hours requested, ${row.totalHoursAssigned || 0} hours assigned`}>
                                         <span className="font-medium">
@@ -145,14 +196,26 @@ export default function SchedulerTable({ data, isLoading = false, error = null }
                                     {getStatusBadge(row.courseStatus)}
                                 </td>
                                 <td className="p-4 text-right flex gap-2">
-                                    <button className="px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition">
+                                    <ExportCSVButton 
+                                        courseId={row.id}
+                                    >
                                         Export CSV
-                                    </button>
-                                    <Link href={`/ta-assigning/${encodeURIComponent(row.course)}`} passHref legacyBehavior>
-                                      <a className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-                                        View
-                                      </a>
-                                    </Link>
+                                    </ExportCSVButton>
+                                    {onCourseClick ? (
+                                        <button
+                                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                                            onClick={() => onCourseClick(row)}
+                                            type="button"
+                                        >
+                                            View
+                                        </button>
+                                    ) : (
+                                        <Link href={`/ta-assigning/${encodeURIComponent(row.id)}`} passHref legacyBehavior>
+                                            <a className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                                                View
+                                            </a>
+                                        </Link>
+                                    )}
                                 </td>
                             </tr>
                         ))}

@@ -1,4 +1,5 @@
 import React from 'react';
+import ExportCSVButton from '../ExportCSVButton';
 
 export default function CourseInfo({ courseInfo }: { courseInfo: any }) {
   return (
@@ -7,7 +8,11 @@ export default function CourseInfo({ courseInfo }: { courseInfo: any }) {
         <h2 className="text-3xl font-bold">{courseInfo.title}</h2>
         <div className="flex gap-2 items-center">
           <span className="px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-semibold">Partially Assigned</span>
-          <button className="border border-gray-300 rounded px-3 py-1 text-sm bg-white hover:bg-gray-100">Export to Excel</button>
+          <ExportCSVButton 
+            courseId={courseInfo.id}
+          >
+            Export to CSV
+          </ExportCSVButton>
         </div>
       </div>
       <div className="mb-4 text-gray-700 space-y-1">

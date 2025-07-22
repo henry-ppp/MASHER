@@ -494,7 +494,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/alice-brown.pdf',
     coverLetter: 'I have strong programming skills and experience with Java. I would love to help students learn.',
     status: 'pending',
@@ -505,7 +505,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/bob-wilson.pdf',
     coverLetter: 'I have a strong mathematics background and experience teaching calculus.',
     status: 'interview',
@@ -516,7 +516,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/carol-davis.pdf',
     coverLetter: 'I have experience with Python and enjoy helping students understand programming concepts.',
     status: 'offered',
@@ -527,7 +527,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/david-miller.pdf',
     coverLetter: 'I have a strong background in physics and lab experience.',
     status: 'pending',
@@ -538,7 +538,7 @@ export const testTAApplications = [
   {
     id: uuidv4(),
     applicantId: '', // Will be set dynamically (TA ID)
-    requestId: '', // Will be set dynamically
+    // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/eve-taylor.pdf',
     coverLetter: 'I have experience with statistics and R programming.',
     status: 'interview',
@@ -553,38 +553,50 @@ export const testTAAllocations = [
   {
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
+    requestId: '', // Will be set dynamically
     assignedHours: 10,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
-    assignedAt: new Date('2024-09-05')
+    assignedAt: new Date('2024-09-05'),
+    dutyName: 'Lab Supervision', // Example duty
+    useCourseMeetingTime: true,
   },
   {
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
-    assignedHours: 8,
+    requestId: '', // Will be set dynamically
+    assignedHours: 2,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
-    assignedAt: new Date('2024-09-06')
+    assignedAt: new Date('2024-09-06'),
+    dutyName: 'Marking',
+    useCourseMeetingTime: false,
   },
   {
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
-    assignedHours: 12,
+    requestId: '', // Will be set dynamically
+    assignedHours: 6,
     status: 'pending',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: false,
-    assignedAt: new Date('2024-09-07')
+    assignedAt: new Date('2024-09-07'),
+    dutyName: 'Tutorial Support',
+    useCourseMeetingTime: true,
   },
   {
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
-    assignedHours: 6,
+    requestId: '', // Will be set dynamically
+    assignedHours: 2,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
-    assignedAt: new Date('2024-09-08')
+    assignedAt: new Date('2024-09-08'),
+    dutyName: 'Office Hours support',
+    useCourseMeetingTime: false,
   }
 ];
 
@@ -592,49 +604,49 @@ export const testTAAllocations = [
 export const testAvailabilityBlocks = [
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 1, // Monday
     startTime: '09:00',
     endTime: '12:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 1, // Monday
     startTime: '14:00',
     endTime: '17:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 2, // Tuesday
     startTime: '10:00',
     endTime: '15:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 3, // Wednesday
     startTime: '13:00',
     endTime: '16:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 4, // Thursday
     startTime: '09:00',
     endTime: '11:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 4, // Thursday
     startTime: '14:00',
     endTime: '18:00'
   },
   {
     id: uuidv4(),
-    userId: '', // Will be set dynamically
+    // applicationId: '', // Will be set dynamically
     dayOfWeek: 5, // Friday
     startTime: '10:00',
     endTime: '14:00'
@@ -889,22 +901,23 @@ export function linkRelatedData(
   const taUsers = users.filter(user => user.roles.includes('ta'));
   const linkedApplications = applications.map((application, index) => ({
     ...application,
-    requestId: linkedRequests[index % linkedRequests.length].id,
+    // requestId: linkedRequests[index % linkedRequests.length].id, // REMOVE
     applicantId: taUsers[index % taUsers.length].id
   }));
 
-  // Link allocations to applications and schedulers
+  // Link allocations to applications, requests, and schedulers
   const schedulerUsers = users.filter(user => user.roles.includes('ta_scheduler'));
   const linkedAllocations = allocations.map((allocation, index) => ({
     ...allocation,
     applicationId: linkedApplications[index % linkedApplications.length].id,
+    requestId: linkedApplications[index % linkedApplications.length].requestId || linkedRequests[index % linkedRequests.length].id,
     assignedBy: schedulerUsers[index % schedulerUsers.length].id
   }));
 
   // Link availability blocks to users
   const linkedAvailabilityBlocks = availabilityBlocks.map((block, index) => ({
     ...block,
-    userId: users[index % users.length].id
+    // applicationId: users[index % users.length].id // REMOVE
   }));
 
   // Link documents to users and entities

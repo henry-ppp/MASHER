@@ -1,4 +1,5 @@
 export interface CourseData {
+  id: string;
   course: string;
   term: string;
   section: string;
@@ -7,7 +8,7 @@ export interface CourseData {
   tasWithHeavyLoad: number;
   avgSectionsPerTA: number;
   courseStatus: 'Assigned' | 'Partially Assigned' | 'Unassigned' | 'Conflicts';
-  offeringId: string;
+  offeringId?: string;
   totalHoursRequested?: number;
   totalHoursAssigned?: number;
 }

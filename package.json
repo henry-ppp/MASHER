@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@types/react-big-calendar": "^1.16.2",
-    "react-big-calendar": "^1.19.4"
-  }
-}

@@ -92,16 +92,18 @@ export async function DELETE(
     const acceptedAllocations = currentAllocations.filter(a => a.allocationStatus === 'accepted');
     const currentAcceptedCount = acceptedAllocations.length;
     
-    // Delete the allocation first (if it exists)
+    // Find and update the allocation status instead of deleting
     if (allocation) {
       await db
-        .delete(schema.taAllocations)
+        .update(schema.taAllocations)
+        .set({ status: 'pending' }) // Mark as unassigned
         .where(eq(schema.taAllocations.id, allocation.id));
     }
 
-    // Delete the course-specific application
+    // Update the course-specific application status instead of deleting
     await db
-      .delete(schema.taApplications)
+      .update(schema.taApplications)
+      .set({ status: 'pending' }) // Mark as unassigned
       .where(eq(schema.taApplications.id, courseApplication.id));
 
     // Update the TA request to decrement numberOfTAs

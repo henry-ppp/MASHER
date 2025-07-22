@@ -5,6 +5,7 @@ import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
+import TALabAssignSidebar from "@/components/scheduler/ta-assigning/TALabAssignSidebar";
 import { useState, useEffect } from "react";
 
 export default function TAAssigningCoursePage() {
@@ -13,7 +14,8 @@ export default function TAAssigningCoursePage() {
   const [selectedTab, setSelectedTab] = useState("TAs");
   const [selectedTA, setSelectedTA] = useState(0);
   const [viewingTA, setViewingTA] = useState<number | null>(null);
-
+  const [assignSidebarOpen, setAssignSidebarOpen] = useState(false);
+  const [assigningTAIdx, setAssigningTAIdx] = useState<number | null>(null);
   const [courseData, setCourseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +24,20 @@ export default function TAAssigningCoursePage() {
     setLoading(true);
     setError(null);
     setCourseData(null);
-    fetch(`/api/ta-assigning/${encodeURIComponent(courseId)}`)
+
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    if (!token) {
+      setError('Authentication required');
+      setLoading(false);
+      return;
+    }
+
+    fetch(`/api/ta-assigning/${encodeURIComponent(courseId)}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    })
       .then(async (res) => {
         if (!res.ok) {
           const data = await res.json();
@@ -103,10 +118,30 @@ export default function TAAssigningCoursePage() {
             selectedTA={selectedTA}
             setSelectedTA={setSelectedTA}
             setViewingTA={setViewingTA}
+            courseId={courseId}
+            // Add new prop to trigger sidebar
+            onAssignTA={() => {
+              setAssigningTAIdx(selectedTA);
+              setAssignSidebarOpen(true);
+            }}
           />
           {viewingTA !== null && (
             <TAApplicationSidebar ta={courseData.taList[viewingTA]} onClose={() => setViewingTA(null)} />
           )}
+          {/* Lab Assign Sidebar */}
+          <TALabAssignSidebar
+            open={assignSidebarOpen}
+            onClose={() => setAssignSidebarOpen(false)}
+            ta={assigningTAIdx !== null ? courseData.taList[assigningTAIdx] : null}
+            courseId={courseId}
+            labSections={courseData.labs || []} // <-- Use dynamic labs from backend
+            onAssigned={() => {
+              setAssignSidebarOpen(false);
+              setAssigningTAIdx(null);
+              // Optionally refresh data here
+              window.location.reload();
+            }}
+          />
         </main>
       </div>
     </div>
