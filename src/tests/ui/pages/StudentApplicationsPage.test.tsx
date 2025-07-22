@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import ApplicationsPage from '@/app/student-dashboard/applications(done)/page';
+import ApplicationsPage from '@/app/student-dashboard/applications/page';
 
 // Create a push spy to use in tests
 const push = vi.fn();
