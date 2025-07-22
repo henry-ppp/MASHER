@@ -9,6 +9,12 @@ export default function AnalyticsSidebar() {
   const [isCoursesExpanded, setIsCoursesExpanded] = useState(false);
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const pathname = usePathname();
+
+  // Mobile sidebar state
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+
+  const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
   
   const departments = [
     { name: 'Computer Science', path: 'computer-science', color: 'bg-blue-500', hoverColor: 'hover:bg-blue-600', textColor: 'text-blue-700', bgColor: 'bg-blue-100' },
@@ -32,6 +38,38 @@ export default function AnalyticsSidebar() {
     }
   }, [pathname]);
 
+  // Detect screen size to automatically collapse sidebar on small screens
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 1280; // Tailwind md breakpoint
+      setIsMobile(mobile);
+      if (mobile) {
+        setIsSidebarOpen(false);
+      } else {
+        setIsSidebarOpen(true);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+    };
+
+    const handleToggleSidebar = () => toggleSidebar();
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('toggle-sidebar', handleToggleSidebar as EventListener);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('toggle-sidebar', handleToggleSidebar as EventListener);
+    };
+  }, []);
+
   const isInstructor = userRoles.includes('instructor');
   const isScheduler = userRoles.includes('ta_scheduler');
 
@@ -47,7 +85,20 @@ export default function AnalyticsSidebar() {
   const currentDeptColor = getCurrentDepartmentColor();
 
   return (
-    <aside className="w-64 bg-white border-r border-[#dfdfdf] flex flex-col h-screen flex-shrink-0">
+    <>
+
+      {/* Overlay */}
+      {isMobile && isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          onClick={toggleSidebar}
+        />
+      )}
+
+      
+    <aside
+        className={`fixed xl:static z-40 h-screen bg-white border-r border-[#dfdfdf] flex flex-col flex-shrink-0 w-64 transform transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'}`}
+      >
       {/* Logo Header */}
       <div className="p-4 border-b border-[#dfdfdf] flex-shrink-0">
         <Link href="/dashboard" className={`font-bold text-2xl flex items-center transition-colors ${
@@ -248,5 +299,6 @@ export default function AnalyticsSidebar() {
         <LogoutButton />
       </div>
     </aside>
+</>
   );
 }
