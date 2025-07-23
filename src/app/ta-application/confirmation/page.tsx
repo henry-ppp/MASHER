@@ -1,7 +1,7 @@
 // app/ta-application/confirmation/page.tsx
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/ui/sidebar";
 import ConfirmationForm from "@/components/ta-application-workflow/confirmation-form/ConfirmationForm";
@@ -11,6 +11,25 @@ import ApplicationTimeline from "@/components/ta-application-workflow/Applicatio
 
 export default function ConfirmationPage() {
   const router = useRouter();
+  const [userRoles, setUserRoles] = useState<string[]>([]);
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    setUserRoles(user.roles || []);
+  }, []);
+
+  const isGraduate = userRoles.includes('grad_student');
+  const colorScheme = isGraduate ? {
+    primary: "from-emerald-600 to-teal-600",
+    secondary: "from-emerald-500 to-teal-500",
+    text: "text-emerald-700",
+    textLight: "text-emerald-600"
+  } : {
+    primary: "from-cyan-600 to-blue-600",
+    secondary: "from-cyan-500 to-blue-500",
+    text: "text-cyan-700",
+    textLight: "text-cyan-600"
+  };
 
   const handleSubmit = () => {
     // Handle form submission - could save to database, show success message, etc.
@@ -30,10 +49,10 @@ export default function ConfirmationPage() {
       <div className="flex-1 flex flex-col relative">
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
+            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.primary} bg-clip-text text-transparent`}>
               TA Application - Confirmation
             </h1>
-            <p className="text-gray-600">Final Step: Review & Submit</p>
+            <p className={colorScheme.textLight}>Final Step: Review & Submit</p>
           </div>
           <div className="flex items-center space-x-4">
             <NotificationsButton />
@@ -45,10 +64,6 @@ export default function ConfirmationPage() {
           <div className="p-8">
             <ApplicationTimeline currentStep="Confirmation" />
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold mb-6 text-gray-800">Confirm Your Application</h2>
-              <p className="text-gray-600 mb-8">
-                Please review your application and confirm that all information is accurate.
-              </p>
               <ConfirmationForm onSubmit={handleSubmit} onNavigate={handleNavigate} />
             </div>
           </div>
