@@ -11,7 +11,7 @@ import ApplicationTimeline from "@/components/ta-application-workflow/Applicatio
 import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
 import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
 import { validateAcademicProfile } from "@/lib/ta-workflow/validation";
-import { getDomainSelectionUrl } from "@/lib/utils";
+
 
 export default function AcademicProfilePage() {
   const router = useRouter();
@@ -19,12 +19,44 @@ export default function AcademicProfilePage() {
   const [localFormData, setLocalFormData] = useState(formData.academicProfile);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
+  const [userRoles, setUserRoles] = useState<string[]>([]);
   const searchParams = useSearchParams();
   const fromConfirmation = searchParams.get("fromConfirmation") === "true";
 
   useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    setUserRoles(user.roles || []);
+  }, []);
+
+  // Determine color scheme based on user role
+  const isGraduate = userRoles.includes('grad_student');
+  const colorScheme = isGraduate ? {
+    headerGradient: "from-emerald-600 to-teal-600",
+    buttonGradient: "from-emerald-500 to-teal-500",
+    buttonHover: "hover:from-emerald-600 hover:to-teal-600"
+  } : {
+    headerGradient: "from-cyan-600 to-cyan-700",
+    buttonGradient: "from-cyan-500 to-cyan-600",
+    buttonHover: "hover:from-cyan-600 hover:to-cyan-700"
+  };
+
+  useEffect(() => {
     setLocalFormData(formData.academicProfile);
   }, [formData.academicProfile]);
+
+  // Auto-set program level based on user role
+  useEffect(() => {
+    if (userRoles.length > 0) {
+      const isGraduate = userRoles.includes('grad_student');
+      const programLevel = isGraduate ? 'masters' : 'undergrad';
+      
+      if (localFormData.programLevel !== programLevel) {
+        const updatedData = { ...localFormData, programLevel };
+        setLocalFormData(updatedData);
+        updateFormData({ academicProfile: updatedData });
+      }
+    }
+  }, [userRoles, localFormData.programLevel, updateFormData]);
 
   const handleFormChange = (newData: any) => {
     setLocalFormData(newData);
@@ -52,8 +84,7 @@ export default function AcademicProfilePage() {
 
   const handleContinue = () => {
     if (validateForm()) {
-      const domainPath = getDomainSelectionUrl(localFormData.major);
-      router.push(domainPath);
+      router.push("/ta-application/domain-selection");
     }
   };
 
@@ -67,7 +98,7 @@ export default function AcademicProfilePage() {
       <div className="flex-1 flex flex-col relative">
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
+            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
               TA Application - Academic Profile
             </h1>
             <p className="text-gray-600">Step 2: Academic Information</p>
@@ -83,16 +114,18 @@ export default function AcademicProfilePage() {
             <ApplicationTimeline currentStep="Academic Profile" />
             <div className="max-w-4xl mx-auto">
               <div className="mb-8">
-                <h2 className="text-3xl font-bold mb-4 text-gray-800">Academic Profile</h2>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  Please provide your academic information and background. This helps us understand your educational qualifications.
-                </p>
               </div>
               
               <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-                <AcademicProfileForm data={localFormData} onChange={handleFormChange} />
+                <AcademicProfileForm data={localFormData} onChange={handleFormChange} userRoles={userRoles} />
+              </div>
+
+              <div className="mt-8 mb-8">
+                <p className="text-gray-600 text-lg leading-relaxed">
+                  Please provide your academic information and background. This helps us understand your educational qualifications and program level.
+                </p>
               </div>
               
               <div className="mt-8 flex justify-between items-center">
@@ -112,14 +145,14 @@ export default function AcademicProfilePage() {
                   {fromConfirmation ? (
                     <button
                       onClick={() => router.push("/ta-application/confirmation")}
-                      className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-md hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 shadow-md"
+                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md`}
                     >
                       Return to Confirmation
                     </button>
                   ) : (
                     <button 
                       onClick={handleContinue}
-                      className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-md hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 shadow-md"
+                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md`}
                     >
                       Continue
                     </button>

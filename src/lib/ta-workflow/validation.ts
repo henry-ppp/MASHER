@@ -52,13 +52,9 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
     }
   }
 
-  // Phone
-  if (!phone.trim()) {
-    errors.push("Phone number is required");
-  } else {
-    if (!isValidPhone(phone)) {
-      errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, or dashes");
-    }
+  // Phone (optional)
+  if (phone.trim() && !isValidPhone(phone)) {
+    errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, or dashes");
   }
 
   // Student Number
@@ -89,9 +85,7 @@ export const validateAcademicProfile = (data: AcademicProfile): ValidationResult
   const major = sanitizeInput(data.major || "");
   const gpa = sanitizeInput(data.gpa || "");
 
-  if (!programLevel) {
-    errors.push("Program level is required");
-  }
+  // Program level is auto-set based on user role, so no validation needed
 
   if (!yearStanding) {
     errors.push("Year standing is required");

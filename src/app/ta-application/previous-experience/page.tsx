@@ -10,7 +10,7 @@ import ApplicationTimeline from "@/components/ta-application-workflow/Applicatio
 import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
 import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
 import { validatePreviousExperience } from "@/lib/ta-workflow/validation";
-import { getDomainSelectionUrl } from "@/lib/utils";
+
 
 export default function PreviousExperiencePage() {
   const router = useRouter();
@@ -56,9 +56,7 @@ export default function PreviousExperiencePage() {
   };
 
   const handleBack = () => {
-    const major = storeFormData.academicProfile?.major;
-    const domainPath = getDomainSelectionUrl(major || "");
-    router.push(domainPath);
+    router.push("/ta-application/domain-selection");
   };
 
   return (

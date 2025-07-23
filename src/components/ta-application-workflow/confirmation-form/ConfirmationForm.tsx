@@ -19,7 +19,7 @@ import {
   CheckSquare
 } from "lucide-react";
 import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
-import { getDomainSelectionUrl } from "@/lib/utils";
+
 
 interface ConfirmationFormProps {
   onSubmit?: () => void;
@@ -93,9 +93,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
       case "academic-profile":
         return "/ta-application/academic-profile";
       case "domain-preferences":
-        // Use the shared utility function
-        const primaryDomain = applicationData.domainPreferences?.primaryDomain;
-        return getDomainSelectionUrl(primaryDomain || "");
+        return "/ta-application/domain-selection";
       case "previous-experience":
         return "/ta-application/previous-experience";
       case "weekly-availability":
@@ -163,10 +161,6 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Application Type</label>
-            <p className="text-gray-900">{applicationData.domainPreferences?.applicationType}</p>
-          </div>
           <div>
             <label className="block text-sm font-medium text-gray-500">Domains</label>
             <div className="flex flex-wrap gap-2">
