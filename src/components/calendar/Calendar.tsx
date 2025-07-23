@@ -390,6 +390,14 @@ export default function Calendar({
   // Set min and max time for calendar grid
   const minTime = new Date(1970, 0, 1, 6, 0, 0); // 6:00 AM
 
+  // Use 24-hour time for gutters and event ranges
+  const formats = {
+    timeGutterFormat: (date: Date, _culture: any, localizer: any) => localizer.format(date, 'HH:mm', _culture),
+    agendaTimeFormat: (date: Date, _culture: any, localizer: any) => localizer.format(date, 'HH:mm', _culture),
+    eventTimeRangeFormat: ({ start, end }: { start: Date; end: Date }, _culture: any, localizer: any) =>
+      `${localizer.format(start, 'HH:mm', _culture)} – ${localizer.format(end, 'HH:mm', _culture)}`,
+  };
+
   return (
     <div className={collapsed ? 'w-0 min-w-0 max-w-0 transition-all duration-500 overflow-hidden relative' : 'w-full flex flex-col h-[600px] min-h-[80vh] transition-all duration-500 relative'}>
       {/* Only render calendar content if not collapsed */}
@@ -415,6 +423,7 @@ export default function Calendar({
             toolbar: CustomToolbar,
             event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />,
           }}
+          formats={formats}
           eventPropGetter={eventPropGetter}
           popup={true}
           step={60}
