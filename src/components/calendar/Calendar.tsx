@@ -128,9 +128,9 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
             Day
           </button>
           <button
-            onClick={() => toolbar.onView('week')}
+            onClick={() => toolbar.onView('work_week')}
             className={`px-3 sm:px-4 py-2 text-sm font-medium rounded-xl cursor-pointer transition-all ${
-              toolbar.view === 'week' 
+              toolbar.view === 'work_week' 
                 ? 'bg-white text-blue-600 shadow-sm' 
                 : 'text-gray-700 hover:text-gray-900'
             }`}
@@ -180,7 +180,7 @@ export default function Calendar({
   date?: Date;
   collapsed?: boolean;
 }) {
-  const [view, setView] = useState<View>('month');
+  const [view, setView] = useState<View>('work_week');
   const [date, setDate] = useState<Date>(controlledDate || new Date());
   const [isClearingSelection, setIsClearingSelection] = useState(false);
 
@@ -231,6 +231,7 @@ export default function Calendar({
         end.setHours(23, 59, 59, 999);
         break;
       case 'week':
+    case 'work_week':
         const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 }); // Monday
         start = new Date(weekStart);
         end = new Date(weekStart);
@@ -398,6 +399,7 @@ export default function Calendar({
           events={eventsWithDeleteHandler}
           startAccessor="start"
           endAccessor="end"
+          views={['day','work_week','month']}
           view={view}
           onView={setView}
           date={date}
