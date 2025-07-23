@@ -5,6 +5,7 @@ export * from "./notifications";
 export * from "./availability";
 export * from "./academic";
 export * from "./taFlow";
+export * from "./applicationData";
 export * from "./documents";
 export * from "./feedback";
 export * from "./audit";
