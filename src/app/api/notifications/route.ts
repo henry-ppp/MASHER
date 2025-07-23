@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
-import { db } from '@/db';
-import { notifications } from '@/db/schema/notifications';
-import { eq, and } from 'drizzle-orm';
+import { notificationService } from '@/lib/notifications/notificationService';
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,8 +13,9 @@ export async function GET(request: NextRequest) {
     if (!payload?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    // Fetch notifications for the current user
-    const userNotifications = await db.select().from(notifications).where(eq(notifications.recipientId, payload.id));
+    
+    // Fetch notifications for the current user with role-based filtering
+    const userNotifications = await notificationService.getUserNotifications(payload.id);
     return NextResponse.json({ notifications: userNotifications });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch notifications' }, { status: 500 });
@@ -38,24 +37,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { notificationId } = body;
 
-    if (notificationId) {
-      // Mark specific notification as read
-      await db
-        .update(notifications)
-        .set({ isRead: true })
-        .where(
-          and(
-            eq(notifications.id, notificationId),
-            eq(notifications.recipientId, payload.id)
-          )
-        );
-    } else {
-      // Mark all notifications as read
-      await db
-        .update(notifications)
-        .set({ isRead: true })
-        .where(eq(notifications.recipientId, payload.id));
-    }
+    // Mark notification(s) as read using the service
+    await notificationService.markNotificationAsRead(payload.id, notificationId);
 
     return NextResponse.json({ success: true });
   } catch (error) {

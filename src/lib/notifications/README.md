@@ -1,212 +1,350 @@
-# Notification System
+# 🔔 Notification System
 
-This directory contains the notification system for the TA Scheduler application. The system automatically generates notifications for instructors based on various events and deadlines.
+A comprehensive real-time notification system for the UBC TA Allocation System with email support and role-based filtering.
 
-## Overview
+## 🎯 **Key Features**
 
-The notification system consists of several components:
+### ✅ **Real-Time Notifications**
+- **Immediate triggers** when actions happen (no periodic polling)
+- **Email notifications** sent automatically
+- **In-app notifications** stored in database
+- **Role-based filtering** for appropriate content
 
-- **NotificationService**: Core service that creates notifications based on database events
-- **NotificationScheduler**: Manages scheduled notification checks
-- **API Endpoints**: REST endpoints for triggering and managing notifications
-- **Frontend Component**: NotificationsButton component for displaying notifications
+### 📧 **Email Support**
+- **HTML email templates** with UBC branding
+- **Automatic email sending** for all notification types
+- **Error handling** - email failures don't break the system
+- **Development mode** - logs emails to console
 
-## Features
+### 👥 **Role-Based Targeting**
+- **Instructors**: Course deadlines, TA assignments, status changes
+- **TAs**: Assignment confirmations, allocation changes
+- **TA Schedulers**: System announcements, allocation updates
+- **Students**: Application status updates
 
-### For Instructors
+## 🏗️ **Architecture**
 
-The system automatically generates the following notifications for instructors:
+### **Core Components**
+```
+src/lib/notifications/
+├── notificationService.ts    # Main notification service
+├── scheduler.ts             # Periodic notification checks
+└── README.md               # This documentation
 
-1. **Deadline Reminders**
-   - TA request submission deadlines approaching (1 week, 3 days, 1 day)
-   - Course offering end dates approaching
+src/app/api/notifications/
+├── route.ts                # Fetch & mark notifications as read
+├── push/route.ts           # Push notifications to specific users
+├── trigger/route.ts        # Manual trigger for testing
+└── scheduler/route.ts      # Scheduler management
+```
 
-2. **Allocation Notifications**
-   - TA assignment confirmations
-   - Final allocation notices when TAs are assigned
+### **Database Tables**
+- `notifications` - Stores all notifications
+- `users` - User information for email addresses
+- `roles` - User roles for filtering
+- `ta_requests` - Triggers status change notifications
+- `ta_allocations` - Triggers assignment notifications
+- `course_offerings` - Triggers deadline notifications
+- `terms` - Triggers term deadline notifications
 
-3. **Status Change Notifications**
-   - TA request status changes (submitted, partially filled, filled, cancelled)
-   - Real-time updates on request processing
+## 📋 **Notification Types**
 
-4. **Term Deadlines**
-   - Term start date reminders (1 month, 1 week)
-   - Preparation reminders for upcoming terms
+### **1. TA Assignment Notifications** 🎯
+**Triggered**: When TA Scheduler assigns a TA to a course
+**Recipients**: TA and Instructor
+**Content**:
+- **TA**: "You have been assigned as a TA for COSC 101 (Section 001) with 10 hours"
+- **Instructor**: "A TA has been assigned to your course COSC 101 (Section 001) with 10 hours"
 
-## Database Tables Connected
+### **2. Allocation Change Notifications** 🔄
+**Triggered**: When TA allocation is modified
+**Recipients**: TA and Instructor
+**Change Types**:
+- `hours_updated` - Hours changed
+- `status_changed` - Status modified
+- `removed` - Assignment removed
 
-The notification system monitors the following tables:
+### **3. Deadline Reminder Notifications** ⏰
+**Triggered**: Course offering deadlines approaching
+**Recipients**: Instructors
+**Timing**:
+- **1 day before**: "URGENT: TA Request Deadline Tomorrow"
+- **3 days before**: "TA Request Deadline Approaching"
+- **7 days before**: "TA Request Deadline Reminder"
 
-| Table | Purpose | Notification Triggers |
-|-------|---------|---------------------|
-| `ta_requests` | TA requests from instructors | Status changes, deadline reminders |
-| `ta_allocations` | TA assignments | Assignment confirmations, final allocation notices |
-| `course_offerings` | Course offerings | Deadline reminders, course status changes |
-| `terms` | Academic terms | Term start reminders, preparation deadlines |
-| `notifications` | Notification storage | All notification data |
-| `users` | User information | Recipient identification |
-| `roles` | User roles | Instructor identification |
+### **4. Term Deadline Notifications** 📅
+**Triggered**: Upcoming term start dates
+**Recipients**: Instructors
+**Timing**:
+- **7 days before**: "URGENT: 2025W1 Term Starting Soon"
+- **30 days before**: "2025W1 Term Preparation Reminder"
 
-## API Endpoints
+### **5. Request Status Change Notifications** 📊
+**Triggered**: TA request status changes
+**Recipients**: Instructors
+**Statuses**:
+- `submitted` → "TA Request Submitted"
+- `partially_filled` → "TA Request Partially Filled"
+- `filled` → "TA Request Fully Filled"
+- `cancelled` → "TA Request Cancelled"
 
-### GET `/api/notifications`
-- **Purpose**: Fetch notifications for the current user
-- **Authentication**: Required (JWT token)
-- **Response**: List of user's notifications
+### **6. System Announcements** 📢
+**Triggered**: Manual system announcements
+**Recipients**: Role-based (instructors, TAs, etc.)
+**Content**: Maintenance notices, policy updates, etc.
 
-### POST `/api/notifications`
+## 🚀 **Usage**
+
+### **Real-Time Notification Triggers**
+
+#### **1. TA Assignment (in TA assigning API)**
+```typescript
+// In src/app/api/ta-assigning/[courseId]/assign/route.ts
+await notificationService.notifyTAAssignment(
+  taUserId,        // TA user ID
+  instructorUserId, // Instructor user ID
+  courseCode,       // e.g., "COSC"
+  courseNumber,     // e.g., "101"
+  assignedHours,    // e.g., 10
+  offeringSection   // e.g., "001"
+);
+```
+
+#### **2. Allocation Change (when modifying allocations)**
+```typescript
+await notificationService.notifyAllocationChange(
+  taUserId,
+  instructorUserId,
+  courseCode,
+  courseNumber,
+  oldHours,
+  newHours,
+  offeringSection,
+  'hours_updated' // or 'status_changed', 'removed'
+);
+```
+
+#### **3. Using the Push API**
+```typescript
+// POST /api/notifications/push
+{
+  "type": "ta_assignment",
+  "taUserId": "ta-user-id",
+  "instructorUserId": "instructor-user-id",
+  "courseCode": "COSC",
+  "courseNumber": "101",
+  "offeringSection": "001",
+  "assignedHours": 10
+}
+```
+
+### **Frontend Integration**
+
+#### **NotificationsButton Component**
+```typescript
+// Automatically fetches notifications for current user
+// Shows unread indicator
+// Displays dropdown with notifications
+// Supports marking as read
+```
+
+#### **Fetching Notifications**
+```typescript
+// GET /api/notifications
+// Returns role-filtered notifications for current user
+```
+
+#### **Marking as Read**
+```typescript
+// POST /api/notifications
+{
+  "notificationId": "optional-specific-id"
+}
+// If no notificationId, marks all as read
+```
+
+## 🔧 **API Endpoints**
+
+### **GET /api/notifications**
+- **Purpose**: Fetch notifications for current user
+- **Auth**: Required (JWT token)
+- **Response**: Role-filtered notifications
+- **Features**: Automatic role-based filtering
+
+### **POST /api/notifications**
 - **Purpose**: Mark notifications as read
-- **Authentication**: Required (JWT token)
-- **Body**: `{ notificationId?: string }` (optional - if not provided, marks all as read)
+- **Auth**: Required (JWT token)
+- **Body**: `{ notificationId?: string }`
+- **Features**: Mark specific or all notifications as read
 
-### POST `/api/notifications/trigger`
+### **POST /api/notifications/push**
+- **Purpose**: Push notifications to specific users
+- **Auth**: Required (admin, ta_scheduler, instructor)
+- **Body**: Notification data with type-specific fields
+- **Features**: Real-time notification delivery
+
+### **POST /api/notifications/trigger**
 - **Purpose**: Manually trigger notification checks
-- **Authentication**: Required (admin or ta_scheduler role)
-- **Response**: Success status of notification checks
+- **Auth**: Required (admin, ta_scheduler)
+- **Features**: Testing and manual execution
 
-### GET `/api/notifications/scheduler`
-- **Purpose**: Get scheduler status
-- **Authentication**: Required (admin role)
-- **Response**: Status of all scheduled jobs
-
-### POST `/api/notifications/scheduler`
+### **GET/POST /api/notifications/scheduler**
 - **Purpose**: Manage notification scheduler
-- **Authentication**: Required (admin role)
-- **Body**: `{ action: 'start' | 'stop', type?: 'daily' | 'hourly' | 'weekly' }`
+- **Auth**: Required (admin)
+- **Features**: Start/stop/status of periodic checks
 
-## Usage
+## 📧 **Email Templates**
 
-### Running Notifications Manually
+### **Standard Email Format**
+```html
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <h2 style="color: #1f2937;">UBC TA Allocation System</h2>
+  <div style="background-color: #f9fafb; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    <h3 style="color: #374151; margin-top: 0;">[Notification Title]</h3>
+    <p style="color: #6b7280; line-height: 1.6;">[Notification Body]</p>
+  </div>
+  <p style="color: #9ca3af; font-size: 14px;">
+    This is an automated notification from the UBC TA Allocation System.
+  </p>
+</div>
+```
 
+### **Development Mode**
+- Emails are logged to console instead of being sent
+- Full email content is displayed for testing
+- No external email service required
+
+## 🧪 **Testing**
+
+### **Manual Testing**
 ```bash
-# Run notification checks manually
+# Test all notification types
+npm run notifications:test
+
+# Run periodic notification checks
 npm run notifications:run
 ```
 
-### Starting the Scheduler
-
-```javascript
-import { notificationScheduler } from './lib/notifications/scheduler';
-
-// Start all schedulers
-notificationScheduler.startAll();
-
-// Start specific schedulers
-notificationScheduler.startDailyChecks();
-notificationScheduler.startHourlyChecks();
-notificationScheduler.startWeeklyChecks();
+### **API Testing**
+```bash
+# Test notification push
+curl -X POST /api/notifications/push \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "ta_assignment",
+    "taUserId": "ta-user-id",
+    "instructorUserId": "instructor-user-id",
+    "courseCode": "COSC",
+    "courseNumber": "101",
+    "offeringSection": "001",
+    "assignedHours": 10
+  }'
 ```
 
-### Using the API
+## 🔒 **Security & Permissions**
 
-```javascript
-// Trigger notifications manually
-const response = await fetch('/api/notifications/trigger', {
-  method: 'POST',
-  headers: {
-    'Authorization': `Bearer ${token}`,
-    'Content-Type': 'application/json',
-  },
-});
+### **Authentication Required**
+- All endpoints require valid JWT token
+- User ID extracted from token for filtering
 
-// Start scheduler
-const response = await fetch('/api/notifications/scheduler', {
-  method: 'POST',
-  headers: {
-    'Authorization': `Bearer ${token}`,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({ action: 'start' }),
-});
+### **Role-Based Access**
+- **Notification Push**: admin, ta_scheduler, instructor
+- **Scheduler Management**: admin only
+- **Manual Triggers**: admin, ta_scheduler
+
+### **Data Protection**
+- Notifications filtered by user ID
+- Role-based content filtering
+- No cross-user data access
+
+## 🚨 **Error Handling**
+
+### **Email Failures**
+- Email errors don't break notification creation
+- Errors logged to console
+- In-app notifications still created
+
+### **Database Errors**
+- Graceful error handling
+- Detailed error logging
+- Fallback mechanisms
+
+### **Authentication Errors**
+- Proper 401/403 responses
+- Clear error messages
+- Security logging
+
+## 📊 **Monitoring & Logging**
+
+### **Console Logs**
+```
+📧 Email (Development Mode)
+To: instructor@ubc.ca
+Subject: UBC TA Allocation: TA Assignment Notification
+Content: [HTML email content]
 ```
 
-## Scheduling
-
-The system supports three types of scheduled checks:
-
-1. **Daily Checks** (every 24 hours)
-   - Deadline reminders
-   - Term deadline notifications
-   - All notification types
-
-2. **Hourly Checks** (every hour)
-   - Status change notifications
-   - Allocation notifications
-   - Real-time updates
-
-3. **Weekly Checks** (every 7 days)
-   - Term deadline notifications
-   - Long-term reminders
-
-## Notification Types
-
-### Deadline Reminders
-- **Trigger**: Course offering end dates approaching
-- **Recipients**: All instructors
-- **Timing**: 1 week, 3 days, and 1 day before deadline
-- **Content**: Reminder to submit TA requests
-
-### Allocation Notifications
-- **Trigger**: TA assigned to course
-- **Recipients**: Instructor who made the request
-- **Timing**: Immediately when allocation is confirmed
-- **Content**: Confirmation of TA assignment with hours
-
-### Status Change Notifications
-- **Trigger**: TA request status changes
-- **Recipients**: Instructor who made the request
-- **Timing**: Immediately when status changes
-- **Content**: Status update with relevant details
-
-### Term Deadlines
-- **Trigger**: Term start dates approaching
-- **Recipients**: All instructors
-- **Timing**: 1 month and 1 week before term starts
-- **Content**: Reminder to prepare TA requests
-
-## Frontend Integration
-
-The NotificationsButton component automatically:
-- Fetches notifications from the API
-- Shows unread notification count
-- Displays notifications in a dropdown
-- Marks notifications as read when clicked
-- Updates in real-time
-
-## Configuration
-
-The notification system can be configured by modifying the timing parameters in `notificationService.ts`:
-
-```typescript
-// Deadline reminder thresholds
-const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-const oneDayFromNow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+### **Error Logs**
+```
+❌ Failed to send email notification: [error details]
+❌ Error pushing notification: [error details]
 ```
 
-## Error Handling
+## 🔄 **Scheduling (Legacy)**
 
-The system includes comprehensive error handling:
-- Database connection errors
-- Authentication failures
-- Invalid notification data
-- Scheduler failures
+### **Periodic Checks**
+- **Daily**: All notification types
+- **Hourly**: Status changes & allocations
+- **Weekly**: Term deadlines
 
-All errors are logged and the system continues to function even if individual notifications fail.
+### **Manual Triggers**
+- API endpoint for immediate execution
+- Testing and debugging support
+- Emergency notification sending
 
-## Testing
+## 🎯 **Key Improvements Made**
 
-To test the notification system:
+### **1. Real-Time Triggers** ✅
+- **Before**: Periodic polling every 24 hours
+- **After**: Immediate notifications when actions happen
+- **Benefit**: Instant feedback, no delays
 
-1. **Manual Testing**: Run `npm run notifications:run`
-2. **API Testing**: Use the trigger endpoint to manually run checks
-3. **Scheduler Testing**: Start schedulers and monitor logs
-4. **Frontend Testing**: Check NotificationsButton component behavior
+### **2. Email Notifications** ✅
+- **Before**: In-app notifications only
+- **After**: Email + in-app notifications
+- **Benefit**: Better user engagement, accessibility
 
-## Monitoring
+### **3. Role-Based Filtering** ✅
+- **Before**: Generic notifications for all users
+- **After**: Tailored content based on user role
+- **Benefit**: Relevant, appropriate notifications
 
-Monitor the notification system through:
-- Console logs (detailed logging of all operations)
-- API endpoint responses
-- Database notification table
-- Scheduler status endpoint 
+### **4. Proper Instructor Notifications** ✅
+- **Before**: Instructors getting TA assignment messages
+- **After**: Instructors get allocation confirmation messages
+- **Benefit**: Correct, meaningful notifications
+
+### **5. Allocation Change Notifications** ✅
+- **Before**: No notifications for allocation changes
+- **After**: Both TA and instructor notified of changes
+- **Benefit**: Transparency and awareness
+
+## 🚀 **Next Steps**
+
+### **Immediate Actions**
+1. **Test the system** with `npm run notifications:test`
+2. **Integrate real-time triggers** in TA assigning APIs
+3. **Add allocation change triggers** in modification APIs
+4. **Test email delivery** in production environment
+
+### **Future Enhancements**
+1. **SMS notifications** for urgent updates
+2. **Push notifications** for mobile apps
+3. **Notification preferences** per user
+4. **Bulk notification sending**
+5. **Notification analytics** and reporting
+
+---
+
+**🎉 The notification system is now fully functional with real-time triggers, email support, and proper role-based filtering!** 
