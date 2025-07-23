@@ -61,15 +61,30 @@ interface AssignTAModalProps {
   isOpen: boolean;
 }
 
-// Helper function to format time for time input
+// Helper function to get day name from day number
+const getDayName = (dayOfWeek: number): string => {
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  return days[dayOfWeek] || 'Unknown';
+};
+
+// Helper function to format time for input
 const formatTimeForInput = (date: Date | string): string => {
   if (!date) return '';
-  const d = date instanceof Date ? date : new Date(date);
-  if (isNaN(d.getTime())) return '';
   
-  const hours = d.getHours().toString().padStart(2, '0');
-  const minutes = d.getMinutes().toString().padStart(2, '0');
-  return `${hours}:${minutes}`;
+  try {
+    const d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) {
+      console.log('Invalid date:', date);
+      return '';
+    }
+    
+    const hours = d.getHours().toString().padStart(2, '0');
+    const minutes = d.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
+  } catch (error) {
+    console.error('Error formatting time:', error, 'Input:', date);
+    return '';
+  }
 };
 
 // Helper function to parse time input
@@ -82,6 +97,42 @@ const parseTimeInput = (timeString: string, baseDate: Date | string): Date => {
   }
   
   return d;
+};
+
+// Helper function to format time for display
+const formatTimeForDisplay = (time: string | Date): string => {
+  if (!time) return '';
+  
+  try {
+    let date: Date;
+    
+    if (typeof time === 'string') {
+      // Handle time strings like "14:30" or "2:30 PM"
+      if (time.includes(':')) {
+        const [hours, minutes] = time.split(':').map(Number);
+        date = new Date();
+        date.setHours(hours, minutes, 0, 0);
+      } else {
+        date = new Date(time);
+      }
+    } else {
+      date = time;
+    }
+    
+    if (isNaN(date.getTime())) {
+      console.log('Invalid time:', time);
+      return '';
+    }
+    
+    return date.toLocaleTimeString('en-US', { 
+      hour: 'numeric', 
+      minute: '2-digit', 
+      hour12: true 
+    });
+  } catch (error) {
+    console.error('Error formatting time for display:', error, 'Input:', time);
+    return '';
+  }
 };
 
 const AssignTAModal: React.FC<AssignTAModalProps> = ({ 
@@ -120,6 +171,10 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   const [meetingStart, setMeetingStart] = useState<Date>(new Date());
   const [meetingEnd, setMeetingEnd] = useState<Date>(new Date());
 
+  // State for dynamically fetched section data
+  const [sectionData, setSectionData] = useState<CourseMeeting[]>([]);
+  const [loadingSectionData, setLoadingSectionData] = useState(false);
+
   const calculateSectionHours = () => {
     return sectionMeetings.reduce((sum, m) => {
       if (m.startTime && m.endTime) {
@@ -132,27 +187,126 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
     }, 0);
   };
 
+  // Fetch section data dynamically
+  const fetchSectionData = async () => {
+    if (!first?.offeringId) {
+      // Fallback to passed props if no offeringId
+      setSectionData(sectionMeetings);
+      return;
+    }
+    
+    try {
+      setLoadingSectionData(true);
+      const response = await fetch(`/api/calendar/courses/sections?offeringId=${first.offeringId}`);
+      const data = await response.json();
+      
+      if (Array.isArray(data) && data.length > 0) {
+        setSectionData(data);
+      } else {
+        // Fallback to passed props if API doesn't return expected format
+        console.log('API returned unexpected format, using passed props:', data);
+        setSectionData(sectionMeetings);
+      }
+    } catch (err) {
+      console.error('Failed to fetch section data:', err);
+      // Fallback to passed props on error
+      setSectionData(sectionMeetings);
+    } finally {
+      setLoadingSectionData(false);
+    }
+  };
+
   // Initialize with section meeting times
   useEffect(() => {
-    if (sectionMeetings[0]?.startTime && sectionMeetings[0]?.endTime) {
-      setMeetingStart(new Date(sectionMeetings[0].startTime));
-      setMeetingEnd(new Date(sectionMeetings[0].endTime));
-      
-      // Initialize duties with section meeting times
-      setDuties(prevDuties => 
-        prevDuties.length > 0 
-          ? prevDuties 
-          : [{
-              id: Date.now().toString(),
-              name: 'Grading',
-              hoursPerWeek: 5,
-              useSectionTime: true,
-              meetingStart: new Date(sectionMeetings[0].startTime),
-              meetingEnd: new Date(sectionMeetings[0].endTime)
-            }]
-      );
+    if (isOpen && first?.offeringId) {
+      fetchSectionData();
     }
-  }, [sectionMeetings, isOpen]);
+  }, [isOpen, first?.offeringId]);
+
+  // Update duties when section data is loaded
+  useEffect(() => {
+    if (sectionData.length > 0) {
+      // Find the first meeting with time data
+      const firstMeetingWithTime = sectionData.find(m => m.startTime && m.endTime);
+      
+      if (firstMeetingWithTime) {
+        setMeetingStart(new Date(firstMeetingWithTime.startTime));
+        setMeetingEnd(new Date(firstMeetingWithTime.endTime));
+        
+        // Calculate total hours from section meetings
+        const currentSection = first?.offeringSection || first?.section;
+        const sectionMeetingsWithTime = sectionData.filter(m => 
+          m.startTime && 
+          m.endTime && 
+          (m.offeringSection === currentSection || m.section === currentSection)
+        );
+        
+        const calculatedHours = sectionMeetingsWithTime.reduce((total, meeting) => {
+          console.log('Processing meeting for initial duty setup:', meeting);
+          
+          // Handle different time formats
+          let start, end;
+          
+          if (typeof meeting.startTime === 'string' && typeof meeting.endTime === 'string') {
+            // If times are in "HH:MM" format, create proper Date objects
+            if (meeting.startTime.includes(':') && meeting.endTime.includes(':')) {
+              const today = new Date();
+              const [startHours, startMinutes] = meeting.startTime.split(':').map(Number);
+              const [endHours, endMinutes] = meeting.endTime.split(':').map(Number);
+              
+              start = new Date(today);
+              start.setHours(startHours, startMinutes, 0, 0);
+              
+              end = new Date(today);
+              end.setHours(endHours, endMinutes, 0, 0);
+              
+              // If end time is before start time, it's likely the next day
+              if (end <= start) {
+                end.setDate(end.getDate() + 1);
+              }
+            } else {
+              // Try parsing as ISO strings
+              start = new Date(meeting.startTime);
+              end = new Date(meeting.endTime);
+            }
+          } else {
+            start = new Date(meeting.startTime);
+            end = new Date(meeting.endTime);
+          }
+          
+          if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+            const hours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+            console.log('Initial duty setup meeting hours:', { startTime: meeting.startTime, endTime: meeting.endTime, hours });
+            return total + hours;
+          } else {
+            console.log('Invalid time format for initial duty setup, skipping meeting');
+            return total;
+          }
+        }, 0);
+        
+        console.log('Initial duty setup calculated hours:', calculatedHours);
+        
+        // Initialize duties with section meeting times and calculated hours
+        setDuties(prevDuties => 
+          prevDuties.length > 0 
+            ? prevDuties.map(duty => ({
+                ...duty,
+                hoursPerWeek: duty.useSectionTime ? calculatedHours : duty.hoursPerWeek,
+                meetingStart: duty.useSectionTime ? new Date(firstMeetingWithTime.startTime) : duty.meetingStart,
+                meetingEnd: duty.useSectionTime ? new Date(firstMeetingWithTime.endTime) : duty.meetingEnd
+              }))
+            : [{
+                id: Date.now().toString(),
+                name: 'Grading',
+                hoursPerWeek: calculatedHours,
+                useSectionTime: true,
+                meetingStart: new Date(firstMeetingWithTime.startTime),
+                meetingEnd: new Date(firstMeetingWithTime.endTime)
+              }]
+        );
+      }
+    }
+  }, [sectionData]);
 
   // Fetch available TAs
   const fetchAvailableTAs = async () => {
@@ -162,8 +316,15 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
       
       // Use the first duty's meeting time if it has flexible time
       const flexibleDuty = duties.find(d => !d.useSectionTime);
-      const startTime = flexibleDuty?.meetingStart || sectionMeetings[0]?.startTime;
-      const endTime = flexibleDuty?.meetingEnd || sectionMeetings[0]?.endTime;
+      const currentSection = first?.offeringSection || first?.section;
+      const sectionMeetingsWithTime = sectionData.filter(m => 
+        m.startTime && 
+        m.endTime && 
+        (m.offeringSection === currentSection || m.section === currentSection)
+      );
+      const firstMeetingWithTime = sectionMeetingsWithTime[0];
+      const startTime = flexibleDuty?.meetingStart || firstMeetingWithTime?.startTime;
+      const endTime = flexibleDuty?.meetingEnd || firstMeetingWithTime?.endTime;
       
       if (startTime) query.append('meetingStart', new Date(startTime).toISOString());
       if (endTime) query.append('meetingEnd', new Date(endTime).toISOString());
@@ -188,7 +349,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   // Fetch TAs when component mounts or duties change
   useEffect(() => {
     fetchAvailableTAs();
-  }, [duties]);
+  }, [duties, sectionData]);
 
   // Update a specific duty
   const updateDuty = (id: string, updates: Partial<Duty>) => {
@@ -218,14 +379,104 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   };
 
   const handleTimeOptionChange = (dutyId: string, useSectionTime: boolean) => {
+    console.log('handleTimeOptionChange called:', { dutyId, useSectionTime });
+    console.log('Current duties:', duties);
+    console.log('Section data:', sectionData);
+    
     setDuties(duties.map(duty => {
       if (duty.id === dutyId) {
-        return {
+        const currentSection = first?.offeringSection || first?.section;
+        console.log('Current section:', currentSection);
+        
+        const sectionMeetingsWithTime = sectionData.filter(m => 
+          m.startTime && 
+          m.endTime && 
+          (m.offeringSection === currentSection || m.section === currentSection)
+        );
+        console.log('Filtered section meetings:', sectionMeetingsWithTime);
+        
+        const firstMeetingWithTime = sectionMeetingsWithTime[0];
+        
+        // Calculate total hours from section meetings if using section time
+        let calculatedHours = duty.hoursPerWeek; // Default to current value
+        console.log('Initial calculated hours:', calculatedHours);
+        
+        if (useSectionTime && sectionMeetingsWithTime.length > 0) {
+          calculatedHours = sectionMeetingsWithTime.reduce((total, meeting) => {
+            console.log('Processing meeting:', meeting);
+            
+            // Handle different time formats
+            let start, end;
+            
+            if (typeof meeting.startTime === 'string' && typeof meeting.endTime === 'string') {
+              // If times are in "HH:MM" format, create proper Date objects
+              if (meeting.startTime.includes(':') && meeting.endTime.includes(':')) {
+                const today = new Date();
+                const [startHours, startMinutes] = meeting.startTime.split(':').map(Number);
+                const [endHours, endMinutes] = meeting.endTime.split(':').map(Number);
+                
+                start = new Date(today);
+                start.setHours(startHours, startMinutes, 0, 0);
+                
+                end = new Date(today);
+                end.setHours(endHours, endMinutes, 0, 0);
+                
+                // If end time is before start time, it's likely the next day
+                if (end <= start) {
+                  end.setDate(end.getDate() + 1);
+                }
+              } else {
+                // Try parsing as ISO strings
+                start = new Date(meeting.startTime);
+                end = new Date(meeting.endTime);
+              }
+            } else {
+              start = new Date(meeting.startTime);
+              end = new Date(meeting.endTime);
+            }
+            
+            console.log('Parsed times:', { start, end, startValid: !isNaN(start.getTime()), endValid: !isNaN(end.getTime()) });
+            
+            if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+              const hours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+              console.log('Meeting hours calculation:', {
+                startTime: meeting.startTime,
+                endTime: meeting.endTime,
+                start: start.toLocaleTimeString(),
+                end: end.toLocaleTimeString(),
+                hours: hours,
+                total: total
+              });
+              return total + hours;
+            } else {
+              console.log('Invalid time format, skipping meeting');
+              return total;
+            }
+          }, 0);
+          
+          console.log('Final calculated hours:', calculatedHours);
+          
+          // Ensure we have a valid number
+          if (isNaN(calculatedHours) || calculatedHours <= 0) {
+            calculatedHours = 5; // Fallback to default
+            console.log('Using fallback hours:', calculatedHours);
+          }
+        } else if (useSectionTime) {
+          // If using section time but no meetings found, use default
+          calculatedHours = 5;
+          console.log('No section meetings found, using default hours:', calculatedHours);
+        }
+        
+        const updatedDuty = {
           ...duty,
           useSectionTime,
-          meetingStart: useSectionTime ? sectionMeetings[0]?.startTime : duty.meetingStart,
-          meetingEnd: useSectionTime ? sectionMeetings[0]?.endTime : duty.meetingEnd
+          hoursPerWeek: calculatedHours,
+          meetingStart: useSectionTime ? firstMeetingWithTime?.startTime : duty.meetingStart,
+          meetingEnd: useSectionTime ? firstMeetingWithTime?.endTime : duty.meetingEnd
         };
+        
+        console.log('Updated duty:', updatedDuty);
+        return updatedDuty;
       }
       return duty;
     }));
@@ -233,15 +484,69 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   
   // Add a new duty
   const addDuty = () => {
+    const currentSection = first?.offeringSection || first?.section;
+    const sectionMeetingsWithTime = sectionData.filter(m => 
+      m.startTime && 
+      m.endTime && 
+      (m.offeringSection === currentSection || m.section === currentSection)
+    );
+    const firstMeetingWithTime = sectionMeetingsWithTime[0];
+    
+    // Calculate total hours from section meetings
+    const calculatedHours = sectionMeetingsWithTime.reduce((total, meeting) => {
+      console.log('Processing meeting for new duty:', meeting);
+      
+      // Handle different time formats
+      let start, end;
+      
+      if (typeof meeting.startTime === 'string' && typeof meeting.endTime === 'string') {
+        // If times are in "HH:MM" format, create proper Date objects
+        if (meeting.startTime.includes(':') && meeting.endTime.includes(':')) {
+          const today = new Date();
+          const [startHours, startMinutes] = meeting.startTime.split(':').map(Number);
+          const [endHours, endMinutes] = meeting.endTime.split(':').map(Number);
+          
+          start = new Date(today);
+          start.setHours(startHours, startMinutes, 0, 0);
+          
+          end = new Date(today);
+          end.setHours(endHours, endMinutes, 0, 0);
+          
+          // If end time is before start time, it's likely the next day
+          if (end <= start) {
+            end.setDate(end.getDate() + 1);
+          }
+        } else {
+          // Try parsing as ISO strings
+          start = new Date(meeting.startTime);
+          end = new Date(meeting.endTime);
+        }
+      } else {
+        start = new Date(meeting.startTime);
+        end = new Date(meeting.endTime);
+      }
+      
+      if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+        const hours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+        console.log('New duty meeting hours:', { startTime: meeting.startTime, endTime: meeting.endTime, hours });
+        return total + hours;
+      } else {
+        console.log('Invalid time format for new duty, skipping meeting');
+        return total;
+      }
+    }, 0);
+    
+    console.log('New duty calculated hours:', calculatedHours);
+    
     setDuties([
       ...duties,
       {
         id: Date.now().toString(),
         name: 'New Duty',
-        hoursPerWeek: 5,
+        hoursPerWeek: calculatedHours || 5,
         useSectionTime: true,
-        meetingStart: sectionMeetings[0]?.startTime || new Date(),
-        meetingEnd: sectionMeetings[0]?.endTime || new Date()
+        meetingStart: firstMeetingWithTime?.startTime || new Date(),
+        meetingEnd: firstMeetingWithTime?.endTime || new Date()
       }
     ]);
   };
@@ -305,6 +610,9 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   const totalHours = duties.reduce((sum, duty) => sum + duty.hoursPerWeek, 0);
   const selectedTAData = taList.find(ta => ta.id === selectedTA);
 
+  // Use sectionData for display instead of sectionMeetings
+  const currentSectionData = sectionData.length > 0 ? sectionData : sectionMeetings;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
@@ -321,11 +629,15 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
             <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
               <span className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
-                {first?.courseTitle} - Section {first?.offeringSection || first?.section}
+                {currentSectionData[0]?.courseTitle} - Section {currentSectionData[0]?.offeringSection || currentSectionData[0]?.section}
               </span>
               <span className="flex items-center gap-1">
                 <Clock className="w-4 h-4" />
-                {sectionMeetings.length} meeting{sectionMeetings.length !== 1 ? 's' : ''} per week
+                {loadingSectionData ? (
+                  <span>Loading section data...</span>
+                ) : (
+                  <span>{currentSectionData.length} meeting{currentSectionData.length !== 1 ? 's' : ''} per week</span>
+                )}
               </span>
             </div>
           </div>
@@ -396,8 +708,13 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                             type="number"
                             min={1}
                             max={40}
-                            value={duty.hoursPerWeek}
-                            onChange={e => updateDuty(duty.id, { hoursPerWeek: Number(e.target.value) })}
+                            value={duty.hoursPerWeek || ''}
+                            onChange={e => {
+                              const value = e.target.value;
+                              const numValue = value === '' ? 0 : Number(value);
+                              console.log('Hours input changed:', { value, numValue });
+                              updateDuty(duty.id, { hoursPerWeek: numValue });
+                            }}
                             className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                           />
                         </div>
@@ -415,7 +732,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                               onChange={() => handleTimeOptionChange(duty.id, true)}
                               className="text-blue-600 focus:ring-blue-500"
                             />
-                            <span className="text-sm font-medium">Section time</span>
+                            <span className="text-sm font-medium">Same as Section Time</span>
                           </label>
                           
                           <label className="flex items-center gap-2 cursor-pointer">
@@ -431,25 +748,85 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                         </div>
                         
                         {/* Dynamic Time Display */}
-                        {duty.useSectionTime && sectionMeetings[0]?.startTime && sectionMeetings[0]?.endTime ? (
-                          <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                            <div className="flex items-center gap-2 text-sm">
-                              <Clock className="w-4 h-4 text-blue-600" />
-                              <span className="font-medium text-blue-900">Section Time:</span>
-                              <span className="text-blue-800">
-                                {formatTimeForInput(sectionMeetings[0].startTime)} - {formatTimeForInput(sectionMeetings[0].endTime)}
-                              </span>
-                            </div>
-                          </div>
-                        ) : !duty.useSectionTime ? (
+                        {duty.useSectionTime && (() => {
+                          // Filter meetings to only show those for the current section
+                          const currentSection = first?.offeringSection || first?.section;
+                          const meetingsWithTime = sectionData.filter(m => 
+                            m.startTime && 
+                            m.endTime && 
+                            (m.offeringSection === currentSection || m.section === currentSection)
+                          );
+                          console.log('Section data:', sectionData);
+                          console.log('Current section:', currentSection);
+                          console.log('Filtered meetings with time:', meetingsWithTime);
+                          
+                          if (meetingsWithTime.length > 0) {
+                            return (
+                              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div className="space-y-1">
+                                  {meetingsWithTime.map((meeting, index) => (
+                                    <div key={index} className="text-sm text-blue-800">
+                                      <span className="font-medium">{getDayName(meeting.dayOfWeek || 0)}:</span>
+                                      <span className="ml-2">
+                                        {formatTimeForDisplay(meeting.startTime)} - {formatTimeForDisplay(meeting.endTime)}
+                                      </span>
+                                      {meeting.location && (
+                                        <span className="ml-2 text-blue-600">({meeting.location})</span>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          } else {
+                            // Try fallback to original sectionMeetings
+                            const fallbackMeetings = sectionMeetings.filter(m => 
+                              m.startTime && 
+                              m.endTime && 
+                              (m.offeringSection === currentSection || m.section === currentSection)
+                            );
+                            if (fallbackMeetings.length > 0) {
+                              return (
+                                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <Clock className="w-4 h-4 text-blue-600" />
+                                    <span className="font-medium text-blue-900">Section Times</span>
+                                  </div>
+                                  <div className="space-y-1">
+                                    {fallbackMeetings.map((meeting, index) => (
+                                      <div key={index} className="text-sm text-blue-800">
+                                        <span className="font-medium">{getDayName(meeting.dayOfWeek || 0)}:</span>
+                                        <span className="ml-2">
+                                          {formatTimeForDisplay(meeting.startTime)} - {formatTimeForDisplay(meeting.endTime)}
+                                        </span>
+                                        {meeting.location && (
+                                          <span className="ml-2 text-blue-600">({meeting.location})</span>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            } else {
+                              return (
+                                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                                  <div className="flex items-center gap-2">
+                                    <Clock className="w-4 h-4 text-yellow-600" />
+                                    <span className="font-medium text-yellow-900">No section times available</span>
+                                  </div>
+                                </div>
+                              );
+                            }
+                          }
+                        })()}
+                        {!duty.useSectionTime && (
                           <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                            <div className="flex items-center gap-2 text-sm">
+                            <div className="flex items-center gap-2">
                               <Clock className="w-4 h-4 text-gray-600" />
-                              <span className="font-medium text-gray-900">Flexible Schedule:</span>
-                              <span className="text-gray-700">No specific time requirement</span>
+                              <span className="font-medium text-gray-900">No required meeting time</span>
                             </div>
                           </div>
-                        ) : null}
+                        )}
                       </div>
                     </div>
                   ))}
