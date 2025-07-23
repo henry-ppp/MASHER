@@ -13,7 +13,6 @@ import { format, parse, startOfWeek, getDay } from 'date-fns';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import TAList from './TAList';
-// import '../styles/calendar.css';
 
 const locales = {
   'en-US': require('date-fns/locale/en-US'),
@@ -421,7 +420,7 @@ export default function Calendar({
           min={minTime}
         />
       </div>
-      {!collapsed && <TAList courseId={courseId} />}
+      {/* {!collapsed && <TAList courseId={courseId} />} */}
     </div>
   );
 }

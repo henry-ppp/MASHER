@@ -488,7 +488,29 @@ export const CalendarWithEvents: React.FC = () => {
       {/* Main content: calendar and sidebar side by side */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">
         {/* Sidebar expands when calendar is collapsed */}
-        <div className={calendarCollapsed ? 'w-full transition-all duration-500' : 'w-full lg:w-96 lg:flex-shrink-0 transition-all duration-500'} style={{ minWidth: 0 }}>
+        <div
+          className={clsx(
+            calendarCollapsed
+              ? 'w-full transition-all duration-500'
+              : 'w-full lg:w-96 lg:flex-shrink-0 transition-all duration-500',
+            'relative'
+          )}
+          style={{ minWidth: 0 }}
+        >
+          {/* Toggle collapse button – floats at mid-right on large screens */}
+          <button
+            className="hidden lg:flex absolute top-1/2 -right-3 -translate-y-1/2 bg-white border border-gray-300 rounded-full shadow p-1 hover:bg-gray-100 transition-colors"
+            onClick={() => setCalendarCollapsed(c => !c)}
+            type="button"
+            aria-label={calendarCollapsed ? 'Expand Calendar' : 'Collapse Calendar'}
+          >
+            {calendarCollapsed ? (
+              <ChevronLeftIcon className="w-5 h-5" />
+            ) : (
+              <ChevronRightIcon className="w-5 h-5" />
+            )}
+          </button>
+
           <EventInfoSidebar
             events={allEvents}
             allCourseMeetings={courseMeetings}
@@ -506,20 +528,17 @@ export const CalendarWithEvents: React.FC = () => {
             temporaryEvent={temporaryEvent}
           />
         </div>
-        {/* Collapse button always visible between columns */}
-        <div className="flex flex-col justify-center items-center px-1">
-          <button
-            className="bg-white border border-gray-300 rounded-full shadow p-1 flex items-center justify-center hover:bg-gray-100 transition-colors"
-            onClick={() => setCalendarCollapsed(c => !c)}
-            type="button"
-            aria-label={calendarCollapsed ? 'Expand Calendar' : 'Collapse Calendar'}
-          >
-            {calendarCollapsed ? <ChevronLeftIcon className="w-6 h-6" /> : <ChevronRightIcon className="w-6 h-6" />}
-          </button>
-        </div>
+
         {/* Calendar animates width horizontally */}
-        <div className={calendarCollapsed ? 'w-0 min-w-0 max-w-0 overflow-hidden transition-all duration-500' : 'flex-1 min-w-0 transition-all duration-500'} style={{ minWidth: 0 }}>
-          <Calendar 
+        <div
+          className={
+            calendarCollapsed
+              ? 'w-0 min-w-0 max-w-0 overflow-hidden transition-all duration-500'
+              : 'flex-1 min-w-0 transition-all duration-500'
+          }
+          style={{ minWidth: 0 }}
+        >
+          <Calendar
             events={calendarEvents}
             onEventClick={handleEventClickFromCalendar}
             onDeleteEvent={handleDeleteEvent}
