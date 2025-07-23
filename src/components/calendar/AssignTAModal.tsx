@@ -147,8 +147,8 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   const [duties, setDuties] = useState<Duty[]>([
     {
       id: Date.now().toString(),
-      name: 'Grading',
-      hoursPerWeek: 5,
+      name: 'Lab',
+      hoursPerWeek: 0,
       useSectionTime: true,
       meetingStart: sectionMeetings[0]?.startTime || new Date(),
       meetingEnd: sectionMeetings[0]?.endTime || new Date()
@@ -157,7 +157,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   
   const [filters, setFilters] = useState({
     minHours: 0,
-    maxHours: 40,
+    maxHours: 12,
     qualification: '',
     search: ''
   });
@@ -351,6 +351,49 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
     fetchAvailableTAs();
   }, [duties, sectionData]);
 
+  // Update maxHours filter when totalHours changes
+  useEffect(() => {
+    const totalHours = duties.reduce((sum, duty) => sum + duty.hoursPerWeek, 0);
+    if (totalHours > 0) {
+      setFilters(prev => ({ 
+        ...prev, 
+        minHours: totalHours,
+        maxHours: Math.max(prev.maxHours, totalHours)
+      }));
+    }
+  }, [duties]);
+
+  // Validate and correct filter ranges
+  const validateAndUpdateFilters = (updates: Partial<typeof filters>) => {
+    setFilters(prev => {
+      const newFilters = { ...prev, ...updates };
+      
+      // Ensure min is never greater than max
+      if (newFilters.minHours > newFilters.maxHours) {
+        // If min is set higher than max, adjust max to min
+        if (updates.minHours !== undefined) {
+          newFilters.maxHours = newFilters.minHours;
+        }
+        // If max is set lower than min, adjust min to max
+        else if (updates.maxHours !== undefined) {
+          newFilters.minHours = newFilters.maxHours;
+        }
+      }
+      
+      // Ensure min is never less than 0
+      if (newFilters.minHours < 0) {
+        newFilters.minHours = 0;
+      }
+      
+      // Ensure max is never less than 0
+      if (newFilters.maxHours < 0) {
+        newFilters.maxHours = 0;
+      }
+      
+      return newFilters;
+    });
+  };
+
   // Update a specific duty
   const updateDuty = (id: string, updates: Partial<Duty>) => {
     setDuties(prevDuties => 
@@ -458,12 +501,12 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
           
           // Ensure we have a valid number
           if (isNaN(calculatedHours) || calculatedHours <= 0) {
-            calculatedHours = 5; // Fallback to default
+            calculatedHours = 0; // Fallback to default
             console.log('Using fallback hours:', calculatedHours);
           }
         } else if (useSectionTime) {
           // If using section time but no meetings found, use default
-          calculatedHours = 5;
+          calculatedHours = 0;
           console.log('No section meetings found, using default hours:', calculatedHours);
         }
         
@@ -543,7 +586,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
       {
         id: Date.now().toString(),
         name: 'New Duty',
-        hoursPerWeek: calculatedHours || 5,
+        hoursPerWeek: calculatedHours || 0,
         useSectionTime: true,
         meetingStart: firstMeetingWithTime?.startTime || new Date(),
         meetingEnd: firstMeetingWithTime?.endTime || new Date()
@@ -862,7 +905,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                         min="0"
                         max="40"
                         value={filters.minHours}
-                        onChange={(e) => setFilters({...filters, minHours: +e.target.value})}
+                        onChange={(e) => validateAndUpdateFilters({ minHours: +e.target.value })}
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         placeholder="Min"
                       />
@@ -870,9 +913,9 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                       <input
                         type="number"
                         min="0"
-                        max="40"
+                        max={Math.max(40, totalHours)}
                         value={filters.maxHours}
-                        onChange={(e) => setFilters({...filters, maxHours: +e.target.value})}
+                        onChange={(e) => validateAndUpdateFilters({ maxHours: +e.target.value })}
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         placeholder="Max"
                       />
