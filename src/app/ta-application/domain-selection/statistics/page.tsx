@@ -76,7 +76,7 @@ export default function StatisticsDomainSelectionPage() {
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
             <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
-              TA Application - Domain Selection
+              TA Application - Term & Course Preferences
             </h1>
             <p className="text-gray-600">Step 3: Statistics Preferences</p>
           </div>
@@ -88,7 +88,7 @@ export default function StatisticsDomainSelectionPage() {
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
-            <ApplicationTimeline currentStep="Domain Selection" />
+            <ApplicationTimeline currentStep="Term & Course Preferences" />
             <div className="max-w-4xl mx-auto">
               <div className="mb-8">
                 <h2 className="text-3xl font-bold mb-4 text-gray-800">Statistics Domain Preferences</h2>

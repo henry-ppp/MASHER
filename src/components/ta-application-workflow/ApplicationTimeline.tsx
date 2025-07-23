@@ -8,7 +8,7 @@ interface ApplicationTimelineProps {
 const steps = [
   "Basic Information",
   "Academic Profile",
-  "Domain Selection",
+  "Term & Course Preferences",
   "Previous Experience",
   "Weekly Availability",
   "Confirmation"

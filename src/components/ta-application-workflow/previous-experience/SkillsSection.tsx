@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface SkillsSectionProps {
   data?: {
@@ -10,14 +10,39 @@ interface SkillsSectionProps {
   onChange?: (data: any) => void;
 }
 
-const MAX_LENGTH = 100;
-const allowedTextRegex = /^[a-zA-Z0-9 .,'\-@()!?:;]*$/;
+const MAX_LENGTH = 50;
+const allowedTextRegex = /^[a-zA-Z\s\-(),]+$/;
 const sanitizeInput = (input: string): string => input.replace(/<[^>]*>/g, "");
 
 export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
   const [newSkill, setNewSkill] = useState("");
   const [error, setError] = useState("");
+  const [userRoles, setUserRoles] = useState<string[]>([]);
   const skills = data?.skills || [];
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    setUserRoles(user.roles || []);
+  }, []);
+
+  const isGraduate = userRoles.includes('grad_student');
+  const colorScheme = isGraduate ? {
+    primary: "bg-emerald-600",
+    hover: "hover:bg-emerald-700",
+    focusRing: "focus:ring-2 focus:ring-emerald-500 focus:outline-none",
+    focusBorder: "focus:border-emerald-500",
+    tagBg: "bg-emerald-100",
+    tagText: "text-emerald-800",
+    tagRemove: "text-emerald-600 hover:text-emerald-800"
+  } : {
+    primary: "bg-cyan-600",
+    hover: "hover:bg-cyan-700",
+    focusRing: "focus:ring-2 focus:ring-cyan-500 focus:outline-none",
+    focusBorder: "focus:border-cyan-500",
+    tagBg: "bg-cyan-100",
+    tagText: "text-cyan-800",
+    tagRemove: "text-cyan-600 hover:text-cyan-800"
+  };
 
   const handleAddSkill = () => {
     const sanitized = sanitizeInput(newSkill.trim());
@@ -30,15 +55,43 @@ export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
       return;
     }
     if (!allowedTextRegex.test(sanitized)) {
-      setError("Skill contains invalid characters.");
+      setError("Skill can only contain letters, spaces, hyphens, parentheses, and commas.");
       return;
     }
-    if (skills.includes(sanitized)) {
-      setError("Skill already added.");
+    
+    // Split by comma and process each skill
+    const skillList = sanitized.split(',').map(skill => skill.trim()).filter(skill => skill.length > 0);
+    const validSkills = [];
+    const invalidSkills = [];
+    const newSkillSet = new Set(); // Track new skills to check for duplicates within the same input
+    
+    for (const skill of skillList) {
+      if (skill.length > MAX_LENGTH) {
+        invalidSkills.push(`${skill} (too long)`);
+      } else if (!/^[a-zA-Z\s\-()]+$/.test(skill)) {
+        invalidSkills.push(`${skill} (invalid characters)`);
+      } else if (skills.includes(skill)) {
+        invalidSkills.push(`${skill} (already added)`);
+      } else if (newSkillSet.has(skill)) {
+        invalidSkills.push(`${skill} (duplicate in input)`);
+      } else {
+        validSkills.push(skill);
+        newSkillSet.add(skill);
+      }
+    }
+    
+    if (invalidSkills.length > 0) {
+      setError(`Invalid skills: ${invalidSkills.join(', ')}`);
       return;
     }
+    
+    if (validSkills.length === 0) {
+      setError("No valid skills to add.");
+      return;
+    }
+    
     setError("");
-    const updatedSkills = [...skills, sanitized];
+    const updatedSkills = [...skills, ...validSkills];
     if (onChange) {
       onChange({
         ...data,
@@ -53,7 +106,7 @@ export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
     setNewSkill(value);
     const sanitized = sanitizeInput(value.trim());
     if (!allowedTextRegex.test(sanitized)) {
-      setError("Skill contains invalid characters.");
+      setError("Skill can only contain letters, spaces, hyphens, parentheses, and commas.");
       return;
     }
     if (sanitized.length > MAX_LENGTH) {
@@ -91,8 +144,8 @@ export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
           type="text"
           id="skills"
           name="skills"
-          className="flex-1 border border-gray-300 rounded-md p-2 focus:ring-blue-500 focus:border-blue-500"
-          placeholder="e.g., Python, Communication, Grading"
+          className={`flex-1 border border-gray-300 rounded-md p-2 ${colorScheme.focusRing} ${colorScheme.focusBorder}`}
+          placeholder="e.g., Python Programming, Communication Skills, Problem Solving"
           value={newSkill}
           maxLength={MAX_LENGTH}
           onChange={handleInputChange}
@@ -101,7 +154,7 @@ export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
         <button
           type="button"
           onClick={handleAddSkill}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500"
+          className={`px-4 py-2 ${colorScheme.primary} text-white rounded-md ${colorScheme.hover} focus:ring-2 focus:ring-offset-2 ${colorScheme.focusRing}`}
         >
           Add
         </button>
@@ -114,13 +167,13 @@ export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
             {skills.map((skill, index) => (
               <span
                 key={index}
-                className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800"
+                className={`inline-flex items-center px-3 py-1 rounded-full text-sm ${colorScheme.tagBg} ${colorScheme.tagText}`}
               >
                 {skill}
                 <button
                   type="button"
                   onClick={() => handleRemoveSkill(skill)}
-                  className="ml-2 text-blue-600 hover:text-blue-800"
+                  className={`ml-2 ${colorScheme.tagRemove}`}
                 >
                   ×
                 </button>

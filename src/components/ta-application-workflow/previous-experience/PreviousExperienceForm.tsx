@@ -16,7 +16,7 @@ interface PreviousExperienceFormProps {
 export default function PreviousExperienceForm({ data, onChange }: PreviousExperienceFormProps) {
   return (
     <form className="space-y-6">
-      <h2 className="text-xl font-semibold">Previous TA Experience</h2>
+      <h2 className="text-xl font-semibold">Previous Experience</h2>
       <TASummarySection data={data} onChange={onChange} />
       <SkillsSection data={data} onChange={onChange} />
       <QualificationsSection data={data} onChange={onChange} />

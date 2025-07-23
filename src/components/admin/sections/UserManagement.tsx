@@ -245,10 +245,10 @@ export function UserManagement({ className }: UserManagementProps) {
   });
 
   return (
-    <div className={className}> 
+    <div className={className}>
       <div className="flex justify-between items-center mb-4">
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
             <Button 
               onClick={() => {
                 setEditingUser(null);
@@ -267,9 +267,9 @@ export function UserManagement({ className }: UserManagementProps) {
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>
-              Add User
-            </Button>
-          </DialogTrigger>
+                Add User
+              </Button>
+            </DialogTrigger>
             <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-lg font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
@@ -375,17 +375,17 @@ export function UserManagement({ className }: UserManagementProps) {
                               <span>UBC Email</span>
                               <span className="text-red-500">*</span>
                             </Label>
-                            <Input
-                              id="ubcEmail"
-                              type="email"
-                              value={formData.ubcEmail}
-                              onChange={(e) => setFormData(prev => ({ ...prev, ubcEmail: e.target.value }))}
-                              required
+                    <Input
+                      id="ubcEmail"
+                      type="email"
+                      value={formData.ubcEmail}
+                      onChange={(e) => setFormData(prev => ({ ...prev, ubcEmail: e.target.value }))}
+                      required
                               disabled={isEditingProtected}
                               className={`h-12 bg-white/80 backdrop-blur-sm border-2 border-gray-200 ${roleConfig.focusBorder} ${roleConfig.focusRing} transition-all duration-300 rounded-xl shadow-sm hover:shadow-md focus:shadow-lg ${roleConfig.hoverBorder} ${isEditingProtected ? 'opacity-50 cursor-not-allowed' : ''}`}
                               placeholder="user@ubc.ca"
-                            />
-                          </div>
+                    />
+                  </div>
                         </div>
 
                         {/* Username Field */}
@@ -398,16 +398,16 @@ export function UserManagement({ className }: UserManagementProps) {
                               <span>Username</span>
                               <span className="text-red-500">*</span>
                             </Label>
-                            <Input
-                              id="username"
-                              value={formData.username}
-                              onChange={(e) => setFormData(prev => ({ ...prev, username: e.target.value }))}
-                              required
+                    <Input
+                      id="username"
+                      value={formData.username}
+                      onChange={(e) => setFormData(prev => ({ ...prev, username: e.target.value }))}
+                      required
                               disabled={isEditingProtected}
                               className={`h-12 bg-white/80 backdrop-blur-sm border-2 border-gray-200 ${roleConfig.focusBorder} ${roleConfig.focusRing} transition-all duration-300 rounded-xl shadow-sm hover:shadow-md focus:shadow-lg ${roleConfig.hoverBorder} ${isEditingProtected ? 'opacity-50 cursor-not-allowed' : ''}`}
                               placeholder="username"
-                            />
-                          </div>
+                    />
+                  </div>
                         </div>
 
                         {/* Legal First Name Field */}
@@ -420,16 +420,16 @@ export function UserManagement({ className }: UserManagementProps) {
                               <span>Legal First Name</span>
                               <span className="text-red-500">*</span>
                             </Label>
-                            <Input
-                              id="legalFirst"
-                              value={formData.legalFirst}
-                              onChange={(e) => setFormData(prev => ({ ...prev, legalFirst: e.target.value }))}
-                              required
+                    <Input
+                      id="legalFirst"
+                      value={formData.legalFirst}
+                      onChange={(e) => setFormData(prev => ({ ...prev, legalFirst: e.target.value }))}
+                      required
                               disabled={isEditingProtected}
                               className={`h-12 bg-white/80 backdrop-blur-sm border-2 border-gray-200 ${roleConfig.focusBorder} ${roleConfig.focusRing} transition-all duration-300 rounded-xl shadow-sm hover:shadow-md focus:shadow-lg ${roleConfig.hoverBorder} ${isEditingProtected ? 'opacity-50 cursor-not-allowed' : ''}`}
                               placeholder="John"
-                            />
-                          </div>
+                    />
+                  </div>
                         </div>
 
                         {/* Legal Last Name Field */}
@@ -442,16 +442,16 @@ export function UserManagement({ className }: UserManagementProps) {
                               <span>Legal Last Name</span>
                               <span className="text-red-500">*</span>
                             </Label>
-                            <Input
-                              id="legalLast"
-                              value={formData.legalLast}
-                              onChange={(e) => setFormData(prev => ({ ...prev, legalLast: e.target.value }))}
-                              required
+                    <Input
+                      id="legalLast"
+                      value={formData.legalLast}
+                      onChange={(e) => setFormData(prev => ({ ...prev, legalLast: e.target.value }))}
+                      required
                               disabled={isEditingProtected}
                               className={`h-12 bg-white/80 backdrop-blur-sm border-2 border-gray-200 ${roleConfig.focusBorder} ${roleConfig.focusRing} transition-all duration-300 rounded-xl shadow-sm hover:shadow-md focus:shadow-lg ${roleConfig.hoverBorder} ${isEditingProtected ? 'opacity-50 cursor-not-allowed' : ''}`}
                               placeholder="Doe"
-                            />
-                          </div>
+                    />
+                  </div>
                         </div>
 
                         {/* Preferred Name Field */}
@@ -464,15 +464,15 @@ export function UserManagement({ className }: UserManagementProps) {
                               <span>Preferred Name</span>
                               <span className="text-xs text-gray-400">(Optional)</span>
                             </Label>
-                            <Input
-                              id="preferredName"
-                              value={formData.preferredName}
-                              onChange={(e) => setFormData(prev => ({ ...prev, preferredName: e.target.value }))}
+                    <Input
+                      id="preferredName"
+                      value={formData.preferredName}
+                      onChange={(e) => setFormData(prev => ({ ...prev, preferredName: e.target.value }))}
                               disabled={isEditingProtected}
                               className={`h-12 bg-white/80 backdrop-blur-sm border-2 border-gray-200 ${roleConfig.focusBorder} ${roleConfig.focusRing} transition-all duration-300 rounded-xl shadow-sm hover:shadow-md focus:shadow-lg ${roleConfig.hoverBorder} ${isEditingProtected ? 'opacity-50 cursor-not-allowed' : ''}`}
                               placeholder="Johnny"
-                            />
-                          </div>
+                    />
+                  </div>
                         </div>
 
                         {/* Phone Field */}
@@ -485,16 +485,16 @@ export function UserManagement({ className }: UserManagementProps) {
                               <span>Phone Number</span>
                               <span className="text-xs text-gray-400">(Optional)</span>
                             </Label>
-                            <Input
-                              id="phone"
-                              type="tel"
-                              value={formData.phone}
-                              onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                               disabled={isEditingProtected}
                               className={`h-12 bg-white/80 backdrop-blur-sm border-2 border-gray-200 ${roleConfig.focusBorder} ${roleConfig.focusRing} transition-all duration-300 rounded-xl shadow-sm hover:shadow-md focus:shadow-lg ${roleConfig.hoverBorder} ${isEditingProtected ? 'opacity-50 cursor-not-allowed' : ''}`}
                               placeholder="+1 (604) 555-0123"
-                            />
-                          </div>
+                    />
+                  </div>
                         </div>
                       </>
                     );
@@ -753,8 +753,8 @@ export function UserManagement({ className }: UserManagementProps) {
                       <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
-                      Cancel
-                    </Button>
+                    Cancel
+                  </Button>
                     <Button 
                       type="submit" 
                       className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 focus:ring-2 focus:ring-indigo-500/20 transition-all duration-300 rounded-xl shadow-lg hover:shadow-xl font-semibold text-white transform hover:scale-105"
@@ -763,7 +763,7 @@ export function UserManagement({ className }: UserManagementProps) {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={editingUser ? "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" : "M12 6v6m0 0v6m0-6h6m-6 0H6"} />
                       </svg>
                       {editingUser ? 'Update User' : 'Create User'}
-                    </Button>
+                  </Button>
                   </div>
                 </div>
               </form>
@@ -849,7 +849,7 @@ export function UserManagement({ className }: UserManagementProps) {
               {showDeactivated ? 'Deactivated users' : 'Active users'}
             </span>
           </div>
-        </div>
+      </div>
 
 
       <div className="border rounded-lg">

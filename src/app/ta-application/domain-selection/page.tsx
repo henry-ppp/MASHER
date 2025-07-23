@@ -83,9 +83,9 @@ export default function DomainSelectionPage() {
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
             <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-              TA Application - Domain Selection
+              TA Application - Term & Course Preferences
             </h1>
-            <p className="text-gray-600">Step 3: Course Preferences</p>
+            <p className="text-gray-600">Step 3: Term & Course Preferences</p>
           </div>
           <div className="flex items-center space-x-4">
             <NotificationsButton />
@@ -95,7 +95,7 @@ export default function DomainSelectionPage() {
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
-            <ApplicationTimeline currentStep="Domain Selection" />
+            <ApplicationTimeline currentStep="Term & Course Preferences" />
             <div className="max-w-4xl mx-auto">
               
               <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />

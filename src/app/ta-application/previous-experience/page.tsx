@@ -19,7 +19,13 @@ export default function PreviousExperiencePage() {
   const [localFormData, setLocalFormData] = useState(storeFormData.previousExperience);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
+  const [userRoles, setUserRoles] = useState<string[]>([]);
   const fromConfirmation = searchParams.get("fromConfirmation") === "true";
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    setUserRoles(user.roles || []);
+  }, []);
 
   useEffect(() => {
     setLocalFormData(storeFormData.previousExperience);
@@ -55,6 +61,18 @@ export default function PreviousExperiencePage() {
     }
   };
 
+  // Determine color scheme based on user role
+  const isGraduate = userRoles.includes('grad_student');
+  const colorScheme = isGraduate ? {
+    headerGradient: "from-emerald-600 to-teal-600",
+    buttonGradient: "from-emerald-500 to-teal-500",
+    buttonHover: "hover:from-emerald-600 hover:to-teal-600"
+  } : {
+    headerGradient: "from-cyan-600 to-cyan-700",
+    buttonGradient: "from-cyan-500 to-cyan-600",
+    buttonHover: "hover:from-cyan-600 hover:to-cyan-700"
+  };
+
   const handleBack = () => {
     router.push("/ta-application/domain-selection");
   };
@@ -65,7 +83,7 @@ export default function PreviousExperiencePage() {
       <div className="flex-1 flex flex-col relative">
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
+            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
               TA Application - Previous Experience
             </h1>
             <p className="text-gray-600">Step 4: Teaching Experience</p>
@@ -80,17 +98,16 @@ export default function PreviousExperiencePage() {
           <div className="p-8">
             <ApplicationTimeline currentStep="Previous Experience" />
             <div className="max-w-4xl mx-auto">
-              <div className="mb-8">
-                <h2 className="text-3xl font-bold mb-4 text-gray-800">Previous Experience</h2>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  Please provide details about your previous teaching experience, skills, and qualifications. This helps us assess your suitability for TA positions.
-                </p>
-              </div>
-              
               <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
                 <PreviousExperienceForm data={localFormData} onChange={handleFormChange} />
+              </div>
+              
+              <div className="mt-6">
+                <p className="text-gray-600 text-sm">
+                  Please provide details about your previous teaching experience, skills, and qualifications. This helps us assess your suitability for TA positions.
+                </p>
               </div>
               
               <div className="mt-8 flex justify-between items-center">
@@ -110,14 +127,14 @@ export default function PreviousExperiencePage() {
                   {fromConfirmation ? (
                     <button
                       onClick={() => router.push("/ta-application/confirmation")}
-                      className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-md hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 shadow-md"
+                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md`}
                     >
                       Return to Confirmation
                     </button>
                   ) : (
                     <button 
                       onClick={handleContinue}
-                      className="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-md hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 shadow-md"
+                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md`}
                     >
                       Continue
                     </button>

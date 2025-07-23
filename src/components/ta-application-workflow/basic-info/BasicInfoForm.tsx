@@ -42,10 +42,6 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onChange }) => {
   return (
     <form className="space-y-6">
       <div>
-        <h3 className={`text-lg font-medium mb-4 bg-clip-text text-transparent ${colorScheme.titleGradient}`}>
-          Basic Information
-        </h3>
-        
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">

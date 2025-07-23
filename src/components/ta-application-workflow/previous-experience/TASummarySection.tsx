@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface TASummarySectionProps {
   data?: {
@@ -10,16 +10,36 @@ interface TASummarySectionProps {
   onChange?: (data: any) => void;
 }
 
+const MIN_LENGTH = 20;
 const MAX_LENGTH = 250;
 const allowedTextRegex = /^[a-zA-Z0-9 .,'\-@()!?:;\n]*$/;
 const sanitizeInput = (input: string): string => input.replace(/<[^>]*>/g, "");
 
 const TASummarySection: React.FC<TASummarySectionProps> = ({ data, onChange }) => {
   const [error, setError] = useState("");
+  const [userRoles, setUserRoles] = useState<string[]>([]);
   const value = data?.taSummary || "";
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    setUserRoles(user.roles || []);
+  }, []);
+
+  const isGraduate = userRoles.includes('grad_student');
+  const colorScheme = isGraduate ? {
+    focusRing: "focus:ring-2 focus:ring-emerald-500 focus:outline-none",
+    focusBorder: "focus:border-emerald-500"
+  } : {
+    focusRing: "focus:ring-2 focus:ring-cyan-500 focus:outline-none",
+    focusBorder: "focus:border-cyan-500"
+  };
 
   const handleChange = (rawValue: string) => {
     const sanitized = sanitizeInput(rawValue);
+    if (sanitized.length < MIN_LENGTH) {
+      setError(`Summary must be at least ${MIN_LENGTH} characters.`);
+      return;
+    }
     if (sanitized.length > MAX_LENGTH) {
       setError(`Summary must be at most ${MAX_LENGTH} characters.`);
       return;
@@ -44,6 +64,10 @@ const TASummarySection: React.FC<TASummarySectionProps> = ({ data, onChange }) =
       setError("Summary contains invalid characters.");
       return;
     }
+    if (sanitized.length < MIN_LENGTH) {
+      setError(`Summary must be at least ${MIN_LENGTH} characters.`);
+      return;
+    }
     if (sanitized.length > MAX_LENGTH) {
       setError(`Summary must be at most ${MAX_LENGTH} characters.`);
       return;
@@ -55,11 +79,11 @@ const TASummarySection: React.FC<TASummarySectionProps> = ({ data, onChange }) =
   return (
     <div className="space-y-2">
       <label htmlFor="taSummary" className="block text-sm font-medium text-gray-700">
-        Summary of Previous TA Work
+        Summary <span className="text-red-500">*</span>
       </label>
       <textarea
         id="taSummary"
-        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500"
+        className={`mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 ${colorScheme.focusRing} ${colorScheme.focusBorder}`}
         rows={4}
         maxLength={MAX_LENGTH}
         placeholder="Summarize your previous TA experience..."
@@ -67,7 +91,7 @@ const TASummarySection: React.FC<TASummarySectionProps> = ({ data, onChange }) =
         onChange={handleInputChange}
       />
       <div className="flex justify-between text-xs text-gray-500">
-        <span>{value.length}/{MAX_LENGTH} characters</span>
+        <span>{value.length}/{MAX_LENGTH} characters (minimum {MIN_LENGTH})</span>
       </div>
       {error && <div className="text-xs text-red-600" data-testid="summary-error">{error}</div>}
     </div>

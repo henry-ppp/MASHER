@@ -112,13 +112,10 @@ export const validateAcademicProfile = (data: AcademicProfile): ValidationResult
 export const validateDomainPreferences = (data: DomainPreferences): ValidationResult => {
   const errors: string[] = [];
 
-  if (!data.domains || data.domains.length === 0) {
-    errors.push("Please select at least one domain preference");
-  }
-
-  // Check for duplicate domains
-  if (data.domains && new Set(data.domains).size !== data.domains.length) {
-    errors.push("You cannot select the same domain more than once.");
+  // Course preferences are optional - no validation required
+  // Check for duplicate domains only if domains are selected
+  if (data.domains && data.domains.length > 0 && new Set(data.domains).size !== data.domains.length) {
+    errors.push("You cannot select the same course more than once.");
   }
 
   if (!data.preferredTerms || data.preferredTerms.length === 0) {
@@ -139,16 +136,39 @@ export const validatePreviousExperience = (data: PreviousExperience): Validation
 
   if (!data.taSummary?.trim()) {
     errors.push("TA experience summary is required");
-  } else if (data.taSummary.length < 50) {
-    errors.push("TA experience summary must be at least 50 characters (minimum 50 characters required)");
+  } else if (data.taSummary.length < 20) {
+    errors.push("TA experience summary must be at least 20 characters");
+  } else if (data.taSummary.length > 250) {
+    errors.push("TA experience summary must be at most 250 characters");
   }
 
-  if (!data.skills || data.skills.length === 0) {
-    errors.push("Please add at least one skill");
+  // Skills and qualifications are optional - only validate if they exist
+  if (data.skills && data.skills.length > 0) {
+    // Validate each skill
+    for (const skill of data.skills) {
+      if (skill.length > 50) {
+        errors.push("Each skill must be at most 50 characters");
+        break;
+      }
+      if (!/^[a-zA-Z\s\-()]+$/.test(skill)) {
+        errors.push("Skills can only contain letters, spaces, hyphens, and parentheses (use commas to separate multiple skills)");
+        break;
+      }
+    }
   }
 
-  if (!data.qualifications || data.qualifications.length === 0) {
-    errors.push("Please add at least one qualification");
+  if (data.qualifications && data.qualifications.length > 0) {
+    // Validate each qualification
+    for (const qualification of data.qualifications) {
+      if (qualification.length > 80) {
+        errors.push("Each qualification must be at most 80 characters");
+        break;
+      }
+      if (!/^[a-zA-Z\s\-()]+$/.test(qualification)) {
+        errors.push("Qualifications can only contain letters, spaces, hyphens, and parentheses (use commas to separate multiple qualifications)");
+        break;
+      }
+    }
   }
 
   return {

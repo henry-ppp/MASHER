@@ -41,8 +41,8 @@ const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({
 
   return (
     <div className="space-y-8">
-      <DomainPreferencesSection domains={domains} value={formData.domains} onChange={handleDomainChange} />
       <TermAvailabilitySection value={formData.preferredTerms} onChange={handleTermChange} />
+      <DomainPreferencesSection domains={domains} value={formData.domains} onChange={handleDomainChange} />
     </div>
   );
 };

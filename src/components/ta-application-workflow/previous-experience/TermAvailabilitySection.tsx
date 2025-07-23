@@ -53,10 +53,7 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-gray-800">Apply to which term specifically</h3>
-        <p className="text-sm text-gray-600 mb-4">
-          Select the term you would like to apply for TA positions.
-        </p>
+        <h3 className="text-xl font-semibold text-gray-800">Select the term you would like to apply for TA positions <span className="text-red-500">*</span></h3>
         <div className="flex items-center justify-center py-8">
           <div className="text-gray-500">Loading available terms...</div>
         </div>
@@ -67,10 +64,7 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
   if (error) {
     return (
       <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-gray-800">Apply to which term specifically</h3>
-        <p className="text-sm text-gray-600 mb-4">
-          Select the term you would like to apply for TA positions.
-        </p>
+        <h3 className="text-xl font-semibold text-gray-800">Select the term you would like to apply for TA positions <span className="text-red-500">*</span></h3>
         <div className="bg-red-50 border border-red-200 rounded-md p-4">
           <div className="text-red-600">Error loading terms: {error}</div>
         </div>
@@ -80,10 +74,7 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
 
   return (
     <div className="space-y-4">
-      <h3 className="text-xl font-semibold text-gray-800">Apply to which term specifically</h3>
-      <p className="text-sm text-gray-600 mb-4">
-        Select the term you would like to apply for TA positions.
-      </p>
+      <h3 className="text-xl font-semibold text-gray-800">Select the term you would like to apply for TA positions <span className="text-red-500">*</span></h3>
       <div className="space-y-3">
         {availableTerms.map((term) => (
           <div key={term.id} className="flex items-center space-x-3">
