@@ -43,7 +43,7 @@ const CustomEvent = ({ event, onTADrop }: { event: CalendarEvent, onTADrop?: (ev
   const [isDragOver, setIsDragOver] = useState(false);
   return (
     <div
-      className={`w-full h-full rounded transition-colors ${isDragOver ? 'bg-blue-100 border border-blue-400' : ''}`}
+      className={`w-full h-full rounded transition-colors overflow-visible ${isDragOver ? 'bg-blue-100 border border-blue-400' : ''}`}
       onDragOver={e => {
         e.preventDefault();
         setIsDragOver(true);
@@ -57,7 +57,7 @@ const CustomEvent = ({ event, onTADrop }: { event: CalendarEvent, onTADrop?: (ev
         }
       }}
     >
-      <span className="block w-full h-full truncate px-1">
+      <span className="block w-full h-full px-1 whitespace-pre-line break-words">
         {event.title}
       </span>
     </div>
