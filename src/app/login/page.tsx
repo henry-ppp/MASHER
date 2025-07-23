@@ -102,7 +102,7 @@ export default function LoginPage() {
         router.push('/ta-scheduler');
       } else {
         // Students/TAs should go to the applications page
-        router.push('/student-dashboard/applications(done)');
+        router.push('/student-dashboard/applications');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');

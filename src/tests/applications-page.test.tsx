@@ -7,7 +7,7 @@ const push = vi.fn();
 // Mock next/navigation
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
-  usePathname: () => '/student-dashboard/applications(done)',
+  usePathname: () => '/student-dashboard/applications',
 }));
 
 describe('ApplicationsPage', () => {
