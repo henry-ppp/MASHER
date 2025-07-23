@@ -471,24 +471,6 @@ export const CalendarWithEvents: React.FC = () => {
             </option>
           ))}
         </select>
-        <label
-          className="rounded text-sm"
-        >
-          /
-        </label>
-        {/* Section select */}
-        <select
-          id="section-select"
-          className="border rounded px-4 py-2 text-sm min-w-[180px]"
-          value={selectedSectionId || ''}
-          onChange={handleSectionSelect}
-        >
-          <option value="">Select Section</option>
-          {allSections.map(section => (
-            <option key={section.id} value={section.id}>{section.name || section.id}</option>
-          ))}
-        </select>
-        {/* Display selection as CourseName / SectionName if section is selected */}
       </div>
       {/* Main content: calendar and sidebar side by side */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">

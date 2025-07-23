@@ -1,6 +1,7 @@
 import React from 'react';
 import { format } from 'date-fns';
-import { BookOpenIcon, ClockIcon, MapPinIcon, Trash2Icon, PencilIcon, UsersIcon } from 'lucide-react';
+import { BookOpenIcon, ClockIcon, MapPinIcon, UsersIcon, UserPlusIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 interface CourseMeeting {
   id?: string;
@@ -73,6 +74,8 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
   const term = (first.termCode || '') + (first.termName ? ' - ' + first.termName : '');
   const instructor = first.instructor;
   const offeringId = first.offeringId;
+
+  const router = useRouter();
 
   const [userRoles, setUserRoles] = React.useState<string[]>([]);
   const [assignedTAs, setAssignedTAs] = React.useState<Duty[]>([]);
@@ -167,38 +170,22 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
             )}
           </div>
         </div>
-        {/* Visual indicator and action buttons */}
-        {/* <div className="flex flex-col items-end gap-2">
-          {isAdminOrScheduler && (
-            <div className="flex gap-2">
-              {onDelete && (
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    onDelete(meetings);
-                  }}
-                  className="text-red-500 hover:text-red-700 text-sm font-bold"
-                  title="Delete section"
-                >
-                  <Trash2Icon className="w-4 h-4" />
-                </button>
-              )}
-              {onEdit && (
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    onEdit(meetings);
-                  }}
-                  className="text-blue-500 hover:text-blue-700 text-sm font-bold"
-                  title="Edit section"
-                >
-                  <PencilIcon className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          )}
-        </div> */}
       </div>
+      {isAdminOrScheduler && (
+        <div className="mt-3 flex justify-end">
+          <button
+            onClick={e => {
+              e.stopPropagation();
+              router.push(`/ta-assigning?courseId=${offeringId}`);
+            }}
+            className="flex items-center gap-1 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-3 py-1 rounded shadow"
+            title="Assign TA"
+          >
+            <UserPlusIcon className="w-4 h-4" />
+            Assign&nbsp;TA
+          </button>
+        </div>
+      )}
     </div>
   );
 };
