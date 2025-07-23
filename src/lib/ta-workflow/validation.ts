@@ -181,22 +181,18 @@ export const validatePreviousExperience = (data: PreviousExperience): Validation
 export const validateWeeklyAvailability = (data: WeeklyAvailability): ValidationResult => {
   const errors: string[] = [];
 
-  const validSlotIds = new Set([
-    // Monday
-    "monday-9am","monday-10am","monday-11am","monday-12pm","monday-1pm","monday-2pm","monday-3pm","monday-4pm",
-    // Tuesday
-    "tuesday-9am","tuesday-10am","tuesday-11am","tuesday-12pm","tuesday-1pm","tuesday-2pm","tuesday-3pm","tuesday-4pm",
-    // Wednesday
-    "wednesday-9am","wednesday-10am","wednesday-11am","wednesday-12pm","wednesday-1pm","wednesday-2pm","wednesday-3pm","wednesday-4pm",
-    // Thursday
-    "thursday-9am","thursday-10am","thursday-11am","thursday-12pm","thursday-1pm","thursday-2pm","thursday-3pm","thursday-4pm",
-    // Friday
-    "friday-9am","friday-10am","friday-11am","friday-12pm","friday-1pm","friday-2pm","friday-3pm","friday-4pm",
-    // Saturday
-    "saturday-9am","saturday-10am","saturday-11am","saturday-12pm","saturday-1pm","saturday-2pm","saturday-3pm","saturday-4pm",
-    // Sunday
-    "sunday-9am","sunday-10am","sunday-11am","sunday-12pm","sunday-1pm","sunday-2pm","sunday-3pm","sunday-4pm"
-  ]);
+  // Generate valid slot IDs for 30-minute intervals from 8 AM to 8 PM
+  const validSlotIds = new Set<string>();
+  const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+  
+  for (let hour = 8; hour <= 20; hour++) {
+    for (let minute = 0; minute < 60; minute += 30) {
+      for (const day of days) {
+        const slotId = `${day}-${hour}-${minute}`;
+        validSlotIds.add(slotId);
+      }
+    }
+  }
 
   const selectedSlots = Object.values(data.availability || {}).filter(slot => slot.selected);
   const slotIds = selectedSlots.map(slot => slot.id);
