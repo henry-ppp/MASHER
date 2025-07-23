@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { X, Users, UserPlus, Clock, Calendar, Search, Filter } from 'lucide-react';
-
+import { X, Users, UserPlus, Clock, Calendar, Search, Filter, Plus, Trash2, CheckCircle } from 'lucide-react';
 
 // Types shared with other calendar components
 interface CourseMeeting {
@@ -303,273 +302,346 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
     });
   }, [taList, filters]);
 
+  const totalHours = duties.reduce((sum, duty) => sum + duty.hoursPerWeek, 0);
+  const selectedTAData = taList.find(ta => ta.id === selectedTA);
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-lg shadow-lg w-4/5 max-w-5xl max-h-[90vh] overflow-y-auto p-6"
+        className="bg-white rounded-xl shadow-2xl w-11/12 max-w-6xl max-h-[95vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex justify-between items-start mb-4">
+        <div className="flex justify-between items-center p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
           <div>
-            <h2 className="text-xl font-semibold text-gray-800">Assign TA</h2>
-            <p className="text-sm text-gray-600 mt-1">
-              {first.courseTitle} - Section {first.offeringSection || first.section}
-            </p>
+            <h2 className="text-2xl font-bold text-gray-900">Assign Teaching Assistant</h2>
+            <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
+              <span className="flex items-center gap-1">
+                <Calendar className="w-4 h-4" />
+                {first?.courseTitle} - Section {first?.offeringSection || first?.section}
+              </span>
+              <span className="flex items-center gap-1">
+                <Clock className="w-4 h-4" />
+                {sectionMeetings.length} meeting{sectionMeetings.length !== 1 ? 's' : ''} per week
+              </span>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
+            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
             title="Close"
           >
-            <X className="h-6 w-6 text-gray-500 hover:text-gray-700" />
+            <X className="h-6 w-6" />
           </button>
         </div>
 
-        {/* Duties List */}
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-3">
-            <h3 className="text-lg font-semibold text-gray-800">Duties</h3>
-            <button
-              onClick={addDuty}
-              className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
-            >
-              <span>+ Add Duty</span>
-            </button>
-          </div>
-          
-          <div className="space-y-4">
-            {duties.map((duty, index) => (
-              <div key={duty.id} className="border rounded-lg p-4 bg-gray-50">
-                <div className="flex justify-between items-center mb-3">
-                  <h4 className="font-medium">Duty {index + 1}</h4>
-                  {duties.length > 1 && (
-                    <button
-                      onClick={() => removeDuty(duty.id)}
-                      className="text-red-500 hover:text-red-700 text-sm"
-                    >
-                      Remove
-                    </button>
-                  )}
+        <div className="flex-1 overflow-hidden flex">
+          {/* Left Panel - Duties Configuration */}
+          <div className="w-1/2 p-6 border-r border-gray-200 overflow-y-auto">
+            <div className="space-y-6">
+              {/* Duties Section */}
+              <div>
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Users className="w-5 h-5 text-blue-600" />
+                    Duties Configuration
+                  </h3>
+                  <button
+                    onClick={addDuty}
+                    className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Duty
+                  </button>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Duty Name</label>
-                    <input
-                      value={duty.name}
-                      onChange={e => updateDuty(duty.id, { name: e.target.value })}
-                      className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
+                <div className="space-y-4">
+                  {duties.map((duty, index) => (
+                    <div key={duty.id} className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-medium">
+                            {index + 1}
+                          </div>
+                          <h4 className="font-medium text-gray-900">Duty {index + 1}</h4>
+                        </div>
+                        {duties.length > 1 && (
+                          <button
+                            onClick={() => removeDuty(duty.id)}
+                            className="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                            title="Remove duty"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Duty Name</label>
+                          <input
+                            value={duty.name}
+                            onChange={e => updateDuty(duty.id, { name: e.target.value })}
+                            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                            placeholder="e.g., Grading, Office Hours, Lab Assistant"
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Hours per Week</label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={40}
+                            value={duty.hoursPerWeek}
+                            onChange={e => updateDuty(duty.id, { hoursPerWeek: Number(e.target.value) })}
+                            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Meeting Time</label>
+                        
+                        <div className="flex gap-3 mb-3">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="radio"
+                              name={`time-${duty.id}`}
+                              checked={duty.useSectionTime}
+                              onChange={() => handleTimeOptionChange(duty.id, true)}
+                              className="text-blue-600 focus:ring-blue-500"
+                            />
+                            <span className="text-sm font-medium">Section time</span>
+                          </label>
+                          
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="radio"
+                              name={`time-${duty.id}`}
+                              checked={!duty.useSectionTime}
+                              onChange={() => handleTimeOptionChange(duty.id, false)}
+                              className="text-blue-600 focus:ring-blue-500"
+                            />
+                            <span className="text-sm font-medium">Flexible</span>
+                          </label>
+                        </div>
+                        
+                        {/* Dynamic Time Display */}
+                        {duty.useSectionTime && sectionMeetings[0]?.startTime && sectionMeetings[0]?.endTime ? (
+                          <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                            <div className="flex items-center gap-2 text-sm">
+                              <Clock className="w-4 h-4 text-blue-600" />
+                              <span className="font-medium text-blue-900">Section Time:</span>
+                              <span className="text-blue-800">
+                                {formatTimeForInput(sectionMeetings[0].startTime)} - {formatTimeForInput(sectionMeetings[0].endTime)}
+                              </span>
+                            </div>
+                          </div>
+                        ) : !duty.useSectionTime ? (
+                          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                            <div className="flex items-center gap-2 text-sm">
+                              <Clock className="w-4 h-4 text-gray-600" />
+                              <span className="font-medium text-gray-900">Flexible Schedule:</span>
+                              <span className="text-gray-700">No specific time requirement</span>
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* Summary */}
+                <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium text-blue-900">Total Hours Required:</span>
+                    <span className="text-lg font-bold text-blue-900">{totalHours} hours/week</span>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Panel - TA Selection */}
+          <div className="w-1/2 p-6 overflow-y-auto">
+            <div className="space-y-6">
+              {/* Filters */}
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <Filter className="w-5 h-5 text-gray-600" />
+                  Filter Available TAs
+                </h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Hours / Week</label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={duty.hoursPerWeek}
-                      onChange={e => updateDuty(duty.id, { hoursPerWeek: Number(e.target.value) })}
-                      className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Available Hours Range</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min="0"
+                        max="40"
+                        value={filters.minHours}
+                        onChange={(e) => setFilters({...filters, minHours: +e.target.value})}
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Min"
+                      />
+                      <span className="text-gray-500">-</span>
+                      <input
+                        type="number"
+                        min="0"
+                        max="40"
+                        value={filters.maxHours}
+                        onChange={(e) => setFilters({...filters, maxHours: +e.target.value})}
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Max"
+                      />
+                    </div>
                   </div>
+                  
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Meeting Time</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Academic Level</label>
                     <select
-                      value={duty.useSectionTime ? 'section' : 'flexible'}
-                      onChange={(e) => handleTimeOptionChange(duty.id, e.target.value === 'section')}
-                      className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      value={filters.qualification}
+                      onChange={(e) => setFilters({...filters, qualification: e.target.value})}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     >
-                      <option value="section">Same as section</option>
-                      <option value="flexible">Flexible</option>
+                      <option value="">All Levels</option>
+                      <option value="undergrad">Undergraduate</option>
+                      <option value="masters">Masters</option>
+                      <option value="phd">PhD</option>
                     </select>
                   </div>
                 </div>
                 
-                {!duty.useSectionTime && (
-                  <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Start Time</label>
-                      <input
-                        type="time"
-                        value={formatTimeForInput(duty.meetingStart)}
-                        onChange={e => {
-                          const newDate = parseTimeInput(e.target.value, duty.meetingStart || new Date());
-                          updateDuty(duty.id, { meetingStart: newDate });
-                        }}
-                        className="w-full border rounded px-3 py-2 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">End Time</label>
-                      <input
-                        type="time"
-                        value={formatTimeForInput(duty.meetingEnd)}
-                        onChange={e => {
-                          const newDate = parseTimeInput(e.target.value, duty.meetingEnd || new Date());
-                          updateDuty(duty.id, { meetingEnd: newDate });
-                        }}
-                        className="w-full border rounded px-3 py-2 text-sm"
-                      />
-                    </div>
+                <div className="mt-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Search TAs</label>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder="Search by name or email..."
+                      value={filters.search}
+                      onChange={(e) => setFilters({...filters, search: e.target.value})}
+                      className="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* TA List */}
+              <div>
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Users className="w-5 h-5 text-green-600" />
+                    Available Teaching Assistants
+                    {filteredTAs.length !== taList.length && (
+                      <span className="text-sm font-normal text-gray-500 ml-2">
+                        ({filteredTAs.length} of {taList.length})
+                      </span>
+                    )}
+                  </h3>
+                </div>
+
+                {loadingTAs ? (
+                  <div className="flex justify-center py-12">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  </div>
+                ) : (
+                  <div className="space-y-3 max-h-80 overflow-y-auto">
+                    {filteredTAs.length === 0 ? (
+                      <div className="text-center py-12 text-gray-500">
+                        <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                        <p className="text-lg font-medium">No TAs match the current filters</p>
+                        <p className="text-sm">Try adjusting your search criteria</p>
+                      </div>
+                    ) : (
+                      filteredTAs.map(ta => (
+                        <div
+                          key={ta.id}
+                          className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                            selectedTA === ta.id 
+                              ? 'border-blue-500 bg-blue-50 shadow-md' 
+                              : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                          }`}
+                          onClick={() => setSelectedTA(ta.id)}
+                        >
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <h4 className="font-semibold text-gray-900">{ta.name}</h4>
+                                {selectedTA === ta.id && (
+                                  <CheckCircle className="w-5 h-5 text-blue-600" />
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-600 mb-1">{ta.email}</p>
+                              <div className="flex items-center gap-4 text-xs text-gray-500">
+                                <span className="capitalize">{ta.qualification}</span>
+                                <span>•</span>
+                                <span>Current: {ta.currentLoad}h</span>
+                                <span>•</span>
+                                <span className="font-medium text-green-600">Available: {ta.availableHours}h</span>
+                              </div>
+                            </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onViewTADetail(ta.id);
+                              }}
+                              className="text-blue-600 hover:text-blue-800 text-xs font-medium px-3 py-1 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
+                            >
+                              View Details
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 )}
               </div>
-            ))}
-          </div>
-        </div>
 
-        {/* TA Filtering */}
-        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <h3 className="font-medium">Filter TAs</h3>
-            
-            <div className="flex-1 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-              {/* Hours Range */}
-              <div className="flex items-center gap-2">
-                <div className="w-24">
-                  <label className="block text-xs text-gray-500 mb-1">Min Hours</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="40"
-                    value={filters.minHours}
-                    onChange={(e) => setFilters({...filters, minHours: +e.target.value})}
-                    className="w-full border rounded px-2 py-1 text-sm"
-                  />
-                </div>
-                <span className="mt-5">-</span>
-                <div className="w-24">
-                  <label className="block text-xs text-gray-500 mb-1">Max Hours</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="40"
-                    value={filters.maxHours}
-                    onChange={(e) => setFilters({...filters, maxHours: +e.target.value})}
-                    className="w-full border rounded px-2 py-1 text-sm"
-                  />
-                </div>
-              </div>
-
-              {/* Qualification Filter */}
-              <div className="w-36">
-                <label className="block text-xs text-gray-500 mb-1">Qualification</label>
-                <select
-                  value={filters.qualification}
-                  onChange={(e) => setFilters({...filters, qualification: e.target.value})}
-                  className="w-full border rounded px-2 py-1 text-sm"
-                >
-                  <option value="">All Levels</option>
-                  <option value="undergrad">Undergraduate</option>
-                  <option value="masters">Masters</option>
-                  <option value="phd">PhD</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Search - Right-aligned with visual separation */}
-            <div className="border-l pl-4 ml-4">
-              <label className="block text-xs text-gray-500 mb-1">Search TAs</label>
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Name or email..."
-                  value={filters.search}
-                  onChange={(e) => setFilters({...filters, search: e.target.value})}
-                  className="w-full md:w-48 border rounded pl-8 pr-2 py-1 text-sm"
-                />
-                <svg
-                  className="absolute left-2.5 top-2 h-3.5 w-3.5 text-gray-400"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* TA List */}
-        <div>
-          <div className="flex justify-between items-center mb-3">
-            <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-1">
-              <Users className="w-4 h-4" /> Available TAs
-              {filteredTAs.length !== taList.length && (
-                <span className="text-sm font-normal text-gray-500 ml-1">
-                  (Showing {filteredTAs.length} of {taList.length})
-                </span>
-              )}
-            </h3>
-          </div>
-
-          {loadingTAs ? (
-            <div className="flex justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-            </div>
-          ) : (
-            <ul className="space-y-3 max-h-60 overflow-y-auto pr-2">
-              {filteredTAs.length === 0 ? (
-                <div className="text-center py-6 text-gray-500">
-                  No TAs match the current filters.
-                </div>
-              ) : (
-                filteredTAs.map(ta => (
-                  <li
-                    key={ta.id}
-                    className={`border rounded p-3 cursor-pointer ${selectedTA === ta.id ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:bg-gray-50'}`}
-                    onClick={() => setSelectedTA(ta.id)}
-                  >
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <p className="font-medium text-gray-800">{ta.name}</p>
-                        <p className="text-xs text-gray-600">{ta.email}</p>
-                        <p className="text-xs text-gray-600">Qualification: {ta.qualification}</p>
-                      </div>
-                      <div className="text-right text-xs">
-                        <p className="text-gray-600">Current Load: <span className="font-medium">{ta.currentLoad}h</span></p>
-                        <p className="text-gray-600">Available: <span className="font-medium">{ta.availableHours}h</span></p>
-                      </div>
+              {/* Selection Summary */}
+              {selectedTAData && (
+                <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+                  <div className="flex items-center gap-3 mb-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <h4 className="font-semibold text-green-900">Selected TA</h4>
+                  </div>
+                  <div className="text-sm text-green-800">
+                    <p className="font-medium">{selectedTAData.name}</p>
+                    <p className="text-green-700">{selectedTAData.email}</p>
+                    <div className="flex items-center gap-4 mt-2">
+                      <span>Available: {selectedTAData.availableHours}h</span>
+                      <span>Required: {totalHours}h</span>
+                      <span className={`font-medium ${selectedTAData.availableHours >= totalHours ? 'text-green-600' : 'text-red-600'}`}>
+                        {selectedTAData.availableHours >= totalHours ? '✓ Sufficient hours' : '⚠ Insufficient hours'}
+                      </span>
                     </div>
-                    <div className="mt-2 flex gap-2">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onViewTADetail(ta.id);
-                        }}
-                        className="text-indigo-600 hover:text-indigo-800 text-xs font-medium px-2 py-1 border border-indigo-200 rounded hover:bg-indigo-50"
-                      >
-                        View Details
-                      </button>
-                    </div>
-                  </li>
-                ))
+                  </div>
+                </div>
               )}
-            </ul>
-          )}
+            </div>
+          </div>
         </div>
 
         {/* Footer */}
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="flex justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded"
+            className="px-6 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors"
           >
             Cancel
           </button>
           <button
             disabled={!selectedTA}
             onClick={handleConfirm}
-            className="px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded disabled:opacity-50"
+            className="px-6 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg transition-colors flex items-center gap-2"
           >
-            Confirm Assignment
+            <UserPlus className="w-4 h-4" />
+            Assign TA
           </button>
         </div>
       </div>
