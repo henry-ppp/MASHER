@@ -124,9 +124,14 @@ export const CalendarWithEvents: React.FC = () => {
     fetch('/api/calendar/courses')
       .then(res => res.json())
       .then(data => {
-        setCourses(data.courses || data);
-        if ((data.courses || data).length > 0) {
-          setSelectedCourseId((data.courses || data)[0].id);
+        const fetchedCourses: Course[] = data.courses || data;
+        // Ensure we only keep distinct course IDs to prevent duplicate <option> keys
+        const uniqueCourses = fetchedCourses.filter(
+          (c, idx, arr) => c.id && arr.findIndex(x => x.id === c.id) === idx
+        );
+        setCourses(uniqueCourses);
+        if (uniqueCourses.length > 0) {
+          setSelectedCourseId(uniqueCourses[0].id);
         }
       });
   }, []);
