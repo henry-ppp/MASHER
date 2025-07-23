@@ -36,10 +36,8 @@ const TASummarySection: React.FC<TASummarySectionProps> = ({ data, onChange }) =
 
   const handleChange = (rawValue: string) => {
     const sanitized = sanitizeInput(rawValue);
-    if (sanitized.length < MIN_LENGTH) {
-      setError(`Summary must be at least ${MIN_LENGTH} characters.`);
-      return;
-    }
+    
+    // Don't validate minimum length while typing - only check max length and characters
     if (sanitized.length > MAX_LENGTH) {
       setError(`Summary must be at most ${MAX_LENGTH} characters.`);
       return;
@@ -60,20 +58,30 @@ const TASummarySection: React.FC<TASummarySectionProps> = ({ data, onChange }) =
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
     const sanitized = sanitizeInput(value);
+    
+    // Only show character validation errors while typing
     if (!allowedTextRegex.test(sanitized)) {
       setError("Summary contains invalid characters.");
-      return;
-    }
-    if (sanitized.length < MIN_LENGTH) {
-      setError(`Summary must be at least ${MIN_LENGTH} characters.`);
       return;
     }
     if (sanitized.length > MAX_LENGTH) {
       setError(`Summary must be at most ${MAX_LENGTH} characters.`);
       return;
     }
+    
+    // Clear error if input is valid
     setError("");
     handleChange(value);
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    const sanitized = sanitizeInput(value);
+    
+    // Validate minimum length when user finishes typing
+    if (sanitized.length > 0 && sanitized.length < MIN_LENGTH) {
+      setError(`Summary must be at least ${MIN_LENGTH} characters.`);
+    }
   };
 
   return (
@@ -89,6 +97,7 @@ const TASummarySection: React.FC<TASummarySectionProps> = ({ data, onChange }) =
         placeholder="Summarize your previous TA experience..."
         value={value}
         onChange={handleInputChange}
+        onBlur={handleBlur}
       />
       <div className="flex justify-between text-xs text-gray-500">
         <span>{value.length}/{MAX_LENGTH} characters (minimum {MIN_LENGTH})</span>
