@@ -23,6 +23,7 @@
     "notifications:run": "tsx scripts/run-notifications.ts",
     "notifications:test": "tsx scripts/test-notifications.ts",
     "notifications:debug": "tsx scripts/debug-notifications.ts",
+    "notifications:test-allocation": "tsx scripts/test-allocation-notifications.ts",
     "notifications:clear": "tsx scripts/clear-notifications.ts"
   },
   "dependencies": {

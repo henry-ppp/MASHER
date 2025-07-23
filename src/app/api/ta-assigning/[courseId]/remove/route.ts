@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/db';
 import { eq, and } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
+import { notificationService } from '../../../../../lib/notifications/notificationService';
 
 export async function DELETE(
   request: NextRequest,
@@ -125,6 +126,34 @@ export async function DELETE(
         updatedAt: new Date(),
       })
       .where(eq(schema.taRequests.id, taRequest.id));
+
+    // Get course and TA information for notifications
+    const course = await db.query.courses.findFirst({
+      where: eq(schema.courses.id, courseId),
+    });
+
+    const taUser = await db.query.users.findFirst({
+      where: eq(schema.users.id, applicantId),
+    });
+
+    // Trigger notification for TA removal
+    if (course && taUser && allocation) {
+      try {
+        await notificationService.notifyAllocationChange(
+          taUser.id, // TA user ID
+          course.subject, // Course code
+          course.number, // Course number
+          allocation.assignedHours, // Old hours
+          0, // New hours (removed = 0)
+          offering.section, // Section
+          'removed' // Change type
+        );
+        console.log('✅ TA removal notification sent');
+      } catch (error) {
+        console.error('Failed to send TA removal notification:', error);
+        // Don't fail the removal if notification fails
+      }
+    }
 
     return NextResponse.json({
       message: 'TA removed successfully',
