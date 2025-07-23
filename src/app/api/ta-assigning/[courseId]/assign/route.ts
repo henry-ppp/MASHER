@@ -218,12 +218,11 @@ export async function POST(
       where: eq(schema.instructors.courseOfferingId, offeringId),
     });
 
-    // Trigger notifications for TA assignment
-    if (course && instructor) {
+    // Trigger notifications for TA assignment (ONLY notify the TA)
+    if (course) {
       try {
         await notificationService.notifyTAAssignment(
           applicantId, // TA user ID
-          instructor.userId, // Instructor user ID
           course.subject, // Course code (e.g., "COSC")
           course.number, // Course number (e.g., "101")
           assignedHours,

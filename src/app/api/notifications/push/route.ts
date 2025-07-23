@@ -37,13 +37,12 @@ export async function POST(request: NextRequest) {
 
     switch (type) {
       case 'ta_assignment':
-        if (!taUserId || !instructorUserId || !courseCode || !courseNumber || !offeringSection || !assignedHours) {
+        if (!taUserId || !courseCode || !courseNumber || !offeringSection || !assignedHours) {
           return NextResponse.json({ error: 'Missing required fields for TA assignment notification' }, { status: 400 });
         }
         
         await notificationService.notifyTAAssignment(
           taUserId,
-          instructorUserId,
           courseCode,
           courseNumber,
           assignedHours,
@@ -52,19 +51,56 @@ export async function POST(request: NextRequest) {
         break;
 
       case 'allocation_change':
-        if (!taUserId || !instructorUserId || !courseCode || !courseNumber || !offeringSection || !changeType) {
+        if (!taUserId || !courseCode || !courseNumber || !offeringSection || !changeType) {
           return NextResponse.json({ error: 'Missing required fields for allocation change notification' }, { status: 400 });
         }
         
         await notificationService.notifyAllocationChange(
           taUserId,
-          instructorUserId,
           courseCode,
           courseNumber,
           oldHours || 0,
           newHours || 0,
           offeringSection,
           changeType
+        );
+        break;
+
+      case 'ta_application_status':
+        if (!taUserId || !metadata?.status) {
+          return NextResponse.json({ error: 'Missing required fields for TA application status notification' }, { status: 400 });
+        }
+        
+        await notificationService.notifyTAApplicationStatus(
+          taUserId,
+          metadata.status,
+          courseCode,
+          courseNumber
+        );
+        break;
+
+      case 'ta_schedule_update':
+        if (!taUserId || !courseCode || !courseNumber || !offeringSection || !metadata?.updateType) {
+          return NextResponse.json({ error: 'Missing required fields for TA schedule update notification' }, { status: 400 });
+        }
+        
+        await notificationService.notifyTAScheduleUpdate(
+          taUserId,
+          courseCode,
+          courseNumber,
+          offeringSection,
+          metadata.updateType
+        );
+        break;
+
+      case 'ta_payment_update':
+        if (!taUserId || !metadata?.updateType) {
+          return NextResponse.json({ error: 'Missing required fields for TA payment update notification' }, { status: 400 });
+        }
+        
+        await notificationService.notifyTAPaymentUpdate(
+          taUserId,
+          metadata.updateType
         );
         break;
 

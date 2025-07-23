@@ -117,10 +117,10 @@ export class NotificationService {
 
   /**
    * TA ASSIGNMENT NOTIFICATION - When TA Scheduler assigns a TA to a course
+   * ONLY NOTIFY THE TA - Instructors don't need assignment notifications
    */
   async notifyTAAssignment(
     taUserId: string,
-    instructorUserId: string,
     courseCode: string,
     courseNumber: string,
     assignedHours: number,
@@ -128,28 +128,14 @@ export class NotificationService {
   ): Promise<void> {
     const courseName = `${courseCode} ${courseNumber}`;
     
-    // Notify the TA about their assignment
+    // Only notify the TA about their assignment
     await this.createNotification({
       recipientId: taUserId,
       title: 'TA Assignment Confirmed',
-      body: `You have been assigned as a TA for ${courseName} (Section ${offeringSection}) with ${assignedHours} hours. Please review your assignment details.`,
+      body: `You have been assigned as a TA for ${courseName} (Section ${offeringSection}) with ${assignedHours} hours. Please review your assignment details and confirm your availability.`,
       channel: 'email',
       metadata: {
         type: 'ta_assignment',
-        courseName,
-        section: offeringSection,
-        hours: assignedHours,
-      },
-    });
-
-    // Notify the instructor about the TA assignment
-    await this.createNotification({
-      recipientId: instructorUserId,
-      title: 'TA Assignment Notification',
-      body: `A TA has been assigned to your course ${courseName} (Section ${offeringSection}) with ${assignedHours} hours. The assignment has been confirmed.`,
-      channel: 'email',
-      metadata: {
-        type: 'instructor_assignment_notification',
         courseName,
         section: offeringSection,
         hours: assignedHours,
@@ -159,10 +145,10 @@ export class NotificationService {
 
   /**
    * ALLOCATION CHANGE NOTIFICATION - When TA allocation is modified
+   * ONLY NOTIFY THE TA - Instructors don't need allocation change notifications
    */
   async notifyAllocationChange(
     taUserId: string,
-    instructorUserId: string,
     courseCode: string,
     courseNumber: string,
     oldHours: number,
@@ -174,53 +160,29 @@ export class NotificationService {
     
     let taTitle: string;
     let taBody: string;
-    let instructorTitle: string;
-    let instructorBody: string;
 
     switch (changeType) {
       case 'hours_updated':
         taTitle = 'TA Assignment Updated';
-        taBody = `Your assignment for ${courseName} (Section ${offeringSection}) has been updated. Hours changed from ${oldHours} to ${newHours}.`;
-        instructorTitle = 'TA Assignment Modified';
-        instructorBody = `The TA assignment for ${courseName} (Section ${offeringSection}) has been modified. Hours updated from ${oldHours} to ${newHours}.`;
+        taBody = `Your assignment for ${courseName} (Section ${offeringSection}) has been updated. Hours changed from ${oldHours} to ${newHours}. Please review the changes.`;
         break;
       
       case 'status_changed':
         taTitle = 'TA Assignment Status Changed';
         taBody = `Your assignment status for ${courseName} (Section ${offeringSection}) has been changed. Please check your dashboard for details.`;
-        instructorTitle = 'TA Assignment Status Updated';
-        instructorBody = `The TA assignment status for ${courseName} (Section ${offeringSection}) has been updated.`;
         break;
       
       case 'removed':
         taTitle = 'TA Assignment Removed';
-        taBody = `Your assignment for ${courseName} (Section ${offeringSection}) has been removed.`;
-        instructorTitle = 'TA Assignment Removed';
-        instructorBody = `The TA assignment for ${courseName} (Section ${offeringSection}) has been removed.`;
+        taBody = `Your assignment for ${courseName} (Section ${offeringSection}) has been removed. Please contact the TA Scheduler if you have any questions.`;
         break;
     }
 
-    // Notify the TA
+    // Only notify the TA about allocation changes
     await this.createNotification({
       recipientId: taUserId,
       title: taTitle,
       body: taBody,
-      channel: 'email',
-      metadata: {
-        type: 'allocation_change',
-        changeType,
-        courseName,
-        section: offeringSection,
-        oldHours,
-        newHours,
-      },
-    });
-
-    // Notify the instructor
-    await this.createNotification({
-      recipientId: instructorUserId,
-      title: instructorTitle,
-      body: instructorBody,
       channel: 'email',
       metadata: {
         type: 'allocation_change',
@@ -365,6 +327,141 @@ export class NotificationService {
   }
 
   /**
+   * TA-SPECIFIC NOTIFICATIONS
+   */
+
+  /**
+   * TA APPLICATION STATUS UPDATE - When TA application status changes
+   */
+  async notifyTAApplicationStatus(
+    taUserId: string,
+    status: 'submitted' | 'under_review' | 'approved' | 'rejected' | 'offered',
+    courseCode?: string,
+    courseNumber?: string
+  ): Promise<void> {
+    let title: string;
+    let body: string;
+
+    switch (status) {
+      case 'submitted':
+        title = 'TA Application Submitted';
+        body = 'Your TA application has been submitted successfully and is now under review.';
+        break;
+      case 'under_review':
+        title = 'TA Application Under Review';
+        body = 'Your TA application is currently being reviewed by the TA Scheduler.';
+        break;
+      case 'approved':
+        title = 'TA Application Approved';
+        body = 'Congratulations! Your TA application has been approved. You will be notified when assignments become available.';
+        break;
+      case 'rejected':
+        title = 'TA Application Update';
+        body = 'Your TA application status has been updated. Please check your dashboard for details.';
+        break;
+      case 'offered':
+        const courseName = courseCode && courseNumber ? `${courseCode} ${courseNumber}` : 'a course';
+        title = 'TA Position Offered';
+        body = `You have been offered a TA position for ${courseName}. Please review the details and respond within the specified timeframe.`;
+        break;
+    }
+
+    await this.createNotification({
+      recipientId: taUserId,
+      title,
+      body,
+      channel: 'email',
+      metadata: {
+        type: 'ta_application_status',
+        status,
+        courseCode,
+        courseNumber,
+      },
+    });
+  }
+
+  /**
+   * TA SCHEDULE UPDATE - When TA schedule is modified
+   */
+  async notifyTAScheduleUpdate(
+    taUserId: string,
+    courseCode: string,
+    courseNumber: string,
+    offeringSection: string,
+    updateType: 'schedule_changed' | 'office_hours_updated' | 'tutorial_time_changed'
+  ): Promise<void> {
+    const courseName = `${courseCode} ${courseNumber}`;
+    
+    let title: string;
+    let body: string;
+
+    switch (updateType) {
+      case 'schedule_changed':
+        title = 'TA Schedule Updated';
+        body = `Your schedule for ${courseName} (Section ${offeringSection}) has been updated. Please check your dashboard for the new schedule.`;
+        break;
+      case 'office_hours_updated':
+        title = 'Office Hours Updated';
+        body = `Your office hours for ${courseName} (Section ${offeringSection}) have been updated. Please review the new schedule.`;
+        break;
+      case 'tutorial_time_changed':
+        title = 'Tutorial Time Changed';
+        body = `The tutorial time for ${courseName} (Section ${offeringSection}) has been changed. Please check your updated schedule.`;
+        break;
+    }
+
+    await this.createNotification({
+      recipientId: taUserId,
+      title,
+      body,
+      channel: 'email',
+      metadata: {
+        type: 'ta_schedule_update',
+        updateType,
+        courseName,
+        section: offeringSection,
+      },
+    });
+  }
+
+  /**
+   * TA PAYMENT UPDATE - When payment information is updated
+   */
+  async notifyTAPaymentUpdate(
+    taUserId: string,
+    updateType: 'payment_processed' | 'payment_schedule_updated' | 'tax_form_required'
+  ): Promise<void> {
+    let title: string;
+    let body: string;
+
+    switch (updateType) {
+      case 'payment_processed':
+        title = 'Payment Processed';
+        body = 'Your TA payment has been processed. Please check your payment details in your dashboard.';
+        break;
+      case 'payment_schedule_updated':
+        title = 'Payment Schedule Updated';
+        body = 'Your payment schedule has been updated. Please review the new payment dates and amounts.';
+        break;
+      case 'tax_form_required':
+        title = 'Tax Form Required';
+        body = 'Please complete your tax forms in your dashboard. This is required for payment processing.';
+        break;
+    }
+
+    await this.createNotification({
+      recipientId: taUserId,
+      title,
+      body,
+      channel: 'email',
+      metadata: {
+        type: 'ta_payment_update',
+        updateType,
+      },
+    });
+  }
+
+  /**
    * SYSTEM NOTIFICATION - For general system announcements
    */
   async notifySystemAnnouncement(
@@ -397,14 +494,32 @@ export class NotificationService {
       .where(eq(notifications.recipientId, userId))
       .orderBy(notifications.createdAt);
 
-    // Filter notifications based on user role
+    // Filter notifications based on user role and notification type
     const filteredNotifications = userNotifications.filter(notification => {
       // If notification has role-specific metadata, check if user has that role
       if (notification.metadata?.requiredRole) {
         return userRoles.includes(notification.metadata.requiredRole);
       }
       
-      // If no role requirement, show to all users
+      // Filter based on notification type and user role
+      const notificationType = notification.metadata?.type;
+      
+      // TA-specific notifications should only show to users with 'ta' role
+      if (notificationType && ['ta_assignment', 'allocation_change', 'ta_application_status', 'ta_schedule_update', 'ta_payment_update'].includes(notificationType)) {
+        return userRoles.includes('ta');
+      }
+      
+      // Instructor-specific notifications should only show to users with 'instructor' role
+      if (notificationType && ['deadline_reminder', 'term_deadline', 'request_status_change'].includes(notificationType)) {
+        return userRoles.includes('instructor');
+      }
+      
+      // System announcements can show to all users
+      if (notificationType === 'system_announcement') {
+        return true;
+      }
+      
+      // If no specific type or role requirement, show to all users (fallback)
       return true;
     });
 

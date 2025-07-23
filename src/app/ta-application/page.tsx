@@ -33,10 +33,11 @@ export default function TAApplicationIntroPage() {
             <p className="text-gray-600">Apply for Teaching Assistant positions</p>
           </div>
           <div className="flex items-center space-x-4">
+            <NotificationsButton />
             <ProfileButton />
           </div>
         </header>
-        
+
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="flex flex-col items-center justify-center p-10 min-h-full">
             <div className="max-w-4xl mx-auto text-center">

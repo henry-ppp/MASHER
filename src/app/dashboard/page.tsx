@@ -5,12 +5,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '@/components/ui/sidebar';
 import Calendar from '@/components/Calendar';
 import ProfileButton from '@/components/ProfileButton';
+import { NotificationsButton } from '@/components/NotificationsButton';
 import TaskToday from '@/components/ui/task-today';
 import CalendarWithEvents from '@/components/calendar/CalendarWithEvents';
-import { 
-  Calendar as CalendarIcon, 
-  CheckSquare, 
-  Clock, 
+import {
+  Calendar as CalendarIcon,
+  CheckSquare,
+  Clock,
   TrendingUp,
   Users,
   BarChart3
@@ -31,11 +32,11 @@ const DashboardLoadingAnimation = () => (
         >
           <div className="relative">
             <motion.div
-              animate={{ 
+              animate={{
                 rotate: 360,
                 scale: [1, 1.1, 1]
               }}
-              transition={{ 
+              transition={{
                 rotate: { duration: 4, repeat: Infinity, ease: "linear" },
                 scale: { duration: 3, repeat: Infinity, ease: "easeInOut" }
               }}
@@ -147,11 +148,11 @@ export default function DashboardPage() {
   useEffect(() => {
     const userData = JSON.parse(localStorage.getItem("user") || "{}");
     setUser(userData);
-    
+
     // Check if user has already visited dashboard in this session
     const hasVisitedDashboard = sessionStorage.getItem('hasVisitedDashboard');
     console.log('Dashboard: Has visited before:', hasVisitedDashboard);
-    
+
     if (hasVisitedDashboard === 'true') {
       // Fast load for subsequent visits
       console.log('Dashboard: Subsequent visit - fast loading');
@@ -159,19 +160,19 @@ export default function DashboardPage() {
     } else {
       // First visit - show full animation
       console.log('Dashboard: First visit - showing full animation');
-      
+
       // Set session storage after animation starts, not immediately
       setTimeout(() => {
         console.log('Dashboard: Setting session storage to true after animation starts');
         sessionStorage.setItem('hasVisitedDashboard', 'true');
       }, 1000);
-      
+
       // Simulate loading time for better UX
       const timer = setTimeout(() => {
         console.log('Dashboard: Loading animation complete');
         setLoading(false);
       }, 2000);
-      
+
       return () => clearTimeout(timer);
     }
   }, []);
@@ -197,7 +198,10 @@ export default function DashboardPage() {
               </p>
             )}
           </div>
-          <ProfileButton />
+          <div className="flex items-center space-x-4">
+            <NotificationsButton />
+            <ProfileButton />
+          </div>
         </header>
         <main className="flex-1 p-6 flex gap-6">
           <CalendarWithEvents />
