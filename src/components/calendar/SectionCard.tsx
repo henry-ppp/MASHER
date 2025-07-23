@@ -1,6 +1,9 @@
+'use client';
+
 import React from 'react';
 import { format } from 'date-fns';
 import { BookOpenIcon, ClockIcon, MapPinIcon, UsersIcon, UserPlusIcon } from 'lucide-react';
+import AssignTAModal from './AssignTAModal';
 import { useRouter } from 'next/navigation';
 
 interface CourseMeeting {
@@ -68,6 +71,8 @@ const formatTime = (time?: string) => {
 };
 
 export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingClick, onEdit, onDelete }) => {
+  const [showAssignModal, setShowAssignModal] = React.useState(false);
+
   const first = meetings[0];
   const title = first.courseTitle || first.title || 'Untitled Section';
   const section = first.offeringSection || first.section || '';
@@ -176,7 +181,8 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
           <button
             onClick={e => {
               e.stopPropagation();
-              router.push(`/ta-assigning?courseId=${offeringId}`);
+              // Instead of navigating away, open the inline Assign TA modal
+              setShowAssignModal(true);
             }}
             className="flex items-center gap-1 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-3 py-1 rounded shadow"
             title="Assign TA"
@@ -185,6 +191,28 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
             Assign&nbsp;TA
           </button>
         </div>
+      )}
+      {/* Assign TA Modal */}
+      {showAssignModal && (
+        <AssignTAModal
+          isOpen={showAssignModal}
+          sectionMeetings={meetings}
+          onClose={() => setShowAssignModal(false)}
+          onViewTADetail={(taId) => router.push(`/tas/${taId}`)}
+          onAssign={(payload) => {
+            // Simple POST to backend; replace with real endpoint as needed
+            fetch('/api/calendar/courses/duties', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...payload, offeringId }),
+            })
+              .then(() => setShowAssignModal(false))
+              .catch((err) => {
+                console.error('Failed to assign TA', err);
+                alert('Failed to assign TA');
+              });
+          }}
+        />
       )}
     </div>
   );
