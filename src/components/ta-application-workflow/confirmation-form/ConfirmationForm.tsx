@@ -76,14 +76,6 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
     cardHover: "hover:border-cyan-300"
   };
 
-  const applicationData = {
-    basicInfo: formData.basicInfo,
-    academicProfile: formData.academicProfile,
-    domainPreferences: formData.domainPreferences,
-    previousExperience: formData.previousExperience,
-    weeklyAvailability: formData.weeklyAvailability,
-  };
-
   const [sections, setSections] = useState<Section[]>([]);
 
   // Update sections when colorScheme is available
@@ -95,7 +87,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
           title: "Basic Information",
           icon: <User className={`w-6 h-6 ${colorScheme.icon}`} />,
           description: "Personal details and contact information",
-          data: applicationData.basicInfo,
+          data: formData.basicInfo,
           isExpanded: prevSections.length === 0 ? true : prevSections.find(s => s.id === "basic-info")?.isExpanded || false
         },
         {
@@ -103,7 +95,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
           title: "Academic Profile",
           icon: <GraduationCap className={`w-6 h-6 ${colorScheme.icon}`} />,
           description: "Educational background and qualifications",
-          data: applicationData.academicProfile,
+          data: formData.academicProfile,
           isExpanded: prevSections.length === 0 ? false : prevSections.find(s => s.id === "academic-profile")?.isExpanded || false
         },
         {
@@ -111,7 +103,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
           title: "Domain & Preferences",
           icon: <BookOpen className={`w-6 h-6 ${colorScheme.icon}`} />,
           description: "Preferred terms and course selections",
-          data: applicationData.domainPreferences,
+          data: formData.domainPreferences,
           isExpanded: prevSections.length === 0 ? false : prevSections.find(s => s.id === "domain-preferences")?.isExpanded || false
         },
         {
@@ -119,7 +111,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
           title: "Previous Experience",
           icon: <Briefcase className={`w-6 h-6 ${colorScheme.icon}`} />,
           description: "Teaching and work experience",
-          data: applicationData.previousExperience,
+          data: formData.previousExperience,
           isExpanded: prevSections.length === 0 ? false : prevSections.find(s => s.id === "previous-experience")?.isExpanded || false
         },
         {
@@ -127,13 +119,13 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
           title: "Weekly Availability",
           icon: <Clock className={`w-6 h-6 ${colorScheme.icon}`} />,
           description: "Schedule and time commitments",
-          data: applicationData.weeklyAvailability,
+          data: formData.weeklyAvailability,
           isExpanded: prevSections.length === 0 ? false : prevSections.find(s => s.id === "weekly-availability")?.isExpanded || false
         }
       ];
       return newSections;
     });
-  }, [colorScheme.icon, applicationData]);
+  }, [colorScheme.icon, formData.basicInfo, formData.academicProfile, formData.domainPreferences, formData.previousExperience, formData.weeklyAvailability]);
 
   const toggleSection = (sectionId: string) => {
     setSections(prev => prev.map(section => 

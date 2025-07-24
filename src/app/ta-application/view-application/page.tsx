@@ -361,7 +361,7 @@ export default function ViewApplicationPage() {
               <div className="mt-8 flex justify-center">
                 <button
                   onClick={handleBackToDashboard}
-                  className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-md hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 shadow-md font-medium"
+                  className={`px-6 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
                 >
                   Back to Dashboard
                 </button>

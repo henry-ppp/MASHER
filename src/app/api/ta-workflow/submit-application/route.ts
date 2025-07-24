@@ -10,22 +10,25 @@ export async function POST(req: Request) {
   try {
     const { userId, formData } = await req.json();
 
-    // Check if application already exists
-    let taApplication = await db.query.taApplications.findFirst({
-      where: eq(taApplications.applicantId, userId)
-    });
+    // Use the specific application ID from formData
+    let taApplication;
+    
+    if (formData.applicationId) {
+      // Find the specific TA application by ID
+      taApplication = await db.query.taApplications.findFirst({
+        where: eq(taApplications.id, formData.applicationId)
+      });
+    }
+    
+    // Fallback: if no applicationId or not found, look for any application for this user
+    if (!taApplication) {
+      taApplication = await db.query.taApplications.findFirst({
+        where: eq(taApplications.applicantId, userId)
+      });
+    }
 
     if (!taApplication) {
-      // Create new TA application
-      const [newApplication] = await db
-        .insert(taApplications)
-        .values({
-          applicantId: userId,
-          status: 'pending',
-          appliedAt: new Date(),
-        })
-        .returning();
-      taApplication = newApplication;
+      return NextResponse.json({ success: false, error: "No TA application found" }, { status: 404 });
     }
 
     // Get term ID from preferred terms (use first one or get a default term)
@@ -77,16 +80,15 @@ export async function POST(req: Request) {
           teachingExperience: formData.previousExperience?.teachingExperience || '',
           status: 'submitted',
           submittedAt: new Date(),
-          updatedAt: new Date(),
         })
-        .where(eq(applicationData.taApplicationId, taApplication.id));
+        .where(eq(applicationData.taApplicationId, taApplication.id as string));
     } else {
       // Create new application data with submitted status
       await db
         .insert(applicationData)
         .values({
-          taApplicationId: taApplication.id,
-          termId: termId,
+          taApplicationId: taApplication.id as string,
+          termId: termId as string,
           studentNumber: formData.basicInfo?.studentNumber || '',
           programLevel: formData.academicProfile?.programLevel || '',
           yearStanding: formData.academicProfile?.yearStanding || '',

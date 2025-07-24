@@ -21,7 +21,8 @@ export default function ConfirmationPage() {
     loadApplication,
     resetError,
     isFormValid,
-    clearForm
+    clearForm,
+    hasWeeklyAvailability
   } = useTAApplicationLocal();
 
   // Local state for UI
@@ -37,16 +38,12 @@ export default function ConfirmationPage() {
       setUserRoles(user.roles || []);
       setUserId(user.id || '');
       
-      // Try to load existing application data
-      if (user.id) {
-        loadApplication(user.id).catch(err => {
-          console.log('No existing application found, starting fresh');
-        });
-      }
+      // Don't load application data on confirmation page - just use current form state
+      // The form data should already be in localStorage from previous steps
     } catch (error) {
       console.error('Failed to load user data from localStorage:', error);
     }
-  }, [loadApplication]);
+  }, []);
 
   // Determine color scheme based on user role
   const isGraduate = userRoles.includes('grad_student');
@@ -66,15 +63,6 @@ export default function ConfirmationPage() {
       return;
     }
 
-    // Debug: Log form data to see what's missing
-    console.log('🔍 Form validation debug:');
-    console.log('🔍 Basic Info:', formData.basicInfo);
-    console.log('🔍 Academic Profile:', formData.academicProfile);
-    console.log('🔍 Domain Preferences:', formData.domainPreferences);
-    console.log('🔍 Previous Experience:', formData.previousExperience);
-    console.log('🔍 Weekly Availability:', formData.weeklyAvailability);
-    console.log('🔍 Is form valid:', isFormValid());
-
     if (!isFormValid()) {
       // Check which specific fields are missing
       const missingFields = [];
@@ -88,36 +76,22 @@ export default function ConfirmationPage() {
       if (!formData.domainPreferences.preferredTerms.length) missingFields.push('Preferred Terms');
       if (!formData.previousExperience.taSummary) missingFields.push('Teaching Experience');
       
-      // Check weekly availability
-      const hasWeeklyAvailability = () => {
-        const availability = formData.weeklyAvailability.availability;
-        if (!availability) return false;
-        return Object.values(availability).some((daySlots: any) => {
-          if (!daySlots || typeof daySlots !== 'object') return false;
-          return Object.values(daySlots).some((slot: any) => slot.selected);
-        });
-      };
-      
+      // Check weekly availability using hook function
       if (!hasWeeklyAvailability()) missingFields.push('Weekly Availability');
       
       setSubmitError(`⚠️ Please complete the following required fields: ${missingFields.join(', ')}`);
       return;
     }
-
     setIsSubmitting(true);
     setSubmitError(null);
     
     try {
       const result = await submitApplication(userId);
+      
       if (result.success) {
-        console.log("✅ Application submitted successfully");
-        
-        // Clear the form data so user can start a new application
-        clearForm();
-        console.log("🗑️ Form data cleared for new application");
-        
-        // Navigate to success page
+        // Navigate to success page immediately
         router.push("/ta-application/success");
+        // Don't clear form here - let the success page handle it
       } else {
         setSubmitError(`Failed to submit application: ${result.error}`);
       }
@@ -180,7 +154,7 @@ export default function ConfirmationPage() {
               )}
 
               {/* Show form completion status */}
-              {!isFormValid() && (
+              {!isFormValid() && !isSubmitting && (
                 <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
                   <p className="text-yellow-700 text-sm">
                     ⚠️ Please complete all required fields before submitting your application.

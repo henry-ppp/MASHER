@@ -12,24 +12,59 @@ export default function TAApplicationPage() {
   const router = useRouter();
   
   // Use our bulletproof localStorage hook
-  const {
-    formData,
-    error: hookError,
-    resetError
+  const { 
+    formData, 
+    error, 
+    lastSaved, 
+    saveDraft, 
+    submitApplication, 
+    loadApplication, 
+    clearForm,
+    startFreshApplication
   } = useTAApplicationLocal();
 
   // Local state for UI
   const [userRoles, setUserRoles] = useState<string[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [hasSubmittedApplication, setHasSubmittedApplication] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Load user info and roles
   useEffect(() => {
     try {
       const user = JSON.parse(localStorage.getItem("user") || "{}");
       setUserRoles(user.roles || []);
+      setUserId(user.id || '');
     } catch (error) {
       console.error('Failed to load user data from localStorage:', error);
     }
   }, []);
+
+  // Check if user has a submitted application
+  useEffect(() => {
+    const checkSubmittedApplication = async () => {
+      if (!userId) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/ta-workflow/check-submitted-application?userId=${userId}`);
+        if (response.ok) {
+          const data = await response.json();
+          setHasSubmittedApplication(data.hasSubmittedApplication);
+        } else {
+          console.error('Failed to check submitted application');
+        }
+      } catch (error) {
+        console.error('Error checking submitted application:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkSubmittedApplication();
+  }, [userId]);
 
   // Determine color scheme based on user role
   const isGraduate = userRoles.includes('grad_student');
@@ -45,13 +80,49 @@ export default function TAApplicationPage() {
     titleGradient: "from-cyan-600 to-cyan-700"
   };
 
-  const handleStartApplication = () => {
-    router.push("/ta-application/basic-info");
+  const handleStartApplication = async () => {
+    // Start a fresh application (creates new TA application record)
+    const result = await startFreshApplication(userId);
+    
+    if (result.success) {
+      // Navigate to basic info page
+      router.push("/ta-application/basic-info");
+    } else {
+      alert(`Failed to start new application: ${result.error}`);
+    }
   };
 
   const handleViewApplication = () => {
     router.push("/ta-application/view-application");
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex h-screen overflow-hidden">
+        <Sidebar />
+        <div className="flex-1 flex flex-col relative">
+          <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
+            <div>
+              <h1 className={`text-3xl font-bold bg-gradient-to-r ${colorScheme.titleGradient} bg-clip-text text-transparent`}>
+                TA Application
+              </h1>
+              <p className="text-gray-600 text-lg">Complete your Teaching Assistant application</p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <NotificationsButton />
+              <ProfileButton />
+            </div>
+          </header>
+          <main className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
+              <p className="mt-4 text-gray-600">Loading...</p>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -74,11 +145,11 @@ export default function TAApplicationPage() {
           <div className="p-8">
             
             {/* Show hook errors */}
-            {hookError && (
+            {error && (
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
-                <p className="text-red-700 text-sm">⚠️ {hookError}</p>
+                <p className="text-red-700 text-sm">⚠️ {error}</p>
                 <button 
-                  onClick={resetError}
+                  onClick={clearForm}
                   className="mt-2 text-red-600 hover:text-red-800 text-sm underline"
                 >
                   Dismiss
@@ -94,14 +165,14 @@ export default function TAApplicationPage() {
                   onClick={handleStartApplication}
                   className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md text-lg font-medium`}
                 >
-                  {formData.status === 'submitted' ? 'Start New Application' : 'Start Application'}
+                  {hasSubmittedApplication ? 'Start New Application' : 'Start Application'}
                 </button>
                 
                 <button
                   onClick={handleViewApplication}
-                  disabled={formData.status !== 'submitted'}
+                  disabled={!hasSubmittedApplication}
                   className={`px-8 py-3 rounded-lg transition-all duration-200 shadow-md text-lg font-medium ${
-                    formData.status === 'submitted'
+                    hasSubmittedApplication
                       ? `bg-gradient-to-r ${colorScheme.buttonGradient} text-white ${colorScheme.buttonHover}`
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}

@@ -12,7 +12,7 @@ export default function SuccessPage() {
   const router = useRouter();
   
   // Use our bulletproof localStorage hook
-  const { formData } = useTAApplicationLocal();
+  const { formData, clearForm } = useTAApplicationLocal();
   
   // Local state for UI
   const [userRoles, setUserRoles] = useState<string[]>([]);
@@ -26,6 +26,8 @@ export default function SuccessPage() {
       console.error('Failed to load user data from localStorage:', error);
     }
   }, []);
+
+  // Don't clear form immediately - let the user navigate away first
 
   // Determine color scheme based on user role
   const isGraduate = userRoles.includes('grad_student');
@@ -119,8 +121,8 @@ export default function SuccessPage() {
                 <div className="mt-8 pt-6 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-6">
                     Need help? Contact us at{" "}
-                    <a href="mailto:ta-applications@university.edu" className={`${colorScheme.accentColor} hover:underline`}>
-                      ta-applications@university.edu
+                                <a href="mailto:masher.ubc@gmail.com" className={`${colorScheme.accentColor} hover:underline`}>
+              masher.ubc@gmail.com
                     </a>
                   </p>
                 </div>

@@ -125,13 +125,29 @@ export default function BasicInfoPage() {
     titleGradient: "from-cyan-600 to-cyan-700"
   };
 
-  const handleFormChange = (newData: any) => {
+  const handleFormChange = async (newData: any) => {
     updateBasicInfo(newData);
     if (showErrors) {
       setShowErrors(false);
       setValidationErrors([]);
     }
     resetError();
+    
+    // Auto-save to database after a short delay
+    if (userId) {
+      setTimeout(async () => {
+        try {
+          const result = await saveDraft(userId);
+          if (result.success) {
+            console.log("✅ Auto-saved to database");
+          } else {
+            console.error("❌ Auto-save failed:", result.error);
+          }
+        } catch (error) {
+          console.error("❌ Auto-save error:", error);
+        }
+      }, 1000); // 1 second delay to avoid too many API calls
+    }
   };
 
   const validateForm = () => {

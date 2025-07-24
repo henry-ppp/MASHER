@@ -430,6 +430,66 @@ export const useTAApplicationLocal = () => {
     console.log('🗑️ Form cleared');
   }, []);
 
+  const startFreshApplication = useCallback(async (userId: string) => {
+    if (!userId) {
+      const errorMsg = 'User ID is required for starting fresh application';
+      setError(errorMsg);
+      return { success: false, error: errorMsg };
+    }
+
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const result = await retryApiCall(async () => {
+        const response = await fetch("/api/ta-workflow/start-fresh-application", {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json",
+            "Cache-Control": "no-cache"
+          },
+          body: safeJsonStringify({ userId }),
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ error: 'Network error' }));
+          throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        return response.json();
+      });
+      
+      if (result.success) {
+        // Clear localStorage first to prevent loading old data
+        localStorage.removeItem(STORAGE_KEY);
+        
+        // Update form data with new application ID and fresh data
+        const freshFormData: TAApplicationData = {
+          ...initialFormData,
+          applicationId: result.applicationId,
+          status: 'draft' as const
+        };
+        
+        setFormData(freshFormData);
+        
+        // Save fresh data to localStorage
+        localStorage.setItem(STORAGE_KEY, safeJsonStringify(freshFormData));
+        
+        console.log('✅ Fresh application started with ID:', result.applicationId);
+        setLastSaved(new Date());
+      }
+      
+      setIsLoading(false);
+      return result;
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to start fresh application';
+      console.error('❌ Start fresh application failed:', errorMessage);
+      setError(errorMessage);
+      setIsLoading(false);
+      return { success: false, error: errorMessage };
+    }
+  }, []);
+
   const resetError = useCallback(() => {
     setError(null);
   }, []);
@@ -439,10 +499,10 @@ export const useTAApplicationLocal = () => {
     const availability = formData.weeklyAvailability.availability;
     if (!availability) return false;
     
-    // Check if any day has selected slots
-    return Object.values(availability).some((daySlots: any) => {
-      if (!daySlots || typeof daySlots !== 'object') return false;
-      return Object.values(daySlots).some((slot: any) => slot.selected);
+    // Handle flat structure from WeeklyAvailabilityForm
+    // availability is a direct mapping of slotId -> slot object
+    return Object.values(availability).some((slot: any) => {
+      return slot && typeof slot === 'object' && slot.selected === true;
     });
   }, [formData.weeklyAvailability.availability]);
 
@@ -500,11 +560,13 @@ export const useTAApplicationLocal = () => {
     saveDraft,
     submitApplication,
     loadApplication,
+    startFreshApplication,
     
     // Utility functions
     clearForm,
     resetError,
     getCurrentStep,
     isFormValid,
+    hasWeeklyAvailability,
   };
 }; 
