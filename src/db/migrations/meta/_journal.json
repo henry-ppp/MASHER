@@ -29,6 +29,13 @@
       "when": 1752793994355,
       "tag": "0005_elite_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1753184925293,
+      "tag": "0006_steep_wolf_cub",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,4 @@
 import React from "react";
-import "./globals.css";
 import SeedNavigation from "@/components/SeedNavigation";
 
 export default function Home() {

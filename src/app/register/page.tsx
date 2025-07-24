@@ -18,19 +18,21 @@ export default function SignUpPage() {
     first: "",
     last: "",
     password: "",
+    role: "" as "student" | "grad_student" | "",
   });
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | string
   >("idle");
-  const [step, setStep] = useState<"email" | "details">("email");
+  const [step, setStep] = useState<"email" | "role" | "details">("email");
   const [isVisible, setIsVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<"student" | "grad_student" | null>(null);
 
   useEffect(() => {
     setIsVisible(true);
     if (verifiedEmail && isVerified) {
       setForm(prev => ({ ...prev, email: verifiedEmail }));
-      setStep("details");
+      setStep("role");
     } else if (verifiedEmail) {
       // If there's an email but it's not verified, stay on email step
       setForm(prev => ({ ...prev, email: verifiedEmail }));
@@ -49,6 +51,17 @@ export default function SignUpPage() {
     setTimeout(() => {
       router.push('/login');
     }, 500);
+  };
+
+  const handleRoleSelect = (role: "student" | "grad_student") => {
+    setSelectedRole(role);
+    setForm(prev => ({ ...prev, role }));
+  };
+
+  const handleRoleContinue = () => {
+    if (selectedRole) {
+      setStep("details");
+    }
   };
 
   async function handleEmailSubmit(e: React.FormEvent) {
@@ -135,6 +148,41 @@ export default function SignUpPage() {
             <p className="text-gray-600">Join our community and start your journey</p>
           </div>
 
+          {/* Progress Steps */}
+          <div className="flex items-center justify-center space-x-4 mb-6">
+            <div className={`flex items-center ${step === "email" ? "text-indigo-600" : step === "role" || step === "details" ? "text-green-600" : "text-gray-400"}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 ${
+                step === "email" ? "bg-indigo-600 text-white border-indigo-600" : 
+                step === "role" || step === "details" ? "bg-green-600 text-white border-green-600" : 
+                "bg-gray-200 text-gray-400 border-gray-300"
+              }`}>
+                {step === "email" ? "1" : "✓"}
+              </div>
+              <span className="ml-2 text-sm font-medium">Email</span>
+            </div>
+            <div className={`w-8 h-0.5 ${step === "role" || step === "details" ? "bg-green-600" : "bg-gray-300"}`}></div>
+            <div className={`flex items-center ${step === "role" ? "text-indigo-600" : step === "details" ? "text-green-600" : "text-gray-400"}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 ${
+                step === "role" ? "bg-indigo-600 text-white border-indigo-600" : 
+                step === "details" ? "bg-green-600 text-white border-green-600" : 
+                "bg-gray-200 text-gray-400 border-gray-300"
+              }`}>
+                {step === "role" ? "2" : step === "details" ? "✓" : "2"}
+              </div>
+              <span className="ml-2 text-sm font-medium">Role</span>
+            </div>
+            <div className={`w-8 h-0.5 ${step === "details" ? "bg-green-600" : "bg-gray-300"}`}></div>
+            <div className={`flex items-center ${step === "details" ? "text-indigo-600" : "text-gray-400"}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 ${
+                step === "details" ? "bg-indigo-600 text-white border-indigo-600" : 
+                "bg-gray-200 text-gray-400 border-gray-300"
+              }`}>
+                {step === "details" ? "3" : "3"}
+              </div>
+              <span className="ml-2 text-sm font-medium">Details</span>
+            </div>
+          </div>
+
           {step === "email" ? (
             <form onSubmit={handleEmailSubmit} className="space-y-5">
               <div>
@@ -177,6 +225,95 @@ export default function SignUpPage() {
                 )}
               </button>
             </form>
+          ) : step === "role" ? (
+            <div className="space-y-6">
+              <div className="text-center">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">Choose your student type</h2>
+                <p className="text-gray-600">Select the option that best describes your current status</p>
+              </div>
+
+              <div className="space-y-4">
+                {/* Undergraduate Option */}
+                <div 
+                  className={`relative p-6 rounded-xl border-2 cursor-pointer transition-all duration-300 transform hover:scale-105 ${
+                    selectedRole === "student" 
+                      ? "border-indigo-500 bg-indigo-50 shadow-lg" 
+                      : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-md"
+                  }`}
+                  onClick={() => handleRoleSelect("student")}
+                >
+                  <div className="flex items-center space-x-4">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                      selectedRole === "student" ? "bg-indigo-600" : "bg-gray-100"
+                    }`}>
+                      <svg className={`w-6 h-6 ${selectedRole === "student" ? "text-white" : "text-gray-600"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                      </svg>
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-gray-900">Undergraduate</h3>
+                      <p className="text-gray-600 text-sm">Currently pursuing a bachelor's degree</p>
+                      <div className="mt-2">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                          Student
+                        </span>
+                      </div>
+                    </div>
+                    {selectedRole === "student" && (
+                      <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center">
+                        <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Graduate Option */}
+                <div 
+                  className={`relative p-6 rounded-xl border-2 cursor-pointer transition-all duration-300 transform hover:scale-105 ${
+                    selectedRole === "grad_student" 
+                      ? "border-indigo-500 bg-indigo-50 shadow-lg" 
+                      : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-md"
+                  }`}
+                  onClick={() => handleRoleSelect("grad_student")}
+                >
+                  <div className="flex items-center space-x-4">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                      selectedRole === "grad_student" ? "bg-indigo-600" : "bg-gray-100"
+                    }`}>
+                      <svg className={`w-6 h-6 ${selectedRole === "grad_student" ? "text-white" : "text-gray-600"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2V6" />
+                      </svg>
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-gray-900">Graduate</h3>
+                      <p className="text-gray-600 text-sm">Pursuing a master's or doctoral degree</p>
+                      <div className="mt-2">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                          Graduate Student
+                        </span>
+                      </div>
+                    </div>
+                    {selectedRole === "grad_student" && (
+                      <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center">
+                        <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={handleRoleContinue}
+                disabled={!selectedRole}
+                className="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Continue
+              </button>
+            </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
@@ -198,6 +335,21 @@ export default function SignUpPage() {
                     disabled
                   />
                   <p className="mt-1 text-xs text-green-600">✓ Email verified</p>
+                </div>
+              </div>
+
+              {/* Role Display */}
+              <div>
+                <label className={labelCls}>Student Type</label>
+                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                  <div className="flex items-center space-x-2">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                      form.role === "grad_student" ? "bg-purple-100 text-purple-800" : "bg-blue-100 text-blue-800"
+                    }`}>
+                      {form.role === "grad_student" ? "Graduate Student" : "Undergraduate"}
+                    </span>
+                    <span className="text-sm text-gray-600">✓ Selected</span>
+                  </div>
                 </div>
               </div>
 

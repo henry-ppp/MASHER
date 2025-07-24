@@ -32,6 +32,14 @@ export async function POST(request: Request) {
       );
     }
 
+    // Check if user is deactivated
+    if (user.isDeleted) {
+      return NextResponse.json(
+        { error: "Your account has been deactivated. Please contact an administrator." },
+        { status: 403 }
+      );
+    }
+
     // Generate new password hash
     const salt = createHash('sha256').update(Math.random().toString()).digest('hex');
     const hashedPassword = `${salt}:${sha256(salt + password)}`;
