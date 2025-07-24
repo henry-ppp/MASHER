@@ -364,7 +364,7 @@ export const useTAApplicationLocal = () => {
     }
   }, [formData]);
 
-  const loadApplication = useCallback(async (userId: string) => {
+  const loadApplication = useCallback(async (userId: string, applicationId?: string) => {
     if (!userId) {
       const errorMsg = 'User ID is required for loading application';
       setError(errorMsg);
@@ -377,12 +377,13 @@ export const useTAApplicationLocal = () => {
     try {
       const result = await retryApiCall(async () => {
         const params = new URLSearchParams({ userId });
-        if (formData.applicationId) {
-          params.append('applicationId', formData.applicationId);
+        if (applicationId || formData.applicationId) {
+          params.append('applicationId', applicationId || formData.applicationId!);
         }
         
         console.log('🔍 Load application API call params:', params.toString());
         console.log('🔍 Form data applicationId:', formData.applicationId);
+        console.log('🔍 Passed applicationId:', applicationId);
         
         const response = await fetch(`/api/ta-workflow/load-application?${params.toString()}`, {
           headers: { "Cache-Control": "no-cache" }
@@ -427,7 +428,7 @@ export const useTAApplicationLocal = () => {
       setIsLoading(false);
       return { success: false, error: errorMessage };
     }
-  }, []);
+  }, [formData.applicationId]);
 
   // Utility functions
   const clearForm = useCallback(() => {

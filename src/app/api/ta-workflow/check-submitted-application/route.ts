@@ -9,34 +9,66 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
 
+    console.log('🔍 Checking submitted application for userId:', userId);
+
     if (!userId) {
       return NextResponse.json({ success: false, error: "User ID is required" }, { status: 400 });
     }
 
-    // Find the TA application for this user
+    // Find the most recent TA application for this user
     const taApplication = await db.query.taApplications.findFirst({
-      where: eq(taApplications.applicantId, userId)
+      where: eq(taApplications.applicantId, userId),
+      orderBy: (taApplications, { desc }) => [desc(taApplications.appliedAt)]
     });
 
+    console.log('🔍 Found TA application:', taApplication ? taApplication.id : 'NO');
+
     if (!taApplication) {
+      console.log('❌ No TA application found for user');
       return NextResponse.json({ 
         success: true, 
-        hasSubmittedApplication: false 
+        hasSubmittedApplication: false,
+        hasDraftApplication: false,
+        applicationId: null
       });
     }
 
-    // Check if there's application data with submitted status
+    // Find the application data for this TA application
     const appData = await db.query.applicationData.findFirst({
       where: eq(applicationData.taApplicationId, taApplication.id)
     });
 
-    const hasSubmittedApplication = appData?.status === 'submitted';
+    console.log('🔍 Found application data:', appData ? appData.id : 'NO');
+    console.log('🔍 Application data status:', appData?.status);
+
+    if (!appData) {
+      // TA application exists but no application data - treat as draft
+      console.log('⚠️ TA application exists but no application data - treating as draft');
+      return NextResponse.json({ 
+        success: true, 
+        hasSubmittedApplication: false,
+        hasDraftApplication: true,
+        applicationId: taApplication.id
+      });
+    }
+
+    // Check the status from application_data table
+    const hasSubmittedApplication = appData.status === 'submitted';
+    const hasDraftApplication = appData.status === 'draft';
+
+    console.log('✅ Returning:', {
+      hasSubmittedApplication,
+      hasDraftApplication,
+      applicationId: taApplication.id,
+      applicationStatus: appData.status
+    });
 
     return NextResponse.json({ 
       success: true, 
       hasSubmittedApplication,
+      hasDraftApplication,
       applicationId: taApplication.id,
-      status: appData?.status || 'draft'
+      applicationStatus: appData.status
     });
   } catch (error: any) {
     console.error("Check submitted application failed:", error);

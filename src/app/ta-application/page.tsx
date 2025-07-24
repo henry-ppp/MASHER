@@ -27,6 +27,8 @@ export default function TAApplicationPage() {
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [userId, setUserId] = useState<string>('');
   const [hasSubmittedApplication, setHasSubmittedApplication] = useState<boolean>(false);
+  const [hasDraftApplication, setHasDraftApplication] = useState<boolean>(false);
+  const [applicationId, setApplicationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Load user info and roles
@@ -52,7 +54,10 @@ export default function TAApplicationPage() {
         const response = await fetch(`/api/ta-workflow/check-submitted-application?userId=${userId}`);
         if (response.ok) {
           const data = await response.json();
+          console.log('🔍 Check submitted application response:', data);
           setHasSubmittedApplication(data.hasSubmittedApplication);
+          setHasDraftApplication(data.hasDraftApplication);
+          setApplicationId(data.applicationId);
         } else {
           console.error('Failed to check submitted application');
         }
@@ -81,14 +86,25 @@ export default function TAApplicationPage() {
   };
 
   const handleStartApplication = async () => {
-    // Start a fresh application (creates new TA application record)
-    const result = await startFreshApplication(userId);
-    
-    if (result.success) {
-      // Navigate to basic info page
-      router.push("/ta-application/basic-info");
+    if (hasDraftApplication && applicationId) {
+      // Load existing draft application
+      const result = await loadApplication(userId, applicationId);
+      if (result.success) {
+        // Navigate to basic info page to continue
+        router.push("/ta-application/basic-info");
+      } else {
+        alert(`Failed to load draft application: ${result.error}`);
+      }
     } else {
-      alert(`Failed to start new application: ${result.error}`);
+      // Start a fresh application (creates new TA application record)
+      const result = await startFreshApplication(userId);
+      
+      if (result.success) {
+        // Navigate to basic info page
+        router.push("/ta-application/basic-info");
+      } else {
+        alert(`Failed to start new application: ${result.error}`);
+      }
     }
   };
 
@@ -165,7 +181,12 @@ export default function TAApplicationPage() {
                   onClick={handleStartApplication}
                   className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md text-lg font-medium`}
                 >
-                  {hasSubmittedApplication ? 'Start New Application' : 'Start Application'}
+                  {hasSubmittedApplication 
+                    ? 'Start New Application' 
+                    : hasDraftApplication 
+                      ? 'Continue Application' 
+                      : 'Start Application'
+                  }
                 </button>
                 
                 <button
