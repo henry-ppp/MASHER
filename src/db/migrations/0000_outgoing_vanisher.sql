@@ -229,39 +229,3 @@ CREATE UNIQUE INDEX "uq_offering_course_term_sec" ON "course_offerings" USING bt
 CREATE UNIQUE INDEX "uq_course_subject_number" ON "courses" USING btree ("subject","number");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_current_doc" ON "documents" USING btree ("related_entity","entity_id","file_name");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_allocation_feedback" ON "feedback" USING btree ("allocation_id");
-
-CREATE OR REPLACE FUNCTION update_total_assigned_hours()
-RETURNS TRIGGER AS $$
-BEGIN
-  -- Handle INSERT
-  IF TG_OP = 'INSERT' THEN
-    UPDATE ta_applications 
-    SET total_assigned_hours = total_assigned_hours + NEW.assigned_hours
-    WHERE id = NEW.application_id;
-    RETURN NEW;
-  END IF;
-  
-  -- Handle UPDATE
-  IF TG_OP = 'UPDATE' THEN
-    UPDATE ta_applications 
-    SET total_assigned_hours = total_assigned_hours - OLD.assigned_hours + NEW.assigned_hours
-    WHERE id = NEW.application_id;
-    RETURN NEW;
-  END IF;
-  
-  -- Handle DELETE
-  IF TG_OP = 'DELETE' THEN
-    UPDATE ta_applications 
-    SET total_assigned_hours = total_assigned_hours - OLD.assigned_hours
-    WHERE id = OLD.application_id;
-    RETURN OLD;
-  END IF;
-  
-  RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER ta_allocations_total_hours_trigger
-  AFTER INSERT OR UPDATE OR DELETE ON ta_allocations
-  FOR EACH ROW
-  EXECUTE FUNCTION update_total_assigned_hours();

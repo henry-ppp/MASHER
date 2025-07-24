@@ -8,6 +8,13 @@
       "when": 1753327818084,
       "tag": "0000_outgoing_vanisher",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1753394622849,
+      "tag": "0001_trigger_total_hours",
+      "breakpoints": true
     }
   ]
 }
