@@ -64,6 +64,13 @@
       "when": 1753314759963,
       "tag": "0010_wooden_marten_broadcloak",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1753353936378,
+      "tag": "0011_yellow_nightmare",
+      "breakpoints": true
     }
   ]
 }

@@ -8,58 +8,49 @@ import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
 import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
-import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 import { validatePreviousExperience } from "@/lib/ta-workflow/validation";
-
 
 export default function PreviousExperiencePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { formData: storeFormData, updateFormData } = useTAApplicationStore();
-  const [localFormData, setLocalFormData] = useState(storeFormData.previousExperience);
+  const fromConfirmation = searchParams.get("fromConfirmation") === "true";
+  
+  // Use our bulletproof localStorage hook
+  const {
+    formData,
+    error: hookError,
+    updatePreviousExperience,
+    saveDraft,
+    loadApplication,
+    resetError,
+    getCurrentStep
+  } = useTAApplicationLocal();
+
+  // Local state for validation and UI
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [userRoles, setUserRoles] = useState<string[]>([]);
-  const fromConfirmation = searchParams.get("fromConfirmation") === "true";
+  const [userId, setUserId] = useState<string>('');
+  const [isSaving, setIsSaving] = useState(false);
 
+  // Load user info and roles
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    setUserRoles(user.roles || []);
-  }, []);
-
-  useEffect(() => {
-    setLocalFormData(storeFormData.previousExperience);
-  }, [storeFormData.previousExperience]);
-
-  const handleFormChange = (newData: any) => {
-    setLocalFormData(newData);
-    updateFormData({ previousExperience: newData });
-    if (showErrors) {
-      setShowErrors(false);
-      setValidationErrors([]);
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      setUserRoles(user.roles || []);
+      setUserId(user.id || '');
+      
+      // Try to load existing application data
+      if (user.id) {
+        loadApplication(user.id).catch(err => {
+          console.log('No existing application found, starting fresh');
+        });
+      }
+    } catch (error) {
+      console.error('Failed to load user data from localStorage:', error);
     }
-  };
-
-  const validateForm = () => {
-    const validation = validatePreviousExperience(localFormData);
-    setValidationErrors(validation.errors);
-    setShowErrors(true);
-    return validation.isValid;
-  };
-
-  const handleSaveDraft = () => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("taApplicationLastDraftPage", "/ta-application/previous-experience");
-    }
-    console.log("Saving draft:", localFormData);
-    router.push("/ta-application");
-  };
-
-  const handleContinue = () => {
-    if (validateForm()) {
-      router.push("/ta-application/weekly-availability");
-    }
-  };
+  }, [loadApplication]);
 
   // Determine color scheme based on user role
   const isGraduate = userRoles.includes('grad_student');
@@ -73,9 +64,60 @@ export default function PreviousExperiencePage() {
     buttonHover: "hover:from-cyan-600 hover:to-cyan-700"
   };
 
+  const handleFormChange = (newData: any) => {
+    updatePreviousExperience(newData);
+    if (showErrors) {
+      setShowErrors(false);
+      setValidationErrors([]);
+    }
+    resetError();
+  };
+
+  const validateForm = () => {
+    const validation = validatePreviousExperience(formData.previousExperience);
+    setValidationErrors(validation.errors);
+    setShowErrors(true);
+    return validation.isValid;
+  };
+
+  const handleSaveDraft = async () => {
+    if (!userId) {
+      alert('Please log in to save your application');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // Save last visited page for resuming later
+      localStorage.setItem("taApplicationLastDraftPage", "/ta-application/previous-experience");
+      
+      const result = await saveDraft(userId);
+      if (result.success) {
+        console.log("✅ Draft saved successfully");
+        // Navigate back to main page
+        router.push("/ta-application");
+      } else {
+        alert(`Failed to save draft: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Save draft error:', error);
+      alert('Failed to save draft. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleContinue = () => {
+    if (validateForm()) {
+      router.push("/ta-application/weekly-availability");
+    }
+  };
+
   const handleBack = () => {
     router.push("/ta-application/domain-selection");
   };
+
+
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -86,7 +128,7 @@ export default function PreviousExperiencePage() {
             <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
               TA Application - Previous Experience
             </h1>
-            <p className="text-gray-600">Step 4: Teaching Experience</p>
+            <p className="text-gray-600">Step 4: Teaching & Academic Experience</p>
           </div>
           <div className="flex items-center space-x-4">
             <NotificationsButton />
@@ -98,15 +140,32 @@ export default function PreviousExperiencePage() {
           <div className="p-8">
             <ApplicationTimeline currentStep="Previous Experience" />
             <div className="max-w-4xl mx-auto">
+              
+              {/* Show hook errors */}
+              {hookError && (
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+                  <p className="text-red-700 text-sm">⚠️ {hookError}</p>
+                  <button 
+                    onClick={resetError}
+                    className="mt-2 text-red-600 hover:text-red-800 text-sm underline"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+              
               <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-                <PreviousExperienceForm data={localFormData} onChange={handleFormChange} />
+                <PreviousExperienceForm 
+                  data={formData.previousExperience} 
+                  onChange={handleFormChange}
+                />
               </div>
-              
-              <div className="mt-6">
-                <p className="text-gray-600 text-sm">
-                  Please provide details about your previous teaching experience, skills, and qualifications. This helps us assess your suitability for TA positions.
+
+              <div className="mt-8 mb-8">
+                <p className="text-gray-600 text-lg leading-relaxed">
+                  Tell us about your previous teaching and academic experience. This information helps us assess your qualifications for the TA position.
                 </p>
               </div>
               
@@ -114,27 +173,31 @@ export default function PreviousExperiencePage() {
                 <button 
                   onClick={handleBack}
                   className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                  disabled={isSaving}
                 >
                   Back
                 </button>
                 <div className="flex space-x-4">
                   <button 
                     onClick={handleSaveDraft}
-                    className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                    className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50"
+                    disabled={isSaving || !userId}
                   >
-                    Save Draft
+                    {isSaving ? 'Saving...' : 'Save Draft'}
                   </button>
                   {fromConfirmation ? (
                     <button
                       onClick={() => router.push("/ta-application/confirmation")}
-                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md`}
+                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
+                      disabled={isSaving}
                     >
                       Return to Confirmation
                     </button>
                   ) : (
                     <button 
                       onClick={handleContinue}
-                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md`}
+                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
+                      disabled={isSaving}
                     >
                       Continue
                     </button>

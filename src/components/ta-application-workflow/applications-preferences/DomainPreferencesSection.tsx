@@ -95,9 +95,14 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.
       const newSelectedCourses = [...selectedCourses, course];
       setSelectedCourses(newSelectedCourses);
       
-      // Notify parent component of the change
+      // Notify parent component of the change with both IDs and display names
       if (onChange) {
-        onChange({ domains: newSelectedCourses.map(c => c.displayName) });
+        onChange({ 
+          domains: newSelectedCourses.map(c => c.displayName),
+          preferredCourses: newSelectedCourses.map(c => c.id),
+          courseDisplayNames: newSelectedCourses.map(c => c.displayName),
+          coursePriorities: newSelectedCourses.map((_, index) => (index + 1).toString())
+        });
       }
     }
     setSearchTerm("");
@@ -108,9 +113,14 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.
     const newSelectedCourses = selectedCourses.filter(c => c.id !== courseId);
     setSelectedCourses(newSelectedCourses);
     
-    // Notify parent component of the change
+    // Notify parent component of the change with both IDs and display names
     if (onChange) {
-      onChange({ domains: newSelectedCourses.map(c => c.displayName) });
+      onChange({ 
+        domains: newSelectedCourses.map(c => c.displayName),
+        preferredCourses: newSelectedCourses.map(c => c.id),
+        courseDisplayNames: newSelectedCourses.map(c => c.displayName),
+        coursePriorities: newSelectedCourses.map((_, index) => (index + 1).toString())
+      });
     }
   };
 
@@ -123,9 +133,14 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.
     
     setSelectedCourses(newSelectedCourses);
     
-    // Notify parent component of the change
+    // Notify parent component of the change with both IDs and display names
     if (onChange) {
-      onChange({ domains: newSelectedCourses.map(c => c.displayName) });
+      onChange({ 
+        domains: newSelectedCourses.map(c => c.displayName),
+        preferredCourses: newSelectedCourses.map(c => c.id),
+        courseDisplayNames: newSelectedCourses.map(c => c.displayName),
+        coursePriorities: newSelectedCourses.map((_, index) => (index + 1).toString())
+      });
     }
   };
 

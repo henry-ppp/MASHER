@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Sidebar from "@/components/ui/sidebar";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
-import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 import { 
   User, 
   GraduationCap, 
@@ -32,8 +32,42 @@ interface ApplicationSection {
 
 export default function ViewApplicationPage() {
   const router = useRouter();
-  const { formData } = useTAApplicationStore();
+  
+  // Use our bulletproof localStorage hook
+  const { formData, error: hookError, resetError } = useTAApplicationLocal();
+  
+  // Local state for UI
   const [activeSection, setActiveSection] = useState<string>("basic-info");
+  const [userRoles, setUserRoles] = useState<string[]>([]);
+
+  // Load user info and roles
+  useEffect(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      setUserRoles(user.roles || []);
+    } catch (error) {
+      console.error('Failed to load user data from localStorage:', error);
+    }
+  }, []);
+
+  // Determine color scheme based on user role
+  const isGraduate = userRoles.includes('grad_student');
+  const colorScheme = isGraduate ? {
+    headerGradient: "from-emerald-600 to-teal-600",
+    buttonGradient: "from-emerald-500 to-teal-500",
+    buttonHover: "hover:from-emerald-600 hover:to-teal-600",
+    accentColor: "text-emerald-600",
+    accentBg: "bg-emerald-50",
+    accentBorder: "border-emerald-200"
+  } : {
+    headerGradient: "from-cyan-600 to-cyan-700",
+    buttonGradient: "from-cyan-500 to-cyan-600",
+    buttonHover: "hover:from-cyan-600 hover:to-cyan-700",
+    accentColor: "text-cyan-600",
+    accentBg: "bg-cyan-50",
+    accentBorder: "border-cyan-200"
+  };
+
   const applicationData = {
     basicInfo: formData.basicInfo,
     academicProfile: formData.academicProfile,
@@ -246,13 +280,15 @@ export default function ViewApplicationPage() {
     router.push("/dashboard");
   };
 
+
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
+            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
               TA Application - View Application
             </h1>
             <p className="text-gray-600">Review Your Submitted Application</p>
@@ -266,6 +302,20 @@ export default function ViewApplicationPage() {
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
             <div className="max-w-6xl mx-auto">
+              
+              {/* Show hook errors */}
+              {hookError && (
+                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
+                  <p className="text-red-700 text-sm">⚠️ {hookError}</p>
+                  <button 
+                    onClick={resetError}
+                    className="mt-2 text-red-600 hover:text-red-800 text-sm underline"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
               <div className="mb-8">
                 <h2 className="text-3xl font-bold mb-4 text-gray-800">Your TA Application</h2>
                 <p className="text-gray-600 text-lg leading-relaxed">
@@ -285,7 +335,7 @@ export default function ViewApplicationPage() {
                           onClick={() => setActiveSection(section.id)}
                           className={`w-full flex items-center space-x-3 px-3 py-2 rounded-md text-left transition-colors ${
                             activeSection === section.id
-                              ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white"
+                              ? `bg-gradient-to-r ${colorScheme.buttonGradient} text-white`
                               : "text-gray-600 hover:bg-gray-50"
                           }`}
                         >

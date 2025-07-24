@@ -10,3 +10,4 @@ export * from "./documents";
 export * from "./feedback";
 export * from "./audit";
 export * from "./events";
+export * from "./relations";

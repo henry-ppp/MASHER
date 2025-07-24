@@ -16,10 +16,8 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
   const phone = sanitizeInput(data.phone || "");
   const studentNumber = sanitizeInput(data.studentNumber || "");
 
-  // First Name
-  if (!firstName.trim()) {
-    errors.push("First name is required");
-  } else {
+  // Auto-filled fields validation (these come from user profile, so we just validate format)
+  if (firstName.trim()) {
     if (!isValidName(firstName)) {
       errors.push("First name must be letters only (max 20 characters)");
     }
@@ -28,10 +26,7 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
     }
   }
 
-  // Last Name
-  if (!lastName.trim()) {
-    errors.push("Last name is required");
-  } else {
+  if (lastName.trim()) {
     if (!isValidName(lastName)) {
       errors.push("Last name must be letters only (max 20 characters)");
     }
@@ -40,10 +35,7 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
     }
   }
 
-  // Email
-  if (!email.trim()) {
-    errors.push("Email address is required");
-  } else {
+  if (email.trim()) {
     if (!isValidUBCEmail(email)) {
       errors.push("Email must be a valid UBC email (ends with @ubc.ca)");
     }
@@ -52,12 +44,12 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
     }
   }
 
-  // Phone (optional)
+  // Phone (optional, auto-filled)
   if (phone.trim() && !isValidPhone(phone)) {
-    errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, or dashes");
+    errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, dashes, or plus sign");
   }
 
-  // Student Number
+  // Student Number (only required field that user can edit)
   if (!studentNumber.trim()) {
     errors.push("Student number is required");
   } else {
@@ -224,8 +216,8 @@ const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email);
 };
 
-// Helper: check allowed phone characters (digits, spaces, parentheses, dashes)
-const allowedPhoneRegex = /^[0-9 ()-]+$/;
+// Helper: check allowed phone characters (digits, spaces, parentheses, dashes, plus sign)
+const allowedPhoneRegex = /^[0-9 ()+\-]+$/;
 
 // Helper: check if phone is valid (allowed chars, digit count)
 const isValidPhone = (phone: string): boolean => {

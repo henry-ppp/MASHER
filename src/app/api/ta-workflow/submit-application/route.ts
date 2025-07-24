@@ -1,125 +1,149 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { taApplications } from "@/db/schema/taFlow";
-import { users } from "@/db/schema/users";
-import { eq, or } from "drizzle-orm";
-import { validateAcademicProfile } from "@/lib/ta-workflow/validation";
-
-// --- Validation and Sanitization Helpers ---
-const sanitizeInput = (input) => typeof input === 'string' ? input.replace(/<[^>]*>/g, "") : input;
-const allowedTextRegex = /^[a-zA-Z0-9 .,'\-@()!?:;]*$/;
-const isValidName = (name) => /^[a-zA-Z\-' ]{1,20}$/.test(name);
-const isValidUBCEmail = (email) => /^[a-zA-Z0-9._%+-]+@ubc\.ca$/.test(email);
-const allowedPhoneRegex = /^[0-9 ()-]+$/;
-const isValidPhone = (phone) => allowedPhoneRegex.test(phone) && phone.replace(/\D/g, '').length >= 10 && phone.replace(/\D/g, '').length <= 15;
-const isValidStudentNumber = (studentNumber) => {
-  const digitsOnly = studentNumber.replace(/\D/g, '');
-  return digitsOnly.length >= 8 && digitsOnly.length <= 10;
-};
-
-function validateAndSanitize(formData) {
-  const errors = [];
-  // Sanitize
-  const firstName = sanitizeInput(formData.firstName || "");
-  const lastName = sanitizeInput(formData.lastName || "");
-  const email = sanitizeInput(formData.email || "");
-  const phone = sanitizeInput(formData.phone || "");
-  const studentNumber = sanitizeInput(formData.studentNumber || "");
-
-  // Validate
-  if (!firstName.trim()) errors.push("First name is required");
-  else {
-    if (!isValidName(firstName)) errors.push("First name must be letters only (max 20 characters)");
-    if (!allowedTextRegex.test(firstName)) errors.push("First name contains invalid characters");
-  }
-  if (!lastName.trim()) errors.push("Last name is required");
-  else {
-    if (!isValidName(lastName)) errors.push("Last name must be letters only (max 20 characters)");
-    if (!allowedTextRegex.test(lastName)) errors.push("Last name contains invalid characters");
-  }
-  if (!email.trim()) errors.push("Email address is required");
-  else {
-    if (!isValidUBCEmail(email)) errors.push("Email must be a valid UBC email (ends with @ubc.ca)");
-    if (!allowedTextRegex.test(email)) errors.push("Email contains invalid characters");
-  }
-  if (!phone.trim()) errors.push("Phone number is required");
-  else {
-    if (!isValidPhone(phone)) errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, or dashes");
-  }
-  if (!studentNumber.trim()) errors.push("Student number is required");
-  else {
-    if (!isValidStudentNumber(studentNumber)) errors.push("Student number must be numbers only, 8 to 10 digits");
-    if (!allowedTextRegex.test(studentNumber)) errors.push("Student number contains invalid characters");
-  }
-  // Return sanitized data and errors
-  return {
-    sanitized: { ...formData, firstName, lastName, email, phone, studentNumber },
-    errors
-  };
-}
+import { applicationData } from "@/db/schema/applicationData";
+import { availabilityBlocks } from "@/db/schema/availability";
+import { terms } from "@/db/schema/academic";
+import { eq } from "drizzle-orm";
 
 export async function POST(req: Request) {
   try {
     const { userId, formData } = await req.json();
 
-    // Validate and sanitize
-    const { sanitized, errors } = validateAndSanitize(formData);
-    if (errors.length > 0) {
-      return NextResponse.json({ success: false, errors }, { status: 400 });
-    }
-
-    // Academic Profile validation
-    const academicProfileResult = validateAcademicProfile(formData.academicProfile || {});
-    if (!academicProfileResult.isValid) {
-      return NextResponse.json({ success: false, errors: academicProfileResult.errors }, { status: 400 });
-    }
-
-    // Sanitize academic profile fields
-    const sanitizedAcademicProfile = {
-      programLevel: sanitizeInput(formData.academicProfile?.programLevel || ""),
-      yearStanding: sanitizeInput(formData.academicProfile?.yearStanding || ""),
-      major: sanitizeInput(formData.academicProfile?.major || ""),
-      gpa: sanitizeInput(formData.academicProfile?.gpa || ""),
-    };
-    sanitized.academicProfile = sanitizedAcademicProfile;
-
-    // Duplicate check for username and ubcEmail
-    const duplicateUser = await db.query.users.findFirst({
-      where: or(
-        eq(users.username, sanitized.username),
-        eq(users.ubcEmail, sanitized.ubcEmail)
-      )
-    });
-    if (duplicateUser && duplicateUser.id !== userId) {
-      return NextResponse.json({ success: false, errors: ["Duplicate username or UBC email found."] }, { status: 400 });
-    }
-
     // Check if application already exists
-    const existingApplication = await db.query.taApplications.findFirst({
+    let taApplication = await db.query.taApplications.findFirst({
       where: eq(taApplications.applicantId, userId)
     });
 
-    if (existingApplication) {
-      // Update existing application
-      await db
-        .update(taApplications)
-        .set({
-          coverLetter: JSON.stringify(sanitized),
-          status: 'pending',
-          appliedAt: new Date(),
-        })
-        .where(eq(taApplications.applicantId, userId));
-    } else {
-      // Create new application
-      await db
+    if (!taApplication) {
+      // Create new TA application
+      const [newApplication] = await db
         .insert(taApplications)
         .values({
           applicantId: userId,
-          coverLetter: JSON.stringify(sanitized),
           status: 'pending',
           appliedAt: new Date(),
         })
         .returning();
+      taApplication = newApplication;
+    }
+
+    // Get term ID from preferred terms (use first one or get a default term)
+    let termId = null;
+    if (formData.domainPreferences?.preferredTerms?.length > 0) {
+      const termCode = formData.domainPreferences.preferredTerms[0];
+      const term = await db.query.terms.findFirst({
+        where: eq(terms.code, termCode)
+      });
+      termId = term?.id;
+    }
+
+    // If no term found, get the first available term
+    if (!termId) {
+      const defaultTerm = await db.query.terms.findFirst();
+      termId = defaultTerm?.id;
+    }
+
+    if (!termId) {
+      return NextResponse.json({ success: false, error: "No terms available" }, { status: 400 });
+    }
+
+    // Check if application data already exists
+    const existingAppData = await db.query.applicationData.findFirst({
+      where: eq(applicationData.taApplicationId, taApplication.id)
+    });
+
+    if (existingAppData) {
+      // Update existing application data and change status to 'submitted'
+      await db
+        .update(applicationData)
+        .set({
+          studentNumber: formData.basicInfo?.studentNumber || '',
+          programLevel: formData.academicProfile?.programLevel || '',
+          yearStanding: formData.academicProfile?.yearStanding || '',
+          major: formData.academicProfile?.major || '',
+          gpa: formData.academicProfile?.gpa ? parseFloat(formData.academicProfile.gpa) : null,
+          percentage: formData.academicProfile?.percentage ? parseFloat(formData.academicProfile.percentage) : null,
+          department: formData.academicProfile?.department || '',
+          preferredDomains: formData.domainPreferences?.domains || [],
+          preferredTerms: formData.domainPreferences?.preferredTerms || [],
+          preferredCourses: formData.domainPreferences?.preferredCourses || [],
+          coursePriorities: formData.domainPreferences?.coursePriorities || [],
+          courseDisplayNames: formData.domainPreferences?.courseDisplayNames || [],
+          taSummary: formData.previousExperience?.taSummary || '',
+          skills: formData.previousExperience?.skills || [],
+          qualifications: formData.previousExperience?.qualifications || [],
+          relevantCourses: formData.previousExperience?.relevantCourses || [],
+          teachingExperience: formData.previousExperience?.teachingExperience || '',
+          status: 'submitted',
+          submittedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(applicationData.taApplicationId, taApplication.id));
+    } else {
+      // Create new application data with submitted status
+      await db
+        .insert(applicationData)
+        .values({
+          taApplicationId: taApplication.id,
+          termId: termId,
+          studentNumber: formData.basicInfo?.studentNumber || '',
+          programLevel: formData.academicProfile?.programLevel || '',
+          yearStanding: formData.academicProfile?.yearStanding || '',
+          major: formData.academicProfile?.major || '',
+          gpa: formData.academicProfile?.gpa ? parseFloat(formData.academicProfile.gpa) : null,
+          percentage: formData.academicProfile?.percentage ? parseFloat(formData.academicProfile.percentage) : null,
+          department: formData.academicProfile?.department || '',
+          preferredDomains: formData.domainPreferences?.domains || [],
+          preferredTerms: formData.domainPreferences?.preferredTerms || [],
+          preferredCourses: formData.domainPreferences?.preferredCourses || [],
+          coursePriorities: formData.domainPreferences?.coursePriorities || [],
+          courseDisplayNames: formData.domainPreferences?.courseDisplayNames || [],
+          taSummary: formData.previousExperience?.taSummary || '',
+          skills: formData.previousExperience?.skills || [],
+          qualifications: formData.previousExperience?.qualifications || [],
+          relevantCourses: formData.previousExperience?.relevantCourses || [],
+          teachingExperience: formData.previousExperience?.teachingExperience || '',
+          status: 'submitted',
+          submittedAt: new Date(),
+        });
+    }
+
+    // Handle availability blocks
+    if (formData.weeklyAvailability?.availability) {
+      // Delete existing availability blocks
+      await db
+        .delete(availabilityBlocks)
+        .where(eq(availabilityBlocks.applicationId, taApplication.id));
+
+      // Insert new availability blocks
+      const availabilityData = [];
+      
+      // Handle the flat structure from WeeklyAvailabilityForm
+      // Each slot has an ID like "monday-9-0" and contains the full slot data
+      Object.entries(formData.weeklyAvailability.availability).forEach(([slotId, slot]: [string, any]) => {
+        if (slot && slot.selected) {
+          const [startTime, endTime] = slot.time.split(' - ');
+          const dayMap: Record<string, number> = {
+            'sunday': 0, 'monday': 1, 'tuesday': 2, 'wednesday': 3,
+            'thursday': 4, 'friday': 5, 'saturday': 6
+          };
+          
+          // Extract day from slotId (e.g., "monday-9-0" -> "monday")
+          const dayName = slotId.split('-')[0].toLowerCase();
+          
+          availabilityData.push({
+            applicationId: taApplication.id as string,
+            dayOfWeek: dayMap[dayName] || 0,
+            startTime: startTime,
+            endTime: endTime,
+          });
+        }
+      });
+
+      if (availabilityData.length > 0) {
+        await db.insert(availabilityBlocks).values(availabilityData);
+      }
     }
 
     return NextResponse.json({ success: true });

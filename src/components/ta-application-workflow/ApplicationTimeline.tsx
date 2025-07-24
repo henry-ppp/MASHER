@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 
 interface ApplicationTimelineProps {
   currentStep: string;
@@ -52,7 +52,8 @@ const steps: Step[] = [
 ];
 
 const ApplicationTimeline: React.FC<ApplicationTimelineProps> = ({ currentStep }) => {
-  const { formData } = useTAApplicationStore();
+  // Use our bulletproof localStorage hook
+  const { formData } = useTAApplicationLocal();
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [hoveredStep, setHoveredStep] = useState<string | null>(null);
   

@@ -1,0 +1,1 @@
+ALTER TABLE "application_data" ALTER COLUMN "ta_application_id" SET NOT NULL;

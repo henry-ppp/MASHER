@@ -9,23 +9,107 @@ import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
 import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
-import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 import { validateBasicInfo } from "@/lib/ta-workflow/validation";
 
 export default function BasicInfoPage() {
   const router = useRouter();
-  const { formData, updateFormData } = useTAApplicationStore();
-  const [localFormData, setLocalFormData] = useState(formData.basicInfo);
+  const searchParams = useSearchParams();
+  const fromConfirmation = searchParams.get("fromConfirmation") === "true";
+  
+  // Use our bulletproof localStorage hook
+  const {
+    formData,
+    error: hookError,
+    updateBasicInfo,
+    saveDraft,
+    loadApplication,
+    resetError,
+    getCurrentStep
+  } = useTAApplicationLocal();
+
+  // Local state for validation and UI
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [userRoles, setUserRoles] = useState<string[]>([]);
-  const searchParams = useSearchParams();
-  const fromConfirmation = searchParams.get("fromConfirmation") === "true";
+  const [userId, setUserId] = useState<string>('');
+  const [userInfo, setUserInfo] = useState<any>(null);
+  const [isLoadingUserInfo, setIsLoadingUserInfo] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
+  // Load user info and roles
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    setUserRoles(user.roles || []);
-  }, []);
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      setUserRoles(user.roles || []);
+      setUserId(user.id || '');
+      
+      // Load user profile data for pre-population
+      if (user.id) {
+        loadUserProfile(user.id);
+        // Also try to load existing application data
+        loadApplication(user.id).catch(err => {
+          console.log('No existing application found, starting fresh');
+        });
+      }
+    } catch (error) {
+      console.error('Failed to load user data from localStorage:', error);
+    }
+  }, [loadApplication]);
+
+  // Load user profile for pre-population
+  const loadUserProfile = async (userId: string) => {
+    setIsLoadingUserInfo(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/profile', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        setUserInfo(userData);
+      }
+    } catch (error) {
+      console.error('Failed to load user profile:', error);
+    } finally {
+      setIsLoadingUserInfo(false);
+    }
+  };
+
+  // Pre-populate form with user data when available
+  useEffect(() => {
+    if (userInfo && !isLoadingUserInfo) {
+      // Try to extract student number from UBC email (format: studentnumber@ubc.ca)
+      let extractedStudentNumber = "";
+      if (userInfo.ubcEmail) {
+        const emailParts = userInfo.ubcEmail.split('@');
+        if (emailParts[0] && /^\d{8,10}$/.test(emailParts[0])) {
+          extractedStudentNumber = emailParts[0];
+        }
+      }
+
+      const updatedBasicInfo = {
+        firstName: userInfo.legalFirst || formData.basicInfo.firstName,
+        lastName: userInfo.legalLast || formData.basicInfo.lastName,
+        email: userInfo.ubcEmail || formData.basicInfo.email,
+        phone: userInfo.phone || formData.basicInfo.phone,
+        studentNumber: extractedStudentNumber || formData.basicInfo.studentNumber,
+      };
+      
+      // Only update if there are actual changes to avoid infinite loops
+      const hasChanges = Object.keys(updatedBasicInfo).some(
+        key => updatedBasicInfo[key] !== formData.basicInfo[key]
+      );
+      
+      if (hasChanges) {
+        updateBasicInfo(updatedBasicInfo);
+      }
+    }
+  }, [userInfo, isLoadingUserInfo, formData.basicInfo, updateBasicInfo]);
 
   // Determine color scheme based on user role
   const isGraduate = userRoles.includes('grad_student');
@@ -41,32 +125,47 @@ export default function BasicInfoPage() {
     titleGradient: "from-cyan-600 to-cyan-700"
   };
 
-  useEffect(() => {
-    setLocalFormData(formData.basicInfo);
-  }, [formData.basicInfo]);
-
   const handleFormChange = (newData: any) => {
-    setLocalFormData(newData);
-    updateFormData({ basicInfo: newData });
+    updateBasicInfo(newData);
     if (showErrors) {
       setShowErrors(false);
       setValidationErrors([]);
     }
+    resetError();
   };
 
   const validateForm = () => {
-    const validation = validateBasicInfo(localFormData);
+    const validation = validateBasicInfo(formData.basicInfo);
     setValidationErrors(validation.errors);
     setShowErrors(true);
     return validation.isValid;
   };
 
-  const handleSaveDraft = () => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("taApplicationLastDraftPage", "/ta-application/basic-info");
+  const handleSaveDraft = async () => {
+    if (!userId) {
+      alert('Please log in to save your application');
+      return;
     }
-    console.log("Saving draft:", localFormData);
-    router.push("/ta-application");
+
+    setIsSaving(true);
+    try {
+      // Save last visited page for resuming later
+      localStorage.setItem("taApplicationLastDraftPage", "/ta-application/basic-info");
+      
+      const result = await saveDraft(userId);
+      if (result.success) {
+        console.log("✅ Draft saved successfully");
+        // Navigate back to main page
+        router.push("/ta-application");
+      } else {
+        alert(`Failed to save draft: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Save draft error:', error);
+      alert('Failed to save draft. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleContinue = () => {
@@ -101,10 +200,26 @@ export default function BasicInfoPage() {
             <ApplicationTimeline currentStep="Basic Information" />
             <div className="max-w-4xl mx-auto">
               
+              {/* Show hook errors */}
+              {hookError && (
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+                  <p className="text-red-700 text-sm">⚠️ {hookError}</p>
+                  <button 
+                    onClick={resetError}
+                    className="mt-2 text-red-600 hover:text-red-800 text-sm underline"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+              
               <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-                <BasicInfoForm data={localFormData} onChange={handleFormChange} />
+                <BasicInfoForm 
+                  data={formData.basicInfo} 
+                  onChange={handleFormChange}
+                />
               </div>
 
               <div className="mt-8 mb-8">
@@ -117,27 +232,31 @@ export default function BasicInfoPage() {
                 <button 
                   onClick={handleBack}
                   className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                  disabled={isSaving}
                 >
                   Back
                 </button>
                 <div className="flex space-x-4">
                   <button 
                     onClick={handleSaveDraft}
-                    className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                    className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50"
+                    disabled={isSaving || !userId}
                   >
-                    Save Draft
+                    {isSaving ? 'Saving...' : 'Save Draft'}
                   </button>
                   {fromConfirmation ? (
                     <button
                       onClick={() => router.push("/ta-application/confirmation")}
-                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md`}
+                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
+                      disabled={isSaving}
                     >
                       Return to Confirmation
                     </button>
                   ) : (
                     <button 
                       onClick={handleContinue}
-                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md`}
+                      className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
+                      disabled={isSaving}
                     >
                       Continue
                     </button>

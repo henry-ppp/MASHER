@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { 
   User, 
   GraduationCap, 
@@ -8,21 +9,11 @@ import {
   CheckCircle,
   Edit,
   AlertCircle,
-  FileText,
-  Calendar,
-  Mail,
-  Phone,
-  MapPin,
-  Award,
-  Star,
-  Shield,
-  CheckSquare,
   ChevronDown,
   ChevronUp,
-  Eye,
-  EyeOff
+  Shield
 } from "lucide-react";
-import { useTAApplicationStore } from "@/lib/ta-workflow/useTAApplicationStore";
+import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 
 interface ConfirmationFormProps {
   onSubmit?: () => void;
@@ -39,25 +30,30 @@ interface Section {
 }
 
 const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigate }) => {
+  const router = useRouter();
+  const { formData } = useTAApplicationLocal();
   const [isConfirmed, setIsConfirmed] = useState(false);
+
+  // Get user roles for color scheme
   const [userRoles, setUserRoles] = useState<string[]>([]);
-  const { formData } = useTAApplicationStore();
+  const [isGraduate, setIsGraduate] = useState(false);
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    setUserRoles(user.roles || []);
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      const roles = user.roles || [];
+      setUserRoles(roles);
+      setIsGraduate(roles.includes('grad_student'));
+    } catch (error) {
+      console.error('Failed to load user data from localStorage:', error);
+    }
   }, []);
 
-  const isGraduate = userRoles.includes('grad_student');
+  // Determine color scheme based on user role
   const colorScheme = isGraduate ? {
-    primary: "from-emerald-600 to-teal-600",
-    secondary: "from-emerald-500 to-teal-500",
-    accent: "from-emerald-400 to-teal-400",
-    text: "text-emerald-700",
-    textLight: "text-emerald-600",
+    bg: "bg-emerald-100",
+    textLight: "text-emerald-800",
     border: "border-emerald-200",
-    bg: "bg-emerald-50",
-    hover: "hover:bg-emerald-100",
     icon: "text-emerald-600",
     button: "bg-emerald-600 hover:bg-emerald-700",
     buttonBorder: "border-emerald-600",
@@ -67,14 +63,9 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
     cardBorder: "border-emerald-200",
     cardHover: "hover:border-emerald-300"
   } : {
-    primary: "from-cyan-600 to-blue-600",
-    secondary: "from-cyan-500 to-blue-500",
-    accent: "from-cyan-400 to-blue-400",
-    text: "text-cyan-700",
-    textLight: "text-cyan-600",
+    bg: "bg-cyan-100",
+    textLight: "text-cyan-800",
     border: "border-cyan-200",
-    bg: "bg-cyan-50",
-    hover: "hover:bg-cyan-100",
     icon: "text-cyan-600",
     button: "bg-cyan-600 hover:bg-cyan-700",
     buttonBorder: "border-cyan-600",
@@ -179,6 +170,20 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
     }
   };
 
+  const handleEditClick = (sectionId: string) => {
+    const editUrl = getEditUrl(sectionId) + '?fromConfirmation=true';
+    
+    // Try onNavigate first, then fallback to router
+    if (onNavigate) {
+      onNavigate(editUrl);
+    } else if (router) {
+      router.push(editUrl);
+    } else {
+      // Fallback to window.location
+      window.location.href = editUrl;
+    }
+  };
+
   const renderBasicInfo = (data: any) => (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="space-y-2">
@@ -207,54 +212,56 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
   const renderAcademicProfile = (data: any) => (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Program</label>
-        <p className="text-gray-900 font-medium">{data?.program || "Not provided"}</p>
+        <label className="text-sm font-medium text-gray-500">Major</label>
+        <p className="text-gray-900 font-medium">{data?.major || "Not provided"}</p>
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Academic Level</label>
-        <p className="text-gray-900 font-medium">{data?.academicLevel || "Not provided"}</p>
+        <label className="text-sm font-medium text-gray-500">Year Standing</label>
+        <p className="text-gray-900 font-medium">{data?.yearStanding || "Not provided"}</p>
       </div>
       <div className="space-y-2">
         <label className="text-sm font-medium text-gray-500">GPA</label>
         <p className="text-gray-900 font-medium">{data?.gpa || "Not provided"}</p>
       </div>
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Expected Graduation</label>
-        <p className="text-gray-900 font-medium">{data?.expectedGraduation || "Not provided"}</p>
-      </div>
     </div>
   );
 
-  const renderDomainPreferences = (data: any) => (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Preferred Terms</label>
-        <div className="flex flex-wrap gap-2">
-          {data?.preferredTerms?.map((term: string, index: number) => (
-            <span key={index} className={`px-3 py-1 rounded-full text-sm ${colorScheme.bg} ${colorScheme.textLight} border ${colorScheme.border}`}>
-              {term}
-            </span>
-          )) || <p className="text-gray-500">No terms selected</p>}
+  const renderDomainPreferences = (data: any) => {
+    return (
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-500">Selected Term</label>
+          <div className="flex flex-wrap gap-2">
+            {data?.preferredTerms?.map((term: string, index: number) => (
+              <span key={index} className={`px-3 py-1 rounded-full text-sm ${colorScheme.bg} ${colorScheme.textLight} border ${colorScheme.border}`}>
+                {term}
+              </span>
+            )) || <p className="text-gray-500">No terms selected</p>}
+          </div>
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-500">Course Preferences</label>
+          <div className="flex flex-wrap gap-2">
+            {(data?.courseDisplayNames?.length > 0 ? data.courseDisplayNames : data?.domains?.length > 0 ? data.domains : [])?.map((course: string, index: number) => {
+              const priority = data?.coursePriorities?.[index] || (index + 1);
+              return (
+                <span key={index} className={`px-3 py-1 rounded-full text-sm ${colorScheme.bg} ${colorScheme.textLight} border ${colorScheme.border} flex items-center gap-1`}>
+                  <span className="font-bold text-xs">#{priority}</span>
+                  {course}
+                </span>
+              );
+            }) || <p className="text-gray-500">No courses selected</p>}
+          </div>
         </div>
       </div>
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Course Preferences</label>
-        <div className="flex flex-wrap gap-2">
-          {data?.coursePreferences?.map((course: string, index: number) => (
-            <span key={index} className={`px-3 py-1 rounded-full text-sm ${colorScheme.bg} ${colorScheme.textLight} border ${colorScheme.border}`}>
-              {course}
-            </span>
-          )) || <p className="text-gray-500">No courses selected</p>}
-        </div>
-      </div>
-    </div>
-  );
+    );
+  };
 
   const renderPreviousExperience = (data: any) => (
     <div className="space-y-4">
       <div className="space-y-2">
         <label className="text-sm font-medium text-gray-500">Teaching Experience</label>
-        <p className="text-gray-900">{data?.teachingExperience || "No teaching experience provided"}</p>
+        <p className="text-gray-900">{data?.taSummary || "No teaching experience provided"}</p>
       </div>
       <div className="space-y-2">
         <label className="text-sm font-medium text-gray-500">Relevant Skills</label>
@@ -264,6 +271,16 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
               {skill}
             </span>
           )) || <p className="text-gray-500">No skills listed</p>}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <label className="text-sm font-medium text-gray-500">Qualifications</label>
+        <div className="flex flex-wrap gap-2">
+          {data?.qualifications?.map((qualification: string, index: number) => (
+            <span key={index} className={`px-3 py-1 rounded-full text-sm ${colorScheme.bg} ${colorScheme.textLight} border ${colorScheme.border}`}>
+              {qualification}
+            </span>
+          )) || <p className="text-gray-500">No qualifications listed</p>}
         </div>
       </div>
     </div>
@@ -336,8 +353,12 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
                 <div className="flex items-center space-x-3">
                   <CheckCircle className="w-5 h-5 text-green-500" />
                   <button
-                    onClick={() => onNavigate && onNavigate(getEditUrl(section.id) + '?fromConfirmation=true')}
-                    className={`p-2 rounded-lg ${colorScheme.buttonBorder} border ${colorScheme.buttonHover} transition-colors`}
+                    onClick={() => {
+                      handleEditClick(section.id);
+                    }}
+                    className={`p-2 rounded-lg ${colorScheme.buttonBorder} border ${colorScheme.buttonHover} transition-colors hover:shadow-md cursor-pointer`}
+                    title={`Edit ${section.title}`}
+                    type="button"
                   >
                     <Edit className={`w-4 h-4 ${colorScheme.icon}`} />
                   </button>
@@ -428,7 +449,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
                 disabled={!isConfirmed}
                 className={`px-8 py-3 ${colorScheme.button} text-white rounded-md disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors font-medium flex items-center space-x-2`}
               >
-                <CheckSquare className="w-4 h-4" />
+                <CheckCircle className="w-4 h-4" />
                 <span>Submit Application</span>
               </button>
             </div>

@@ -44,7 +44,40 @@ describe('validateBasicInfo', () => {
   it('rejects phone numbers with invalid characters', () => {
     expect(validateBasicInfo({
       firstName: 'Alice', lastName: 'Smith', email: 'a@ubc.ca', phone: '604-555-12@34', studentNumber: '12345678',
-    }).errors).toContain('Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, or dashes');
+    }).errors).toContain('Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, dashes, or plus sign');
+  });
+
+  it('accepts international phone numbers with plus sign', () => {
+    const result = validateBasicInfo({
+      firstName: 'Alice',
+      lastName: 'Smith',
+      email: 'alice@ubc.ca',
+      phone: '+1-604-555-0109',
+      studentNumber: '12345678',
+    });
+    expect(result.isValid).toBe(true);
+    expect(result.errors).toHaveLength(0);
+  });
+
+  it('accepts various phone number formats', () => {
+    const validPhones = [
+      '+1-604-555-0109',
+      '(604) 555-0109',
+      '604-555-0109',
+      '604 555 0109',
+      '+1 (604) 555-0109'
+    ];
+
+    validPhones.forEach(phone => {
+      const result = validateBasicInfo({
+        firstName: 'Alice',
+        lastName: 'Smith',
+        email: 'alice@ubc.ca',
+        phone: phone,
+        studentNumber: '12345678',
+      });
+      expect(result.isValid).toBe(true);
+    });
   });
 
   it('sanitizes HTML/script tags in all fields', () => {
@@ -58,15 +91,15 @@ describe('validateBasicInfo', () => {
     expect(result.errors).toContain('First name must be letters only (max 20 characters)');
   });
 
-  it('requires all fields', () => {
+  it('requires student number', () => {
     const result = validateBasicInfo({
       firstName: '', lastName: '', email: '', phone: '', studentNumber: '',
     });
-    expect(result.errors).toContain('First name is required');
-    expect(result.errors).toContain('Last name is required');
-    expect(result.errors).toContain('Email address is required');
-    expect(result.errors).toContain('Phone number is required');
     expect(result.errors).toContain('Student number is required');
+    // Other fields are auto-filled, so they're not required
+    expect(result.errors).not.toContain('First name is required');
+    expect(result.errors).not.toContain('Last name is required');
+    expect(result.errors).not.toContain('Email address is required');
   });
 });
 

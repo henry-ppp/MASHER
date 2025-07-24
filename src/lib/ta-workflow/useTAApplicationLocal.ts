@@ -1,0 +1,510 @@
+// lib/ta-workflow/useTAApplicationLocal.ts
+import { useState, useEffect, useCallback, useRef } from 'react';
+
+// Type definitions (matching existing structure)
+export interface BasicInfo {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  studentNumber: string;
+}
+
+export interface AcademicProfile {
+  programLevel: string;
+  yearStanding: string;
+  major: string;
+  gpa: string;
+  percentage: string;
+  department: string;
+}
+
+export interface DomainPreferences {
+  domains: string[];
+  preferredTerms: string[];
+  preferredCourses: string[];
+  coursePriorities: string[];
+  courseDisplayNames: string[];
+}
+
+export interface PreviousExperience {
+  taSummary: string;
+  skills: string[];
+  qualifications: string[];
+  relevantCourses: string[];
+  teachingExperience: string;
+}
+
+export interface WeeklyAvailability {
+  availability: Record<string, {
+    id: string;
+    day: string;
+    time: string;
+    selected: boolean;
+  }>;
+}
+
+export interface TAApplicationData {
+  basicInfo: BasicInfo;
+  academicProfile: AcademicProfile;
+  domainPreferences: DomainPreferences;
+  previousExperience: PreviousExperience;
+  weeklyAvailability: WeeklyAvailability;
+  status: 'draft' | 'submitted' | 'pending' | 'interview' | 'offered' | 'rejected' | 'withdrawn';
+  submittedAt?: string;
+  applicationId?: string;
+}
+
+const initialFormData: TAApplicationData = {
+  basicInfo: {
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    studentNumber: '',
+  },
+  academicProfile: {
+    programLevel: '',
+    yearStanding: '',
+    major: '',
+    gpa: '',
+    percentage: '',
+    department: '',
+  },
+  domainPreferences: {
+    domains: [],
+    preferredTerms: [],
+    preferredCourses: [],
+    coursePriorities: [],
+    courseDisplayNames: [],
+  },
+  previousExperience: {
+    taSummary: '',
+    skills: [],
+    qualifications: [],
+    relevantCourses: [],
+    teachingExperience: '',
+  },
+  weeklyAvailability: {
+    availability: {},
+  },
+  status: 'draft',
+};
+
+const STORAGE_KEY = 'taApplicationData';
+const MAX_RETRIES = 3;
+const RETRY_DELAY = 1000; // 1 second
+
+// Utility function to safely parse JSON
+const safeJsonParse = (jsonString: string, fallback: any = null) => {
+  try {
+    return JSON.parse(jsonString);
+  } catch (error) {
+    console.error('Failed to parse JSON:', error);
+    return fallback;
+  }
+};
+
+// Utility function to safely stringify JSON
+const safeJsonStringify = (data: any, fallback: string = '{}') => {
+  try {
+    return JSON.stringify(data);
+  } catch (error) {
+    console.error('Failed to stringify JSON:', error);
+    return fallback;
+  }
+};
+
+// Utility function to validate form data structure
+const validateFormData = (data: any): data is TAApplicationData => {
+  return (
+    data &&
+    typeof data === 'object' &&
+    data.basicInfo &&
+    data.academicProfile &&
+    data.domainPreferences &&
+    data.previousExperience &&
+    data.weeklyAvailability
+  );
+};
+
+// Retry utility for API calls
+const retryApiCall = async <T>(
+  apiCall: () => Promise<T>,
+  maxRetries: number = MAX_RETRIES,
+  delay: number = RETRY_DELAY
+): Promise<T> => {
+  let lastError: Error = new Error('Unknown error');
+  
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      return await apiCall();
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error('Unknown error');
+      console.warn(`API call failed (attempt ${i + 1}/${maxRetries}):`, lastError.message);
+      
+      if (i < maxRetries - 1) {
+        await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
+      }
+    }
+  }
+  
+  throw lastError;
+};
+
+export const useTAApplicationLocal = () => {
+  const [formData, setFormData] = useState<TAApplicationData>(initialFormData);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const isInitialized = useRef(false);
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Load from localStorage on mount with validation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
+    try {
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      if (savedData) {
+        const parsedData = safeJsonParse(savedData, initialFormData);
+        
+        if (validateFormData(parsedData)) {
+          setFormData(parsedData);
+          console.log('✅ Successfully loaded data from localStorage');
+        } else {
+          console.warn('❌ Invalid data structure in localStorage, using defaults');
+          setFormData(initialFormData);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load from localStorage:', error);
+      setFormData(initialFormData);
+    }
+    
+    isInitialized.current = true;
+  }, []);
+
+  // Save to localStorage whenever formData changes (with debouncing)
+  useEffect(() => {
+    if (!isInitialized.current) return;
+    
+    // Clear existing timeout
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+    
+    // Debounce localStorage saves
+    saveTimeoutRef.current = setTimeout(() => {
+      try {
+        const dataToSave = safeJsonStringify(formData);
+        localStorage.setItem(STORAGE_KEY, dataToSave);
+        setLastSaved(new Date());
+        console.log('💾 Data saved to localStorage');
+      } catch (error) {
+        console.error('Failed to save to localStorage:', error);
+        setError('Failed to save data locally');
+      }
+    }, 500); // 500ms debounce
+    
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, [formData]);
+
+  // Update form data with validation
+  const updateFormData = useCallback((data: Partial<TAApplicationData>) => {
+    setFormData(prev => {
+      const updated = { ...prev, ...data };
+      if (validateFormData(updated)) {
+        return updated;
+      } else {
+        console.error('Invalid form data update attempted');
+        return prev;
+      }
+    });
+    setError(null);
+  }, []);
+
+  // Specific update functions with type safety
+  const updateBasicInfo = useCallback((data: Partial<BasicInfo>) => {
+    setFormData(prev => ({
+      ...prev,
+      basicInfo: { ...prev.basicInfo, ...data }
+    }));
+    setError(null);
+  }, []);
+
+  const updateAcademicProfile = useCallback((data: Partial<AcademicProfile>) => {
+    setFormData(prev => ({
+      ...prev,
+      academicProfile: { ...prev.academicProfile, ...data }
+    }));
+    setError(null);
+  }, []);
+
+  const updateDomainPreferences = useCallback((data: Partial<DomainPreferences>) => {
+    setFormData(prev => ({
+      ...prev,
+      domainPreferences: { ...prev.domainPreferences, ...data }
+    }));
+    setError(null);
+  }, []);
+
+  const updatePreviousExperience = useCallback((data: Partial<PreviousExperience>) => {
+    setFormData(prev => ({
+      ...prev,
+      previousExperience: { ...prev.previousExperience, ...data }
+    }));
+    setError(null);
+  }, []);
+
+  const updateWeeklyAvailability = useCallback((data: Partial<WeeklyAvailability>) => {
+    setFormData(prev => ({
+      ...prev,
+      weeklyAvailability: { ...prev.weeklyAvailability, ...data }
+    }));
+    setError(null);
+  }, []);
+
+  // Database operations with comprehensive error handling
+  const saveDraft = useCallback(async (userId: string) => {
+    if (!userId) {
+      const errorMsg = 'User ID is required for saving draft';
+      setError(errorMsg);
+      return { success: false, error: errorMsg };
+    }
+
+    console.log('🔍 Saving draft with formData:', formData);
+    console.log('🔍 Weekly availability in formData:', formData.weeklyAvailability);
+
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const result = await retryApiCall(async () => {
+        const response = await fetch("/api/ta-workflow/save-draft", {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json",
+            "Cache-Control": "no-cache"
+          },
+          body: safeJsonStringify({ userId, formData }),
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ error: 'Network error' }));
+          throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        return response.json();
+      });
+      
+      console.log('✅ Draft saved successfully to database');
+      setLastSaved(new Date());
+      setIsLoading(false);
+      return { success: true };
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to save draft';
+      console.error('❌ Save draft failed:', errorMessage);
+      setError(errorMessage);
+      setIsLoading(false);
+      return { success: false, error: errorMessage };
+    }
+  }, [formData]);
+
+  const submitApplication = useCallback(async (userId: string) => {
+    if (!userId) {
+      const errorMsg = 'User ID is required for submitting application';
+      setError(errorMsg);
+      return { success: false, error: errorMsg };
+    }
+
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const result = await retryApiCall(async () => {
+        const response = await fetch("/api/ta-workflow/submit-application", {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json",
+            "Cache-Control": "no-cache"
+          },
+          body: safeJsonStringify({ userId, formData }),
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ error: 'Network error' }));
+          throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        return response.json();
+      });
+      
+      // Update local status to submitted
+      setFormData(prev => ({
+        ...prev,
+        status: 'submitted',
+        submittedAt: new Date().toISOString()
+      }));
+      
+      console.log('✅ Application submitted successfully');
+      setLastSaved(new Date());
+      setIsLoading(false);
+      return { success: true };
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to submit application';
+      console.error('❌ Submit application failed:', errorMessage);
+      setError(errorMessage);
+      setIsLoading(false);
+      return { success: false, error: errorMessage };
+    }
+  }, [formData]);
+
+  const loadApplication = useCallback(async (userId: string) => {
+    if (!userId) {
+      const errorMsg = 'User ID is required for loading application';
+      setError(errorMsg);
+      return { success: false, error: errorMsg };
+    }
+
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const result = await retryApiCall(async () => {
+        const response = await fetch(`/api/ta-workflow/load-application?userId=${encodeURIComponent(userId)}`, {
+          headers: { "Cache-Control": "no-cache" }
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ error: 'Network error' }));
+          
+          // Handle "No application found" as a normal case, not an error
+          if (response.status === 404 && errorData.error === "No application found") {
+            console.log('ℹ️ No existing application found - starting fresh');
+            return { success: true, data: null };
+          }
+          
+          throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        return response.json();
+      });
+      
+      if (result.success && result.data) {
+        if (validateFormData(result.data)) {
+          setFormData(result.data);
+          // Also update localStorage
+          localStorage.setItem(STORAGE_KEY, safeJsonStringify(result.data));
+          console.log('✅ Application loaded successfully from database');
+        } else {
+          throw new Error('Invalid data structure received from server');
+        }
+      } else if (result.success && !result.data) {
+        // No application found - this is normal for new users
+        console.log('ℹ️ No existing application found - using default form data');
+      }
+      
+      setLastSaved(new Date());
+      setIsLoading(false);
+      return { success: true };
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load application';
+      console.error('❌ Load application failed:', errorMessage);
+      setError(errorMessage);
+      setIsLoading(false);
+      return { success: false, error: errorMessage };
+    }
+  }, []);
+
+  // Utility functions
+  const clearForm = useCallback(() => {
+    setFormData(initialFormData);
+    localStorage.removeItem(STORAGE_KEY);
+    setError(null);
+    setLastSaved(null);
+    console.log('🗑️ Form cleared');
+  }, []);
+
+  const resetError = useCallback(() => {
+    setError(null);
+  }, []);
+
+  // Helper function to check if weekly availability has selected slots
+  const hasWeeklyAvailability = useCallback(() => {
+    const availability = formData.weeklyAvailability.availability;
+    if (!availability) return false;
+    
+    // Check if any day has selected slots
+    return Object.values(availability).some((daySlots: any) => {
+      if (!daySlots || typeof daySlots !== 'object') return false;
+      return Object.values(daySlots).some((slot: any) => slot.selected);
+    });
+  }, [formData.weeklyAvailability.availability]);
+
+  // Get current step based on form completion
+  const getCurrentStep = useCallback(() => {
+    if (!formData.basicInfo.firstName || !formData.basicInfo.lastName) {
+      return 'Basic Information';
+    }
+    if (!formData.academicProfile.programLevel || !formData.academicProfile.major) {
+      return 'Academic Profile';
+    }
+    if (!formData.domainPreferences.preferredTerms.length) {
+      return 'Term & Course Preferences';
+    }
+    if (!formData.previousExperience.taSummary) {
+      return 'Previous Experience';
+    }
+    if (!hasWeeklyAvailability()) {
+      return 'Weekly Availability';
+    }
+    return 'Confirmation';
+  }, [formData, hasWeeklyAvailability]);
+
+  // Check if form is valid for submission
+  const isFormValid = useCallback(() => {
+    return (
+      formData.basicInfo.firstName &&
+      formData.basicInfo.lastName &&
+      formData.basicInfo.email &&
+      formData.basicInfo.studentNumber &&
+      formData.academicProfile.programLevel &&
+      formData.academicProfile.major &&
+      formData.domainPreferences.preferredTerms.length > 0 &&
+      formData.previousExperience.taSummary &&
+      hasWeeklyAvailability()
+    );
+  }, [formData, hasWeeklyAvailability]);
+
+  return {
+    // State
+    formData,
+    isLoading,
+    error,
+    lastSaved,
+    
+    // Update functions
+    updateFormData,
+    updateBasicInfo,
+    updateAcademicProfile,
+    updateDomainPreferences,
+    updatePreviousExperience,
+    updateWeeklyAvailability,
+    
+    // Database operations
+    saveDraft,
+    submitApplication,
+    loadApplication,
+    
+    // Utility functions
+    clearForm,
+    resetError,
+    getCurrentStep,
+    isFormValid,
+  };
+}; 

@@ -7,6 +7,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+
 import { taApplications } from "./taFlow";
 import { terms } from "./academic";
 import { courses } from "./academic";
@@ -15,7 +16,7 @@ export const applicationData = pgTable("application_data", {
   id: uuid("id").defaultRandom().primaryKey(),
   taApplicationId: uuid("ta_application_id").references(() => taApplications.id, {
     onDelete: "cascade",
-  }),
+  }).notNull(),
   termId: uuid("term_id").references(() => terms.id).notNull(),
   
   // Basic Information (only what's not in users table)
@@ -51,4 +52,6 @@ export const applicationData = pgTable("application_data", {
 }, (table) => ({
   // Constraints
   uniqueUserTermApplication: uniqueIndex("unique_user_term_application").on(table.taApplicationId, table.termId),
-})); 
+}));
+
+// Relations moved to relations.ts to avoid circular imports 
