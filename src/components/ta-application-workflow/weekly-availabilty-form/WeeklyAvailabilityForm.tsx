@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 
 interface TimeSlot {
   id: string;
@@ -59,7 +59,8 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
     return slots;
   };
 
-  const timeSlots = generateTimeSlots();
+  // Memoize timeSlots to prevent infinite re-renders
+  const timeSlots = useMemo(() => generateTimeSlots(), []);
 
   const [availability, setAvailability] = useState<TimeSlot[]>(() => {
     let selectedMap: Record<string, boolean> = {};
@@ -82,6 +83,44 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
       selected: !!selectedMap[slot.id]
     }));
   });
+
+  // Update availability when data prop changes
+  useEffect(() => {
+    console.log('🔍 WeeklyAvailabilityForm - received data:', data);
+    console.log('🔍 WeeklyAvailabilityForm - data.availability:', data?.availability);
+    console.log('🔍 WeeklyAvailabilityForm - data.availability type:', typeof data?.availability);
+    console.log('🔍 WeeklyAvailabilityForm - data.availability keys:', data?.availability ? Object.keys(data.availability) : 'no keys');
+    
+    if (data?.availability) {
+      let selectedMap: Record<string, boolean> = {};
+      if (Array.isArray(data.availability)) {
+        console.log('🔍 WeeklyAvailabilityForm - data.availability is array');
+        selectedMap = Object.fromEntries(
+          data.availability.map((slot: any) => [slot.id, !!slot.selected])
+        );
+      } else if (typeof data.availability === 'object') {
+        console.log('🔍 WeeklyAvailabilityForm - data.availability is object');
+        selectedMap = Object.fromEntries(
+          Object.entries(data.availability).map(([id, slot]) => [
+            id,
+            typeof slot === 'object' && slot !== null && 'selected' in slot && typeof (slot as any).selected === 'boolean'
+              ? (slot as any).selected
+              : false
+          ])
+        );
+      }
+      
+      console.log('🔍 WeeklyAvailabilityForm - selectedMap created:', selectedMap);
+      console.log('🔍 WeeklyAvailabilityForm - selectedMap keys:', Object.keys(selectedMap));
+      
+      setAvailability(timeSlots.map(slot => ({
+        ...slot,
+        selected: !!selectedMap[slot.id]
+      })));
+    } else {
+      console.log('🔍 WeeklyAvailabilityForm - no data.availability found');
+    }
+  }, [data?.availability]);
 
   const updateAvailability = useCallback((updatedSlots: TimeSlot[]) => {
     setAvailability(updatedSlots);

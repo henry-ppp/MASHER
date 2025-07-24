@@ -107,6 +107,10 @@ export default function WeeklyAvailabilityPage() {
     }
   };
 
+  // Debug: Log the data being passed to the form
+  console.log('🔍 WeeklyAvailabilityPage - formData.weeklyAvailability:', formData.weeklyAvailability);
+  console.log('🔍 WeeklyAvailabilityPage - formData.weeklyAvailability.availability:', formData.weeklyAvailability?.availability);
+
   const validateForm = () => {
     const validation = validateWeeklyAvailability(formData.weeklyAvailability);
     setValidationErrors(validation.errors);
@@ -150,8 +154,6 @@ export default function WeeklyAvailabilityPage() {
   const handleBack = () => {
     router.push("/ta-application/previous-experience");
   };
-
-
 
   return (
     <div className="flex h-screen overflow-hidden">

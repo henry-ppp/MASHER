@@ -42,13 +42,13 @@ export async function GET(req: Request) {
     console.log('🔍 Application data status:', appData?.status);
 
     if (!appData) {
-      // TA application exists but no application data - treat as draft
-      console.log('⚠️ TA application exists but no application data - treating as draft');
+      // TA application exists but no application data - this is an orphaned/invalid application
+      console.log('⚠️ TA application exists but no application data - treating as no application');
       return NextResponse.json({ 
         success: true, 
         hasSubmittedApplication: false,
-        hasDraftApplication: true,
-        applicationId: taApplication.id
+        hasDraftApplication: false,
+        applicationId: null
       });
     }
 

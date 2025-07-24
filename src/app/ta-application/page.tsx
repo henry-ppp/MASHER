@@ -86,7 +86,14 @@ export default function TAApplicationPage() {
   };
 
   const handleStartApplication = async () => {
+    console.log('🔍 handleStartApplication called with:', {
+      hasDraftApplication,
+      hasSubmittedApplication,
+      applicationId
+    });
+    
     if (hasDraftApplication && applicationId) {
+      console.log('🔄 Loading existing draft application...');
       // Load existing draft application
       const result = await loadApplication(userId, applicationId);
       if (result.success) {
@@ -96,6 +103,7 @@ export default function TAApplicationPage() {
         alert(`Failed to load draft application: ${result.error}`);
       }
     } else {
+      console.log('🆕 Starting fresh application...');
       // Start a fresh application (creates new TA application record)
       const result = await startFreshApplication(userId);
       

@@ -278,25 +278,93 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
     </div>
   );
 
-  const renderWeeklyAvailability = (data: any) => (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Unavailable Time Slots</label>
-        {data?.groupedRanges && data.groupedRanges.length > 0 ? (
-          <div className="space-y-2">
-            {data.groupedRanges.map((range: any, index: number) => (
-              <div key={index} className={`flex justify-between items-center py-2 px-3 rounded-lg ${colorScheme.bg} border ${colorScheme.border}`}>
-                <span className="font-medium text-gray-700">{range.day}</span>
-                <span className={`${colorScheme.textLight}`}>{range.startTime} - {range.endTime}</span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-gray-500">No unavailable time slots selected</p>
-        )}
+  const renderWeeklyAvailability = (data: any) => {
+    console.log('🔍 ConfirmationForm - weekly availability data:', data);
+    console.log('🔍 ConfirmationForm - data.groupedRanges:', data?.groupedRanges);
+    console.log('🔍 ConfirmationForm - data.availability:', data?.availability);
+    
+    // Reconstruct grouped ranges from availability data if groupedRanges is missing
+    let groupedRanges = data?.groupedRanges;
+    if (!groupedRanges && data?.availability) {
+      const availability = data.availability;
+      const ranges: any[] = [];
+      
+      // Group consecutive time slots by day
+      const dayGroups: Record<string, any[]> = {};
+      
+      Object.entries(availability).forEach(([slotId, slot]: [string, any]) => {
+        if (slot && slot.selected) {
+          const day = slot.day;
+          if (!dayGroups[day]) {
+            dayGroups[day] = [];
+          }
+          dayGroups[day].push(slot);
+        }
+      });
+      
+      // Convert grouped slots to ranges
+      Object.entries(dayGroups).forEach(([day, slots]) => {
+        if (slots.length > 0) {
+          // Sort slots by time
+          slots.sort((a, b) => {
+            const [aHour, aMin] = a.time.split(' - ')[0].split(':').map(Number);
+            const [bHour, bMin] = b.time.split(' - ')[0].split(':').map(Number);
+            return (aHour * 60 + aMin) - (bHour * 60 + bMin);
+          });
+          
+          // Find consecutive ranges
+          let currentRange = {
+            day: day,
+            startTime: slots[0].time.split(' - ')[0].split(':').slice(0, 2).join(':'),
+            endTime: slots[0].time.split(' - ')[1].split(':').slice(0, 2).join(':')
+          };
+          
+          for (let i = 1; i < slots.length; i++) {
+            const slot = slots[i];
+            const [slotStart, slotEnd] = slot.time.split(' - ');
+            
+            // Check if this slot is consecutive with the current range
+            if (slotStart === currentRange.endTime) {
+              currentRange.endTime = slotEnd.split(':').slice(0, 2).join(':');
+            } else {
+              // End current range and start new one
+              ranges.push({ ...currentRange });
+              currentRange = {
+                day: day,
+                startTime: slotStart.split(':').slice(0, 2).join(':'),
+                endTime: slotEnd.split(':').slice(0, 2).join(':')
+              };
+            }
+          }
+          
+          // Add the last range
+          ranges.push(currentRange);
+        }
+      });
+      
+      groupedRanges = ranges;
+    }
+    
+    return (
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-500">Unavailable Time Slots</label>
+          {groupedRanges && groupedRanges.length > 0 ? (
+            <div className="space-y-2">
+              {groupedRanges.map((range: any, index: number) => (
+                <div key={index} className={`flex justify-between items-center py-2 px-3 rounded-lg ${colorScheme.bg} border ${colorScheme.border}`}>
+                  <span className="font-medium text-gray-700">{range.day}</span>
+                  <span className={`${colorScheme.textLight}`}>{range.startTime} - {range.endTime}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-500">No unavailable time slots selected</p>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderSectionContent = (section: Section) => {
     switch (section.id) {

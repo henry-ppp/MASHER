@@ -66,12 +66,12 @@ export async function GET(req: Request) {
       const startTime = block.startTime;
       const endTime = block.endTime;
       
-      if (!availability[dayName]) {
-        availability[dayName] = {};
-      }
+      // Parse start time to get hour and minute
+      const [startHour, startMinute] = startTime.split(':').map(Number);
       
-      const timeSlotId = `${dayName}-${startTime.replace(':', '-')}-${endTime.replace(':', '-')}`;
-      availability[dayName][timeSlotId] = {
+      // Create flat structure with time slot ID as key (matching form format)
+      const timeSlotId = `${dayName}-${startHour}-${startMinute}`;
+      availability[timeSlotId] = {
         id: timeSlotId,
         day: dayName,
         time: `${startTime} - ${endTime}`,

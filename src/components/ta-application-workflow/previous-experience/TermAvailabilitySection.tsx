@@ -20,6 +20,13 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
   const [error, setError] = useState<string | null>(null);
   const [selectedTerm, setSelectedTerm] = useState<string>(value[0] || "");
 
+  // Update selectedTerm when value prop changes
+  useEffect(() => {
+    if (value && value.length > 0) {
+      setSelectedTerm(value[0]);
+    }
+  }, [value]);
+
   // Fetch available terms from the API
   useEffect(() => {
     const fetchTerms = async () => {

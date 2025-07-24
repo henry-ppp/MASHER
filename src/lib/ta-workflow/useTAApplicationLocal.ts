@@ -261,10 +261,13 @@ export const useTAApplicationLocal = () => {
     setError(null);
   }, []);
 
-  const updateWeeklyAvailability = useCallback((data: Partial<WeeklyAvailability>) => {
+  const updateWeeklyAvailability = useCallback((data: any) => {
     setFormData(prev => ({
       ...prev,
-      weeklyAvailability: { ...prev.weeklyAvailability, ...data }
+      weeklyAvailability: {
+        availability: data.availability || prev.weeklyAvailability.availability,
+        ...(data.groupedRanges && { groupedRanges: data.groupedRanges })
+      }
     }));
     setError(null);
   }, []);
