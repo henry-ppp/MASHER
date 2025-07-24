@@ -81,7 +81,7 @@ export class NotificationService {
   /**
    * Send email notification
    */
-  private async sendEmailNotification(to: string, subject: string, body: string): Promise<void> {
+  public async sendEmailNotification(to: string, subject: string, body: string): Promise<void> {
     try {
       const htmlBody = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -493,6 +493,7 @@ export class NotificationService {
    */
   async getUserNotifications(userId: string): Promise<any[]> {
     const userRoles = await this.getUserRoles(userId);
+    console.log(`User ID: ${userId}`);
     
     // Get all notifications for the user
     const userNotifications = await db

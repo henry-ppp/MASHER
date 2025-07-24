@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { taAllocations, taApplications, users, taRequests } from '@/db/schema';
+import { taAllocations, taApplications, users, taRequests, notifications } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
+import { channel } from 'diagnostics_channel';
+import {notificationService} from '@/lib/notifications/notificationService';
 
 // GET: List all duties for an offeringId
 export async function GET(req: NextRequest) {
@@ -74,6 +76,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
   
+  
   const [allocation] = await db.insert(taAllocations).values({
     applicationId,
     requestId: finalRequestId,
@@ -84,6 +87,40 @@ export async function POST(req: NextRequest) {
     conflictChecked: true,
     assignedAt: new Date(),
   }).returning();
+
+  // from here
+  const application = await db
+    .select({ applicantId: taApplications.applicantId })
+    .from(taApplications)
+    .where(eq(taApplications.id, applicationId))
+    .limit(1);
+
+  if (application.length === 0) {
+    return NextResponse.json({ error: 'Invalid applicationId' }, { status: 400 });
+  }
+
+  const recipientId = application[0].applicantId;
+
+  try{
+  const [notification] = await db.insert(notifications).values({
+      channel: 'email',
+      recipientId: recipientId,
+      title: 'New Duty Assigned',
+      body: `You have been assigned a new duty: ${dutyName} with ${assignedHours} hours.`,
+      isRead: false,
+      createdAt: new Date(),
+    }).returning();
+  }
+  catch (error) {
+    console.error('Error creating notification:', error);
+    return NextResponse.json({ error: 'Failed to create notification' }, { status: 500 });
+  }
+
+  console.log('Notification created: Sending Email');
+  await notificationService.sendEmailNotification("imtiaznasif@gmail.com", "New Duty Assigned", `You have been assigned a new duty: ${dutyName} with ${assignedHours} hours.`);
+
+  // to there
+
   return NextResponse.json(allocation);
 }
 
