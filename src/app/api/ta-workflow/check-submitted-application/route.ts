@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { taApplications } from "@/db/schema/taFlow";
 import { applicationData } from "@/db/schema/applicationData";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 export async function GET(req: Request) {
   try {
@@ -38,8 +38,22 @@ export async function GET(req: Request) {
       where: eq(applicationData.taApplicationId, taApplication.id)
     });
 
+    // Check if there are any submitted applications for this user
+    const allUserApplications = await db.query.taApplications.findMany({
+      where: eq(taApplications.applicantId, userId)
+    });
+
+    const allApplicationData = await db.query.applicationData.findMany({
+      where: inArray(applicationData.taApplicationId, allUserApplications.map(app => app.id))
+    });
+
+    const anySubmittedApplication = allApplicationData.some(app => app.status === 'submitted');
+
     console.log('🔍 Found application data:', appData ? appData.id : 'NO');
     console.log('🔍 Application data status:', appData?.status);
+    console.log('🔍 Any submitted application found:', anySubmittedApplication ? 'YES' : 'NO');
+    console.log('🔍 All application data:', allApplicationData.map(app => ({ id: app.id, status: app.status })));
+    console.log('🔍 Most recent application status:', appData?.status);
 
     if (!appData) {
       // TA application exists but no application data - this is an orphaned/invalid application
@@ -53,7 +67,7 @@ export async function GET(req: Request) {
     }
 
     // Check the status from application_data table
-    const hasSubmittedApplication = appData.status === 'submitted';
+    const hasSubmittedApplication = anySubmittedApplication; // True if ANY application is submitted
     const hasDraftApplication = appData.status === 'draft';
 
     console.log('✅ Returning:', {

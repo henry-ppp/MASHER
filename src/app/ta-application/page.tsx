@@ -189,10 +189,10 @@ export default function TAApplicationPage() {
                   onClick={handleStartApplication}
                   className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md text-lg font-medium`}
                 >
-                  {hasSubmittedApplication 
-                    ? 'Start New Application' 
-                    : hasDraftApplication 
-                      ? 'Continue Application' 
+                  {hasDraftApplication 
+                    ? 'Continue Application' 
+                    : hasSubmittedApplication 
+                      ? 'Start New Application' 
                       : 'Start Application'
                   }
                 </button>
