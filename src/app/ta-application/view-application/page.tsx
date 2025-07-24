@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Sidebar from "@/components/ui/sidebar";
+import AnalyticsSidebar from "@/components/ui/sidebar";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
-import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 import { 
   User, 
   GraduationCap, 
@@ -19,36 +18,86 @@ import {
   Phone,
   MapPin,
   Award,
-  Star
+  Star,
+  Clock3,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Eye,
+  Download,
+  ArrowLeft,
+  TrendingUp,
+  CalendarDays,
+  Building2,
+  BookOpenCheck,
+  Users,
+  Target,
+  Zap,
+  Sparkles,
+  Trophy,
+  BadgeCheck,
+  FileCheck,
+  FileX,
+  FileClock
 } from "lucide-react";
 
-interface ApplicationSection {
+interface Application {
   id: string;
-  title: string;
-  icon: React.ReactNode;
-  status: "completed" | "pending" | "incomplete";
+  status: 'draft' | 'submitted' | 'reviewed' | 'accepted' | 'rejected';
+  submittedAt: string;
+  term: string;
+  sections: {
+    basicInfo: boolean;
+    academicProfile: boolean;
+    domainPreferences: boolean;
+    previousExperience: boolean;
+    weeklyAvailability: boolean;
+  };
   data: any;
 }
 
 export default function ViewApplicationPage() {
   const router = useRouter();
   
-  // Use our bulletproof localStorage hook
-  const { formData, error: hookError, resetError } = useTAApplicationLocal();
-  
   // Local state for UI
-  const [activeSection, setActiveSection] = useState<string>("basic-info");
   const [userRoles, setUserRoles] = useState<string[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
 
   // Load user info and roles
   useEffect(() => {
     try {
       const user = JSON.parse(localStorage.getItem("user") || "{}");
       setUserRoles(user.roles || []);
+      setUserId(user.id || '');
     } catch (error) {
       console.error('Failed to load user data from localStorage:', error);
     }
   }, []);
+
+  // Load applications
+  useEffect(() => {
+    const loadApplications = async () => {
+      if (!userId) return;
+      
+      try {
+        const response = await fetch(`/api/ta-workflow/load-all-applications?userId=${userId}`);
+        if (response.ok) {
+          const data = await response.json();
+          setApplications(data.applications || []);
+        }
+      } catch (error) {
+        console.error('Failed to load applications:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadApplications();
+  }, [userId]);
 
   // Determine color scheme based on user role
   const isGraduate = userRoles.includes('grad_student');
@@ -58,240 +107,544 @@ export default function ViewApplicationPage() {
     buttonHover: "hover:from-emerald-600 hover:to-teal-600",
     accentColor: "text-emerald-600",
     accentBg: "bg-emerald-50",
-    accentBorder: "border-emerald-200"
+    accentBorder: "border-emerald-200",
+    cardBg: "bg-gradient-to-br from-emerald-50 to-teal-50",
+    cardBorder: "border-emerald-200",
+    cardHover: "hover:border-emerald-300",
+    successColor: "text-emerald-600",
+    successBg: "bg-emerald-100",
+    warningColor: "text-amber-600",
+    warningBg: "bg-amber-100",
+    errorColor: "text-red-600",
+    errorBg: "bg-red-100",
+    infoColor: "text-blue-600",
+    infoBg: "bg-blue-100"
   } : {
     headerGradient: "from-cyan-600 to-cyan-700",
     buttonGradient: "from-cyan-500 to-cyan-600",
     buttonHover: "hover:from-cyan-600 hover:to-cyan-700",
     accentColor: "text-cyan-600",
     accentBg: "bg-cyan-50",
-    accentBorder: "border-cyan-200"
+    accentBorder: "border-cyan-200",
+    cardBg: "bg-gradient-to-br from-cyan-50 to-blue-50",
+    cardBorder: "border-cyan-200",
+    cardHover: "hover:border-cyan-300",
+    successColor: "text-cyan-600",
+    successBg: "bg-cyan-100",
+    warningColor: "text-amber-600",
+    warningBg: "bg-amber-100",
+    errorColor: "text-red-600",
+    errorBg: "bg-red-100",
+    infoColor: "text-blue-600",
+    infoBg: "bg-blue-100"
   };
 
-  const applicationData = {
-    basicInfo: formData.basicInfo,
-    academicProfile: formData.academicProfile,
-    domainPreferences: formData.domainPreferences,
-    previousExperience: formData.previousExperience,
-    weeklyAvailability: formData.weeklyAvailability,
-  };
-
-  const sections: ApplicationSection[] = [
-    {
-      id: "basic-info",
-      title: "Basic Information",
-      icon: <User className="w-5 h-5" />,
-      status: "completed",
-      data: applicationData.basicInfo
-    },
-    {
-      id: "academic-profile",
-      title: "Academic Profile",
-      icon: <GraduationCap className="w-5 h-5" />,
-      status: "completed",
-      data: applicationData.academicProfile
-    },
-    {
-      id: "domain-preferences",
-      title: "Domain & Preferences",
-      icon: <BookOpen className="w-5 h-5" />,
-      status: "completed",
-      data: applicationData.domainPreferences
-    },
-    {
-      id: "previous-experience",
-      title: "Previous Experience",
-      icon: <Briefcase className="w-5 h-5" />,
-      status: "completed",
-      data: applicationData.previousExperience
-    },
-    {
-      id: "weekly-availability",
-      title: "Weekly Availability",
-      icon: <Clock className="w-5 h-5" />,
-      status: "completed",
-      data: applicationData.weeklyAvailability
-    }
-  ];
-
-  const renderBasicInfo = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-500">First Name</label>
-            <p className="text-lg font-semibold text-gray-900">{applicationData.basicInfo?.firstName}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Last Name</label>
-            <p className="text-lg font-semibold text-gray-900">{applicationData.basicInfo?.lastName}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Email</label>
-            <p className="text-gray-900">{applicationData.basicInfo?.email}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Phone</label>
-            <p className="text-gray-900">{applicationData.basicInfo?.phone}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Student Number</label>
-            <p className="text-lg font-semibold text-gray-900">{applicationData.basicInfo?.studentNumber}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderAcademicProfile = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Program Level</label>
-            <p className="text-lg font-semibold text-gray-900">{applicationData.academicProfile?.programLevel}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Year Standing</label>
-            <p className="text-gray-900">{applicationData.academicProfile?.yearStanding}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Major</label>
-            <p className="text-gray-900">{applicationData.academicProfile?.major}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">GPA</label>
-            <p className="text-lg font-semibold text-gray-900">{applicationData.academicProfile?.gpa}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderDomainPreferences = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Application Type</label>
-            <p className="text-gray-900">TA Application</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Domains</label>
-            <div className="flex flex-wrap gap-2">
-              {applicationData.domainPreferences?.domains?.map((domain: string, idx: number) => (
-                <span key={idx} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">{domain}</span>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-500">Preferred Terms</label>
-            <div className="flex flex-wrap gap-2">
-              {applicationData.domainPreferences?.preferredTerms?.map((term: string, idx: number) => (
-                <span key={idx} className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">{term}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderPreviousExperience = () => (
-    <div className="space-y-6">
-      <div className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-500">TA Summary</label>
-          <p className="text-gray-900">{applicationData.previousExperience?.taSummary}</p>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-500">Skills</label>
-          <div className="flex flex-wrap gap-2">
-            {applicationData.previousExperience?.skills?.map((skill: string, idx: number) => (
-              <span key={idx} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">{skill}</span>
-            ))}
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-500">Qualifications</label>
-          <div className="flex flex-wrap gap-2">
-            {applicationData.previousExperience?.qualifications?.map((q: string, idx: number) => (
-              <span key={idx} className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm">{q}</span>
-            ))}
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-500">Relevant Courses</label>
-          <div className="flex flex-wrap gap-2">
-            {applicationData.previousExperience?.relevantCourses?.map((c: string, idx: number) => (
-              <span key={idx} className="px-3 py-1 bg-pink-100 text-pink-800 rounded-full text-sm">{c}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderWeeklyAvailability = () => (
-    <div className="space-y-6">
-      <div className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-500">Weekly Schedule</label>
-          <div className="grid grid-cols-7 gap-2">
-            {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
-              const slots = Object.values(applicationData.weeklyAvailability?.availability || {}).filter(
-                (slot: any) => slot.day === day
-              );
-              return (
-                <div key={day} className="text-center">
-                  <div className="font-medium text-sm text-gray-700">{day.slice(0,3)}</div>
-                  <div className="text-xs text-gray-500">
-                    {slots.length > 0
-                      ? slots.map((slot: any, idx: number) => <span key={idx}>{slot.time}</span>)
-                      : 'Unavailable'}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderSectionContent = () => {
-    switch (activeSection) {
-      case "basic-info":
-        return renderBasicInfo();
-      case "academic-profile":
-        return renderAcademicProfile();
-      case "domain-preferences":
-        return renderDomainPreferences();
-      case "previous-experience":
-        return renderPreviousExperience();
-      case "weekly-availability":
-        return renderWeeklyAvailability();
+  const getStatusConfig = (status: string) => {
+    switch (status) {
+      case 'submitted':
+        return {
+          icon: <FileCheck className="w-5 h-5" />,
+          color: colorScheme.infoColor,
+          bg: colorScheme.infoBg,
+          label: 'Submitted',
+          description: 'Application submitted and under review'
+        };
+      case 'reviewed':
+        return {
+          icon: <Eye className="w-5 h-5" />,
+          color: colorScheme.warningColor,
+          bg: colorScheme.warningBg,
+          label: 'Reviewed',
+          description: 'Application has been reviewed'
+        };
+      case 'accepted':
+        return {
+          icon: <Trophy className="w-5 h-5" />,
+          color: colorScheme.successColor,
+          bg: colorScheme.successBg,
+          label: 'Accepted',
+          description: 'Application accepted!'
+        };
+      case 'rejected':
+        return {
+          icon: <XCircle className="w-5 h-5" />,
+          color: colorScheme.errorColor,
+          bg: colorScheme.errorBg,
+          label: 'Rejected',
+          description: 'Application was not accepted'
+        };
+      case 'draft':
+        return {
+          icon: <FileClock className="w-5 h-5" />,
+          color: colorScheme.warningColor,
+          bg: colorScheme.warningBg,
+          label: 'Draft',
+          description: 'Application in progress'
+        };
       default:
-        return renderBasicInfo();
+        return {
+          icon: <AlertCircle className="w-5 h-5" />,
+          color: colorScheme.errorColor,
+          bg: colorScheme.errorBg,
+          label: 'Unknown',
+          description: 'Status unknown'
+        };
     }
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const getCompletionPercentage = (sections: any) => {
+    const totalSections = 5;
+    const completedSections = Object.values(sections).filter(Boolean).length;
+    return Math.round((completedSections / totalSections) * 100);
+  };
+
+  // Function to group continuous time ranges
+  const groupContinuousTimeRanges = (daySlots: any[]) => {
+    if (daySlots.length === 0) return [];
+    
+    // Sort slots by start time
+    const sortedSlots = daySlots.sort((a, b) => {
+      const aStart = a.time.split(' - ')[0];
+      const bStart = b.time.split(' - ')[0];
+      return aStart.localeCompare(bStart);
+    });
+    
+    const ranges = [];
+    let currentRange = {
+      start: sortedSlots[0].time.split(' - ')[0],
+      end: sortedSlots[0].time.split(' - ')[1]
+    };
+    
+    for (let i = 1; i < sortedSlots.length; i++) {
+      const slot = sortedSlots[i];
+      const slotStart = slot.time.split(' - ')[0];
+      const slotEnd = slot.time.split(' - ')[1];
+      
+      // Check if this slot is continuous with the current range
+      if (slotStart === currentRange.end) {
+        // Extend the current range
+        currentRange.end = slotEnd;
+      } else {
+        // End current range and start a new one
+        ranges.push({ ...currentRange });
+        currentRange = {
+          start: slotStart,
+          end: slotEnd
+        };
+      }
+    }
+    
+    // Add the last range
+    ranges.push(currentRange);
+    
+    return ranges;
+  };
+
+  const handleViewApplication = (application: Application) => {
+    setSelectedApplication(application);
+    setViewMode('detail');
+  };
+
+  const handleBackToList = () => {
+    setViewMode('list');
+    setSelectedApplication(null);
   };
 
   const handleBackToDashboard = () => {
     router.push("/dashboard");
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex h-screen overflow-hidden">
+        <AnalyticsSidebar />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gray-900 mx-auto mb-4"></div>
+            <p className="text-gray-600 text-lg">Loading your applications...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
+  if (viewMode === 'detail' && selectedApplication) {
+    return (
+      <div className="flex h-screen overflow-hidden">
+        <AnalyticsSidebar />
+        <div className="flex-1 flex flex-col relative">
+          <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={handleBackToList}
+                className={`p-2 rounded-lg ${colorScheme.accentBg} ${colorScheme.accentBorder} border ${colorScheme.accentColor} hover:shadow-md transition-all`}
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div>
+                <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
+                  Application Details
+                </h1>
+                <p className="text-gray-600">Submitted on {formatDate(selectedApplication.submittedAt)}</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <NotificationsButton />
+              <ProfileButton />
+            </div>
+          </header>
+          
+          <main className="flex-1 overflow-y-auto relative z-10">
+            <div className="p-8">
+              <div className="max-w-6xl mx-auto">
+                {/* Application Header */}
+                <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-8 mb-8`}>
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <h2 className="text-3xl font-bold text-gray-800 mb-2">TA Application</h2>
+                      <p className="text-gray-600 text-lg">Term: {selectedApplication.term}</p>
+                    </div>
+                    <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-full ${getStatusConfig(selectedApplication.status).bg} ${getStatusConfig(selectedApplication.status).color}`}>
+                      {getStatusConfig(selectedApplication.status).icon}
+                      <span className="font-semibold">{getStatusConfig(selectedApplication.status).label}</span>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="text-center">
+                      <div className={`w-16 h-16 mx-auto mb-3 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                        <Calendar className={`w-8 h-8 ${colorScheme.accentColor}`} />
+                      </div>
+                      <h3 className="font-semibold text-gray-800">Submitted</h3>
+                      <p className="text-gray-600">{formatDate(selectedApplication.submittedAt)}</p>
+                    </div>
+                    <div className="text-center">
+                      <div className={`w-16 h-16 mx-auto mb-3 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                        <Target className={`w-8 h-8 ${colorScheme.accentColor}`} />
+                      </div>
+                      <h3 className="font-semibold text-gray-800">Completion</h3>
+                      <p className="text-gray-600">{getCompletionPercentage(selectedApplication.sections)}% Complete</p>
+                    </div>
+                    <div className="text-center">
+                      <div className={`w-16 h-16 mx-auto mb-3 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                        <FileText className={`w-8 h-8 ${colorScheme.accentColor}`} />
+                      </div>
+                      <h3 className="font-semibold text-gray-800">Application ID</h3>
+                      <p className="text-gray-600 font-mono text-sm">{selectedApplication.id.slice(0, 8)}...</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Application Content */}
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                  {/* Navigation */}
+                  <div className="lg:col-span-1">
+                    <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-6 sticky top-8`}>
+                      <h3 className="text-lg font-semibold mb-4 text-gray-800">Sections</h3>
+                      <nav className="space-y-2">
+                        {Object.entries(selectedApplication.sections).map(([section, completed]) => (
+                          <div key={section} className="flex items-center space-x-3 p-3 rounded-lg bg-white/50">
+                            {completed ? (
+                              <CheckCircle2 className="w-5 h-5 text-green-500" />
+                            ) : (
+                              <XCircle className="w-5 h-5 text-red-500" />
+                            )}
+                            <span className="font-medium text-gray-700 capitalize">
+                              {section.replace(/([A-Z])/g, ' $1').trim()}
+                            </span>
+                          </div>
+                        ))}
+                      </nav>
+                    </div>
+                  </div>
+
+                  {/* Content */}
+                  <div className="lg:col-span-3">
+                    <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-8`}>
+                      <div className="space-y-8">
+                        {/* Basic Information */}
+                        <div>
+                          <div className="flex items-center space-x-3 mb-6">
+                            <div className={`w-10 h-10 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                              <User className={`w-5 h-5 ${colorScheme.accentColor}`} />
+                            </div>
+                            <h3 className="text-xl font-bold text-gray-800">Basic Information</h3>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">Full Name</label>
+                              <p className="text-lg font-semibold text-gray-900">
+                                {selectedApplication.data.basicInfo.firstName} {selectedApplication.data.basicInfo.lastName}
+                              </p>
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">Student Number</label>
+                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.basicInfo.studentNumber}</p>
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">Email</label>
+                              <p className="text-gray-900">{selectedApplication.data.basicInfo.email}</p>
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">Phone</label>
+                              <p className="text-gray-900">{selectedApplication.data.basicInfo.phone}</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Academic Profile */}
+                        <div>
+                          <div className="flex items-center space-x-3 mb-6">
+                            <div className={`w-10 h-10 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                              <GraduationCap className={`w-5 h-5 ${colorScheme.accentColor}`} />
+                            </div>
+                            <h3 className="text-xl font-bold text-gray-800">Academic Profile</h3>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">Program Level</label>
+                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.programLevel}</p>
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">Year Standing</label>
+                              <p className="text-gray-900">{selectedApplication.data.academicProfile.yearStanding}</p>
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">Major</label>
+                              <p className="text-gray-900">{selectedApplication.data.academicProfile.major}</p>
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">GPA</label>
+                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.gpa}</p>
+                            </div>
+                            {selectedApplication.data.academicProfile.department && (
+                              <div>
+                                <label className="block text-sm font-medium text-gray-500 mb-1">Department</label>
+                                <p className="text-gray-900">{selectedApplication.data.academicProfile.department}</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                                                 {/* Domain Preferences */}
+                         <div>
+                           <div className="flex items-center space-x-3 mb-6">
+                             <div className={`w-10 h-10 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                               <BookOpen className={`w-5 h-5 ${colorScheme.accentColor}`} />
+                             </div>
+                             <h3 className="text-xl font-bold text-gray-800">Domain & Preferences</h3>
+                           </div>
+                           <div className="space-y-6">
+                             <div>
+                               <label className="block text-sm font-medium text-gray-500 mb-3">Selected Term</label>
+                               <div className="flex flex-wrap gap-3">
+                                 {selectedApplication.data.domainPreferences.preferredTerms.map((term: string, idx: number) => (
+                                   <div key={idx} className={`px-4 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg font-semibold shadow-md`}>
+                                     <div className="flex items-center space-x-2">
+                                       <CalendarDays className="w-4 h-4" />
+                                       <span>{term}</span>
+                                     </div>
+                                   </div>
+                                 ))}
+                               </div>
+                             </div>
+                             <div>
+                               <label className="block text-sm font-medium text-gray-500 mb-3">Course Preferences</label>
+                               <div className="space-y-3">
+                                 {selectedApplication.data.domainPreferences.courseDisplayNames.map((course: string, idx: number) => (
+                                   <div key={idx} className={`p-4 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm hover:shadow-md transition-all duration-200`}>
+                                     <div className="flex items-center justify-between">
+                                       <div className="flex items-center space-x-4">
+                                         <div className={`w-8 h-8 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                                           <span className={`text-sm font-bold ${colorScheme.accentColor}`}>
+                                             {selectedApplication.data.domainPreferences.coursePriorities[idx]}
+                                           </span>
+                                         </div>
+                                         <div>
+                                           <h4 className="font-semibold text-gray-800 text-lg">{course}</h4>
+                                           <p className="text-gray-500 text-sm">Priority {selectedApplication.data.domainPreferences.coursePriorities[idx]} choice</p>
+                                         </div>
+                                       </div>
+                                       <div className={`px-3 py-1 rounded-full ${colorScheme.accentBg} ${colorScheme.accentColor} text-sm font-medium`}>
+                                         #{selectedApplication.data.domainPreferences.coursePriorities[idx]}
+                                       </div>
+                                     </div>
+                                   </div>
+                                 ))}
+                               </div>
+                             </div>
+                           </div>
+                         </div>
+
+                                                 {/* Previous Experience */}
+                         <div>
+                           <div className="flex items-center space-x-3 mb-6">
+                             <div className={`w-10 h-10 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                               <Briefcase className={`w-5 h-5 ${colorScheme.accentColor}`} />
+                             </div>
+                             <h3 className="text-xl font-bold text-gray-800">Previous Experience</h3>
+                           </div>
+                           <div className="space-y-6">
+                             <div>
+                               <label className="block text-sm font-medium text-gray-500 mb-3">Teaching Experience Summary</label>
+                               <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm`}>
+                                 <div className="flex items-start space-x-3">
+                                   <div className={`w-8 h-8 rounded-full ${colorScheme.accentBg} flex items-center justify-center flex-shrink-0 mt-1`}>
+                                     <FileText className={`w-4 h-4 ${colorScheme.accentColor}`} />
+                                   </div>
+                                   <div className="flex-1">
+                                     <p className="text-gray-800 leading-relaxed text-lg">{selectedApplication.data.previousExperience.taSummary}</p>
+                                   </div>
+                                 </div>
+                               </div>
+                             </div>
+                             {selectedApplication.data.previousExperience.skills.length > 0 && (
+                               <div>
+                                 <label className="block text-sm font-medium text-gray-500 mb-3">Skills & Expertise</label>
+                                 <div className="flex flex-wrap gap-3">
+                                   {selectedApplication.data.previousExperience.skills.map((skill: string, idx: number) => (
+                                     <div key={idx} className={`px-4 py-2 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg font-medium shadow-md flex items-center space-x-2`}>
+                                       <Star className="w-4 h-4" />
+                                       <span>{skill}</span>
+                                     </div>
+                                   ))}
+                                 </div>
+                               </div>
+                             )}
+                             {selectedApplication.data.previousExperience.qualifications.length > 0 && (
+                               <div>
+                                 <label className="block text-sm font-medium text-gray-500 mb-3">Qualifications & Certifications</label>
+                                 <div className="flex flex-wrap gap-3">
+                                   {selectedApplication.data.previousExperience.qualifications.map((qual: string, idx: number) => (
+                                     <div key={idx} className={`px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-lg font-medium shadow-md flex items-center space-x-2`}>
+                                       <Award className="w-4 h-4" />
+                                       <span>{qual}</span>
+                                     </div>
+                                   ))}
+                                 </div>
+                               </div>
+                             )}
+                             {selectedApplication.data.previousExperience.relevantCourses.length > 0 && (
+                               <div>
+                                 <label className="block text-sm font-medium text-gray-500 mb-3">Relevant Course Experience</label>
+                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                   {selectedApplication.data.previousExperience.relevantCourses.map((course: string, idx: number) => (
+                                     <div key={idx} className={`p-3 border-2 ${colorScheme.cardBorder} rounded-lg bg-white shadow-sm hover:shadow-md transition-all duration-200`}>
+                                       <div className="flex items-center space-x-2">
+                                         <BookOpenCheck className="w-4 h-4 text-pink-600" />
+                                         <span className="font-medium text-gray-800">{course}</span>
+                                       </div>
+                                     </div>
+                                   ))}
+                                 </div>
+                               </div>
+                             )}
+                           </div>
+                         </div>
+
+                                                 {/* Weekly Availability */}
+                         <div>
+                           <div className="flex items-center space-x-3 mb-6">
+                             <div className={`w-10 h-10 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                               <Clock className={`w-5 h-5 ${colorScheme.accentColor}`} />
+                             </div>
+                             <h3 className="text-xl font-bold text-gray-800">Weekly Availability</h3>
+                           </div>
+                           <div>
+                             <label className="block text-sm font-medium text-gray-500 mb-4">Weekly Schedule</label>
+                             {Object.keys(selectedApplication.data.weeklyAvailability.availability).length > 0 ? (
+                               <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm`}>
+                                 <div className="grid grid-cols-7 gap-4">
+                                   {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => {
+                                     const daySlots = Object.values(selectedApplication.data.weeklyAvailability.availability).filter(
+                                       (slot: any) => slot.day === day
+                                     );
+                                     const groupedSlots = groupContinuousTimeRanges(daySlots);
+                                     return (
+                                       <div key={day} className="text-center">
+                                         <div className={`font-semibold text-sm text-gray-800 mb-3 capitalize ${colorScheme.accentColor}`}>
+                                           {day.charAt(0).toUpperCase() + day.slice(1)}
+                                         </div>
+                                         <div className="space-y-2">
+                                           {groupedSlots.length > 0 ? (
+                                             groupedSlots.map((range: any, idx: number) => (
+                                               <div key={idx} className={`text-xs p-2 rounded-lg bg-red-100 text-red-700 font-medium border border-red-200`}>
+                                                 <div className="font-semibold">
+                                                   {range.start.split(':').slice(0, 2).join(':')}
+                                                 </div>
+                                                 <div className="text-xs opacity-75">
+                                                   to {range.end.split(':').slice(0, 2).join(':')}
+                                                 </div>
+                                               </div>
+                                             ))
+                                           ) : (
+                                             <div className={`text-xs p-2 rounded-lg ${colorScheme.successBg} ${colorScheme.successColor} font-medium border border-green-200`}>
+                                               <div className="font-semibold">Available</div>
+                                               <div className="text-xs opacity-75">All day</div>
+                                             </div>
+                                           )}
+                                         </div>
+                                       </div>
+                                     );
+                                   })}
+                                 </div>
+                                 <div className="mt-6 pt-4 border-t border-gray-200">
+                                   <div className="flex items-center justify-center space-x-6 text-sm">
+                                     <div className="flex items-center space-x-2">
+                                       <div className="w-3 h-3 rounded-full bg-red-100 border border-red-200"></div>
+                                       <span className="text-gray-600">Unavailable</span>
+                                     </div>
+                                     <div className="flex items-center space-x-2">
+                                       <div className={`w-3 h-3 rounded-full ${colorScheme.successBg} border ${colorScheme.successColor}`}></div>
+                                       <span className="text-gray-600">Available</span>
+                                     </div>
+                                   </div>
+                                 </div>
+                               </div>
+                             ) : (
+                               <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm text-center`}>
+                                 <div className={`w-16 h-16 mx-auto mb-4 rounded-full ${colorScheme.successBg} flex items-center justify-center`}>
+                                   <CheckCircle2 className={`w-8 h-8 ${colorScheme.successColor}`} />
+                                 </div>
+                                 <h4 className="text-lg font-semibold text-gray-800 mb-2">Fully Available</h4>
+                                 <p className="text-gray-600">No unavailable time slots selected - you're available all week!</p>
+                               </div>
+                             )}
+                           </div>
+                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <Sidebar />
+      <AnalyticsSidebar />
       <div className="flex-1 flex flex-col relative">
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
-            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-              TA Application - View Application
+            <h1 className={`text-3xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
+              My Applications
             </h1>
-            <p className="text-gray-600">Review Your Submitted Application</p>
+            <p className="text-gray-600 text-lg">Track and manage your TA applications</p>
           </div>
           <div className="flex items-center space-x-4">
             <NotificationsButton />
@@ -301,67 +654,163 @@ export default function ViewApplicationPage() {
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
-            <div className="max-w-6xl mx-auto">
+            <div className="max-w-7xl mx-auto">
               
-              {/* Show hook errors */}
-              {hookError && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
-                  <p className="text-red-700 text-sm">⚠️ {hookError}</p>
-                  <button 
-                    onClick={resetError}
-                    className="mt-2 text-red-600 hover:text-red-800 text-sm underline"
+              {/* Stats Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-6`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-gray-600 text-sm">Total Applications</p>
+                      <p className="text-3xl font-bold text-gray-800">{applications.length}</p>
+                    </div>
+                    <div className={`w-12 h-12 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                      <FileText className={`w-6 h-6 ${colorScheme.accentColor}`} />
+                    </div>
+                  </div>
+                </div>
+                
+                <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-6`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-gray-600 text-sm">Submitted</p>
+                      <p className="text-3xl font-bold text-gray-800">
+                        {applications.filter(app => app.status === 'submitted').length}
+                      </p>
+                    </div>
+                    <div className={`w-12 h-12 rounded-full ${colorScheme.infoBg} flex items-center justify-center`}>
+                      <FileCheck className="w-6 h-6 text-blue-600" />
+                    </div>
+                  </div>
+                </div>
+                
+                <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-6`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-gray-600 text-sm">Accepted</p>
+                      <p className="text-3xl font-bold text-gray-800">
+                        {applications.filter(app => app.status === 'accepted').length}
+                      </p>
+                    </div>
+                    <div className={`w-12 h-12 rounded-full ${colorScheme.successBg} flex items-center justify-center`}>
+                      <Trophy className="w-6 h-6 text-green-600" />
+                    </div>
+                  </div>
+                </div>
+                
+                <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-6`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-gray-600 text-sm">Drafts</p>
+                      <p className="text-3xl font-bold text-gray-800">
+                        {applications.filter(app => app.status === 'draft').length}
+                      </p>
+                    </div>
+                    <div className={`w-12 h-12 rounded-full ${colorScheme.warningBg} flex items-center justify-center`}>
+                      <FileClock className="w-6 h-6 text-amber-600" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Applications List */}
+              {applications.length === 0 ? (
+                <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-12 text-center`}>
+                  <div className={`w-24 h-24 mx-auto mb-6 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
+                    <FileText className={`w-12 h-12 ${colorScheme.accentColor}`} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-800 mb-2">No Applications Yet</h3>
+                  <p className="text-gray-600 mb-6">You haven't submitted any TA applications yet.</p>
+                  <button
+                    onClick={() => router.push('/ta-application')}
+                    className={`px-6 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
                   >
-                    Dismiss
+                    Start Your First Application
                   </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {applications.map((application) => {
+                    const statusConfig = getStatusConfig(application.status);
+                    return (
+                      <div
+                        key={application.id}
+                        className={`${colorScheme.cardBg} ${colorScheme.cardBorder} ${colorScheme.cardHover} border rounded-2xl p-6 transition-all duration-300 cursor-pointer group hover:shadow-xl`}
+                        onClick={() => handleViewApplication(application)}
+                      >
+                        {/* Header */}
+                        <div className="flex items-center justify-between mb-4">
+                          <div className={`inline-flex items-center space-x-2 px-3 py-1 rounded-full ${statusConfig.bg} ${statusConfig.color}`}>
+                            {statusConfig.icon}
+                            <span className="font-semibold text-sm">{statusConfig.label}</span>
+                          </div>
+                          <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Eye className="w-5 h-5 text-gray-400" />
+                          </div>
+                        </div>
+
+                        {/* Content */}
+                        <div className="space-y-4">
+                          <div>
+                            <h3 className="text-xl font-bold text-gray-800 mb-1">TA Application</h3>
+                            <p className="text-gray-600">Term: {application.term}</p>
+                          </div>
+
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="text-gray-500">Submitted</span>
+                              <span className="font-medium">{formatDate(application.submittedAt)}</span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="text-gray-500">Completion</span>
+                              <span className="font-medium">{getCompletionPercentage(application.sections)}%</span>
+                            </div>
+                          </div>
+
+                          {/* Progress Bar */}
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div
+                              className={`h-2 rounded-full ${colorScheme.buttonGradient} transition-all duration-300`}
+                              style={{ width: `${getCompletionPercentage(application.sections)}%` }}
+                            ></div>
+                          </div>
+
+                          {/* Sections Status */}
+                          <div className="grid grid-cols-5 gap-1">
+                            {Object.entries(application.sections).map(([section, completed]) => (
+                              <div key={section} className="text-center">
+                                <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center ${
+                                  completed ? 'bg-green-100' : 'bg-red-100'
+                                }`}>
+                                  {completed ? (
+                                    <CheckCircle2 className="w-3 h-3 text-green-600" />
+                                  ) : (
+                                    <XCircle className="w-3 h-3 text-red-600" />
+                                  )}
+                                </div>
+                                <p className="text-xs text-gray-500 mt-1 capitalize">
+                                  {section.replace(/([A-Z])/g, ' $1').trim().split(' ')[0]}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="mt-6 pt-4 border-t border-gray-200">
+                          <p className="text-sm text-gray-500">{statusConfig.description}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 
-              <div className="mb-8">
-                <h2 className="text-3xl font-bold mb-4 text-gray-800">Your TA Application</h2>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  Review your submitted application details below.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                {/* Sidebar Navigation */}
-                <div className="lg:col-span-1">
-                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <h3 className="text-lg font-semibold mb-4 text-gray-800">Application Sections</h3>
-                    <nav className="space-y-2">
-                      {sections.map((section) => (
-                        <button
-                          key={section.id}
-                          onClick={() => setActiveSection(section.id)}
-                          className={`w-full flex items-center space-x-3 px-3 py-2 rounded-md text-left transition-colors ${
-                            activeSection === section.id
-                              ? `bg-gradient-to-r ${colorScheme.buttonGradient} text-white`
-                              : "text-gray-600 hover:bg-gray-50"
-                          }`}
-                        >
-                          {section.icon}
-                          <span className="font-medium">{section.title}</span>
-                          {section.status === "completed" && (
-                            <CheckCircle className="w-4 h-4 ml-auto" />
-                          )}
-                        </button>
-                      ))}
-                    </nav>
-                  </div>
-                </div>
-
-                {/* Main Content */}
-                <div className="lg:col-span-3">
-                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-                    {renderSectionContent()}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 flex justify-center">
+              {/* Back to Dashboard */}
+              <div className="mt-12 text-center">
                 <button
                   onClick={handleBackToDashboard}
-                  className={`px-6 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
+                  className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
                 >
                   Back to Dashboard
                 </button>
@@ -372,4 +821,4 @@ export default function ViewApplicationPage() {
       </div>
     </div>
   );
-} 
+}
