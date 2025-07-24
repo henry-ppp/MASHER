@@ -37,9 +37,16 @@ CREATE TABLE "courses" (
 	"description" text
 );
 --> statement-breakpoint
+CREATE TABLE "instructors" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
+	"course_offering_id" uuid NOT NULL,
+	"name" varchar(128) NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "term_schedulers" (
-	"term_id" uuid,
-	"user_id" uuid,
+	"term_id" uuid NOT NULL,
+	"user_id" uuid NOT NULL,
 	CONSTRAINT "term_schedulers_term_id_user_id_pk" PRIMARY KEY("term_id","user_id")
 );
 --> statement-breakpoint
@@ -65,7 +72,7 @@ CREATE TABLE "audit_logs" (
 --> statement-breakpoint
 CREATE TABLE "availability_blocks" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"user_id" uuid,
+	"application_id" uuid NOT NULL,
 	"day_of_week" integer NOT NULL,
 	"start_time" time NOT NULL,
 	"end_time" time NOT NULL
@@ -83,6 +90,22 @@ CREATE TABLE "documents" (
 	"version" integer DEFAULT 1,
 	"is_current" boolean DEFAULT true,
 	"uploaded_at" timestamp DEFAULT now()
+);
+--> statement-breakpoint
+CREATE TABLE "events" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"title" varchar(255) NOT NULL,
+	"start" timestamp with time zone NOT NULL,
+	"end" timestamp with time zone NOT NULL,
+	"description" text,
+	"type" varchar(50),
+	"location" varchar(255),
+	"assigned_tas" jsonb,
+	"status" varchar(50),
+	"instructor" varchar(255),
+	"created_by" uuid,
+	"notes" text,
+	"course_id" uuid NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "feedback" (
@@ -114,7 +137,7 @@ CREATE TABLE "users" (
 );
 --> statement-breakpoint
 CREATE TABLE "roles" (
-	"user_id" uuid,
+	"user_id" uuid NOT NULL,
 	"role" "role" NOT NULL,
 	"assigned_by" uuid,
 	"assigned_at" timestamp DEFAULT now(),
@@ -122,7 +145,7 @@ CREATE TABLE "roles" (
 );
 --> statement-breakpoint
 CREATE TABLE "notification_preferences" (
-	"user_id" uuid,
+	"user_id" uuid NOT NULL,
 	"channel" "notif_channel" NOT NULL,
 	"is_enabled" boolean DEFAULT true,
 	CONSTRAINT "notification_preferences_user_id_channel_pk" PRIMARY KEY("user_id","channel")
@@ -141,9 +164,12 @@ CREATE TABLE "notifications" (
 CREATE TABLE "ta_allocations" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"application_id" uuid,
+	"request_id" uuid,
+	"duty_name" text,
 	"assigned_hours" integer NOT NULL,
 	"status" "alloc_status" DEFAULT 'pending',
 	"assigned_by" uuid,
+	"use_course_meeting_time" boolean DEFAULT true,
 	"conflict_checked" boolean DEFAULT true,
 	"assigned_at" timestamp DEFAULT now()
 );
@@ -151,13 +177,13 @@ CREATE TABLE "ta_allocations" (
 CREATE TABLE "ta_applications" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"applicant_id" uuid,
-	"request_id" uuid,
 	"cv_url" text,
 	"cover_letter" text,
 	"status" "app_status" DEFAULT 'pending',
 	"reviewed_by" uuid,
 	"reviewed_at" timestamp,
-	"applied_at" timestamp DEFAULT now()
+	"applied_at" timestamp DEFAULT now(),
+	"total_assigned_hours" integer DEFAULT 0
 );
 --> statement-breakpoint
 CREATE TABLE "ta_requests" (
@@ -177,11 +203,15 @@ CREATE TABLE "ta_requests" (
 ALTER TABLE "course_meetings" ADD CONSTRAINT "course_meetings_offering_id_course_offerings_id_fk" FOREIGN KEY ("offering_id") REFERENCES "public"."course_offerings"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "course_offerings" ADD CONSTRAINT "course_offerings_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "course_offerings" ADD CONSTRAINT "course_offerings_term_id_terms_id_fk" FOREIGN KEY ("term_id") REFERENCES "public"."terms"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "instructors" ADD CONSTRAINT "instructors_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "instructors" ADD CONSTRAINT "instructors_course_offering_id_course_offerings_id_fk" FOREIGN KEY ("course_offering_id") REFERENCES "public"."course_offerings"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "term_schedulers" ADD CONSTRAINT "term_schedulers_term_id_terms_id_fk" FOREIGN KEY ("term_id") REFERENCES "public"."terms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "term_schedulers" ADD CONSTRAINT "term_schedulers_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_actor_id_users_id_fk" FOREIGN KEY ("actor_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "availability_blocks" ADD CONSTRAINT "availability_blocks_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "availability_blocks" ADD CONSTRAINT "availability_blocks_application_id_ta_applications_id_fk" FOREIGN KEY ("application_id") REFERENCES "public"."ta_applications"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "documents" ADD CONSTRAINT "documents_uploaded_by_users_id_fk" FOREIGN KEY ("uploaded_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "events" ADD CONSTRAINT "events_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "events" ADD CONSTRAINT "events_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "feedback" ADD CONSTRAINT "feedback_allocation_id_ta_allocations_id_fk" FOREIGN KEY ("allocation_id") REFERENCES "public"."ta_allocations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "feedback" ADD CONSTRAINT "feedback_filled_by_users_id_fk" FOREIGN KEY ("filled_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "roles" ADD CONSTRAINT "roles_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -189,15 +219,49 @@ ALTER TABLE "roles" ADD CONSTRAINT "roles_assigned_by_users_id_fk" FOREIGN KEY (
 ALTER TABLE "notification_preferences" ADD CONSTRAINT "notification_preferences_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notifications" ADD CONSTRAINT "notifications_recipient_id_users_id_fk" FOREIGN KEY ("recipient_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ta_allocations" ADD CONSTRAINT "ta_allocations_application_id_ta_applications_id_fk" FOREIGN KEY ("application_id") REFERENCES "public"."ta_applications"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "ta_allocations" ADD CONSTRAINT "ta_allocations_request_id_ta_requests_id_fk" FOREIGN KEY ("request_id") REFERENCES "public"."ta_requests"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ta_allocations" ADD CONSTRAINT "ta_allocations_assigned_by_users_id_fk" FOREIGN KEY ("assigned_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ta_applications" ADD CONSTRAINT "ta_applications_applicant_id_users_id_fk" FOREIGN KEY ("applicant_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "ta_applications" ADD CONSTRAINT "ta_applications_request_id_ta_requests_id_fk" FOREIGN KEY ("request_id") REFERENCES "public"."ta_requests"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ta_applications" ADD CONSTRAINT "ta_applications_reviewed_by_users_id_fk" FOREIGN KEY ("reviewed_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ta_requests" ADD CONSTRAINT "ta_requests_offering_id_course_offerings_id_fk" FOREIGN KEY ("offering_id") REFERENCES "public"."course_offerings"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ta_requests" ADD CONSTRAINT "ta_requests_requested_by_users_id_fk" FOREIGN KEY ("requested_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_offering_course_term_sec" ON "course_offerings" USING btree ("course_id","term_id","section");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_course_subject_number" ON "courses" USING btree ("subject","number");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_current_doc" ON "documents" USING btree ("related_entity","entity_id","file_name");--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_allocation_feedback" ON "feedback" USING btree ("allocation_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_application_alloc" ON "ta_allocations" USING btree ("application_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_applicant_request" ON "ta_applications" USING btree ("applicant_id","request_id");
+CREATE UNIQUE INDEX "uq_allocation_feedback" ON "feedback" USING btree ("allocation_id");
+
+CREATE OR REPLACE FUNCTION update_total_assigned_hours()
+RETURNS TRIGGER AS $$
+BEGIN
+  -- Handle INSERT
+  IF TG_OP = 'INSERT' THEN
+    UPDATE ta_applications 
+    SET total_assigned_hours = total_assigned_hours + NEW.assigned_hours
+    WHERE id = NEW.application_id;
+    RETURN NEW;
+  END IF;
+  
+  -- Handle UPDATE
+  IF TG_OP = 'UPDATE' THEN
+    UPDATE ta_applications 
+    SET total_assigned_hours = total_assigned_hours - OLD.assigned_hours + NEW.assigned_hours
+    WHERE id = NEW.application_id;
+    RETURN NEW;
+  END IF;
+  
+  -- Handle DELETE
+  IF TG_OP = 'DELETE' THEN
+    UPDATE ta_applications 
+    SET total_assigned_hours = total_assigned_hours - OLD.assigned_hours
+    WHERE id = OLD.application_id;
+    RETURN OLD;
+  END IF;
+  
+  RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER ta_allocations_total_hours_trigger
+  AFTER INSERT OR UPDATE OR DELETE ON ta_allocations
+  FOR EACH ROW
+  EXECUTE FUNCTION update_total_assigned_hours();
