@@ -60,29 +60,29 @@ export async function PUT(
       );
     }
 
-    // Find the course-specific application for this applicant
-    const courseApplication = await db.query.taApplications.findFirst({
-      where: eq(schema.taApplications.applicantId, applicantId),
-    });
+    // Find the course-specific application and allocation for this applicant and course
+    const courseApplicationAndAllocation = await db
+      .select({
+        application: schema.taApplications,
+        allocation: schema.taAllocations,
+      })
+      .from(schema.taAllocations)
+      .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
+      .where(
+        and(
+          eq(schema.taApplications.applicantId, applicantId),
+          eq(schema.taAllocations.requestId, taRequest.id)
+        )
+      );
 
-    if (!courseApplication) {
+    if (courseApplicationAndAllocation.length === 0) {
       return NextResponse.json(
         { error: 'TA assignment not found for this course' },
         { status: 404 }
       );
     }
 
-    // Find the allocation
-    const allocation = await db.query.taAllocations.findFirst({
-      where: eq(schema.taAllocations.applicationId, courseApplication.id),
-    });
-
-    if (!allocation) {
-      return NextResponse.json(
-        { error: 'TA allocation not found' },
-        { status: 404 }
-      );
-    }
+    const { application: courseApplication, allocation } = courseApplicationAndAllocation[0];
 
     // Get course and TA information for notifications
     const course = await db.query.courses.findFirst({

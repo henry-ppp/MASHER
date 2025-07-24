@@ -8,6 +8,7 @@ import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
+import TAAllocationEditor from "@/components/scheduler/ta-assigning/TAAllocationEditor";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { useRouter } from "next/navigation";
@@ -16,7 +17,7 @@ export default function TASchedulingPage() {
   const [selectedTab, setSelectedTab] = useState("TAs");
   const [selectedTA, setSelectedTA] = useState(0);
   const [viewingTA, setViewingTA] = useState<number | null>(null);
-  
+
   // State for backend data
   const [courses, setCourses] = useState<any[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
@@ -61,10 +62,10 @@ export default function TASchedulingPage() {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Get auth token from localStorage or cookies
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      
+
       if (!token) {
         setError('Authentication required');
         setLoading(false);
@@ -86,7 +87,7 @@ export default function TASchedulingPage() {
       const data = await response.json();
       setCourses(data.courses || []);
       setSummary(data.summary);
-      
+
       setLoading(false);
     } catch (err: any) {
       setError(err.message);
@@ -98,7 +99,7 @@ export default function TASchedulingPage() {
     try {
       setLoadingDetails(true);
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      
+
       if (!token) {
         setError('Authentication required');
         return;
@@ -139,7 +140,7 @@ export default function TASchedulingPage() {
   const handleAssignTA = async (applicant: any) => {
     try {
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      
+
       if (!token) {
         setError('Authentication required');
         return;
@@ -177,11 +178,11 @@ export default function TASchedulingPage() {
       }
 
       const result = await response.json();
-      
+
       // Show success message
       alert(`Successfully assigned ${applicant.name} to ${selectedCourse?.code}!`);
       setShowAssignTAModal(false);
-      
+
       // Refresh course details to show updated assignments
       if (selectedCourse) {
         fetchCourseDetails(selectedCourse.id);
@@ -203,7 +204,7 @@ export default function TASchedulingPage() {
     try {
       setLoadingApplicants(true);
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      
+
       if (!token) {
         setError('Authentication required');
         return;
@@ -240,7 +241,7 @@ export default function TASchedulingPage() {
   const handleRemoveTA = async (ta: any) => {
     try {
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      
+
       if (!token) {
         setError('Authentication required');
         return;
@@ -275,10 +276,10 @@ export default function TASchedulingPage() {
 
       const result = await response.json();
       console.log('Remove TA success:', result);
-      
+
       // Show success message
       alert(`Successfully removed ${ta.name} from ${selectedCourse?.code}!`);
-      
+
       // Refresh course details to show updated assignments
       if (selectedCourse) {
         fetchCourseDetails(selectedCourse.id);
@@ -353,54 +354,135 @@ export default function TASchedulingPage() {
             <ProfileButton />
           </div>
         </header>
-        
+
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
-            {courses.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-gray-600 mb-4">No courses available for TA assigning</p>
-                <Button onClick={fetchCourses} className="bg-orange-600 hover:bg-orange-700">
-                  Refresh
-                </Button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {courses.map((course) => (
-                  <div
-                    key={course.id}
-                    className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
-                    onClick={() => handleCourseClick(course)}
-                  >
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      {course.code}
-                    </h3>
-                    <p className="text-gray-600 text-sm mb-4">{course.title}</p>
-                    
+            {selectedCourse && courseDetails ? (
+              // Course Details View
+              <div className="space-y-6">
+                {/* Course Header */}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">{selectedCourse.code}</h2>
+                    <p className="text-gray-600">{selectedCourse.title}</p>
+                  </div>
+                  <div className="flex gap-3">
+                    <Button
+                      onClick={handleOpenAssignModal}
+                      className="bg-orange-600 hover:bg-orange-700 text-white"
+                    >
+                      Assign TA
+                    </Button>
+                    <Button
+                      onClick={closeCourseDetails}
+                      variant="outline"
+                    >
+                      Back to Courses
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Course Info */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-white rounded-lg border border-gray-200 p-4">
+                    <h3 className="font-semibold text-gray-900 mb-2">Course Information</h3>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
-                        <span className="text-gray-500">Status:</span>
-                        <span className={`font-medium ${
-                          course.status === 'Fully Assigned' ? 'text-green-600' :
-                          course.status === 'Partially Assigned' ? 'text-yellow-600' :
-                          course.status === 'Pending' ? 'text-orange-600' : 'text-gray-600'
-                        }`}>
-                          {course.status}
-                        </span>
+                        <span className="text-gray-600">Status:</span>
+                        <span className="font-medium">{selectedCourse.status}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-500">TAs Assigned:</span>
-                        <span className="font-medium">{course.totalTAsAssigned}</span>
+                        <span className="text-gray-600">TAs Assigned:</span>
+                        <span className="font-medium">{courseDetails.taList?.length || 0}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Total Hours:</span>
+                        <span className="font-medium">{courseDetails.totalHours || 0}</span>
                       </div>
                     </div>
-                    
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <p className="text-xs text-gray-500">
-                        {course.offerings.length} offering{course.offerings.length !== 1 ? 's' : ''}
-                      </p>
-                    </div>
                   </div>
-                ))}
+                </div>
+
+                {/* Assigned TAs */}
+                {courseDetails.taList && courseDetails.taList.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900">Assigned TAs</h3>
+                    {courseDetails.taList.map((ta: any, index: number) => (
+                      <TAAllocationEditor
+                        key={ta.id}
+                        ta={ta}
+                        courseId={selectedCourse.id}
+                        onUpdate={() => {
+                          fetchCourseDetails(selectedCourse.id);
+                        }}
+                        onCancel={() => { }}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* No TAs Assigned */}
+                {(!courseDetails.taList || courseDetails.taList.length === 0) && (
+                  <div className="text-center py-12 bg-gray-50 rounded-lg">
+                    <p className="text-gray-600 mb-4">No TAs assigned to this course yet</p>
+                    <Button
+                      onClick={handleOpenAssignModal}
+                      className="bg-orange-600 hover:bg-orange-700 text-white"
+                    >
+                      Assign First TA
+                    </Button>
+                  </div>
+                )}
               </div>
+            ) : (
+              // Course List View
+              <>
+                {courses.length === 0 ? (
+                  <div className="text-center py-12">
+                    <p className="text-gray-600 mb-4">No courses available for TA assigning</p>
+                    <Button onClick={fetchCourses} className="bg-orange-600 hover:bg-orange-700">
+                      Refresh
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {courses.map((course) => (
+                      <div
+                        key={course.id}
+                        className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
+                        onClick={() => handleCourseClick(course)}
+                      >
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          {course.code}
+                        </h3>
+                        <p className="text-gray-600 text-sm mb-4">{course.title}</p>
+
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-gray-500">Status:</span>
+                            <span className={`font-medium ${course.status === 'Fully Assigned' ? 'text-green-600' :
+                              course.status === 'Partially Assigned' ? 'text-yellow-600' :
+                                course.status === 'Pending' ? 'text-orange-600' : 'text-gray-600'
+                              }`}>
+                              {course.status}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-500">TAs Assigned:</span>
+                            <span className="font-medium">{course.totalTAsAssigned}</span>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <p className="text-xs text-gray-500">
+                            {course.offerings.length} offering{course.offerings.length !== 1 ? 's' : ''}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </main>
@@ -460,11 +542,10 @@ export default function TASchedulingPage() {
                   {availableApplicants.map((applicant) => (
                     <div
                       key={applicant.id}
-                      className={`rounded-lg p-4 border transition-colors ${
-                        !applicant.canAssign 
-                          ? 'bg-red-50 border-red-200' 
-                          : 'bg-gray-50 border-gray-200 hover:border-orange-300'
-                      }`}
+                      className={`rounded-lg p-4 border transition-colors ${!applicant.canAssign
+                        ? 'bg-red-50 border-red-200'
+                        : 'bg-gray-50 border-gray-200 hover:border-orange-300'
+                        }`}
                     >
                       <div className="flex justify-between items-start mb-3">
                         <div>
@@ -472,11 +553,10 @@ export default function TASchedulingPage() {
                           <p className="text-sm text-gray-600">{applicant.email}</p>
                         </div>
                         <div className="flex flex-col items-end gap-1">
-                          <span className={`px-2 py-1 text-xs rounded-full ${
-                            applicant.status === 'offered' ? 'bg-green-100 text-green-800' :
+                          <span className={`px-2 py-1 text-xs rounded-full ${applicant.status === 'offered' ? 'bg-green-100 text-green-800' :
                             applicant.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-gray-100 text-gray-800'
-                          }`}>
+                              'bg-gray-100 text-gray-800'
+                            }`}>
                             {applicant.status}
                           </span>
                           {!applicant.canAssign && (
@@ -486,7 +566,7 @@ export default function TASchedulingPage() {
                           )}
                         </div>
                       </div>
-                      
+
                       <div className="space-y-2 text-sm">
                         <div className="flex justify-between">
                           <span className="text-gray-600">Phone:</span>
@@ -513,7 +593,7 @@ export default function TASchedulingPage() {
                           </span>
                         </div>
                       </div>
-                      
+
                       {(applicant.cvUrl || applicant.coverLetter) && (
                         <div className="mt-3">
                           <p className="text-xs text-gray-600 mb-2">Application Materials:</p>
@@ -531,15 +611,15 @@ export default function TASchedulingPage() {
                           </div>
                         </div>
                       )}
-                      
+
                       <div className="mt-4 flex gap-2">
                         <Button
                           onClick={() => handleAssignTA(applicant)}
                           className="flex-1 bg-orange-600 hover:bg-orange-700 text-white text-sm"
                           disabled={applicant.status === 'offered' || !applicant.canAssign}
                         >
-                          {applicant.status === 'offered' ? 'Already Offered' : 
-                           !applicant.canAssign ? 'Max Courses (2)' : 'Assign TA'}
+                          {applicant.status === 'offered' ? 'Already Offered' :
+                            !applicant.canAssign ? 'Max Courses (2)' : 'Assign TA'}
                         </Button>
                         <Button
                           onClick={() => handleViewTAProfile(applicant)}
@@ -560,9 +640,9 @@ export default function TASchedulingPage() {
       {/* TA Application Sidebar */}
       {viewingTA !== null && courseDetails && (
         <div className="z-50">
-          <TAApplicationSidebar 
-            ta={courseDetails.taList[viewingTA]} 
-            onClose={() => setViewingTA(null)} 
+          <TAApplicationSidebar
+            ta={courseDetails.taList[viewingTA]}
+            onClose={() => setViewingTA(null)}
           />
         </div>
       )}
@@ -570,9 +650,9 @@ export default function TASchedulingPage() {
       {/* TA Applicant Profile Sidebar */}
       {selectedApplicant && (
         <div className="z-50">
-          <TAApplicationSidebar 
-            ta={selectedApplicant} 
-            onClose={() => setSelectedApplicant(null)} 
+          <TAApplicationSidebar
+            ta={selectedApplicant}
+            onClose={() => setSelectedApplicant(null)}
           />
         </div>
       )}

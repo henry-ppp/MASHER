@@ -2,7 +2,7 @@ import { db } from '../../db';
 import { notifications, users, roles } from '../../db/schema';
 import { taRequests, taAllocations } from '../../db/schema/taFlow';
 import { courseOfferings, terms, courses } from '../../db/schema/academic';
-import { eq, and, isNotNull } from 'drizzle-orm';
+import { eq, and, isNotNull, desc } from 'drizzle-orm';
 import { sendEmail } from '../email';
 
 export interface NotificationData {
@@ -33,7 +33,7 @@ export class NotificationService {
       .from(roles)
       .where(eq(roles.userId, userId));
     
-    return userRoles.map(ur => ur.role);
+    return userRoles.map(ur => ur.role as string);
   }
 
   /**
@@ -55,6 +55,26 @@ export class NotificationService {
       if (userEmail) {
         await this.sendEmailNotification(userEmail, data.title, data.body);
       }
+    }
+  }
+
+  /**
+   * Create a dual notification (both in-app and email)
+   */
+  public async createDualNotification(data: Omit<NotificationData, 'channel'>): Promise<void> {
+    // Create in-app notification
+    await db.insert(notifications).values({
+      recipientId: data.recipientId,
+      title: data.title,
+      body: data.body,
+      channel: 'in_app',
+      isRead: false,
+    });
+
+    // Send email notification
+    const userEmail = await this.getUserEmail(data.recipientId);
+    if (userEmail) {
+      await this.sendEmailNotification(userEmail, data.title, data.body);
     }
   }
 
@@ -94,7 +114,7 @@ export class NotificationService {
     const userRoles = await db
       .select({ userId: roles.userId })
       .from(roles)
-      .where(eq(roles.role, role));
+      .where(eq(roles.role, role as any));
     
     return userRoles.map(ur => ur.userId);
   }
@@ -128,12 +148,11 @@ export class NotificationService {
   ): Promise<void> {
     const courseName = `${courseCode} ${courseNumber}`;
     
-    // Only notify the TA about their assignment
-    await this.createNotification({
+    // Send both in-app and email notifications to the TA
+    await this.createDualNotification({
       recipientId: taUserId,
       title: 'TA Assignment Confirmed',
       body: `You have been assigned as a TA for ${courseName} (Section ${offeringSection}) with ${assignedHours} hours. Please review your assignment details and confirm your availability.`,
-      channel: 'email',
       metadata: {
         type: 'ta_assignment',
         courseName,
@@ -145,7 +164,7 @@ export class NotificationService {
 
   /**
    * ALLOCATION CHANGE NOTIFICATION - When TA allocation is modified
-   * ONLY NOTIFY THE TA - Instructors don't need allocation change notifications
+   * SEND BOTH IN-APP AND EMAIL NOTIFICATIONS TO THE TA
    */
   async notifyAllocationChange(
     taUserId: string,
@@ -178,12 +197,11 @@ export class NotificationService {
         break;
     }
 
-    // Only notify the TA about allocation changes
-    await this.createNotification({
+    // Send both in-app and email notifications to the TA
+    await this.createDualNotification({
       recipientId: taUserId,
       title: taTitle,
       body: taBody,
-      channel: 'in_app',
     });
   }
 
@@ -358,11 +376,10 @@ export class NotificationService {
         break;
     }
 
-    await this.createNotification({
+    await this.createDualNotification({
       recipientId: taUserId,
       title,
       body,
-      channel: 'email',
       metadata: {
         type: 'ta_application_status',
         status,
@@ -402,11 +419,10 @@ export class NotificationService {
         break;
     }
 
-    await this.createNotification({
+    await this.createDualNotification({
       recipientId: taUserId,
       title,
       body,
-      channel: 'email',
       metadata: {
         type: 'ta_schedule_update',
         updateType,
@@ -441,11 +457,10 @@ export class NotificationService {
         break;
     }
 
-    await this.createNotification({
+    await this.createDualNotification({
       recipientId: taUserId,
       title,
       body,
-      channel: 'email',
       metadata: {
         type: 'ta_payment_update',
         updateType,
@@ -484,7 +499,7 @@ export class NotificationService {
       .select()
       .from(notifications)
       .where(eq(notifications.recipientId, userId))
-      .orderBy(notifications.createdAt);
+      .orderBy(desc(notifications.createdAt));
 
     // For now, return all notifications for the user since we don't have metadata
     // In the future, we can add a metadata column to the notifications table

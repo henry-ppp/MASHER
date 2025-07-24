@@ -22,6 +22,7 @@ export function NotificationsButton() {
     async function fetchNotifications() {
       try {
         const token = localStorage.getItem("token");
+
         if (!token) {
           setIsLoading(false);
           return;
@@ -41,6 +42,8 @@ export function NotificationsButton() {
           const hasUnreadNotifications = Array.isArray(data.notifications) &&
             data.notifications.some((notification: Notification) => !notification.isRead);
           setHasUnread(hasUnreadNotifications);
+        } else {
+          console.error("Failed to fetch notifications:", response.status, response.statusText);
         }
       } catch (error) {
         console.error("Failed to fetch notifications:", error);
@@ -134,6 +137,8 @@ export function NotificationsButton() {
         {hasUnread && (
           <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-pink-500 border border-white" />
         )}
+
+
       </button>
 
       {/* Dropdown Menu */}

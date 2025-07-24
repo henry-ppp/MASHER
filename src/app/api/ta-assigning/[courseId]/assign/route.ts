@@ -100,7 +100,7 @@ export async function POST(
       .select()
       .from(schema.taAllocations)
       .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
-      .innerJoin(schema.taRequests, eq(schema.taApplications.requestId, schema.taRequests.id))
+      .innerJoin(schema.taRequests, eq(schema.taAllocations.requestId, schema.taRequests.id))
       .where(
         and(
           eq(schema.taApplications.applicantId, applicantId),
@@ -124,7 +124,7 @@ export async function POST(
       })
       .from(schema.taAllocations)
       .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
-      .innerJoin(schema.taRequests, eq(schema.taApplications.requestId, schema.taRequests.id))
+      .innerJoin(schema.taRequests, eq(schema.taAllocations.requestId, schema.taRequests.id))
       .where(
         and(
           eq(schema.taApplications.applicantId, applicantId),
@@ -161,7 +161,6 @@ export async function POST(
         .insert(schema.taApplications)
         .values({
           applicantId: applicantId,
-          requestId: taRequest.id,
           status: 'offered',
           reviewedBy: payload.userId,
           reviewedAt: new Date(),
@@ -170,7 +169,7 @@ export async function POST(
         .returning();
       courseSpecificApplication = createdApplication;
       // Create the TA allocation
-      const newAllocation = await db.insert(schema.taAllocations).values({
+      const [newAllocationResult] = await db.insert(schema.taAllocations).values({
         applicationId: courseSpecificApplication.id,
         requestId: taRequest.id, // Set requestId
         assignedHours,
@@ -179,7 +178,7 @@ export async function POST(
         conflictChecked: true,
         assignedAt: new Date(),
       }).returning();
-      newAllocation = newAllocation[0];
+      newAllocation = newAllocationResult;
     }
 
     // Update the TA request status if needed
