@@ -183,15 +183,7 @@ export class NotificationService {
       recipientId: taUserId,
       title: taTitle,
       body: taBody,
-      channel: 'email',
-      metadata: {
-        type: 'allocation_change',
-        changeType,
-        courseName,
-        section: offeringSection,
-        oldHours,
-        newHours,
-      },
+      channel: 'in_app',
     });
   }
 
@@ -494,36 +486,9 @@ export class NotificationService {
       .where(eq(notifications.recipientId, userId))
       .orderBy(notifications.createdAt);
 
-    // Filter notifications based on user role and notification type
-    const filteredNotifications = userNotifications.filter(notification => {
-      // If notification has role-specific metadata, check if user has that role
-      if (notification.metadata?.requiredRole) {
-        return userRoles.includes(notification.metadata.requiredRole);
-      }
-      
-      // Filter based on notification type and user role
-      const notificationType = notification.metadata?.type;
-      
-      // TA-specific notifications should only show to users with 'ta' role
-      if (notificationType && ['ta_assignment', 'allocation_change', 'ta_application_status', 'ta_schedule_update', 'ta_payment_update'].includes(notificationType)) {
-        return userRoles.includes('ta');
-      }
-      
-      // Instructor-specific notifications should only show to users with 'instructor' role
-      if (notificationType && ['deadline_reminder', 'term_deadline', 'request_status_change'].includes(notificationType)) {
-        return userRoles.includes('instructor');
-      }
-      
-      // System announcements can show to all users
-      if (notificationType === 'system_announcement') {
-        return true;
-      }
-      
-      // If no specific type or role requirement, show to all users (fallback)
-      return true;
-    });
-
-    return filteredNotifications;
+    // For now, return all notifications for the user since we don't have metadata
+    // In the future, we can add a metadata column to the notifications table
+    return userNotifications;
   }
 
   /**

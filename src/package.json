@@ -24,6 +24,7 @@
     "notifications:test": "tsx scripts/test-notifications.ts",
     "notifications:debug": "tsx scripts/debug-notifications.ts",
     "notifications:test-allocation": "tsx scripts/test-allocation-notifications.ts",
+    "notifications:test-ta-allocation": "tsx scripts/test-ta-allocation-notification.ts",
     "notifications:clear": "tsx scripts/clear-notifications.ts"
   },
   "dependencies": {

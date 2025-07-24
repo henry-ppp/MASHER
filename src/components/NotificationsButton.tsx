@@ -50,6 +50,11 @@ export function NotificationsButton() {
     }
 
     fetchNotifications();
+
+    // Set up real-time polling every 30 seconds
+    const interval = setInterval(fetchNotifications, 30000);
+
+    return () => clearInterval(interval);
   }, []);
 
   // Close dropdown when clicking outside
