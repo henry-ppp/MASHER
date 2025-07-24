@@ -10,6 +10,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
+    const applicationId = searchParams.get('applicationId');
 
     if (!userId) {
       return NextResponse.json({ success: false, error: "User ID is required" }, { status: 400 });
@@ -24,10 +25,20 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: "User not found" }, { status: 404 });
     }
 
-    // Find the TA application
-    const taApplication = await db.query.taApplications.findFirst({
-      where: eq(taApplications.applicantId, userId)
-    });
+    // Find the TA application - prioritize applicationId if provided
+    let taApplication;
+    if (applicationId) {
+      taApplication = await db.query.taApplications.findFirst({
+        where: eq(taApplications.id, applicationId)
+      });
+    }
+    
+    // Fall back to finding by userId if no applicationId or not found
+    if (!taApplication) {
+      taApplication = await db.query.taApplications.findFirst({
+        where: eq(taApplications.applicantId, userId)
+      });
+    }
 
     if (!taApplication) {
       return NextResponse.json({ success: false, error: "No application found" }, { status: 404 });

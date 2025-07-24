@@ -376,7 +376,15 @@ export const useTAApplicationLocal = () => {
     
     try {
       const result = await retryApiCall(async () => {
-        const response = await fetch(`/api/ta-workflow/load-application?userId=${encodeURIComponent(userId)}`, {
+        const params = new URLSearchParams({ userId });
+        if (formData.applicationId) {
+          params.append('applicationId', formData.applicationId);
+        }
+        
+        console.log('🔍 Load application API call params:', params.toString());
+        console.log('🔍 Form data applicationId:', formData.applicationId);
+        
+        const response = await fetch(`/api/ta-workflow/load-application?${params.toString()}`, {
           headers: { "Cache-Control": "no-cache" }
         });
         

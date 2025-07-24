@@ -44,9 +44,26 @@ export default function AcademicProfilePage() {
       
       // Try to load existing application data
       if (user.id) {
-        loadApplication(user.id).catch(err => {
-          console.log('No existing application found, starting fresh');
-        });
+        // Check if we already have application data in localStorage
+        const existingData = localStorage.getItem('taApplicationData');
+        if (existingData) {
+          try {
+            const parsedData = JSON.parse(existingData);
+            if (parsedData.applicationId) {
+              console.log('✅ Found existing application data with ID:', parsedData.applicationId);
+              return; // Don't call loadApplication if we already have data
+            }
+          } catch (error) {
+            console.log('Failed to parse existing application data');
+          }
+        }
+        
+        // Only try to load existing application data if we don't already have an applicationId
+        if (!formData.applicationId) {
+          loadApplication(user.id).catch(err => {
+            console.log('No existing application found, starting fresh');
+          });
+        }
       }
     } catch (error) {
       console.error('Failed to load user data from localStorage:', error);
