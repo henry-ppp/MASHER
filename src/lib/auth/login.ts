@@ -14,25 +14,32 @@ function sha256(str: string) {
 export async function loginUser(req: Request): Promise<Response> {
   try {
     const body = await req.json();
-    const { email, password, rememberMe } = body;
+    const { emailOrUsername, password, rememberMe } = body;
 
-    if (!email || !password) {
+    if (!emailOrUsername || !password) {
       return NextResponse.json(
-        { error: "Email and password are required" },
+        { error: "Email/Username and password are required" },
         { status: 400 }
       );
     }
 
-    // Find user by email
-    const user = await db.query.users.findFirst({
-      where: eq(users.ubcEmail, email)
+    // Find user by email or username
+    let user = await db.query.users.findFirst({
+      where: eq(users.ubcEmail, emailOrUsername)
     });
 
+    // If not found by email, try username
     if (!user) {
-      return NextResponse.json(
-        { error: "Invalid email or password" },
-        { status: 401 }
-      );
+      user = await db.query.users.findFirst({
+        where: eq(users.username, emailOrUsername)
+      });
+      
+      if (!user) {
+        return NextResponse.json(
+          { error: "Invalid email/username or password" },
+          { status: 401 }
+        );
+      }
     }
 
     // Verify password
@@ -41,7 +48,7 @@ export async function loginUser(req: Request): Promise<Response> {
 
     if (passwordHash !== storedHash) {
       return NextResponse.json(
-        { error: "Invalid email or password" },
+        { error: "Invalid email/username or password" },
         { status: 401 }
       );
     }
