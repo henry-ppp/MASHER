@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar } from 'lucide-react';
 
@@ -56,6 +56,7 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const calendarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -70,11 +71,19 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     if (isVisible) {
       const updatePosition = () => {
         const button = document.querySelector(`[data-ta-id="${taId}"] .calendar-button`);
+        const calendarHeight = calendarRef.current?.offsetHeight || 320; // fallback height
         if (button) {
           const rect = button.getBoundingClientRect();
+          let top = rect.top - 20;
+          const margin = 8;
+          // Prevent overflow below the screen
+          if (top + calendarHeight + margin > window.innerHeight) {
+            top = window.innerHeight - calendarHeight - margin;
+            if (top < margin) top = margin; // prevent negative
+          }
           setPosition({
             x: rect.right + 8,
-            y: rect.top - 20
+            y: top
           });
         }
       };
@@ -149,7 +158,7 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div className={`bg-white border rounded-lg shadow-lg p-2 w-[200px] ${!isAvailableForPeriod ? 'border-red-400' : 'border-gray-200'}`}
+      <div ref={calendarRef} className={`bg-white border rounded-lg shadow-lg p-2 w-[200px] ${!isAvailableForPeriod ? 'border-red-400' : 'border-gray-200'}`}
       >
         <div className="flex items-center gap-1 mb-2 text-xs font-semibold text-gray-700">
           <Calendar className="w-3 h-3" />
