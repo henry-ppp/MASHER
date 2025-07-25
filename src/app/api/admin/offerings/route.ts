@@ -62,6 +62,16 @@ export async function POST(request: Request) {
       console.error('Missing required fields:', { courseId: body.courseId, termId: body.termId });
       return new NextResponse('Missing required fields: courseId and termId are required', { status: 400 });
     }
+
+    // Validate start date is not after end date
+    if (body.startDate && body.endDate) {
+      const startDate = new Date(body.startDate);
+      const endDate = new Date(body.endDate);
+      if (startDate > endDate) {
+        return new NextResponse('Start date cannot be after end date', { status: 400 });
+      }
+    }
+
     try {
       const newOffering = await db.insert(courseOfferings).values({
         courseId: body.courseId,
@@ -111,6 +121,16 @@ export async function PUT(request: Request) {
     if (!courseId || !termId || !section || !seats || !status || !startDate || !endDate) {
       return new NextResponse('Missing required fields', { status: 400 });
     }
+
+    // Validate start date is not after end date
+    if (startDate && endDate) {
+      const startDateObj = new Date(startDate);
+      const endDateObj = new Date(endDate);
+      if (startDateObj > endDateObj) {
+        return new NextResponse('Start date cannot be after end date', { status: 400 });
+      }
+    }
+
     const updatedOffering = await db.update(courseOfferings)
       .set({
         courseId,

@@ -16,6 +16,13 @@ interface CourseFormProps {
 export default function CourseForm({ formData, setFormData, onSubmit }: CourseFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate course number is not negative
+    if (parseInt(formData.number || '0') < 0) {
+      alert('Course number cannot be negative');
+      return;
+    }
+    
     const submitData = { ...formData };
     // Remove ID for new courses
     if (!formData.id) {
@@ -45,6 +52,8 @@ export default function CourseForm({ formData, setFormData, onSubmit }: CourseFo
           <div className="relative rounded-md shadow-sm">
             <Input
               id="number"
+              type="number"
+              min="0"
               value={formData.number || ''}
               onChange={(e) => setFormData({ ...formData, number: e.target.value })}
               placeholder="e.g., 110"

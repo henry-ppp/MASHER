@@ -30,6 +30,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
+    // Validate course number is not negative
+    if (parseInt(number) < 0) {
+      return NextResponse.json({ error: 'Course number cannot be negative' }, { status: 400 });
+    }
+
+    // Check for duplicate course code (subject + number)
+    const existingCourse = await db.query.courses.findFirst({
+      where: (c) => c.subject === subject && c.number === number
+    });
+    if (existingCourse) {
+      return NextResponse.json({ error: 'A course with this subject and number already exists.' }, { status: 409 });
+    }
+
     const [newCourse] = await db
       .insert(courses)
       .values({

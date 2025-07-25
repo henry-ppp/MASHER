@@ -16,6 +16,11 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
+    // Validate course number is not negative
+    if (parseInt(number) < 0) {
+      return NextResponse.json({ error: 'Course number cannot be negative' }, { status: 400 });
+    }
+
     const updated = await db
       .update(courses)
       .set({

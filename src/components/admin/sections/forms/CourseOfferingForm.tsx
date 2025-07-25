@@ -32,6 +32,17 @@ export default function CourseOfferingForm({
 }: CourseOfferingFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate start date is not after end date
+    if (formData.startDate && formData.endDate) {
+      const startDate = new Date(formData.startDate);
+      const endDate = new Date(formData.endDate);
+      if (startDate > endDate) {
+        alert('Start date cannot be after end date');
+        return;
+      }
+    }
+    
     const submitData = { ...formData };
     // Remove ID for new offerings
     if (!formData.id) {
@@ -108,6 +119,7 @@ export default function CourseOfferingForm({
             <Input
               id="seats"
               type="number"
+              min="0"
               value={formData.seats || ''}
               onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) })}
               placeholder="e.g., 30"
@@ -137,6 +149,7 @@ export default function CourseOfferingForm({
             <Input
               id="endDate"
               type="date"
+              min={formData.startDate || undefined}
               value={formData.endDate || ''}
               onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
               required

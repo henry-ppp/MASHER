@@ -99,6 +99,10 @@ export default function AcademicManagement() {
   const [selectedOffering, setSelectedOffering] = useState<CourseOfferingWithRelations | null>(null);
   const [offeringFormData, setOfferingFormData] = useState<Partial<CourseOffering>>({});
 
+  const clearError = () => {
+    setError(null);
+  };
+
   const fetchData = async () => {
     try {
       setIsLoading(true);
@@ -149,6 +153,15 @@ export default function AcademicManagement() {
   }, []);
 
   const handleAddCourse = async (course: Partial<Course>) => {
+    // Frontend duplicate check
+    const duplicate = courses.some(
+      (c) => c.subject?.trim().toLowerCase() === course.subject?.trim().toLowerCase() &&
+             c.number?.trim().toLowerCase() === course.number?.trim().toLowerCase()
+    );
+    if (duplicate) {
+      setError('A course with this subject and number already exists.');
+      return;
+    }
     try {
       const token = localStorage.getItem('token');
       if (!token) throw new Error('No authentication token found');
@@ -163,7 +176,13 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to add course');
+        // Try to parse error from backend
+        let errorMsg = 'Failed to add course';
+        try {
+          const data = await response.json();
+          if (data?.error) errorMsg = data.error;
+        } catch {}
+        throw new Error(errorMsg);
       }
 
       await fetchData();
@@ -479,16 +498,36 @@ export default function AcademicManagement() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="p-4 text-red-500">
-        Error: {error}
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-8">
+      {/* Error Alert Banner */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="ml-3">
+              <p className="text-sm text-red-800">{error}</p>
+            </div>
+            <div className="ml-auto pl-3">
+              <div className="-mx-1.5 -my-1.5">
+                <button
+                  onClick={clearError}
+                  className="inline-flex bg-red-50 rounded-md p-1.5 text-red-500 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600"
+                >
+                  <span className="sr-only">Dismiss</span>
+                  <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Tabs defaultValue="hierarchy">
         <TabsList>
