@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Calendar as BigCalendar,
   dateFnsLocalizer,
@@ -35,6 +35,8 @@ interface CalendarEvent {
   onDelete?: (event: CalendarEvent) => void;
   isTemporary?: boolean;
   onTADrop?: (eventId: string, taId: string) => void;
+  isCourseMeeting?: boolean; // Added for course meetings
+  offeringId?: string; // Added for course meetings
 }
 
 // Custom Event Component
@@ -159,7 +161,11 @@ export default function Calendar({
   onAddEvent,
   onSlotSelect,
   onEventDrop,
-  onTADrop
+  onTADrop,
+  courseId,
+  onDateRangeChange,
+  selectedEventId,
+  date: controlledDate
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -168,9 +174,86 @@ export default function Calendar({
   onSlotSelect?: (start: Date, end: Date) => void;
   onEventDrop?: (event: CalendarEvent, start: Date, end: Date) => void;
   onTADrop?: (eventId: string, taId: string) => void;
+  courseId?: string | null;
+  onDateRangeChange?: (start: Date, end: Date) => void;
+  selectedEventId?: string | null;
+  date?: Date;
 }) {
   const [view, setView] = useState<View>('month');
-  const [date, setDate] = useState(new Date());
+  const [date, setDate] = useState<Date>(controlledDate || new Date());
+  const [isClearingSelection, setIsClearingSelection] = useState(false);
+
+  // Keep local date in sync with controlledDate
+  useEffect(() => {
+    if (controlledDate && controlledDate.getTime() !== date.getTime()) {
+      setDate(controlledDate);
+    }
+  }, [controlledDate]);
+
+  // Handle background click to clear selection
+  const handleBackgroundClick = (e: React.MouseEvent) => {
+    // Check if we clicked on an event or event-related element
+    const target = e.target as HTMLElement;
+    const isEventClick = target.closest('.rbc-event') || 
+                        target.closest('.rbc-event-content') ||
+                        target.closest('.rbc-event-label') ||
+                        target.classList.contains('rbc-event') ||
+                        target.classList.contains('rbc-event-content') ||
+                        target.classList.contains('rbc-event-label');
+    
+    // Check if we clicked on calendar background areas (day cells, time slots, etc.)
+    const isCalendarBackground = target.closest('.rbc-day-bg') ||
+                                target.closest('.rbc-time-slot') ||
+                                target.closest('.rbc-time-header') ||
+                                target.closest('.rbc-month-view') ||
+                                target.closest('.rbc-time-view') ||
+                                target.closest('.rbc-day-view');
+    
+    // Only clear selection if clicking on the calendar background (not on events)
+    if (!isEventClick && isCalendarBackground && selectedEventId && onEventClick) {
+      setIsClearingSelection(true);
+      onEventClick(null as any); // Clear selection
+      // Reset the flag after a short delay
+      setTimeout(() => setIsClearingSelection(false), 100);
+    }
+  };
+
+  // Calculate date range based on current view and date
+  const calculateDateRange = (currentDate: Date, currentView: View) => {
+    let start: Date, end: Date;
+    
+    switch (currentView) {
+      case 'day':
+        start = new Date(currentDate);
+        start.setHours(0, 0, 0, 0);
+        end = new Date(currentDate);
+        end.setHours(23, 59, 59, 999);
+        break;
+      case 'week':
+        const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 }); // Monday
+        start = new Date(weekStart);
+        end = new Date(weekStart);
+        end.setDate(end.getDate() + 6);
+        end.setHours(23, 59, 59, 999);
+        break;
+      case 'month':
+      default:
+        start = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+        end = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+        end.setHours(23, 59, 59, 999);
+        break;
+    }
+    
+    return { start, end };
+  };
+
+  // Notify parent of date range changes
+  useEffect(() => {
+    if (onDateRangeChange) {
+      const { start, end } = calculateDateRange(date, view);
+      onDateRangeChange(start, end);
+    }
+  }, [date, view, onDateRangeChange]);
 
   const handleDeleteEvent = (eventToDelete: CalendarEvent) => {
     if (onDeleteEvent) {
@@ -178,20 +261,86 @@ export default function Calendar({
     }
   };
 
-  // Event prop getter for styling temporary events
+  // Event prop getter for styling temporary events and course meetings
   const eventPropGetter = (event: CalendarEvent) => {
+    // For course meetings, check offeringId; for regular events, check id
+    const isSelected = selectedEventId && (
+      event.isCourseMeeting 
+        ? event.offeringId === selectedEventId
+        : event.id === selectedEventId
+    );
+    const isDimmed = selectedEventId && !isSelected;
+    
+    let baseStyle: React.CSSProperties = {};
+    
     if (event.isTemporary) {
+      baseStyle = {
+        backgroundColor: '#f3f4f6',
+        border: '1px solid #d1d5db',
+        color: '#6b7280',
+        fontStyle: 'italic'
+      };
+    } else if (event.isCourseMeeting) {
+      baseStyle = {
+        backgroundColor: '#dbeafe',
+        border: '1px solid #3b82f6',
+        color: '#1e40af',
+        fontWeight: '500'
+      };
+    } else {
+      baseStyle = {
+        backgroundColor: '#3b82f6',
+        border: '1px solid #2563eb',
+        color: '#ffffff'
+      };
+    }
+    
+    // Apply highlighting or dimming
+    if (isSelected) {
+      // Special styling for selected temporary events
+      if (event.isTemporary) {
+        return {
+          className: 'selected-event temporary-event',
+          style: {
+            backgroundColor: '#10b981', // Green highlight
+            border: '2px solid #059669',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+            transform: 'scale(1.02)',
+            zIndex: 10,
+            color: '#ffffff',
+            fontStyle: 'normal'
+          }
+        };
+      }
+      
       return {
-        className: 'temporary-event',
+        className: 'selected-event',
         style: {
-          backgroundColor: '#f3f4f6',
-          border: '1px solid #d1d5db',
-          color: '#6b7280',
-          fontStyle: 'italic'
+          ...baseStyle,
+          backgroundColor: '#10b981', // Green highlight
+          border: '2px solid #059669',
+          boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+          transform: 'scale(1.02)',
+          zIndex: 10
+        }
+      };
+    } else if (isDimmed) {
+      return {
+        className: 'dimmed-event',
+        style: {
+          ...baseStyle,
+          opacity: 0.3,
+          filter: 'grayscale(50%)',
+          backgroundColor: baseStyle.backgroundColor ? `${baseStyle.backgroundColor}40` : '#e5e7eb',
+          color: '#6b7280'
         }
       };
     }
-    return {};
+    
+    return {
+      className: event.isTemporary ? 'temporary-event' : event.isCourseMeeting ? 'course-meeting-event' : 'regular-event',
+      style: baseStyle
+    };
   };
 
   // Handle event drop (moving existing events)
@@ -218,6 +367,11 @@ export default function Calendar({
   const handleSelectSlot = (slotInfo: SlotInfo) => {
     const { start, end } = slotInfo;
     
+    // Don't create new events if we're in the process of clearing a selection
+    if (isClearingSelection) {
+      return;
+    }
+    
     if (onSlotSelect) {
       onSlotSelect(start, end);
     }
@@ -236,7 +390,7 @@ export default function Calendar({
 
   return (
     <div className="w-full flex flex-col h-[600px] min-h-[80vh]">
-      <div className="flex-1 min-h-0">
+      <div className="flex-1 min-h-0" onClick={handleBackgroundClick}>
         <BigCalendar
           localizer={localizer}
           events={eventsWithDeleteHandler}
@@ -266,7 +420,7 @@ export default function Calendar({
           min={minTime}
         />
       </div>
-      <TAList />
+      <TAList courseId={courseId} />
     </div>
   );
 }

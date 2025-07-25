@@ -57,3 +57,7 @@ src/pnpm-lock.yaml
 
 src/package-lock.json
 package-lock.json
+
+
+queries/
+src/package-lock.json

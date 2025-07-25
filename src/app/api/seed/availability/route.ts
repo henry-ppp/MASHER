@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { availabilityBlocks } from '@/db/schema/availability';
-import { users } from '@/db/schema';
+import { taApplications } from '@/db/schema/taFlow';
 import { testAvailabilityBlocks } from '@/lib/seed-data';
 
 // Only allow in development
@@ -15,12 +15,12 @@ export async function POST() {
   try {
     checkEnvironment();
 
-    // Get existing users
-    const existingUsers = await db.select().from(users);
+    // Get existing TA applications
+    const existingApplications = await db.select().from(taApplications);
 
-    if (existingUsers.length === 0) {
+    if (existingApplications.length === 0) {
       return NextResponse.json(
-        { error: 'No users found. Please seed users first.' },
+        { error: 'No TA applications found. Please seed applications first.' },
         { status: 400 }
       );
     }
@@ -28,10 +28,10 @@ export async function POST() {
     // Clear existing availability blocks
     await db.delete(availabilityBlocks);
 
-    // Link and insert availability blocks
+    // Link and insert availability blocks to applications
     const linkedBlocks = testAvailabilityBlocks.map((block, index) => ({
       ...block,
-      userId: existingUsers[index % existingUsers.length].id
+      applicationId: existingApplications[index % existingApplications.length].id
     }));
 
     const insertedBlocks = await db.insert(availabilityBlocks).values(linkedBlocks).returning();

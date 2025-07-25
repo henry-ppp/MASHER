@@ -19,6 +19,7 @@
     "test:backend": "vitest run --config=vitest.backend.config.ts",
     "test:backend:watch": "vitest --config=vitest.backend.config.ts",
     "test:all": "pnpm test:ui && pnpm test:backend",
+    "test:ta": "vitest run --run tests/ui/components/TAApplicationWorkflow.test.tsx tests/backend/api/ta-workflow.test.ts tests/backend/db/ta-workflow.test.ts",
     "db:reset:test": "bash ./scripts/reset-test-db.sh"
   },
   "dependencies": {
@@ -44,6 +45,7 @@
     "ioredis": "^5.6.1",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.344.0",
+    "motion": "^12.23.6",
     "next": "^14.2.29",
     "next-auth": "^5.0.0-beta.28",
     "papaparse": "^5.5.3",

@@ -93,6 +93,11 @@ export default function AcademicManagement() {
   const [showMeetingForm, setShowMeetingForm] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<CourseMeeting | null>(null);
   const [showImport, setShowImport] = useState(false);
+  const [showCourseForm, setShowCourseForm] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [showOfferingForm, setShowOfferingForm] = useState(false);
+  const [selectedOffering, setSelectedOffering] = useState<CourseOfferingWithRelations | null>(null);
+  const [offeringFormData, setOfferingFormData] = useState<Partial<CourseOffering>>({});
 
   const fetchData = async () => {
     try {
@@ -491,7 +496,6 @@ export default function AcademicManagement() {
           <TabsTrigger value="courses">Courses</TabsTrigger>
           <TabsTrigger value="offerings">Offerings</TabsTrigger>
           <TabsTrigger value="meetings">Meetings</TabsTrigger>
-          <TabsTrigger value="instructors">Instructor Assignments</TabsTrigger>
         </TabsList>
 
         <TabsContent value="hierarchy">
@@ -507,11 +511,38 @@ export default function AcademicManagement() {
                 }))
             }))}
             terms={terms}
-            onAddCourse={handleAddCourse}
-            onAddOffering={handleAddOffering}
+            onAddCourse={() => {
+              setSelectedCourse(null);
+              setShowCourseForm(true);
+            }}
+            onAddOffering={(course) => {
+               const foundCourse = courses.find(c => c.id === course.id);
+               setSelectedCourse(foundCourse || null);
+               setSelectedOffering(null);
+               setOfferingFormData({ courseId: foundCourse?.id });
+               setShowOfferingForm(true);
+            }}
             onAddMeeting={handleAddMeeting}
-            onEditCourse={handleEditCourse}
-            onEditOffering={handleEditOffering}
+            onEditCourse={(course) => {
+              setSelectedCourse(course as Course);
+              setShowCourseForm(true);
+            }}
+            onEditOffering={(offering) => {
+              setSelectedOffering(offering as any);
+              setSelectedCourse(null); // ensure selectedCourse is not set when editing
+              setOfferingFormData({
+                id: offering.id,
+                courseId: offering.courseId,
+                termId: offering.termId,
+                section: offering.section,
+                seats: offering.seats,
+                status: offering.status,
+                startDate: offering.startDate,
+                endDate: offering.endDate,
+                syllabusUrl: offering.syllabusUrl
+              });
+              setShowOfferingForm(true);
+            }}
             onEditMeeting={handleEditMeeting}
             onDeleteCourse={handleDeleteCourse}
             onDeleteOffering={handleDeleteOffering}
@@ -522,8 +553,14 @@ export default function AcademicManagement() {
         <TabsContent value="courses">
           <CourseTable
             courses={courses}
-            onAdd={handleAddCourse}
-            onEdit={handleEditCourse}
+            onAdd={() => {
+              setSelectedCourse(null);
+              setShowCourseForm(true);
+            }}
+            onEdit={(course) => {
+              setSelectedCourse(course as Course);
+              setShowCourseForm(true);
+            }}
             onDelete={handleDeleteCourse}
           />
         </TabsContent>
@@ -533,8 +570,26 @@ export default function AcademicManagement() {
             offerings={offerings}
             courses={courses}
             terms={terms}
-            onAdd={handleAddOffering}
-            onEdit={handleEditOffering}
+            onAdd={() => {
+              setSelectedOffering(null);
+              setOfferingFormData({});
+              setShowOfferingForm(true);
+            }}
+            onEdit={(offering) => {
+              setSelectedOffering(offering as any);
+              setOfferingFormData({
+                id: offering.id,
+                courseId: offering.courseId,
+                termId: offering.termId,
+                section: offering.section,
+                seats: offering.seats,
+                status: offering.status,
+                startDate: offering.startDate,
+                endDate: offering.endDate,
+                syllabusUrl: offering.syllabusUrl
+              });
+              setShowOfferingForm(true);
+            }}
             onDelete={handleDeleteOffering}
           />
         </TabsContent>
@@ -555,10 +610,64 @@ export default function AcademicManagement() {
           />
         </TabsContent>
 
-        <TabsContent value="instructors">
-          <InstructorAssignment />
-        </TabsContent>
       </Tabs>
+
+      {/* Add/Edit Course Dialog (shared for both tabs) */}
+      {showCourseForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4">
+              {selectedCourse ? 'Edit Course' : 'Add Course'}
+            </h2>
+            <CourseForm
+              formData={selectedCourse || {}}
+              setFormData={(data) => setSelectedCourse(data as Course)}
+              onSubmit={(data) => {
+                if (data.id) {
+                  handleEditCourse(data);
+                } else {
+                  handleAddCourse(data);
+                }
+                setShowCourseForm(false);
+                setSelectedCourse(null);
+              }}
+            />
+            <div className="flex justify-end mt-4">
+              <Button variant="outline" onClick={() => {
+                setShowCourseForm(false);
+                setSelectedCourse(null);
+              }}>Cancel</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Dialog open={showOfferingForm} onOpenChange={setShowOfferingForm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedOffering ? 'Edit Offering' : 'Add Offering'}</DialogTitle>
+          </DialogHeader>
+          <CourseOfferingForm
+            formData={offeringFormData}
+            setFormData={setOfferingFormData}
+            onSubmit={(data) => {
+              if (selectedOffering) {
+                handleEditOffering(data);
+              } else {
+                handleAddOffering(data);
+              }
+              setShowOfferingForm(false);
+              setSelectedOffering(null);
+              setOfferingFormData({});
+              setSelectedCourse(null);
+            }}
+            courses={courses}
+            terms={terms}
+            lockCourse={!!selectedCourse || !!selectedOffering}
+            lockedCourseId={selectedOffering ? selectedOffering.courseId : selectedCourse?.id}
+          />
+        </DialogContent>
+      </Dialog>
 
       {showMeetingForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">

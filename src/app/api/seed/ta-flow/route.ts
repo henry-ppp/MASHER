@@ -87,7 +87,6 @@ export async function POST() {
 
     // Now link applications using the actual inserted request IDs
     const linkedApplications = testTAApplications.map((application, index) => ({
-      requestId: insertedRequests[index % insertedRequests.length].id,
       applicantId: taUsers[index % taUsers.length].users.id,
       cvUrl: application.cvUrl,
       coverLetter: application.coverLetter,
@@ -100,9 +99,10 @@ export async function POST() {
     // Insert applications
     const insertedApplications = await db.insert(taApplications).values(linkedApplications).returning();
 
-    // Now link allocations using the actual inserted application IDs
+    // Now link allocations using the actual inserted application and request IDs
     const linkedAllocations = testTAAllocations.map((allocation, index) => ({
       applicationId: insertedApplications[index % insertedApplications.length].id,
+      requestId: insertedRequests[index % insertedRequests.length].id,
       assignedHours: allocation.assignedHours,
       status: allocation.status as 'pending' | 'accepted' | 'declined',
       assignedBy: facultyUsers[index % facultyUsers.length].users.id,

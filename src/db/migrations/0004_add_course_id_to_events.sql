@@ -1,0 +1,2 @@
+ALTER TABLE "events" ADD COLUMN "course_id" uuid NOT NULL;
+ALTER TABLE "events" ADD CONSTRAINT "events_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action; 
