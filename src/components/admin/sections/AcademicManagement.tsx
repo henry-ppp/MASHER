@@ -147,7 +147,6 @@ export default function AcademicManagement() {
       setTerms(termsData);
       setOfferings(offeringsData);
       setMeetings(meetingsData);
-      console.log('Loaded courses:', coursesData);
     } catch (error) {
       console.error('Error fetching data:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -162,7 +161,6 @@ export default function AcademicManagement() {
 
   const handleAddCourse = async (course: Partial<Course>) => {
     // Remove frontend duplicate check - let backend handle it
-    console.log('Submitting course:', { subject: course.subject, number: course.number });
     try {
       const token = localStorage.getItem('token');
       if (!token) throw new Error('No authentication token found');
@@ -182,14 +180,15 @@ export default function AcademicManagement() {
         try {
           const data = await response.json();
           if (data?.error) errorMsg = data.error;
-        } catch {}
+        } catch (parseError) {
+          console.error('Error parsing response:', parseError);
+        }
         throw new Error(errorMsg);
       }
 
       await fetchData();
       // Clear any existing errors on success
       setError(null);
-      console.log('Course added successfully, refreshed courses list');
     } catch (error) {
       console.error('Error adding course:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');

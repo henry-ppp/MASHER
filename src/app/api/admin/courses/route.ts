@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db/db';
 import { courses } from '@/db/schema/academic';
+import { eq, and } from 'drizzle-orm';
 
 export async function GET(req: NextRequest) {
   try {
@@ -42,12 +43,10 @@ export async function POST(req: NextRequest) {
     }
 
     // Check for duplicate course code (subject + number)
-    console.log('Backend checking for duplicate:', { subject, number });
-    const existingCourse = await db.query.courses.findFirst({
-      where: (c) => c.subject === subject && c.number === number
-    });
-    console.log('Backend existing course found:', existingCourse);
-    if (existingCourse) {
+    const existingCourses = await db.select().from(courses).where(
+      and(eq(courses.subject, subject), eq(courses.number, number))
+    );
+    if (existingCourses.length > 0) {
       return NextResponse.json({ error: 'A course with this subject and number already exists.' }, { status: 409 });
     }
 
