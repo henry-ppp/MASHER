@@ -279,72 +279,53 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
   );
 
   const renderWeeklyAvailability = (data: any) => {
-    console.log('🔍 ConfirmationForm - weekly availability data:', data);
-    console.log('🔍 ConfirmationForm - data.groupedRanges:', data?.groupedRanges);
-    console.log('🔍 ConfirmationForm - data.availability:', data?.availability);
-    
-    // Reconstruct grouped ranges from availability data if groupedRanges is missing
-    let groupedRanges = data?.groupedRanges;
-    if (!groupedRanges && data?.availability) {
+    // Use the same grouping logic as the view application page
+    let groupedRanges: any[] = [];
+    if (data?.availability) {
       const availability = data.availability;
-      const ranges: any[] = [];
-      
-      // Group consecutive time slots by day
+      // Group slots by day
       const dayGroups: Record<string, any[]> = {};
-      
-      Object.entries(availability).forEach(([slotId, slot]: [string, any]) => {
+      Object.values(availability).forEach((slot: any) => {
         if (slot && slot.selected) {
           const day = slot.day;
-          if (!dayGroups[day]) {
-            dayGroups[day] = [];
-          }
+          if (!dayGroups[day]) dayGroups[day] = [];
           dayGroups[day].push(slot);
         }
       });
-      
-      // Convert grouped slots to ranges
+      // For each day, group continuous ranges using the same logic as view application
       Object.entries(dayGroups).forEach(([day, slots]) => {
-        if (slots.length > 0) {
-          // Sort slots by time
-          slots.sort((a, b) => {
-            const [aHour, aMin] = a.time.split(' - ')[0].split(':').map(Number);
-            const [bHour, bMin] = b.time.split(' - ')[0].split(':').map(Number);
-            return (aHour * 60 + aMin) - (bHour * 60 + bMin);
-          });
-          
-          // Find consecutive ranges
-          let currentRange = {
-            day: day,
-            startTime: slots[0].time.split(' - ')[0].split(':').slice(0, 2).join(':'),
-            endTime: slots[0].time.split(' - ')[1].split(':').slice(0, 2).join(':')
-          };
-          
-          for (let i = 1; i < slots.length; i++) {
-            const slot = slots[i];
-            const [slotStart, slotEnd] = slot.time.split(' - ');
-            
-            // Check if this slot is consecutive with the current range
-            if (slotStart === currentRange.endTime) {
-              currentRange.endTime = slotEnd.split(':').slice(0, 2).join(':');
-            } else {
-              // End current range and start new one
-              ranges.push({ ...currentRange });
-              currentRange = {
-                day: day,
-                startTime: slotStart.split(':').slice(0, 2).join(':'),
-                endTime: slotEnd.split(':').slice(0, 2).join(':')
-              };
-            }
+        if (slots.length === 0) return;
+        // Sort slots by start time
+        const sortedSlots = slots.sort((a, b) => {
+          const aStart = a.time.split(' - ')[0];
+          const bStart = b.time.split(' - ')[0];
+          return aStart.localeCompare(bStart);
+        });
+        let currentRange = {
+          day,
+          startTime: sortedSlots[0].time.split(' - ')[0],
+          endTime: sortedSlots[0].time.split(' - ')[1]
+        };
+        for (let i = 1; i < sortedSlots.length; i++) {
+          const slot = sortedSlots[i];
+          const slotStart = slot.time.split(' - ')[0];
+          const slotEnd = slot.time.split(' - ')[1];
+          if (slotStart === currentRange.endTime) {
+            currentRange.endTime = slotEnd;
+          } else {
+            groupedRanges.push({ ...currentRange });
+            currentRange = {
+              day,
+              startTime: slotStart,
+              endTime: slotEnd
+            };
           }
-          
-          // Add the last range
-          ranges.push(currentRange);
         }
+        groupedRanges.push(currentRange);
       });
-      
-      groupedRanges = ranges;
+    } else if (data?.groupedRanges) {
+      groupedRanges = data.groupedRanges;
     }
-    
     return (
       <div className="space-y-4">
         <div className="space-y-2">
