@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AssignTAModalProps } from './types';
 import { useAssignTA } from './hooks/useAssignTA';
 import ModalHeader from './ModalHeader';
@@ -19,6 +19,35 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
 }) => {
   const [modalMode, setModalMode] = useState<'assign' | 'details'>('assign');
   const [selectedTAForDetails, setSelectedTAForDetails] = useState<string | null>(null);
+  const [sectionMeetingTimes, setSectionMeetingTimes] = useState<any[]>([]);
+  const [loadingSectionMeetings, setLoadingSectionMeetings] = useState(false);
+  const [sectionMeetingsError, setSectionMeetingsError] = useState<string | null>(null);
+
+  // Fetch section meeting times from API on mount
+  useEffect(() => {
+    async function fetchSectionMeetings() {
+      if (!sectionMeetings || sectionMeetings.length === 0) return;
+      const courseId = sectionMeetings[0]?.courseId || sectionMeetings[0]?.offeringId || sectionMeetings[0]?.id;
+      if (!courseId) return;
+      setLoadingSectionMeetings(true);
+      setSectionMeetingsError(null);
+      try {
+        const res = await fetch(`/api/calendar/meetings?courseId=${courseId}`);
+        const data = await res.json();
+        if (data.meetings) {
+          setSectionMeetingTimes(data.meetings);
+        } else {
+          setSectionMeetingTimes([]);
+        }
+      } catch (err) {
+        setSectionMeetingsError('Failed to load section meeting times');
+        setSectionMeetingTimes([]);
+      } finally {
+        setLoadingSectionMeetings(false);
+      }
+    }
+    fetchSectionMeetings();
+  }, [sectionMeetings]);
 
   const {
     duties,
@@ -102,6 +131,8 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                 onSelectTA={handleSelectTA}
                 onViewTADetail={handleViewTADetails}
                 onFiltersChange={handleFiltersChange}
+                duties={duties}
+                sectionMeetings={sectionMeetingTimes}
               />
             </div>
 

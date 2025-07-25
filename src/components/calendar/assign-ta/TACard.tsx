@@ -10,13 +10,17 @@ interface TACardProps {
   isSelected: boolean;
   onSelect: (taId: string) => void;
   onViewDetails: (taId: string) => void;
+  isAvailableForPeriod?: boolean;
+  sectionMeetings?: { start: Date | string; end: Date | string }[];
 }
 
 const TACard: React.FC<TACardProps> = ({
   ta,
   isSelected,
   onSelect,
-  onViewDetails
+  onViewDetails,
+  isAvailableForPeriod = true,
+  sectionMeetings = []
 }) => {
   const [showAvailability, setShowAvailability] = useState(false);
   const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -33,18 +37,26 @@ const TACard: React.FC<TACardProps> = ({
   return (
     <div
       data-ta-id={ta.id}
-      className={`border rounded-lg p-3 cursor-pointer transition-all relative ${
+      className={`border rounded-lg p-3 cursor-pointer transition-all relative select-none ${
         isSelected
           ? 'border-blue-500 bg-blue-50 shadow-md'
-          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+          : isAvailableForPeriod
+            ? 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+            : 'border-gray-200 bg-gray-100 text-gray-400 opacity-60'
       }`}
-      onClick={() => onSelect(ta.id)}
+      onClick={() => isAvailableForPeriod && onSelect(ta.id)}
+      title={isAvailableForPeriod ? undefined : 'TA is not available for the required time'}
     >
       <div className="flex justify-between items-start">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <h4 className="font-semibold text-gray-900 text-sm">{ta.name}</h4>
-            {isSelected && (
+            <h4 className="font-semibold text-gray-900 text-sm">
+              {ta.name}
+              {!isAvailableForPeriod && (
+                <span className="ml-2 text-xs text-gray-400 font-normal">(Unavailable)</span>
+              )}
+            </h4>
+            {isSelected && isAvailableForPeriod && (
               <CheckCircle className="w-4 h-4 text-blue-600" />
             )}
           </div>
@@ -62,20 +74,25 @@ const TACard: React.FC<TACardProps> = ({
             className="calendar-button p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
               setShowAvailability(!showAvailability);
             }}
             title="View availability"
+            // Always allow hover/click for calendar
+            disabled={false}
+            aria-disabled={false}
           >
             <Calendar className="w-3 h-3" />
           </button>
           <button
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
-              onViewDetails(ta.id);
+              if (isAvailableForPeriod) onViewDetails(ta.id);
             }}
             className="text-blue-600 hover:text-blue-800 text-xs font-medium px-2 py-1 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
+            disabled={!isAvailableForPeriod}
+            aria-disabled={!isAvailableForPeriod}
           >
             View Details
           </button>
@@ -88,6 +105,8 @@ const TACard: React.FC<TACardProps> = ({
         isVisible={showAvailability}
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
+        sectionMeetings={sectionMeetings}
+        isAvailableForPeriod={isAvailableForPeriod}
       />
     </div>
   );

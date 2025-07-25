@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import { Users } from 'lucide-react';
 import { TAData, Filters } from './types';
 import TACard from './TACard';
+import { isTAAvailableForPeriod, AvailabilityBlock } from './utils';
 
 interface TAListProps {
   taList: TAData[];
@@ -12,6 +13,10 @@ interface TAListProps {
   loadingTAs: boolean;
   onSelectTA: (taId: string) => void;
   onViewTADetail: (taId: string) => void;
+  hasTimeRequirement: boolean;
+  sectionMeetings?: { start: Date | string; end: Date | string }[];
+  requiredStart?: Date | string | null;
+  requiredEnd?: Date | string | null;
 }
 
 const TAList: React.FC<TAListProps> = ({
@@ -20,9 +25,44 @@ const TAList: React.FC<TAListProps> = ({
   selectedTA,
   loadingTAs,
   onSelectTA,
-  onViewTADetail
+  onViewTADetail,
+  hasTimeRequirement,
+  sectionMeetings = [],
+  requiredStart,
+  requiredEnd
 }) => {
-  const filteredTAs = useMemo(() => {
+  // State to store availability blocks for each TA
+  const [availabilityMap, setAvailabilityMap] = React.useState<Record<string, AvailabilityBlock[]>>({});
+  const [loadingAvail, setLoadingAvail] = React.useState(false);
+
+  // Fetch availability blocks for all TAs when list changes
+  React.useEffect(() => {
+    let cancelled = false;
+    async function fetchAll() {
+      setLoadingAvail(true);
+      const map: Record<string, AvailabilityBlock[]> = {};
+      await Promise.all(
+        taList.map(async (ta) => {
+          try {
+            const res = await fetch(`/api/ta-assigning/availability/${ta.id}`);
+            if (res.ok) {
+              map[ta.id] = await res.json();
+            } else {
+              map[ta.id] = [];
+            }
+          } catch {
+            map[ta.id] = [];
+          }
+        })
+      );
+      if (!cancelled) setAvailabilityMap(map);
+      setLoadingAvail(false);
+    }
+    if (taList.length > 0) fetchAll();
+    return () => { cancelled = true; };
+  }, [taList]);
+
+  const filteredTAs = React.useMemo(() => {
     return taList.filter(ta => {
       // Filter by available hours
       if (filters.minHours > 0 && ta.availableHours < filters.minHours) return false;
@@ -43,13 +83,15 @@ const TAList: React.FC<TAListProps> = ({
     });
   }, [taList, filters]);
 
-  if (loadingTAs) {
+  if (loadingTAs || loadingAvail) {
     return (
       <div className="flex justify-center py-8">
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
       </div>
     );
   }
+
+  console.log('[TAList] sectionMeetings', sectionMeetings);
 
   return (
     <div>
@@ -73,15 +115,22 @@ const TAList: React.FC<TAListProps> = ({
             <p className="text-xs">Try adjusting your search criteria</p>
           </div>
         ) : (
-          filteredTAs.map(ta => (
-            <TACard
-              key={ta.id}
-              ta={ta}
-              isSelected={selectedTA === ta.id}
-              onSelect={onSelectTA}
-              onViewDetails={onViewTADetail}
-            />
-          ))
+          filteredTAs.map(ta => {
+            const blocks = availabilityMap[ta.id] || [];
+            const isAvailable = !hasTimeRequirement || isTAAvailableForPeriod(requiredStart, requiredEnd, blocks);
+            console.log(`[TAList] TACard for TA ${ta.name} sectionMeetings`, sectionMeetings);
+            return (
+              <TACard
+                key={ta.id}
+                ta={ta}
+                isSelected={selectedTA === ta.id}
+                onSelect={isAvailable ? onSelectTA : () => {}}
+                onViewDetails={onViewTADetail}
+                isAvailableForPeriod={isAvailable}
+                sectionMeetings={sectionMeetings}
+              />
+            );
+          })
         )}
       </div>
     </div>

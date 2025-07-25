@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { CheckCircle } from 'lucide-react';
-import { TAData, Filters } from './types';
+import { TAData, Filters, Duty } from './types';
 import TAFilters from './TAFilters';
 import TAList from './TAList';
 
@@ -15,6 +15,8 @@ interface TASelectionPanelProps {
   onSelectTA: (taId: string) => void;
   onViewTADetail: (taId: string) => void;
   onFiltersChange: (updates: Partial<Filters>) => void;
+  duties: Duty[];
+  sectionMeetings?: { start: Date | string; end: Date | string; dayOfWeek?: number; startTime?: string; endTime?: string; }[];
 }
 
 const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
@@ -25,8 +27,13 @@ const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
   totalHours,
   onSelectTA,
   onViewTADetail,
-  onFiltersChange
+  onFiltersChange,
+  duties,
+  sectionMeetings = []
 }) => {
+  // Determine if any duty has a time requirement
+  const hasTimeRequirement = duties.some(duty => duty.useSectionTime);
+
   const selectedTAData = taList.find(ta => ta.id === selectedTA);
 
   return (
@@ -50,6 +57,8 @@ const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
             loadingTAs={loadingTAs}
             onSelectTA={onSelectTA}
             onViewTADetail={onViewTADetail}
+            hasTimeRequirement={hasTimeRequirement}
+            sectionMeetings={sectionMeetings}
           />
         </div>
 

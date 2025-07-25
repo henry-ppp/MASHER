@@ -73,3 +73,47 @@ export const formatTimeForDisplay = (time: string | Date): string => {
     return '';
   }
 }; 
+
+// Check if a TA is available for a required time period
+export interface AvailabilityBlock {
+  id: string;
+  dayOfWeek: number; // 0 = Sunday, 1 = Monday, etc.
+  startTime: string; // "HH:MM:SS"
+  endTime: string;   // "HH:MM:SS"
+}
+
+/**
+ * Returns true if the TA is available for the entire required period.
+ * @param requiredStart Date or string (ISO or time string)
+ * @param requiredEnd Date or string (ISO or time string)
+ * @param blocks Array of AvailabilityBlock
+ */
+export function isTAAvailableForPeriod(
+  requiredStart: Date | string,
+  requiredEnd: Date | string,
+  blocks: AvailabilityBlock[]
+): boolean {
+  if (!requiredStart || !requiredEnd || !blocks || blocks.length === 0) return false;
+  const start = requiredStart instanceof Date ? requiredStart : new Date(requiredStart);
+  const end = requiredEnd instanceof Date ? requiredEnd : new Date(requiredEnd);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return false;
+  const dayOfWeek = start.getDay();
+  // Find all blocks for the required day
+  const dayBlocks = blocks.filter(b => b.dayOfWeek === dayOfWeek);
+  if (dayBlocks.length === 0) return false;
+  // Check if any block fully covers the required period
+  for (const block of dayBlocks) {
+    // Convert block times to Date objects on the same day as requiredStart
+    const blockStart = new Date(start);
+    const [bsH, bsM, bsS] = block.startTime.split(':').map(Number);
+    blockStart.setHours(bsH, bsM, bsS || 0, 0);
+    const blockEnd = new Date(start);
+    const [beH, beM, beS] = block.endTime.split(':').map(Number);
+    blockEnd.setHours(beH, beM, beS || 0, 0);
+    // If block covers the required period
+    if (blockStart <= start && blockEnd >= end) {
+      return true;
+    }
+  }
+  return false;
+} 
