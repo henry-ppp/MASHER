@@ -428,6 +428,10 @@ export default function ViewApplicationPage() {
                               <label className="block text-sm font-medium text-gray-500 mb-1">GPA</label>
                               <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.gpa}</p>
                             </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-500 mb-1">Percentage</label>
+                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.percentage}</p>
+                            </div>
                             {selectedApplication.data.academicProfile.department && (
                               <div>
                                 <label className="block text-sm font-medium text-gray-500 mb-1">Department</label>

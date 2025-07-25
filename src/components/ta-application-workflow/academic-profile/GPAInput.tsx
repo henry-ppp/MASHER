@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 
 interface GPAInputProps {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (gpa: string, percentage: string) => void;
 }
 
 const GPA_MIN = 0.0;
@@ -21,6 +21,17 @@ const GPAInput: React.FC<GPAInputProps> = ({ value, onChange }) => {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     setUserRoles(user.roles || []);
   }, []);
+
+  // Initialize percentage from GPA if not already set
+  useEffect(() => {
+    if (value && !percentage) {
+      const num = parseFloat(value);
+      if (!isNaN(num)) {
+        const convertedPercentage = convertGPAToPercentage(num);
+        setPercentage(convertedPercentage.toString());
+      }
+    }
+  }, [value, percentage]);
 
   // Convert percentage to GPA (4.3 scale)
   const convertPercentageToGPA = (percent: number): number => {
@@ -88,33 +99,35 @@ const GPAInput: React.FC<GPAInputProps> = ({ value, onChange }) => {
     // Allow empty for now (let parent handle required)
     if (sanitized === "") {
       setError("");
-      onChange("");
+      onChange("", "");
       return;
     }
     
     // Validate numeric and format
     if (!PERCENTAGE_REGEX.test(sanitized)) {
       setError("Percentage must be a number between 0-100 (max 2 decimals).");
-      onChange("");
+      onChange("", "");
       return;
     }
     
     const num = parseFloat(sanitized);
     if (isNaN(num)) {
       setError("Percentage must be a number.");
-      onChange("");
+      onChange("", "");
       return;
     }
     
     if (num < PERCENTAGE_MIN || num > PERCENTAGE_MAX) {
       setError(`Percentage must be between ${PERCENTAGE_MIN} and ${PERCENTAGE_MAX}.`);
-      onChange("");
+      onChange("", "");
       return;
     }
     
     setError("");
     const convertedGPA = convertPercentageToGPA(num);
-    onChange(convertedGPA.toFixed(1));
+    
+    // Update both GPA and percentage
+    onChange(convertedGPA.toFixed(1), sanitized);
   };
 
   const handleGPAChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -137,36 +150,38 @@ const GPAInput: React.FC<GPAInputProps> = ({ value, onChange }) => {
     // Allow empty for now (let parent handle required)
     if (sanitized === "") {
       setError("");
-      onChange(sanitized);
+      onChange(sanitized, "");
       return;
     }
     
     // Validate numeric and format
     if (!GPA_REGEX.test(sanitized)) {
       setError("GPA must be a number (max 2 decimals).");
-      onChange(sanitized);
+      onChange(sanitized, "");
       return;
     }
     
     const num = parseFloat(sanitized);
     if (isNaN(num)) {
       setError("GPA must be a number.");
-      onChange(sanitized);
+      onChange(sanitized, "");
       return;
     }
     
     if (num < GPA_MIN || num > GPA_MAX) {
       setError(`GPA must be between ${GPA_MIN} and ${GPA_MAX}.`);
-      onChange(sanitized);
+      onChange(sanitized, "");
       return;
     }
     
     setError("");
-    onChange(sanitized);
     
     // Update percentage field
     const convertedPercentage = convertGPAToPercentage(num);
     setPercentage(convertedPercentage.toString());
+    
+    // Update both GPA and percentage
+    onChange(sanitized, convertedPercentage.toString());
   };
 
   return (

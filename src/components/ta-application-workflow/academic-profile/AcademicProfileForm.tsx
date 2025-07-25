@@ -9,6 +9,7 @@ interface AcademicProfileFormProps {
     yearStanding: string;
     major: string;
     gpa: string;
+    percentage: string;
   };
   onChange: (data: any) => void;
   userRoles?: string[];
@@ -34,6 +35,10 @@ const AcademicProfileForm: React.FC<AcademicProfileFormProps> = ({ data, onChang
 
   const handleGPAChange = (gpa: string) => {
     onChange({ ...data, gpa });
+  };
+
+  const handleGPAAndPercentageChange = (gpa: string, percentage: string) => {
+    onChange({ ...data, gpa, percentage });
   };
 
   return (
@@ -92,7 +97,7 @@ const AcademicProfileForm: React.FC<AcademicProfileFormProps> = ({ data, onChang
           <div>
             <GPAInput 
               value={data.gpa} 
-              onChange={handleGPAChange} 
+              onChange={(gpa, percentage) => onChange({ ...data, gpa, percentage })}
             />
           </div>
         </div>

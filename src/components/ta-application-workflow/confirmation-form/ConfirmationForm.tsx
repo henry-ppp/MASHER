@@ -215,6 +215,10 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
         <label className="text-sm font-medium text-gray-500">GPA</label>
         <p className="text-gray-900 font-medium">{data?.gpa || "Not provided"}</p>
       </div>
+      <div className="space-y-2">
+        <label className="text-sm font-medium text-gray-500">Percentage</label>
+        <p className="text-gray-900 font-medium">{data?.percentage || "Not provided"}</p>
+      </div>
     </div>
   );
 
