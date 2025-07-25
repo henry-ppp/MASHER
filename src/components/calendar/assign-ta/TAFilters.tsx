@@ -54,8 +54,8 @@ const TAFilters: React.FC<TAFiltersProps> = ({
             <input
               type="number"
               min="0"
-              max="40"
-              value={filters.minHours}
+              max="12"
+              value={Math.floor(filters.minHours)}
               onChange={(e) => validateAndUpdateFilters({ minHours: +e.target.value })}
               className="w-full border border-gray-300 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               placeholder="Min"
@@ -64,7 +64,7 @@ const TAFilters: React.FC<TAFiltersProps> = ({
             <input
               type="number"
               min="0"
-              max={Math.max(40, totalHours)}
+              max={Math.max(12, Math.floor(totalHours))}
               value={filters.maxHours}
               onChange={(e) => validateAndUpdateFilters({ maxHours: +e.target.value })}
               className="w-full border border-gray-300 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
