@@ -4,7 +4,7 @@ import { taAllocations, taApplications, users, taRequests, notifications } from 
 import { eq, and } from 'drizzle-orm';
 import { channel } from 'diagnostics_channel';
 import {notificationService} from '@/lib/notifications/notificationService';
-import { notifyDutyAssigned, notifyDutyRemoved } from "@/lib/notifications/taDutyNotification";
+import { notifyDutyAssigned, notifyDutyRemoved, notifyDutyUpdated } from "@/lib/notifications/taDutyNotification";
 
 // GET: List all duties for an offeringId
 export async function GET(req: NextRequest) {
@@ -127,6 +127,37 @@ export async function PATCH(req: NextRequest) {
   if (!id) {
     return NextResponse.json({ error: 'Missing id' }, { status: 400 });
   }
+
+  // Fetch current allocation details before update
+  const currentAllocation = await db
+    .select({
+      id: taAllocations.id,
+      dutyName: taAllocations.dutyName,
+      assignedHours: taAllocations.assignedHours,
+      useCourseMeetingTime: taAllocations.useCourseMeetingTime,
+      applicationId: taAllocations.applicationId,
+    })
+    .from(taAllocations)
+    .where(eq(taAllocations.id, id))
+    .limit(1);
+
+  if (currentAllocation.length === 0) {
+    return NextResponse.json({ error: 'Allocation not found' }, { status: 404 });
+  }
+
+  const current = currentAllocation[0];
+
+  // Determine what fields are being updated
+  const changes = {
+    dutyName: dutyName !== undefined && dutyName !== current.dutyName,
+    assignedHours: assignedHours !== undefined && assignedHours !== current.assignedHours,
+    useCourseMeetingTime: useCourseMeetingTime !== undefined && useCourseMeetingTime !== current.useCourseMeetingTime,
+  };
+
+  // Check if any changes are actually being made
+  const hasChanges = Object.values(changes).some(change => change);
+
+  // Update the allocation
   const [allocation] = await db.update(taAllocations)
     .set({
       ...(dutyName !== undefined ? { dutyName } : {}),
@@ -135,6 +166,36 @@ export async function PATCH(req: NextRequest) {
     })
     .where(eq(taAllocations.id, id))
     .returning();
+
+  // Send notification if there are changes
+  if (hasChanges) {
+    // Fetch recipient details
+    const application = await db
+      .select({ applicantId: taApplications.applicantId })
+      .from(taApplications)
+      .where(eq(taApplications.id, current.applicationId))
+      .limit(1);
+
+    if (application.length > 0) {
+      const recipientId = application[0].applicantId;
+      // TODO: Fetch the recipient's email from the database if not already available
+      const email = "imtiaznasif@gmail.com"; // Replace with actual lookup
+
+      try {
+        await notifyDutyUpdated({
+          recipientId,
+          dutyName: allocation.dutyName,
+          assignedHours: allocation.assignedHours,
+          email,
+          changes,
+        });
+      } catch (error) {
+        console.error('Failed to send duty update notification:', error);
+        // Continue even if notification fails
+      }
+    }
+  }
+
   return NextResponse.json(allocation);
 }
 
