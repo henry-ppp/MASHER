@@ -15,8 +15,7 @@ interface TASelectionPanelProps {
   onSelectTA: (taId: string) => void;
   onViewTADetail: (taId: string) => void;
   onFiltersChange: (updates: Partial<Filters>) => void;
-  duties: Duty[];
-  sectionMeetings?: { start: Date | string; end: Date | string; dayOfWeek?: number; startTime?: string; endTime?: string; }[];
+  duties: Duty[]; // <-- add duties prop
 }
 
 const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
@@ -28,11 +27,14 @@ const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
   onSelectTA,
   onViewTADetail,
   onFiltersChange,
-  duties,
-  sectionMeetings = []
+  duties
 }) => {
   // Determine if any duty has a time requirement
   const hasTimeRequirement = duties.some(duty => duty.useSectionTime);
+  // Use the first duty with a time requirement for requiredStart/End
+  const timeDuty = duties.find(duty => duty.useSectionTime);
+  const requiredStart = timeDuty ? timeDuty.meetingStart : null;
+  const requiredEnd = timeDuty ? timeDuty.meetingEnd : null;
 
   const selectedTAData = taList.find(ta => ta.id === selectedTA);
 
@@ -58,7 +60,8 @@ const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
             onSelectTA={onSelectTA}
             onViewTADetail={onViewTADetail}
             hasTimeRequirement={hasTimeRequirement}
-            sectionMeetings={sectionMeetings}
+            requiredStart={requiredStart}
+            requiredEnd={requiredEnd}
           />
         </div>
 

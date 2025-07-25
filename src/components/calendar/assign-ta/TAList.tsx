@@ -14,7 +14,6 @@ interface TAListProps {
   onSelectTA: (taId: string) => void;
   onViewTADetail: (taId: string) => void;
   hasTimeRequirement: boolean;
-  sectionMeetings?: { start: Date | string; end: Date | string }[];
   requiredStart?: Date | string | null;
   requiredEnd?: Date | string | null;
 }
@@ -27,7 +26,6 @@ const TAList: React.FC<TAListProps> = ({
   onSelectTA,
   onViewTADetail,
   hasTimeRequirement,
-  sectionMeetings = [],
   requiredStart,
   requiredEnd
 }) => {
@@ -91,8 +89,6 @@ const TAList: React.FC<TAListProps> = ({
     );
   }
 
-  console.log('[TAList] sectionMeetings', sectionMeetings);
-
   return (
     <div>
       <div className="flex justify-between items-center mb-3">
@@ -118,7 +114,6 @@ const TAList: React.FC<TAListProps> = ({
           filteredTAs.map(ta => {
             const blocks = availabilityMap[ta.id] || [];
             const isAvailable = !hasTimeRequirement || isTAAvailableForPeriod(requiredStart, requiredEnd, blocks);
-            console.log(`[TAList] TACard for TA ${ta.name} sectionMeetings`, sectionMeetings);
             return (
               <TACard
                 key={ta.id}
@@ -127,7 +122,6 @@ const TAList: React.FC<TAListProps> = ({
                 onSelect={isAvailable ? onSelectTA : () => {}}
                 onViewDetails={onViewTADetail}
                 isAvailableForPeriod={isAvailable}
-                sectionMeetings={sectionMeetings}
               />
             );
           })

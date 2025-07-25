@@ -11,19 +11,13 @@ interface AvailabilityBlock {
   endTime: string;   // "HH:MM:SS"
 }
 
-interface SectionMeetingTime {
-  start?: Date | string;
-  end?: Date | string;
-  dayOfWeek?: number;
-  startTime?: string;
-  endTime?: string;
-}
 interface AvailabilityCalendarProps {
   taId: string;
   isVisible: boolean;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
-  sectionMeetings?: SectionMeetingTime[];
+  requiredStart?: Date | string | null;
+  requiredEnd?: Date | string | null;
   isAvailableForPeriod?: boolean;
 }
 
@@ -54,7 +48,8 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   isVisible,
   onMouseEnter,
   onMouseLeave,
-  sectionMeetings = [],
+  requiredStart,
+  requiredEnd,
   isAvailableForPeriod = true
 }) => {
   const [availability, setAvailability] = useState<AvailabilityBlock[]>([]);
@@ -118,22 +113,17 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     grid[day] = unavailable;
   }
 
-  // Helper: is a cell in any required section time?
+  // Helper: is a cell in the required section time?
   function isCellInSection(day: number, hour: number) {
-    if (!sectionMeetings || sectionMeetings.length === 0) return false;
-    return sectionMeetings.some(meeting => {
-      if (meeting.dayOfWeek === undefined || !meeting.startTime || !meeting.endTime) return false;
-      if (day !== meeting.dayOfWeek) return false;
-      // Parse hour/minute from 'HH:MM:SS'
-      const [startHour, startMin] = meeting.startTime.split(':').map(Number);
-      const [endHour, endMin] = meeting.endTime.split(':').map(Number);
-      // Mark all hours from startHour up to (but not including) endHour,
-      // and include the ending hour if endMin > 0
-      if (hour < startHour) return false;
-      if (hour > endHour || (hour === endHour && endMin === 0)) return false;
-      if (hour === endHour && endMin > 0) return true;
-      return hour >= startHour && hour < endHour;
-    });
+    if (!requiredStart || !requiredEnd) return false;
+    const start = requiredStart instanceof Date ? requiredStart : new Date(requiredStart);
+    const end = requiredEnd instanceof Date ? requiredEnd : new Date(requiredEnd);
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return false;
+    const reqDay = start.getDay();
+    if (day !== reqDay) return false;
+    const startHour = start.getHours();
+    const endHour = end.getHours();
+    return hour >= startHour && hour < endHour;
   }
 
   // Helper: is a cell a conflict (required but unavailable)?
@@ -195,19 +185,15 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                     const inSection = isCellInSection(dayIdx, hour);
                     const isConflict = isCellConflict(dayIdx, hour);
                     const isReqAvail = isCellRequiredAndAvailable(dayIdx, hour);
-                    let cellClass = 'w-4 h-3 rounded-sm border relative transition-colors hover:opacity-80 flex items-center justify-center text-[10px] font-bold ';
-                    let icon = null;
+                    let cellClass = 'w-4 h-3 rounded-sm border relative transition-colors hover:opacity-80 ';
                     if (isConflict) {
-                      cellClass += 'bg-gray-200 border-gray-300 text-red-700';
-                      icon = '✗';
+                      cellClass += 'bg-red-400 border-red-500';
                     } else if (isReqAvail) {
-                      cellClass += 'bg-green-200 border-green-300 text-green-700';
-                      icon = '✓';
+                      cellClass += 'bg-yellow-200 border-yellow-400';
                     } else if (inSection) {
                       cellClass += 'bg-yellow-100 border-yellow-300';
                     } else if (!unavailable[hour]) {
-                      cellClass += 'bg-green-200 border-green-300 text-green-700';
-                      icon = '✓';
+                      cellClass += 'bg-green-200 border-green-300';
                     } else {
                       cellClass += 'bg-gray-200 border-gray-300';
                     }
@@ -219,9 +205,7 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                           `${dayNames[dayIdx]} ${hour}:00 - ${hour+1}:00` +
                           (isConflict ? ' (Conflict)' : isReqAvail ? ' (Section Required & Available)' : inSection ? ' (Section Required)' : !unavailable[hour] ? ' (Available)' : ' (Unavailable)')
                         }
-                      >
-                        {icon}
-                      </div>
+                      />
                     );
                   })}
                 </React.Fragment>
@@ -233,20 +217,8 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         <div className="mt-2 pt-1 border-t border-gray-100">
           <div className="flex flex-wrap gap-2 text-[8px] text-gray-600 items-center">
             <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-green-200 border border-green-300 rounded-sm flex items-center justify-center text-[10px] font-bold">✓</div>
+              <div className="w-2 h-2 bg-green-200 border border-green-300 rounded-sm"></div>
               <span>Available</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-gray-200 border border-gray-300 rounded-sm flex items-center justify-center text-[10px] font-bold text-red-700">✗</div>
-              <span>Conflict</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-yellow-100 border border-yellow-300 rounded-sm"></div>
-              <span>Section Required</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-gray-200 border border-gray-300 rounded-sm"></div>
-              <span>Unavailable</span>
             </div>
           </div>
         </div>
