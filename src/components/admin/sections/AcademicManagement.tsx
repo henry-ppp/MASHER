@@ -211,7 +211,15 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to edit course');
+        // Try to parse error from backend
+        let errorMsg = 'Failed to edit course';
+        try {
+          const data = await response.json();
+          if (data?.error) errorMsg = data.error;
+        } catch (parseError) {
+          console.error('Error parsing response:', parseError);
+        }
+        throw new Error(errorMsg);
       }
 
       await fetchData();
@@ -349,9 +357,15 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        const errorData = await response.text();
-        console.error('Server response:', errorData);
-        throw new Error(`Failed to add offering: ${errorData}`);
+        // Try to parse error from backend
+        let errorMsg = 'Failed to add offering';
+        try {
+          const data = await response.json();
+          if (data?.error) errorMsg = data.error;
+        } catch (parseError) {
+          console.error('Error parsing response:', parseError);
+        }
+        throw new Error(errorMsg);
       }
 
       await fetchData();
@@ -388,9 +402,15 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        const errorData = await response.text();
-        console.error('Server response:', errorData);
-        throw new Error(`Failed to edit offering: ${errorData}`);
+        // Try to parse error from backend
+        let errorMsg = 'Failed to edit offering';
+        try {
+          const data = await response.json();
+          if (data?.error) errorMsg = data.error;
+        } catch (parseError) {
+          console.error('Error parsing response:', parseError);
+        }
+        throw new Error(errorMsg);
       }
 
       await fetchData();
@@ -661,6 +681,7 @@ export default function AcademicManagement() {
               formData={selectedCourse || {}}
               setFormData={(data) => setSelectedCourse(data as Course)}
               error={error}
+              existingCourses={courses}
               onSubmit={async (data) => {
                 try {
                   if (data.id) {
@@ -717,6 +738,7 @@ export default function AcademicManagement() {
             terms={terms}
             lockCourse={!!selectedCourse || !!selectedOffering}
             lockedCourseId={selectedOffering ? selectedOffering.courseId : selectedCourse?.id}
+            existingOfferings={offerings}
           />
         </DialogContent>
       </Dialog>

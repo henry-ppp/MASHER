@@ -58,9 +58,21 @@ export async function POST(request: Request) {
     const body = await request.json();
     console.log('Received POST /offerings with body:', body);
     // Validate required fields
-    if (!body.courseId || !body.termId) {
-      console.error('Missing required fields:', { courseId: body.courseId, termId: body.termId });
-      return new NextResponse('Missing required fields: courseId and termId are required', { status: 400 });
+    if (!body.courseId || !body.termId || !body.section || body.seats === undefined || body.seats === null || !body.startDate || !body.endDate) {
+      console.error('Missing required fields:', { 
+        courseId: body.courseId, 
+        termId: body.termId, 
+        section: body.section, 
+        seats: body.seats, 
+        startDate: body.startDate, 
+        endDate: body.endDate 
+      });
+      return new NextResponse('Missing required fields: courseId, termId, section, seats, startDate, and endDate are required', { status: 400 });
+    }
+
+    // Validate seats is not negative
+    if (body.seats < 0) {
+      return new NextResponse('Seats cannot be negative', { status: 400 });
     }
 
     // Validate start date is not after end date
@@ -118,8 +130,13 @@ export async function PUT(request: Request) {
     }
     const body = await request.json();
     const { courseId, termId, section, seats, status, startDate, endDate, syllabusUrl } = body;
-    if (!courseId || !termId || !section || !seats || !status || !startDate || !endDate) {
-      return new NextResponse('Missing required fields', { status: 400 });
+    if (!courseId || !termId || !section || seats === undefined || seats === null || !status || !startDate || !endDate) {
+      return new NextResponse('Missing required fields: courseId, termId, section, seats, status, startDate, and endDate are required', { status: 400 });
+    }
+
+    // Validate seats is not negative
+    if (seats < 0) {
+      return new NextResponse('Seats cannot be negative', { status: 400 });
     }
 
     // Validate start date is not after end date

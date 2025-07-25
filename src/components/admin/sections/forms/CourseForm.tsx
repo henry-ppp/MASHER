@@ -4,6 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { courses } from '@/db/schema/academic';
 import type { InferModel } from 'drizzle-orm';
+import { useState } from 'react';
 
 type Course = InferModel<typeof courses>;
 
@@ -12,24 +13,63 @@ interface CourseFormProps {
   setFormData: (data: Partial<Course>) => void;
   onSubmit: (data: Partial<Course>) => void;
   error?: string | null;
+  existingCourses?: Course[];
 }
 
-export default function CourseForm({ formData, setFormData, onSubmit, error }: CourseFormProps) {
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
+export default function CourseForm({ formData, setFormData, onSubmit, error, existingCourses = [] }: CourseFormProps) {
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const validateForm = (): boolean => {
+    setValidationError(null);
+
+    // Validate required fields
+    if (!formData.subject?.trim()) {
+      setValidationError('Subject is required');
+      return false;
+    }
+    if (!formData.number?.trim()) {
+      setValidationError('Course number is required');
+      return false;
+    }
+    if (!formData.title?.trim()) {
+      setValidationError('Title is required');
+      return false;
+    }
+
     // Validate course number is not negative and is a valid number
     const courseNumber = formData.number?.trim();
     if (!courseNumber) {
-      alert('Course number is required');
-      return;
+      setValidationError('Course number is required');
+      return false;
     }
     if (parseInt(courseNumber) < 0) {
-      alert('Course number cannot be negative');
-      return;
+      setValidationError('Course number cannot be negative');
+      return false;
     }
     if (isNaN(parseInt(courseNumber))) {
-      alert('Course number must be a valid number');
+      setValidationError('Course number must be a valid number');
+      return false;
+    }
+
+    // Check for duplicate course code (subject + number) excluding the current course
+    const duplicateCourse = existingCourses.find(course => 
+      course.subject === formData.subject &&
+      course.number === formData.number &&
+      course.id !== formData.id
+    );
+
+    if (duplicateCourse) {
+      setValidationError('A course with this subject and number already exists. Please use a different subject or number.');
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
       return;
     }
     
@@ -43,7 +83,7 @@ export default function CourseForm({ formData, setFormData, onSubmit, error }: C
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      {error && (
+      {(error || validationError) && (
         <div className="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
           <div className="flex">
             <div className="flex-shrink-0">
@@ -52,7 +92,7 @@ export default function CourseForm({ formData, setFormData, onSubmit, error }: C
               </svg>
             </div>
             <div className="ml-3">
-              <p className="text-sm text-red-800">{error}</p>
+              <p className="text-sm text-red-800">{error || validationError}</p>
             </div>
           </div>
         </div>

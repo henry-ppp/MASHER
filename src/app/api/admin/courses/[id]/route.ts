@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db/db';
 import { courses, courseOfferings } from '@/db/schema/academic';
-import { eq } from 'drizzle-orm';
+import { eq, and, ne } from 'drizzle-orm';
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -19,6 +19,24 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     // Validate course number is not negative
     if (parseInt(number) < 0) {
       return NextResponse.json({ error: 'Course number cannot be negative' }, { status: 400 });
+    }
+
+    // Check for duplicate course code (subject + number) excluding the current course
+    const existingCourses = await db
+      .select()
+      .from(courses)
+      .where(
+        and(
+          eq(courses.subject, subject),
+          eq(courses.number, number),
+          ne(courses.id, params.id)
+        )
+      );
+
+    if (existingCourses.length > 0) {
+      return NextResponse.json({ 
+        error: 'A course with this subject and number already exists. Please use a different subject or number.' 
+      }, { status: 409 });
     }
 
     const updated = await db

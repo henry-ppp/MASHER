@@ -110,6 +110,7 @@ export default function CourseHierarchy({
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add course');
+      throw err; // Re-throw so the form stays open
     }
   };
 
@@ -128,6 +129,7 @@ export default function CourseHierarchy({
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add offering');
+      throw err; // Re-throw so the form stays open
     }
   };
 
@@ -150,6 +152,7 @@ export default function CourseHierarchy({
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to edit course');
+      throw err; // Re-throw so the form stays open
     }
   };
 
@@ -161,6 +164,7 @@ export default function CourseHierarchy({
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to edit offering');
+      throw err; // Re-throw so the form stays open
     }
   };
 
@@ -485,11 +489,21 @@ export default function CourseHierarchy({
           <CourseForm
             formData={selectedCourse || {}}
             setFormData={(data) => setSelectedCourse(data as Course)}
-            onSubmit={(data) => {
-              if (data.id) {
-                handleEditCourse(data);
-              } else {
-                handleAddCourse(data);
+            error={error}
+            existingCourses={courses}
+            onSubmit={async (data) => {
+              try {
+                if (data.id) {
+                  await handleEditCourse(data);
+                } else {
+                  await handleAddCourse(data);
+                }
+                // Only close form on success
+                setShowCourseForm(false);
+                setSelectedCourse(null);
+              } catch (error) {
+                // Form stays open on error, error is already set by handleAddCourse/handleEditCourse
+                console.log('Form submission failed, keeping form open');
               }
             }}
           />
@@ -504,21 +518,29 @@ export default function CourseHierarchy({
           <CourseOfferingForm
             formData={offeringFormData}
             setFormData={setOfferingFormData}
-            onSubmit={(data) => {
-              if (selectedOffering) {
-                handleEditOffering(data);
-              } else {
-                handleAddOffering(data);
+            error={error}
+            onSubmit={async (data) => {
+              try {
+                if (selectedOffering) {
+                  await handleEditOffering(data);
+                } else {
+                  await handleAddOffering(data);
+                }
+                // Only close form on success
+                setShowOfferingForm(false);
+                setSelectedOffering(null);
+                setOfferingFormData({});
+                setSelectedCourse(null);
+              } catch (error) {
+                // Form stays open on error, error is already set by handleAddOffering/handleEditOffering
+                console.log('Form submission failed, keeping form open');
               }
-              setShowOfferingForm(false);
-              setSelectedOffering(null);
-              setOfferingFormData({});
-              setSelectedCourse(null);
             }}
             courses={courses}
             terms={terms}
             lockCourse={!!selectedCourse || !!selectedOffering}
             lockedCourseId={selectedOffering ? selectedOffering.courseId : selectedCourse?.id}
+            existingOfferings={courses.flatMap(c => c.offerings)}
           />
         </DialogContent>
       </Dialog>

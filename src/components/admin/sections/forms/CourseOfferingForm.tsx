@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { courses, terms, courseOfferings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
+import { useState } from 'react';
 
 type Course = InferModel<typeof courses>;
 type Term = InferModel<typeof terms>;
@@ -20,6 +21,7 @@ interface CourseOfferingFormProps {
   lockCourse?: boolean;
   lockedCourseId?: string;
   error?: string | null;
+  existingOfferings?: CourseOffering[];
 }
 
 export default function CourseOfferingForm({ 
@@ -30,19 +32,77 @@ export default function CourseOfferingForm({
   terms, 
   lockCourse = false, 
   lockedCourseId,
-  error
+  error,
+  existingOfferings = []
 }: CourseOfferingFormProps) {
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const validateForm = (): boolean => {
+    setValidationError(null);
+
+    // Validate required fields
+    if (!formData.courseId) {
+      setValidationError('Course is required');
+      return false;
+    }
+    if (!formData.termId) {
+      setValidationError('Term is required');
+      return false;
+    }
+    if (!formData.section) {
+      setValidationError('Section is required');
+      return false;
+    }
+    if (formData.seats === undefined || formData.seats === null) {
+      setValidationError('Seats is required');
+      return false;
+    }
+    if (!formData.startDate) {
+      setValidationError('Start date is required');
+      return false;
+    }
+    if (!formData.endDate) {
+      setValidationError('End date is required');
+      return false;
+    }
+
+    // Validate seats is not negative
+    if (formData.seats < 0) {
+      setValidationError('Seats cannot be negative');
+      return false;
+    }
+
     // Validate start date is not after end date
     if (formData.startDate && formData.endDate) {
       const startDate = new Date(formData.startDate);
       const endDate = new Date(formData.endDate);
       if (startDate > endDate) {
-        alert('Start date cannot be after end date');
-        return;
+        setValidationError('Start date cannot be after end date');
+        return false;
       }
+    }
+
+    // Check for duplicate sections (same course, term, section combination)
+    const duplicateOffering = existingOfferings.find(offering => 
+      offering.courseId === formData.courseId &&
+      offering.termId === formData.termId &&
+      offering.section === formData.section &&
+      offering.id !== formData.id // Exclude current offering when editing
+    );
+
+    if (duplicateOffering) {
+      setValidationError('An offering with this course, term, and section already exists');
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
     }
     
     const submitData = { ...formData };
@@ -56,7 +116,7 @@ export default function CourseOfferingForm({
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      {error && (
+      {(error || validationError) && (
         <div className="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
           <div className="flex">
             <div className="flex-shrink-0">
@@ -65,7 +125,7 @@ export default function CourseOfferingForm({
               </svg>
             </div>
             <div className="ml-3">
-              <p className="text-sm text-red-800">{error}</p>
+              <p className="text-sm text-red-800">{error || validationError}</p>
             </div>
           </div>
         </div>
@@ -137,7 +197,7 @@ export default function CourseOfferingForm({
               type="number"
               min="0"
               value={formData.seats || ''}
-              onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) })}
+              onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) || 0 })}
               placeholder="e.g., 30"
               required
               className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"

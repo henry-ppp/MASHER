@@ -12,8 +12,13 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     if (!user.roles.includes('admin') && !user.roles.includes('ta_scheduler') && !user.roles.includes('super_admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { courseId, termId, section, seats, status, startDate, endDate, syllabusUrl } = await req.json();
-    if (!courseId || !termId || !section || !seats || !status || !startDate || !endDate) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    if (!courseId || !termId || !section || seats === undefined || seats === null || !status || !startDate || !endDate) {
+      return NextResponse.json({ error: 'Missing required fields: courseId, termId, section, seats, status, startDate, and endDate are required' }, { status: 400 });
+    }
+
+    // Validate seats is not negative
+    if (seats < 0) {
+      return NextResponse.json({ error: 'Seats cannot be negative' }, { status: 400 });
     }
 
     const updated = await db
