@@ -108,3 +108,10 @@ export interface DetailedTAData extends TAData {
   totalAssignedHours?: number;
   applicationId?: string;
 } 
+
+export interface AssignedTA {
+  id: string;
+  name: string;
+  email: string;
+  assignedHours: number;
+} 

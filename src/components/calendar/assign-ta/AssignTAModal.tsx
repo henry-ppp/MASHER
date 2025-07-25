@@ -9,6 +9,8 @@ import TASelectionPanel from './TASelectionPanel';
 import ModalFooter from './ModalFooter';
 import TADetailsContent from './TADetailsModal';
 import { X, ArrowLeft } from 'lucide-react';
+import AssignedTAsPanel from './AssignedTAsPanel';
+import { AssignedTA } from './types';
 
 const AssignTAModal: React.FC<AssignTAModalProps> = ({ 
   sectionMeetings, 
@@ -19,6 +21,26 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
 }) => {
   const [modalMode, setModalMode] = useState<'assign' | 'details'>('assign');
   const [selectedTAForDetails, setSelectedTAForDetails] = useState<string | null>(null);
+  const [assignedTAs, setAssignedTAs] = React.useState<AssignedTA[]>([]);
+
+  // Fetch assigned TAs when modal opens
+  React.useEffect(() => {
+    if (isOpen && sectionMeetings[0]?.offeringId) {
+      fetch(`/api/ta-assigning/assigned?sectionId=${sectionMeetings[0].offeringId}`)
+        .then(res => res.json())
+        .then(data => {
+          // Support both array and object API responses
+          if (Array.isArray(data)) {
+            setAssignedTAs(data);
+          } else if (data && Array.isArray(data.data)) {
+            setAssignedTAs(data.data);
+          } else {
+            setAssignedTAs([]);
+          }
+        })
+        .catch(() => setAssignedTAs([]));
+    }
+  }, [isOpen, sectionMeetings]);
 
   const {
     duties,
@@ -82,6 +104,8 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
             />
 
             <div className="flex-1 overflow-hidden flex min-h-0">
+              {/* Leftmost Panel - Assigned TAs */}
+              <AssignedTAsPanel assignedTAs={assignedTAs} />
               {/* Left Panel - Duties */}
               <DutiesPanel
                 duties={duties}
@@ -91,7 +115,6 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                 onRemoveDuty={removeDuty}
                 onTimeOptionChange={handleTimeOptionChange}
               />
-
               {/* Right Panel - TA Selection */}
               <TASelectionPanel
                 taList={taList}

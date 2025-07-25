@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Duty } from './types';
 
@@ -21,6 +21,14 @@ const DutyCard: React.FC<DutyCardProps> = ({
   onTimeOptionChange,
   canRemove
 }) => {
+  // Local state for hours input as string
+  const [hoursInput, setHoursInput] = useState(duty.hoursPerWeek.toString());
+
+  // Sync local input if duty.hoursPerWeek changes from parent
+  useEffect(() => {
+    setHoursInput(duty.hoursPerWeek.toString());
+  }, [duty.hoursPerWeek]);
+
   return (
     <div className="border border-blue-200 rounded-lg p-3 bg-blue-50 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
       <div className="flex justify-between items-center mb-1">
@@ -50,13 +58,21 @@ const DutyCard: React.FC<DutyCardProps> = ({
           <label className="block text-xs font-medium text-gray-700 mb-1">Hours per Week</label>
           <input
             type="number"
-            min={1}
-            max={40}
-            value={duty.hoursPerWeek || ''}
+            step="0.5"
+            min="0"
+            value={hoursInput}
             onChange={e => {
-              const value = e.target.value;
-              const numValue = value === '' ? 0 : Number(value);
-              onUpdate(duty.id, { hoursPerWeek: numValue });
+              setHoursInput(e.target.value);
+              const val = parseFloat(e.target.value);
+              if (!isNaN(val)) {
+                onUpdate(duty.id, { hoursPerWeek: val });
+              }
+            }}
+            onBlur={() => {
+              const val = parseFloat(hoursInput);
+              if (isNaN(val)) {
+                setHoursInput(duty.hoursPerWeek.toString());
+              }
             }}
             className="w-full border border-gray-300 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
             placeholder="e.g., 4"
