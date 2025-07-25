@@ -6,7 +6,7 @@ import ApplicationTimeline from "../../components/ta-application-workflow/Applic
 describe("ApplicationTimeline", () => {
   const steps = [
     "Basic Information",
-    "Academic Profile", 
+    "Academic Profile",
     "Term & Course Preferences",
     "Previous Experience",
     "Weekly Availability",

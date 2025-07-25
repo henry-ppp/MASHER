@@ -415,26 +415,26 @@ export default function ViewApplicationPage() {
                             <h3 className="text-xl font-bold text-gray-800">Basic Information</h3>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
+          <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Full Name</label>
                               <p className="text-lg font-semibold text-gray-900">
                                 {selectedApplication.data.basicInfo.firstName} {selectedApplication.data.basicInfo.lastName}
                               </p>
-                            </div>
-                            <div>
+          </div>
+          <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Student Number</label>
                               <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.basicInfo.studentNumber}</p>
-                            </div>
-                            <div>
+          </div>
+          <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Email</label>
                               <p className="text-gray-900">{selectedApplication.data.basicInfo.email}</p>
-                            </div>
-                            <div>
+          </div>
+          <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Phone</label>
                               <p className="text-gray-900">{selectedApplication.data.basicInfo.phone}</p>
-                            </div>
-                          </div>
-                        </div>
+          </div>
+        </div>
+      </div>
 
                         {/* Academic Profile */}
                         <div>
@@ -443,36 +443,36 @@ export default function ViewApplicationPage() {
                               <GraduationCap className={`w-5 h-5 ${colorScheme.accentColor}`} />
                             </div>
                             <h3 className="text-xl font-bold text-gray-800">Academic Profile</h3>
-                          </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Program Level</label>
                               <p className="text-lg font-semibold text-gray-900">{getProgramLevelDisplay(selectedApplication.data.academicProfile.programLevel)}</p>
                             </div>
-                            <div>
+          <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Year Standing</label>
                               <p className="text-gray-900">{selectedApplication.data.academicProfile.yearStanding}</p>
-                            </div>
-                            <div>
+          </div>
+          <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Major</label>
                               <p className="text-gray-900">{selectedApplication.data.academicProfile.major}</p>
-                            </div>
-                            <div>
+          </div>
+          <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">GPA</label>
                               <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.gpa}</p>
-                            </div>
-                            <div>
+          </div>
+          <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Percentage</label>
                               <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.percentage}</p>
-                            </div>
+          </div>
                             {selectedApplication.data.academicProfile.department && (
                               <div>
                                 <label className="block text-sm font-medium text-gray-500 mb-1">Department</label>
                                 <p className="text-gray-900">{selectedApplication.data.academicProfile.department}</p>
-                              </div>
+        </div>
                             )}
-                          </div>
-                        </div>
+      </div>
+    </div>
 
                                                  {/* Domain Preferences */}
                          <div>
@@ -482,8 +482,8 @@ export default function ViewApplicationPage() {
                              </div>
                              <h3 className="text-xl font-bold text-gray-800">Domain & Preferences</h3>
                            </div>
-                           <div className="space-y-6">
-                             <div>
+    <div className="space-y-6">
+          <div>
                                <label className="block text-sm font-medium text-gray-500 mb-3">Selected Term</label>
                                <div className="flex flex-wrap gap-3">
                                  {selectedApplication.data.domainPreferences.preferredTerms.map((term: string, idx: number) => (
@@ -492,11 +492,11 @@ export default function ViewApplicationPage() {
                                        <CalendarDays className="w-4 h-4" />
                                        <span>{term}</span>
                                      </div>
-                                   </div>
-                                 ))}
-                               </div>
-                             </div>
-                             <div>
+          </div>
+              ))}
+            </div>
+          </div>
+          <div>
                                <label className="block text-sm font-medium text-gray-500 mb-3">Course Preferences</label>
                                <div className="space-y-3">
                                  {selectedApplication.data.domainPreferences.courseDisplayNames.map((course: string, idx: number) => (
@@ -518,11 +518,11 @@ export default function ViewApplicationPage() {
                                        </div>
                                      </div>
                                    </div>
-                                 ))}
-                               </div>
-                             </div>
-                           </div>
-                         </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
 
                                                  {/* Previous Experience */}
                          <div>
@@ -531,9 +531,9 @@ export default function ViewApplicationPage() {
                                <Briefcase className={`w-5 h-5 ${colorScheme.accentColor}`} />
                              </div>
                              <h3 className="text-xl font-bold text-gray-800">Previous Experience</h3>
-                           </div>
-                           <div className="space-y-6">
-                             <div>
+    </div>
+    <div className="space-y-6">
+        <div>
                                <label className="block text-sm font-medium text-gray-500 mb-3">Teaching Experience Summary</label>
                                <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm`}>
                                  <div className="flex items-start space-x-3">
@@ -545,9 +545,9 @@ export default function ViewApplicationPage() {
                                    </div>
                                  </div>
                                </div>
-                             </div>
+        </div>
                              {selectedApplication.data.previousExperience.skills.length > 0 && (
-                               <div>
+        <div>
                                  <label className="block text-sm font-medium text-gray-500 mb-3">Skills & Expertise</label>
                                  <div className="flex flex-wrap gap-3">
                                    {selectedApplication.data.previousExperience.skills.map((skill: string, idx: number) => (
@@ -555,12 +555,12 @@ export default function ViewApplicationPage() {
                                        <Star className="w-4 h-4" />
                                        <span>{skill}</span>
                                      </div>
-                                   ))}
-                                 </div>
-                               </div>
+            ))}
+          </div>
+        </div>
                              )}
                              {selectedApplication.data.previousExperience.qualifications.length > 0 && (
-                               <div>
+        <div>
                                  <label className="block text-sm font-medium text-gray-500 mb-3">Qualifications & Certifications</label>
                                  <div className="flex flex-wrap gap-3">
                                    {selectedApplication.data.previousExperience.qualifications.map((qual: string, idx: number) => (
@@ -568,12 +568,12 @@ export default function ViewApplicationPage() {
                                        <Award className="w-4 h-4" />
                                        <span>{qual}</span>
                                      </div>
-                                   ))}
-                                 </div>
-                               </div>
+            ))}
+          </div>
+        </div>
                              )}
                              {selectedApplication.data.previousExperience.relevantCourses.length > 0 && (
-                               <div>
+        <div>
                                  <label className="block text-sm font-medium text-gray-500 mb-3">Relevant Course Experience</label>
                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                    {selectedApplication.data.previousExperience.relevantCourses.map((course: string, idx: number) => (
@@ -583,12 +583,12 @@ export default function ViewApplicationPage() {
                                          <span className="font-medium text-gray-800">{course}</span>
                                        </div>
                                      </div>
-                                   ))}
-                                 </div>
-                               </div>
+            ))}
+          </div>
+        </div>
                              )}
-                           </div>
-                         </div>
+      </div>
+    </div>
 
                                                  {/* Weekly Availability */}
                          <div>
@@ -598,18 +598,18 @@ export default function ViewApplicationPage() {
                              </div>
                              <h3 className="text-xl font-bold text-gray-800">Weekly Availability</h3>
                            </div>
-                           <div>
+        <div>
                              <label className="block text-sm font-medium text-gray-500 mb-4">Weekly Schedule</label>
                              {Object.keys(selectedApplication.data.weeklyAvailability.availability).length > 0 ? (
                                <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm`}>
                                  <div className="grid grid-cols-7 gap-4">
                                    {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => {
                                      const daySlots = Object.values(selectedApplication.data.weeklyAvailability.availability).filter(
-                                       (slot: any) => slot.day === day
-                                     );
+                (slot: any) => slot.day === day
+              );
                                      const groupedSlots = groupContinuousTimeRanges(daySlots);
-                                     return (
-                                       <div key={day} className="text-center">
+              return (
+                <div key={day} className="text-center">
                                          <div className={`font-semibold text-sm text-gray-800 mb-3 capitalize ${colorScheme.accentColor}`}>
                                            {day.charAt(0).toUpperCase() + day.slice(1)}
                                          </div>
@@ -631,11 +631,11 @@ export default function ViewApplicationPage() {
                                                <div className="text-xs opacity-75">All day</div>
                                              </div>
                                            )}
-                                         </div>
-                                       </div>
-                                     );
-                                   })}
-                                 </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
                                  <div className="mt-6 pt-4 border-t border-gray-200">
                                    <div className="flex items-center justify-center space-x-6 text-sm">
                                      <div className="flex items-center space-x-2">
@@ -752,9 +752,9 @@ export default function ViewApplicationPage() {
               </div>
             </div>
           )}
-        </div>
       </div>
-    );
+    </div>
+  );
   }
 
   return (
@@ -804,8 +804,8 @@ export default function ViewApplicationPage() {
                       <FileCheck className="w-6 h-6 text-blue-600" />
                     </div>
                   </div>
-                </div>
-                
+              </div>
+
                 <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-6`}>
                   <div className="flex items-center justify-between">
                     <div>
@@ -819,7 +819,7 @@ export default function ViewApplicationPage() {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-6`}>
                   <div className="flex items-center justify-between">
                     <div>
@@ -986,4 +986,4 @@ export default function ViewApplicationPage() {
       )}
     </div>
   );
-}
+} 

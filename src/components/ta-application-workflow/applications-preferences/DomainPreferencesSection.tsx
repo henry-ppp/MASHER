@@ -299,7 +299,7 @@ const DomainPreferencesSection: React.FC<DomainPreferencesSectionProps> = React.
             
             {/* Dropdown */}
             {showDropdown && searchTerm && (
-              <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+              <div className="absolute z-10 w-full bottom-full mb-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
                 {filteredCourses.length > 0 ? (
                   filteredCourses.map((course) => (
                     <div
