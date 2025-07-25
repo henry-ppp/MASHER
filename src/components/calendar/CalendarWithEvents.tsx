@@ -47,9 +47,13 @@ function getUserRoles(): string[] {
   }
 }
 
-export const CalendarWithEvents: React.FC = () => {
+interface CalendarWithEventsProps {
+  courseId?: string;
+}
+
+export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId }) => {
   const [courses, setCourses] = useState<Course[]>([]);
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(courseId || null);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [regularEvents, setRegularEvents] = useState<CalendarEvent[]>([]);
   const [courseMeetings, setCourseMeetings] = useState<CourseMeeting[]>([]);
@@ -130,11 +134,16 @@ export const CalendarWithEvents: React.FC = () => {
           (c, idx, arr) => c.id && arr.findIndex(x => x.id === c.id) === idx
         );
         setCourses(uniqueCourses);
-        if (uniqueCourses.length > 0) {
+        
+        // If courseId is provided and exists in the fetched courses, select it
+        if (courseId && uniqueCourses.find(c => c.id === courseId)) {
+          setSelectedCourseId(courseId);
+        } else if (uniqueCourses.length > 0) {
+          // Otherwise, default to the first course
           setSelectedCourseId(uniqueCourses[0].id);
         }
       });
-  }, []);
+  }, [courseId]);
 
   // Fetch course meetings for selected course
   useEffect(() => {
