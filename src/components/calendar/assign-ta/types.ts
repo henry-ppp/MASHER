@@ -114,4 +114,5 @@ export interface AssignedTA {
   name: string;
   email: string;
   assignedHours: number;
+  dutyName?: string;
 } 

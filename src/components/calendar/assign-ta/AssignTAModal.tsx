@@ -22,6 +22,8 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   const [modalMode, setModalMode] = useState<'assign' | 'details'>('assign');
   const [selectedTAForDetails, setSelectedTAForDetails] = useState<string | null>(null);
   const [assignedTAs, setAssignedTAs] = React.useState<AssignedTA[]>([]);
+  const [isAssigning, setIsAssigning] = React.useState(false);
+  const [assignError, setAssignError] = React.useState<string | null>(null);
 
   // Fetch assigned TAs when modal opens
   React.useEffect(() => {
@@ -68,12 +70,60 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   // Use sectionData for display instead of sectionMeetings
   const currentSectionData = sectionData.length > 0 ? sectionData : sectionMeetings;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!selectedTA) return;
     
-    const assignments = createAssignments();
-    onAssign(assignments);
-    onClose();
+    setIsAssigning(true);
+    setAssignError(null);
+    
+    try {
+      const assignments = createAssignments();
+      const offeringId = sectionMeetings[0]?.offeringId;
+      
+      if (!offeringId) {
+        throw new Error('No offering ID found');
+      }
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('Authentication required');
+      }
+
+      const response = await fetch('/api/ta-assigning/assign', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          taId: selectedTA,
+          offeringId: offeringId,
+          assignments: assignments,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to assign TA');
+      }
+
+      const result = await response.json();
+      
+      // Call the parent's onAssign callback
+      onAssign(assignments);
+      
+      // Close the modal
+      onClose();
+      
+      // Show success message (you can customize this)
+      console.log('TA assigned successfully:', result);
+      
+    } catch (error: any) {
+      console.error('Error assigning TA:', error);
+      setAssignError(error.message || 'Failed to assign TA');
+    } finally {
+      setIsAssigning(false);
+    }
   };
 
   const handleViewTADetails = (taId: string) => {
@@ -141,6 +191,8 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
               totalHours={totalHours}
               onClose={onClose}
               onConfirm={handleConfirm}
+              isAssigning={isAssigning}
+              assignError={assignError}
             />
           </>
         ) : (
