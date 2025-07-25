@@ -25,11 +25,11 @@ const DutiesPanel: React.FC<DutiesPanelProps> = ({
   const totalHours = duties.reduce((sum, duty) => sum + duty.hoursPerWeek, 0);
 
   return (
-    <div className="w-1/2 p-4 border-r border-gray-200 overflow-y-auto">
-      <div className="space-y-4">
+    <div className="w-1/2 p-4 border-r border-gray-200 flex flex-col h-full">
+      <div className="flex-1 flex flex-col min-h-0">
         {/* TA Duties & Hours Section */}
-        <div>
-          <div className="flex justify-between items-center mb-3">
+        <div className="flex-1 flex flex-col min-h-0">
+          <div className="flex justify-between items-center mb-3 flex-shrink-0">
             <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
               <Users className="w-4 h-4 text-blue-600" />
               TA Duties & Hours
@@ -42,7 +42,7 @@ const DutiesPanel: React.FC<DutiesPanelProps> = ({
               Add Duty
             </button>
           </div>
-          <div className="space-y-3">
+          <div className="flex-1 overflow-y-auto min-h-0 space-y-3">
             {duties.map((duty, index) => (
               <DutyCard
                 key={duty.id}
@@ -56,7 +56,7 @@ const DutiesPanel: React.FC<DutiesPanelProps> = ({
             ))}
           </div>
           {/* Summary */}
-          <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="flex-shrink-0 mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
             <div className="flex justify-between items-center">
               <span className="text-xs font-medium text-blue-900">Total Hours Required:</span>
               <span className="text-base font-bold text-blue-900">{totalHours} hours/week</span>

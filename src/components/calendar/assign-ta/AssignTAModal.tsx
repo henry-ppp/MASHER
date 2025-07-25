@@ -52,7 +52,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl shadow-2xl w-11/12 max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
+        className="bg-white rounded-xl shadow-2xl w-11/12 max-w-5xl h-[85vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -62,7 +62,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
           onClose={onClose}
         />
 
-        <div className="flex-1 overflow-hidden flex">
+        <div className="flex-1 overflow-hidden flex min-h-0">
           {/* Left Panel - Duties */}
           <DutiesPanel
             duties={duties}
