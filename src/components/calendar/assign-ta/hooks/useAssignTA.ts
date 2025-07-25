@@ -7,11 +7,41 @@ export const useAssignTA = (
   sectionMeetings: CourseMeeting[],
   isOpen: boolean
 ) => {
+  // Calculate total section meeting time in hours
+  const totalSectionHours = sectionMeetings.reduce((sum, m) => {
+    let start, end;
+    if (typeof m.startTime === 'string' && typeof m.endTime === 'string') {
+      if (m.startTime.includes(':') && m.endTime.includes(':')) {
+        const today = new Date();
+        const [startHours, startMinutes] = m.startTime.split(':').map(Number);
+        const [endHours, endMinutes] = m.endTime.split(':').map(Number);
+        start = new Date(today);
+        start.setHours(startHours, startMinutes, 0, 0);
+        end = new Date(today);
+        end.setHours(endHours, endMinutes, 0, 0);
+        if (end <= start) {
+          end.setDate(end.getDate() + 1);
+        }
+      } else {
+        start = new Date(m.startTime);
+        end = new Date(m.endTime);
+      }
+    } else {
+      start = new Date(m.startTime);
+      end = new Date(m.endTime);
+    }
+    if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+      const hours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+      return sum + hours;
+    }
+    return sum;
+  }, 0);
+
   const [duties, setDuties] = useState<Duty[]>([
     {
       id: Date.now().toString(),
       name: 'Type duty name here (e.g. Lab)',
-      hoursPerWeek: 0,
+      hoursPerWeek: totalSectionHours,
       useSectionTime: true,
       meetingStart: sectionMeetings[0]?.startTime || new Date(),
       meetingEnd: sectionMeetings[0]?.endTime || new Date()
@@ -316,6 +346,11 @@ export const useAssignTA = (
   }, [selectedTA, duties]);
 
   const totalHours = duties.reduce((sum, duty) => sum + duty.hoursPerWeek, 0);
+
+  // Reset selectedTA if taList changes (e.g., after refiltering)
+  useEffect(() => {
+    setSelectedTA(null);
+  }, [taList]);
 
   return {
     // State

@@ -21,6 +21,11 @@ const ModalFooter: React.FC<ModalFooterProps> = ({
 }) => {
   return (
     <div className="flex items-center justify-end gap-2 p-3 border-t border-gray-200 bg-gray-50">
+      {totalHours === 0 && (
+        <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1 mr-2">
+          Warning: 0 hours per week will be assigned to this TA.
+        </div>
+      )}
       {selectedTAData && (
         <div className="flex items-center gap-2 px-2 py-1 bg-green-50 rounded border border-green-200 text-xs text-green-800 mr-2 min-w-0">
           <CheckCircle className="w-3 h-3 text-green-600 flex-shrink-0" />
