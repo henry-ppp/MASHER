@@ -18,9 +18,18 @@ export default function CourseForm({ formData, setFormData, onSubmit, error }: C
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Validate course number is not negative
-    if (parseInt(formData.number || '0') < 0) {
+    // Validate course number is not negative and is a valid number
+    const courseNumber = formData.number?.trim();
+    if (!courseNumber) {
+      alert('Course number is required');
+      return;
+    }
+    if (parseInt(courseNumber) < 0) {
       alert('Course number cannot be negative');
+      return;
+    }
+    if (isNaN(parseInt(courseNumber))) {
+      alert('Course number must be a valid number');
       return;
     }
     
@@ -67,8 +76,7 @@ export default function CourseForm({ formData, setFormData, onSubmit, error }: C
           <div className="relative rounded-md shadow-sm">
             <Input
               id="number"
-              type="number"
-              min="0"
+              type="text"
               value={formData.number || ''}
               onChange={(e) => setFormData({ ...formData, number: e.target.value })}
               placeholder="e.g., 110"
