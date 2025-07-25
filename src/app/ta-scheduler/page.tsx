@@ -46,20 +46,20 @@ export default function TASchedulerPage() {
       try {
         setIsLoading(true);
         setError(null);
-        
+
         // Get auth token from localStorage
         const token = localStorage.getItem('token');
         if (!token) {
           throw new Error('Authentication required');
         }
-        
+
         const response = await fetch('/api/ta-scheduler/data', {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
         });
-        
+
         if (!response.ok) {
           if (response.status === 401) {
             throw new Error('Authentication failed. Please log in again.');
@@ -69,13 +69,13 @@ export default function TASchedulerPage() {
             throw new Error(`HTTP error! status: ${response.status}`);
           }
         }
-        
+
         const data = await response.json();
-        
+
         if (data.error) {
           throw new Error(data.error);
         }
-        
+
         setCourseData(data.courseData || []);
       } catch (err) {
         console.error('Error fetching data:', err);
@@ -94,19 +94,19 @@ export default function TASchedulerPage() {
   // Filtering logic updated for new data structure
   const filteredData = useMemo(() => {
     if (isLoading || error) return [];
-    
+
     return courseData.filter(course => {
       if (filters.course && course.course !== filters.course) return false;
       if (filters.term && course.term !== filters.term) return false;
       if (filters.heavyLoad && course.tasWithHeavyLoad === 0) return false;
       if (filters.conflict && course.courseStatus !== 'Conflicts') return false;
-      
+
       const status = course.courseStatus.toLowerCase();
       if (!filters.status.assigned && status === 'assigned') return false;
       if (!filters.status.partiallyAssigned && status === 'partially assigned') return false;
       if (!filters.status.unassigned && status === 'unassigned') return false;
       if (!filters.status.conflicts && status === 'conflicts') return false;
-      
+
       return true;
     });
   }, [courseData, filters, isLoading, error]);
@@ -136,13 +136,13 @@ export default function TASchedulerPage() {
             <TASchedulerSummaryCards />
           </section>
 
-          <SchedulerFilters 
-            filters={filters} 
-            setFilters={setFilters} 
-            courseData={courseData} 
+          <SchedulerFilters
+            filters={filters}
+            setFilters={setFilters}
+            courseData={courseData}
           />
-          <SchedulerTable 
-            data={filteredData} 
+          <SchedulerTable
+            data={filteredData}
             isLoading={isLoading}
             error={error}
           />
