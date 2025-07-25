@@ -11,6 +11,7 @@ import CourseMeetingForm from './forms/CourseMeetingForm';
 import { courses, terms, courseOfferings, courseMeetings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 
 type Course = InferModel<typeof courses>;
 type Term = InferModel<typeof terms>;
@@ -62,15 +63,23 @@ export default function CourseHierarchy({
 }: CourseHierarchyProps) {
   const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
   const [expandedOfferings, setExpandedOfferings] = useState<Set<string>>(new Set());
+  const [expandedMeetings, setExpandedMeetings] = useState<Set<string>>(new Set());
   const [showCourseForm, setShowCourseForm] = useState(false);
   const [showOfferingForm, setShowOfferingForm] = useState(false);
   const [showMeetingForm, setShowMeetingForm] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [selectedOffering, setSelectedOffering] = useState<CourseOfferingWithRelations | null>(null);
-  const [selectedMeeting, setSelectedMeeting] = useState<{ id: string; dayOfWeek: number; startTime: string; endTime: string } | null>(null);
+  const [selectedMeeting, setSelectedMeeting] = useState<CourseMeeting | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [offeringFormData, setOfferingFormData] = useState<Partial<CourseOffering>>({});
+  const [meetingFormData, setMeetingFormData] = useState<Partial<CourseMeeting>>({});
   const [searchQuery, setSearchQuery] = useState('');
+  const [confirmationDialog, setConfirmationDialog] = useState({
+    open: false,
+    title: '',
+    description: '',
+    onConfirm: () => {},
+  });
 
   const toggleCourse = (courseId: string) => {
     const newExpanded = new Set(expandedCourses);
@@ -167,36 +176,51 @@ export default function CourseHierarchy({
   };
 
   const handleDeleteCourse = async (courseId: string) => {
-    if (window.confirm('Are you sure you want to delete this course?')) {
-      try {
-        await onDeleteCourse(courseId);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to delete course');
-      }
-    }
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course',
+      description: 'Are you sure you want to delete this course? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          await onDeleteCourse(courseId);
+          setError(null);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Failed to delete course');
+        }
+      },
+    });
   };
 
   const handleDeleteOffering = async (offeringId: string) => {
-    if (window.confirm('Are you sure you want to delete this offering?')) {
-      try {
-        await onDeleteOffering(offeringId);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to delete offering');
-      }
-    }
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course Offering',
+      description: 'Are you sure you want to delete this offering? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          await onDeleteOffering(offeringId);
+          setError(null);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Failed to delete offering');
+        }
+      },
+    });
   };
 
   const handleDeleteMeeting = async (meetingId: string) => {
-    if (window.confirm('Are you sure you want to delete this meeting?')) {
-      try {
-        await onDeleteMeeting(meetingId);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to delete meeting');
-      }
-    }
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course Meeting',
+      description: 'Are you sure you want to delete this meeting? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          await onDeleteMeeting(meetingId);
+          setError(null);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Failed to delete meeting');
+        }
+      },
+    });
   };
 
   const filteredCourses = courses.filter((course) => {
@@ -526,6 +550,18 @@ export default function CourseHierarchy({
           />
         </DialogContent>
       </Dialog>
+
+      {/* Confirmation Dialog */}
+      <ConfirmationDialog
+        open={confirmationDialog.open}
+        onOpenChange={(open) => setConfirmationDialog(prev => ({ ...prev, open }))}
+        title={confirmationDialog.title}
+        description={confirmationDialog.description}
+        onConfirm={confirmationDialog.onConfirm}
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="destructive"
+      />
     </div>
   );
 } 

@@ -35,6 +35,7 @@ import { AcademicCSVImport } from '@/components/admin/AcademicCSVImport';
 import { courses, terms, courseOfferings, courseMeetings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 
 type Course = InferModel<typeof courses>;
 type Term = InferModel<typeof terms>;
@@ -98,6 +99,12 @@ export default function AcademicManagement() {
   const [showOfferingForm, setShowOfferingForm] = useState(false);
   const [selectedOffering, setSelectedOffering] = useState<CourseOfferingWithRelations | null>(null);
   const [offeringFormData, setOfferingFormData] = useState<Partial<CourseOffering>>({});
+  const [confirmationDialog, setConfirmationDialog] = useState({
+    open: false,
+    title: '',
+    description: '',
+    onConfirm: () => {},
+  });
 
   const clearError = () => {
     setError(null);
@@ -218,27 +225,34 @@ export default function AcademicManagement() {
   };
 
   const handleDeleteCourse = async (id: string) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('No authentication token found');
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course',
+      description: 'Are you sure you want to delete this course? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`/api/admin/courses/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          const response = await fetch(`/api/admin/courses/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to delete course');
+          }
+
+          await fetchData();
+        } catch (error) {
+          console.error('Error deleting course:', error);
+          setError(error instanceof Error ? error.message : 'An error occurred');
         }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to delete course');
-      }
-
-      await fetchData();
-    } catch (error) {
-      console.error('Error deleting course:', error);
-      setError(error instanceof Error ? error.message : 'An error occurred');
-    }
+      },
+    });
   };
 
   const handleAddTerm = async (term: Partial<Term>) => {
@@ -384,27 +398,34 @@ export default function AcademicManagement() {
   };
 
   const handleDeleteOffering = async (id: string) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('No authentication token found');
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course Offering',
+      description: 'Are you sure you want to delete this offering? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`/api/admin/offerings/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          const response = await fetch(`/api/admin/offerings/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to delete offering');
+          }
+
+          await fetchData();
+        } catch (error) {
+          console.error('Error deleting offering:', error);
+          setError(error instanceof Error ? error.message : 'An error occurred');
         }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to delete offering');
-      }
-
-      await fetchData();
-    } catch (error) {
-      console.error('Error deleting offering:', error);
-      setError(error instanceof Error ? error.message : 'An error occurred');
-    }
+      },
+    });
   };
 
   const handleAddMeeting = async (meeting: Partial<CourseMeeting>) => {
@@ -753,6 +774,17 @@ export default function AcademicManagement() {
         </div>
       )}
 
+      {/* Confirmation Dialog */}
+      <ConfirmationDialog
+        open={confirmationDialog.open}
+        onOpenChange={(open) => setConfirmationDialog(prev => ({ ...prev, open }))}
+        title={confirmationDialog.title}
+        description={confirmationDialog.description}
+        onConfirm={confirmationDialog.onConfirm}
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="destructive"
+      />
     </div>
   );
 } 

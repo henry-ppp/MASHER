@@ -1,6 +1,8 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2 } from 'lucide-react';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
+import { useState } from 'react';
 import { courses, terms, courseOfferings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
@@ -10,20 +12,7 @@ type Term = InferModel<typeof terms>;
 type CourseOffering = InferModel<typeof courseOfferings>;
 type OfferingStatus = typeof offeringStatusEnum.enumValues[number];
 
-interface CourseOfferingWithRelations {
-  id: string;
-  courseId: string;
-  termId: string;
-  section: string;
-  seats: number;
-  status: OfferingStatus;
-  startDate: string | null;
-  endDate: string | null;
-  syllabusUrl: string | null;
-  isDeleted: boolean;
-  deletedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date | null;
+interface CourseOfferingWithRelations extends CourseOffering {
   course: Course;
   term: Term;
 }
@@ -38,6 +27,24 @@ interface CourseOfferingTableProps {
 }
 
 export default function CourseOfferingTable({ offerings, courses, terms, onAdd, onEdit, onDelete }: CourseOfferingTableProps) {
+  const [confirmationDialog, setConfirmationDialog] = useState({
+    open: false,
+    title: '',
+    description: '',
+    onConfirm: () => {},
+  });
+
+  const handleDelete = (offeringId: string) => {
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course Offering',
+      description: 'Are you sure you want to delete this offering? This action cannot be undone.',
+      onConfirm: () => {
+        onDelete(offeringId);
+      },
+    });
+  };
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -87,7 +94,7 @@ export default function CourseOfferingTable({ offerings, courses, terms, onAdd, 
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => onDelete(offering.id)}
+                    onClick={() => handleDelete(offering.id)}
                     className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -98,6 +105,18 @@ export default function CourseOfferingTable({ offerings, courses, terms, onAdd, 
           ))}
         </TableBody>
       </Table>
+
+      {/* Confirmation Dialog */}
+      <ConfirmationDialog
+        open={confirmationDialog.open}
+        onOpenChange={(open) => setConfirmationDialog(prev => ({ ...prev, open }))}
+        title={confirmationDialog.title}
+        description={confirmationDialog.description}
+        onConfirm={confirmationDialog.onConfirm}
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="destructive"
+      />
     </div>
   );
 } 
