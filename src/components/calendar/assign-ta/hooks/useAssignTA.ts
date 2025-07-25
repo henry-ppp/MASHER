@@ -32,30 +32,9 @@ export const useAssignTA = (
   const [sectionData, setSectionData] = useState<CourseMeeting[]>([]);
   const [loadingSectionData, setLoadingSectionData] = useState(false);
 
-  // Fetch section data dynamically
-  const fetchSectionData = useCallback(async () => {
-    if (!sectionMeetings[0]?.offeringId) {
-      setSectionData(sectionMeetings);
-      return;
-    }
-    
-    try {
-      setLoadingSectionData(true);
-      const response = await fetch(`/api/calendar/courses/sections?offeringId=${sectionMeetings[0].offeringId}`);
-      const data = await response.json();
-      
-      if (Array.isArray(data) && data.length > 0) {
-        setSectionData(data);
-      } else {
-        console.log('API returned unexpected format, using passed props:', data);
-        setSectionData(sectionMeetings);
-      }
-    } catch (err) {
-      console.error('Failed to fetch section data:', err);
-      setSectionData(sectionMeetings);
-    } finally {
-      setLoadingSectionData(false);
-    }
+  // Use sectionMeetings directly instead of fetching
+  useEffect(() => {
+    setSectionData(sectionMeetings);
   }, [sectionMeetings]);
 
   // Fetch available TAs
@@ -96,7 +75,13 @@ export const useAssignTA = (
       if (filters.qualification) query.append('qualification', filters.qualification);
       if (filters.search) query.append('search', filters.search);
       
-      const res = await fetch(`/api/ta-assigning/available?${query.toString()}`);
+      const token = localStorage.getItem('token');
+      const res = await fetch(`/api/ta-assigning/available?${query.toString()}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
       const data = await res.json();
       
       if (Array.isArray(data)) {
@@ -116,9 +101,9 @@ export const useAssignTA = (
   // Initialize with section meeting times
   useEffect(() => {
     if (isOpen && sectionMeetings[0]?.offeringId) {
-      fetchSectionData();
+      // fetchSectionData(); // Removed as per edit hint
     }
-  }, [isOpen, sectionMeetings, fetchSectionData]);
+  }, [isOpen, sectionMeetings]); // Removed fetchSectionData from dependencies
 
   // Fetch TAs when component mounts, duties change, or filters change
   useEffect(() => {

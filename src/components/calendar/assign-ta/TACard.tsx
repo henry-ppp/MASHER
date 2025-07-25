@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { CheckCircle, Calendar } from 'lucide-react';
 import { TAData } from './types';
 import AvailabilityCalendar from './AvailabilityCalendar';
@@ -19,6 +19,16 @@ const TACard: React.FC<TACardProps> = ({
   onViewDetails
 }) => {
   const [showAvailability, setShowAvailability] = useState(false);
+  const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
+
+  // Handlers to keep calendar open when hovering over button or calendar
+  const handleEnter = () => {
+    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
+    setShowAvailability(true);
+  };
+  const handleLeave = () => {
+    hoverTimeout.current = setTimeout(() => setShowAvailability(false), 80);
+  };
 
   return (
     <div
@@ -48,8 +58,8 @@ const TACard: React.FC<TACardProps> = ({
         </div>
         <div className="flex items-center gap-1">
           <button
-            onMouseEnter={() => setShowAvailability(true)}
-            onMouseLeave={() => setShowAvailability(false)}
+            onMouseEnter={handleEnter}
+            onMouseLeave={handleLeave}
             onClick={(e) => {
               e.stopPropagation();
               setShowAvailability(!showAvailability);
@@ -70,11 +80,12 @@ const TACard: React.FC<TACardProps> = ({
           </button>
         </div>
       </div>
-      
       {/* Availability Calendar */}
       <AvailabilityCalendar 
         taId={ta.id} 
         isVisible={showAvailability} 
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
       />
     </div>
   );
