@@ -292,9 +292,7 @@ export const useAssignTA = (
   
   // Remove a duty
   const removeDuty = useCallback((id: string) => {
-    if (duties.length > 1) {
-      setDuties(duties.filter(duty => duty.id !== id));
-    }
+    setDuties(duties.filter(duty => duty.id !== id));
   }, [duties]);
 
   // Handle filters change

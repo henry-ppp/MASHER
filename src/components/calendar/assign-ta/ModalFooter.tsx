@@ -1,31 +1,45 @@
 'use client';
 
 import React from 'react';
-import { UserPlus } from 'lucide-react';
+import { UserPlus, CheckCircle } from 'lucide-react';
+import { DetailedTAData } from './types';
 
 interface ModalFooterProps {
   selectedTA: string | null;
+  selectedTAData?: DetailedTAData | null;
+  totalHours: number;
   onClose: () => void;
   onConfirm: () => void;
 }
 
 const ModalFooter: React.FC<ModalFooterProps> = ({
   selectedTA,
+  selectedTAData,
+  totalHours,
   onClose,
   onConfirm
 }) => {
   return (
-    <div className="flex justify-end gap-3 p-4 border-t border-gray-200 bg-gray-50">
+    <div className="flex items-center justify-end gap-2 p-3 border-t border-gray-200 bg-gray-50">
+      {selectedTAData && (
+        <div className="flex items-center gap-2 px-2 py-1 bg-green-50 rounded border border-green-200 text-xs text-green-800 mr-2 min-w-0">
+          <CheckCircle className="w-3 h-3 text-green-600 flex-shrink-0" />
+          <span className="font-medium truncate max-w-[80px]">{selectedTAData.name}</span>
+          <span className="truncate max-w-[100px]">{selectedTAData.email}</span>
+          <span className="ml-1">{selectedTAData.availableHours}h/{totalHours}h</span>
+          <span className={`font-medium ml-1 ${selectedTAData.availableHours >= totalHours ? 'text-green-600' : 'text-red-600'}`}>{selectedTAData.availableHours >= totalHours ? '✓' : '⚠'}</span>
+        </div>
+      )}
       <button
         onClick={onClose}
-        className="px-4 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors"
+        className="px-3 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors"
       >
         Cancel
       </button>
       <button
         disabled={!selectedTA}
         onClick={onConfirm}
-        className="px-4 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg transition-colors flex items-center gap-2"
+        className="px-3 py-1 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg transition-colors flex items-center gap-1"
       >
         <UserPlus className="w-3 h-3" />
         Assign TA

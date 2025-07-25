@@ -62,4 +62,49 @@ export interface Filters {
   maxHours: number;
   qualification: string;
   search: string;
+}
+
+// New types for detailed TA application data
+export interface ApplicationData {
+  id: string;
+  taApplicationId: string;
+  termId: string;
+  
+  // Basic Information
+  studentNumber: string;
+  
+  // Academic Profile
+  programLevel: 'undergraduate' | 'graduate';
+  yearStanding: string;
+  major: string;
+  gpa?: number;
+  percentage?: number;
+  department?: string;
+  
+  // Domain & Course Preferences
+  preferredDomains?: string[];
+  preferredTerms?: string[];
+  preferredCourses?: string[];
+  coursePriorities?: string[];
+  courseDisplayNames?: string[];
+  
+  // Previous Experience
+  taSummary: string;
+  skills?: string[];
+  qualifications?: string[];
+  relevantCourses?: string[];
+  teachingExperience?: string;
+  
+  // Metadata
+  status: 'draft' | 'submitted' | 'reviewed';
+  createdAt: string;
+  updatedAt: string;
+  submittedAt?: string;
+}
+
+export interface DetailedTAData extends TAData {
+  applicationData?: ApplicationData;
+  // Additional fields from existing schema
+  totalAssignedHours?: number;
+  applicationId?: string;
 } 
