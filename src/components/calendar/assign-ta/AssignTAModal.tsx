@@ -26,14 +26,19 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   // Fetch assigned TAs when modal opens
   React.useEffect(() => {
     if (isOpen && sectionMeetings[0]?.offeringId) {
-      fetch(`/api/ta-assigning/assigned?sectionId=${sectionMeetings[0].offeringId}`)
+      fetch(`/api/calendar/tas?offeringId=${sectionMeetings[0].offeringId}`)
         .then(res => res.json())
         .then(data => {
-          // Support both array and object API responses
           if (Array.isArray(data)) {
-            setAssignedTAs(data);
-          } else if (data && Array.isArray(data.data)) {
-            setAssignedTAs(data.data);
+            setAssignedTAs(
+              data.map(ta => ({
+                id: ta.id,
+                name: ta.name,
+                email: ta.email,
+                assignedHours: ta.assignedHours ?? 0,
+                dutyName: ta.dutyName || undefined,
+              }))
+            );
           } else {
             setAssignedTAs([]);
           }

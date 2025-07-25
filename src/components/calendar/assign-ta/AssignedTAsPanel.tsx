@@ -5,6 +5,7 @@ interface AssignedTA {
   name: string;
   email: string;
   assignedHours: number;
+  dutyName?: string;
 }
 
 interface AssignedTAsPanelProps {
@@ -22,6 +23,7 @@ const AssignedTAsPanel: React.FC<AssignedTAsPanelProps> = ({ assignedTAs }) => {
           {assignedTAs.map(ta => (
             <li key={ta.id} className="bg-white rounded-lg border border-gray-200 px-2 py-1 flex flex-col">
               <span className="font-medium text-gray-900 text-xs truncate">{ta.name}</span>
+              <span className="text-[11px] text-blue-700 font-semibold">{ta.dutyName || 'Duty: N/A'}</span>
               <span className="text-[11px] text-gray-500 truncate">{ta.email}</span>
               <span className="text-[11px] text-blue-700 font-semibold">{ta.assignedHours}h/week</span>
             </li>
