@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
+    if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const termsData = await db.select().from(terms);

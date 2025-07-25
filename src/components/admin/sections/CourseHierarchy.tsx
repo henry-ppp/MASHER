@@ -69,7 +69,7 @@ export default function CourseHierarchy({
   const [selectedOffering, setSelectedOffering] = useState<CourseOfferingWithRelations | null>(null);
   const [selectedMeeting, setSelectedMeeting] = useState<{ id: string; dayOfWeek: number; startTime: string; endTime: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [formData, setFormData] = useState<Partial<CourseOffering>>({});
+  const [offeringFormData, setOfferingFormData] = useState<Partial<CourseOffering>>({});
   const [searchQuery, setSearchQuery] = useState('');
 
   const toggleCourse = (courseId: string) => {
@@ -115,7 +115,7 @@ export default function CourseHierarchy({
       await onAddOffering(offeringData);
       setShowOfferingForm(false);
       setSelectedCourse(null);
-      setFormData({});
+      setOfferingFormData({});
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add offering');
@@ -220,6 +220,14 @@ export default function CourseHierarchy({
     });
   });
 
+  let tagColor = 'bg-blue-100 text-blue-800 border border-blue-200';
+  if (typeof window !== 'undefined') {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (user.roles?.includes('super_admin')) tagColor = 'bg-purple-200 text-purple-700 border border-purple-300';
+    else if (user.roles?.includes('admin')) tagColor = 'bg-pink-100 text-pink-700 border border-pink-200';
+    else if (user.roles?.includes('ta_scheduler')) tagColor = 'bg-orange-100 text-orange-700 border border-orange-200';
+  }
+
   return (
     <div className="space-y-4">
       {error && (
@@ -251,7 +259,7 @@ export default function CourseHierarchy({
 
       <div className="space-y-2">
         {filteredCourses.map((course) => (
-          <Card key={course.id}>
+          <Card key={course.id} className={course.offerings.length === 0 ? 'bg-gray-50' : ''}>
             <CardHeader className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
@@ -262,9 +270,24 @@ export default function CourseHierarchy({
                       <ChevronRight className="w-4 h-4" />
                     )}
                   </button>
-                  <CardTitle className="text-lg">
-                    {course.subject} {course.number} - {course.title}
-                  </CardTitle>
+                  <div>
+                    <CardTitle className={`text-lg ${course.offerings.length === 0 ? 'text-gray-400' : ''}`}>
+                      {course.subject} {course.number} - {course.title}
+                    </CardTitle>
+                    {/* Offerings as tags */}
+                    {course.offerings.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-1">
+                        {course.offerings.map(offering => (
+                          <span key={offering.id} className={`inline-block px-2 py-0.5 text-xs font-medium rounded-full ${tagColor}`}>
+                            Section {offering.section}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {course.offerings.length === 0 && (
+                      <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded-full bg-gray-200 text-gray-500">No offerings</span>
+                    )}
+                  </div>
                 </div>
                 <div className="flex space-x-2">
                   <Button
@@ -283,6 +306,8 @@ export default function CourseHierarchy({
                     size="icon"
                     onClick={() => {
                       setSelectedCourse(course);
+                      setSelectedOffering(null);
+                      setOfferingFormData({ courseId: course.id });
                       setShowOfferingForm(true);
                     }}
                     className="h-8 w-8 p-0 hover:bg-gray-100"
@@ -331,6 +356,18 @@ export default function CourseHierarchy({
                               size="icon"
                               onClick={() => {
                                 setSelectedOffering(offering);
+                                setSelectedCourse(null);
+                                setOfferingFormData({
+                                  id: offering.id,
+                                  courseId: offering.courseId,
+                                  termId: offering.termId,
+                                  section: offering.section,
+                                  seats: offering.seats,
+                                  status: offering.status,
+                                  startDate: offering.startDate,
+                                  endDate: offering.endDate,
+                                  syllabusUrl: offering.syllabusUrl
+                                });
                                 setShowOfferingForm(true);
                               }}
                               className="h-8 w-8 p-0 hover:bg-gray-100"
@@ -444,34 +481,23 @@ export default function CourseHierarchy({
             <DialogTitle>{selectedOffering ? 'Edit Offering' : 'Add Offering'}</DialogTitle>
           </DialogHeader>
           <CourseOfferingForm
-            formData={selectedOffering ? {
-              id: selectedOffering.id,
-              courseId: selectedOffering.courseId,
-              termId: selectedOffering.termId,
-              section: selectedOffering.section,
-              seats: selectedOffering.seats,
-              status: selectedOffering.status,
-              startDate: selectedOffering.startDate,
-              endDate: selectedOffering.endDate,
-              syllabusUrl: selectedOffering.syllabusUrl
-            } : formData}
-            setFormData={(data) => {
-              if (selectedOffering) {
-                setSelectedOffering({ ...selectedOffering, ...data });
-              } else {
-                setFormData(data);
-              }
-            }}
+            formData={offeringFormData}
+            setFormData={setOfferingFormData}
             onSubmit={(data) => {
-              console.log('Submitting offering data:', data);
               if (selectedOffering) {
                 handleEditOffering(data);
               } else {
                 handleAddOffering(data);
               }
+              setShowOfferingForm(false);
+              setSelectedOffering(null);
+              setOfferingFormData({});
+              setSelectedCourse(null);
             }}
             courses={courses}
             terms={terms}
+            lockCourse={!!selectedCourse || !!selectedOffering}
+            lockedCourseId={selectedOffering ? selectedOffering.courseId : selectedCourse?.id}
           />
         </DialogContent>
       </Dialog>

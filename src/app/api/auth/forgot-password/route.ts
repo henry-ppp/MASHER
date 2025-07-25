@@ -34,6 +34,14 @@ export async function POST(request: Request) {
       );
     }
 
+    // Check if user is deactivated
+    if (user.isDeleted) {
+      return NextResponse.json(
+        { error: "Your account has been deactivated. Please contact an administrator." },
+        { status: 403 }
+      );
+    }
+
     // Generate a random reset token
     const resetToken = sha256(Math.random().toString(36).substring(2, 15));
     
