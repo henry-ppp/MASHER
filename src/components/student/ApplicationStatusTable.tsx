@@ -144,13 +144,6 @@ export default function ApplicationStatusTable({ onSelectTerm }: ApplicationStat
     fetchApplications();
   }, []);
 
-  // Group applications by term
-  const groupedByTerm = applications.reduce<Record<string, Application[]>>((acc, app) => {
-    if (!acc[app.term]) acc[app.term] = [];
-    acc[app.term].push(app);
-    return acc;
-  }, {});
-
   const handleViewAssignment = (courseName: string, labSection: string) => {
     const summary = getAssignmentSummary(courseName, labSection);
     setSelectedAssignment(summary);
@@ -186,29 +179,29 @@ export default function ApplicationStatusTable({ onSelectTerm }: ApplicationStat
   return (
     <>
       <div className="space-y-6">
-        {Object.entries(groupedByTerm).map(([term, apps]) => (
+        {applications.map((app) => (
           <div
-            key={term}
+            key={app.id}
             className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 cursor-pointer hover:shadow-xl transition"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold text-cyan-800">{term}</h3>
+              <h3 className="text-xl font-bold text-cyan-800">{app.term}</h3>
             </div>
             
-            {apps[0].status === 'Pending' && (
+            {app.status === 'Pending' && (
               <div className="text-yellow-700 font-medium">Application pending review</div>
             )}
             
-            {apps[0].status === 'Assigned' && apps[0].acceptedCourses.length > 0 && (
+            {app.status === 'Assigned' && app.acceptedCourses.length > 0 && (
               <div>
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-3 ml-auto">
-                    <Badge className={statusColor(apps[0].status)}>{apps[0].status}</Badge>
+                    <Badge className={statusColor(app.status)}>{app.status}</Badge>
                     <button 
                       className="bg-cyan-600 hover:bg-cyan-700 text-white text-sm px-4 py-2 rounded"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectTerm(term);
+                        onSelectTerm(app.term);
                       }}
                     >
                       View Application
@@ -225,7 +218,7 @@ export default function ApplicationStatusTable({ onSelectTerm }: ApplicationStat
                       </tr>
                     </thead>
                     <tbody>
-                      {apps[0].acceptedCourses.map((course, index) => {
+                      {app.acceptedCourses.map((course, index) => {
                         // Parse course string to extract course name and lab section
                         const courseMatch = course.match(/^(.+?)\s+(.+)$/);
                         const courseName = courseMatch ? courseMatch[1] : course;
@@ -255,11 +248,11 @@ export default function ApplicationStatusTable({ onSelectTerm }: ApplicationStat
               </div>
             )}
             
-            {apps[0].status === 'Assigned' && apps[0].acceptedCourses.length === 0 && (
+            {app.status === 'Assigned' && app.acceptedCourses.length === 0 && (
               <div className="text-gray-500">No Assignments Yet</div>
             )}
             
-            {apps[0].status !== 'Pending' && apps[0].status !== 'Assigned' && (
+            {app.status !== 'Pending' && app.status !== 'Assigned' && (
               <div className="text-gray-500">No Assignments Yet</div>
             )}
           </div>
