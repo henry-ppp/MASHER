@@ -55,7 +55,7 @@ const TACard: React.FC<TACardProps> = ({
             <h4 className="font-semibold text-gray-900 text-sm">
               {ta.name}
               {!isAvailableForPeriod && (
-                <span className="ml-2 text-xs text-gray-400 font-normal">(Unavailable)</span>
+                <span className="ml-2 text-xs font-normal text-red-500">(Time Conflict)</span>
               )}
             </h4>
             {isSelected && isAvailableForPeriod && (
@@ -68,7 +68,13 @@ const TACard: React.FC<TACardProps> = ({
             <span>•</span>
             <span>Current: {ta.currentLoad}h</span>
             <span>•</span>
-            <span className="font-medium text-green-600">Available: {ta.availableHours}h</span>
+            <span className={
+              isAvailableForPeriod
+                ? 'font-medium text-green-600'
+                : 'font-medium text-gray-400'
+            }>
+              Left hours: {ta.availableHours}h
+            </span>
           </div>
         </div>
         <div className="flex items-center gap-1">
