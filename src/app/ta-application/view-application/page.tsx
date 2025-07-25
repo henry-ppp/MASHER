@@ -66,6 +66,9 @@ export default function ViewApplicationPage() {
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [applicationToDelete, setApplicationToDelete] = useState<Application | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Load user info and roles
   useEffect(() => {
@@ -259,6 +262,43 @@ export default function ViewApplicationPage() {
   const handleBackToList = () => {
     setViewMode('list');
     setSelectedApplication(null);
+  };
+
+  const handleDeleteApplication = (application: Application) => {
+    setApplicationToDelete(application);
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!applicationToDelete || !userId) return;
+
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`/api/ta-workflow/delete-application?applicationId=${applicationToDelete.id}&userId=${userId}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        // Remove from local state
+        setApplications(prev => prev.filter(app => app.id !== applicationToDelete.id));
+        setShowDeleteModal(false);
+        setApplicationToDelete(null);
+      } else {
+        const errorData = await response.json();
+        console.error('Failed to delete application:', errorData.error);
+        alert('Failed to delete application. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error deleting application:', error);
+      alert('Failed to delete application. Please try again.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleCancelDelete = () => {
+    setShowDeleteModal(false);
+    setApplicationToDelete(null);
   };
 
   const handleBackToDashboard = () => {
@@ -634,6 +674,39 @@ export default function ViewApplicationPage() {
               </div>
             </div>
           </main>
+
+          {/* Delete Confirmation Modal */}
+          {showDeleteModal && applicationToDelete && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+              <div className="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+                <div className="text-center">
+                  <div className={`w-16 h-16 mx-auto mb-4 rounded-full ${colorScheme.errorBg} flex items-center justify-center`}>
+                    <AlertCircle className={`w-8 h-8 ${colorScheme.errorColor}`} />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-800 mb-2">Delete Application</h3>
+                  <p className="text-gray-600 mb-6">
+                    Are you sure you want to delete this application? This action cannot be undone and all data will be permanently removed.
+                  </p>
+                  <div className="flex space-x-4">
+                    <button
+                      onClick={handleCancelDelete}
+                      disabled={isDeleting}
+                      className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleConfirmDelete}
+                      disabled={isDeleting}
+                      className={`flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 ${isDeleting ? 'cursor-not-allowed' : ''}`}
+                    >
+                      {isDeleting ? 'Deleting...' : 'Delete'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -748,7 +821,17 @@ export default function ViewApplicationPage() {
                             {statusConfig.icon}
                             <span className="font-semibold text-sm">{statusConfig.label}</span>
                           </div>
-                          <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteApplication(application);
+                              }}
+                              className="p-1 rounded-full hover:bg-red-100 text-red-500 hover:text-red-600 transition-colors"
+                              title="Delete application"
+                            >
+                              <XCircle className="w-4 h-4" />
+                            </button>
                             <Eye className="w-5 h-5 text-gray-400" />
                           </div>
                         </div>
@@ -823,6 +906,39 @@ export default function ViewApplicationPage() {
           </div>
         </main>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && applicationToDelete && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div className="text-center">
+              <div className={`w-16 h-16 mx-auto mb-4 rounded-full ${colorScheme.errorBg} flex items-center justify-center`}>
+                <AlertCircle className={`w-8 h-8 ${colorScheme.errorColor}`} />
+              </div>
+              <h3 className="text-xl font-bold text-gray-800 mb-2">Delete Application</h3>
+              <p className="text-gray-600 mb-6">
+                Are you sure you want to delete this application? This action cannot be undone and all data will be permanently removed.
+              </p>
+              <div className="flex space-x-4">
+                <button
+                  onClick={handleCancelDelete}
+                  disabled={isDeleting}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleConfirmDelete}
+                  disabled={isDeleting}
+                  className={`flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 ${isDeleting ? 'cursor-not-allowed' : ''}`}
+                >
+                  {isDeleting ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
