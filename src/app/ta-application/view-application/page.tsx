@@ -670,6 +670,58 @@ export default function ViewApplicationPage() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Delete Button */}
+                  <div className="mt-8 lg:col-span-4">
+                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-red-50 to-red-100 border-2 border-red-200 shadow-lg">
+                      {/* Background Pattern */}
+                      <div className="absolute inset-0 opacity-10">
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-red-300 rounded-full -translate-y-16 translate-x-16"></div>
+                        <div className="absolute bottom-0 left-0 w-24 h-24 bg-red-400 rounded-full translate-y-12 -translate-x-12"></div>
+                      </div>
+                      
+                      <div className="relative p-8">
+                        <div className="flex items-start space-x-4 mb-6">
+                          <div className="flex-shrink-0">
+                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-lg">
+                              <AlertCircle className="w-8 h-8 text-white" />
+                            </div>
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="text-2xl font-bold text-gray-900 mb-2">Danger Zone</h4>
+                            <p className="text-gray-700 leading-relaxed">
+                              This action will permanently delete your application and all associated data. 
+                              This process cannot be undone and will remove your application from the system.
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3 text-sm text-gray-600">
+                            <div className="flex items-center space-x-1">
+                              <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                              <span>Permanent deletion</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                              <span>No recovery possible</span>
+                            </div>
+                          </div>
+                          
+                          <button
+                            onClick={() => handleDeleteApplication(selectedApplication)}
+                            className="group relative px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-2 border-red-600 hover:border-red-700 overflow-hidden"
+                          >
+                            <div className="absolute inset-0 bg-gradient-to-r from-red-700 to-red-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            <div className="relative flex items-center space-x-3">
+                              <XCircle className="w-5 h-5" />
+                              <span>Delete Application</span>
+                            </div>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
