@@ -206,7 +206,7 @@ export default function TAApplicationPage() {
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                 >
-                  View Submitted Application
+                  View Submitted Applications
                 </button>
               </div>
 

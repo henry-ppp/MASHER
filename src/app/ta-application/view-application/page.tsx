@@ -283,6 +283,9 @@ export default function ViewApplicationPage() {
         setApplications(prev => prev.filter(app => app.id !== applicationToDelete.id));
         setShowDeleteModal(false);
         setApplicationToDelete(null);
+        
+        // Redirect back to the view applications page
+        router.push('/ta-application/view-application');
       } else {
         const errorData = await response.json();
         console.error('Failed to delete application:', errorData.error);
@@ -387,30 +390,9 @@ export default function ViewApplicationPage() {
                 </div>
 
                 {/* Application Content */}
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                  {/* Navigation */}
-                  <div className="lg:col-span-1">
-                    <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-6 sticky top-8`}>
-                      <h3 className="text-lg font-semibold mb-4 text-gray-800">Sections</h3>
-                      <nav className="space-y-2">
-                        {Object.entries(selectedApplication.sections).map(([section, completed]) => (
-                          <div key={section} className="flex items-center space-x-3 p-3 rounded-lg bg-white/50">
-                            {completed ? (
-                              <CheckCircle2 className="w-5 h-5 text-green-500" />
-                            ) : (
-                              <XCircle className="w-5 h-5 text-red-500" />
-                            )}
-                            <span className="font-medium text-gray-700 capitalize">
-                              {section.replace(/([A-Z])/g, ' $1').trim()}
-                            </span>
-                          </div>
-                        ))}
-                      </nav>
-                    </div>
-                  </div>
-
+                <div className="grid grid-cols-1 gap-8">
                   {/* Content */}
-                  <div className="lg:col-span-3">
+                  <div className="lg:col-span-4">
                     <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-8`}>
                       <div className="space-y-8">
                         {/* Basic Information */}
