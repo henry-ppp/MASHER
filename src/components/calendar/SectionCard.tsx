@@ -177,18 +177,18 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
         </div>
       </div>
       {isAdminOrScheduler && (
-        <div className="mt-3 flex justify-end">
+        <div className="mt-3 flex justify-center">
           <button
             onClick={e => {
               e.stopPropagation();
               // Instead of navigating away, open the inline Assign TA modal
               setShowAssignModal(true);
             }}
-            className="flex items-center gap-1 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-3 py-1 rounded shadow"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
             title="Assign TA"
           >
             <UserPlusIcon className="w-4 h-4" />
-            Assign&nbsp;TA
+            <span>Assign TA</span>
           </button>
         </div>
       )}

@@ -258,6 +258,7 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
       {/* Duty/TA Assignment Section */}
       {isAdminOrScheduler && (
         <div className="space-y-3">
+          {/*
           {!showAddDuty ? (
             <div className="flex justify-end mb-2">
               <button
@@ -345,6 +346,7 @@ const SectionDetails: React.FC<SectionDetailsProps> = ({ meeting, onEdit, onDele
               </div>
             </div>
           )}
+          */}
         </div>
       )}
       <SectionDuties sectionKey={sectionKey} isAdminOrScheduler={isAdminOrScheduler} />

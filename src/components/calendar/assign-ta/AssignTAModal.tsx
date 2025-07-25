@@ -24,10 +24,12 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   const [assignedTAs, setAssignedTAs] = React.useState<AssignedTA[]>([]);
   const [isAssigning, setIsAssigning] = React.useState(false);
   const [assignError, setAssignError] = React.useState<string | null>(null);
+  const [loadingAssignedTAs, setLoadingAssignedTAs] = React.useState(false);
 
   // Fetch assigned TAs when modal opens
   React.useEffect(() => {
     if (isOpen && sectionMeetings[0]?.offeringId) {
+      setLoadingAssignedTAs(true);
       fetch(`/api/calendar/tas?offeringId=${sectionMeetings[0].offeringId}`)
         .then(res => res.json())
         .then(data => {
@@ -44,8 +46,12 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
           } else {
             setAssignedTAs([]);
           }
+          setLoadingAssignedTAs(false);
         })
-        .catch(() => setAssignedTAs([]));
+        .catch(() => {
+          setAssignedTAs([]);
+          setLoadingAssignedTAs(false);
+        });
     }
   }, [isOpen, sectionMeetings]);
 
@@ -160,7 +166,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
 
             <div className="flex-1 overflow-hidden flex min-h-0">
               {/* Leftmost Panel - Assigned TAs */}
-              <AssignedTAsPanel assignedTAs={assignedTAs} />
+              <AssignedTAsPanel assignedTAs={assignedTAs} loading={loadingAssignedTAs} />
               {/* Left Panel - Duties */}
               <DutiesPanel
                 duties={duties}

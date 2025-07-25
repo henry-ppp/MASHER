@@ -10,13 +10,19 @@ interface AssignedTA {
 
 interface AssignedTAsPanelProps {
   assignedTAs: AssignedTA[];
+  loading?: boolean;
 }
 
-const AssignedTAsPanel: React.FC<AssignedTAsPanelProps> = ({ assignedTAs }) => {
+const AssignedTAsPanel: React.FC<AssignedTAsPanelProps> = ({ assignedTAs, loading = false }) => {
   return (
     <div className="w-56 p-3 border-r border-gray-200 bg-gray-50 flex flex-col min-h-0 overflow-y-auto">
       <h4 className="text-sm font-semibold text-gray-700 mb-2">Assigned TAs</h4>
-      {assignedTAs.length === 0 ? (
+      {loading ? (
+        <div className="flex items-center justify-center py-4">
+          <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+          <span className="ml-2 text-xs text-gray-500">Loading...</span>
+        </div>
+      ) : assignedTAs.length === 0 ? (
         <div className="text-xs text-gray-400">No TAs assigned yet.</div>
       ) : (
         <ul className="space-y-2">
