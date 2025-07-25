@@ -212,6 +212,17 @@ export default function ViewApplicationPage() {
     return Math.round((completedSections / totalSections) * 100);
   };
 
+  const getProgramLevelDisplay = (programLevel: string) => {
+    switch (programLevel) {
+      case 'masters':
+        return 'Graduate Student';
+      case 'undergrad':
+        return 'Undergraduate Student';
+      default:
+        return programLevel;
+    }
+  };
+
   // Function to group continuous time ranges
   const groupContinuousTimeRanges = (daySlots: any[]) => {
     if (daySlots.length === 0) return [];
@@ -436,7 +447,7 @@ export default function ViewApplicationPage() {
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Program Level</label>
-                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.programLevel}</p>
+                              <p className="text-lg font-semibold text-gray-900">{getProgramLevelDisplay(selectedApplication.data.academicProfile.programLevel)}</p>
                             </div>
                             <div>
                               <label className="block text-sm font-medium text-gray-500 mb-1">Year Standing</label>
