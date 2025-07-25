@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
-import { CheckCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle, Calendar } from 'lucide-react';
 import { TAData } from './types';
+import AvailabilityCalendar from './AvailabilityCalendar';
 
 interface TACardProps {
   ta: TAData;
@@ -17,9 +18,11 @@ const TACard: React.FC<TACardProps> = ({
   onSelect,
   onViewDetails
 }) => {
+  const [showAvailability, setShowAvailability] = useState(false);
+
   return (
     <div
-      className={`border rounded-lg p-3 cursor-pointer transition-all ${
+      className={`border rounded-lg p-3 cursor-pointer transition-all relative ${
         isSelected 
           ? 'border-blue-500 bg-blue-50 shadow-md' 
           : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
@@ -43,16 +46,36 @@ const TACard: React.FC<TACardProps> = ({
             <span className="font-medium text-green-600">Available: {ta.availableHours}h</span>
           </div>
         </div>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onViewDetails(ta.id);
-          }}
-          className="text-blue-600 hover:text-blue-800 text-xs font-medium px-2 py-1 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
-        >
-          View Details
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            onMouseEnter={() => setShowAvailability(true)}
+            onMouseLeave={() => setShowAvailability(false)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowAvailability(!showAvailability);
+            }}
+            className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+            title="View availability"
+          >
+            <Calendar className="w-3 h-3" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onViewDetails(ta.id);
+            }}
+            className="text-blue-600 hover:text-blue-800 text-xs font-medium px-2 py-1 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
+          >
+            View Details
+          </button>
+        </div>
       </div>
+      
+      {/* Availability Calendar */}
+      <AvailabilityCalendar 
+        taId={ta.id} 
+        isVisible={showAvailability} 
+      />
     </div>
   );
 };
