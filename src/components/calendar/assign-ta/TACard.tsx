@@ -32,9 +32,10 @@ const TACard: React.FC<TACardProps> = ({
 
   return (
     <div
+      data-ta-id={ta.id}
       className={`border rounded-lg p-3 cursor-pointer transition-all relative ${
-        isSelected 
-          ? 'border-blue-500 bg-blue-50 shadow-md' 
+        isSelected
+          ? 'border-blue-500 bg-blue-50 shadow-md'
           : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
       }`}
       onClick={() => onSelect(ta.id)}
@@ -58,13 +59,13 @@ const TACard: React.FC<TACardProps> = ({
         </div>
         <div className="flex items-center gap-1">
           <button
+            className="calendar-button p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
             onClick={(e) => {
               e.stopPropagation();
               setShowAvailability(!showAvailability);
             }}
-            className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
             title="View availability"
           >
             <Calendar className="w-3 h-3" />
@@ -80,10 +81,11 @@ const TACard: React.FC<TACardProps> = ({
           </button>
         </div>
       </div>
+
       {/* Availability Calendar */}
-      <AvailabilityCalendar 
-        taId={ta.id} 
-        isVisible={showAvailability} 
+      <AvailabilityCalendar
+        taId={ta.id}
+        isVisible={showAvailability}
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
       />
