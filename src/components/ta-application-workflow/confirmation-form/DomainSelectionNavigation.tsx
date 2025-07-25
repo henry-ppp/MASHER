@@ -11,7 +11,7 @@ const DomainSelectionNavigation: React.FC<DomainSelectionNavigationProps> = ({
 }) => {
   const handleClick = () => {
     if (onNavigate) {
-      onNavigate("/ta-application/domain-selection/computer-science");
+      onNavigate("/ta-application/domain-selection");
     }
   };
 

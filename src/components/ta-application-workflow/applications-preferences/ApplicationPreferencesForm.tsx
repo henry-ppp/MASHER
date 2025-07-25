@@ -41,17 +41,8 @@ const ApplicationPreferencesForm: React.FC<ApplicationPreferencesFormProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-gray-200 pb-6">
-        <h2 className="text-2xl font-semibold text-gray-800 mb-4">Application Preferences</h2>
-        <p className="text-gray-600">
-          Configure your application preferences to help us match you with the right opportunities.
-        </p>
-      </div>
-      
-      <div className="space-y-8">
-        <DomainPreferencesSection domains={domains} value={formData.domains} onChange={handleDomainChange} />
-        <TermAvailabilitySection value={formData.preferredTerms} onChange={handleTermChange} />
-      </div>
+      <TermAvailabilitySection value={formData.preferredTerms} onChange={handleTermChange} />
+      <DomainPreferencesSection domains={domains} value={formData.domains} onChange={handleDomainChange} />
     </div>
   );
 };

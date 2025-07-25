@@ -19,6 +19,7 @@
     "test:backend": "vitest run --config=vitest.backend.config.ts",
     "test:backend:watch": "vitest --config=vitest.backend.config.ts",
     "test:all": "pnpm test:ui && pnpm test:backend",
+    "test:ta": "vitest run --run tests/ui/components/TAApplicationWorkflow.test.tsx tests/backend/api/ta-workflow.test.ts tests/backend/db/ta-workflow.test.ts",
     "db:reset:test": "bash ./scripts/reset-test-db.sh"
   },
   "dependencies": {
