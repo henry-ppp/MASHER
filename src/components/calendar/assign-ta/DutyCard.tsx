@@ -24,15 +24,15 @@ const DutyCard: React.FC<DutyCardProps> = ({
   return (
     <div className="border border-blue-200 rounded-lg p-3 bg-blue-50 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
       <div className="flex justify-between items-center mb-1">
-        <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0 flex items-center gap-2">
           <div className="w-5 h-5 bg-blue-200 text-blue-700 rounded-full flex items-center justify-center text-xs font-bold">
             {index + 1}
           </div>
           <input
             value={duty.name}
             onChange={e => onUpdate(duty.id, { name: e.target.value })}
-            className="font-semibold text-blue-900 bg-transparent border-none outline-none text-sm"
-            placeholder="Duty Name (e.g., Lab, Grading)"
+            className="flex-1 font-semibold text-blue-900 bg-transparent border-none outline-none text-sm"
+            placeholder="Duty Name (e.g., Office Hours, Marking, etc.)"
           />
         </div>
         {canRemove && (
