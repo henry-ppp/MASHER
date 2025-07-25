@@ -110,10 +110,10 @@ const DutyCard: React.FC<DutyCardProps> = ({
             />
           </div>
           <div className="flex flex-row gap-2 ml-2 mb-1">
-            <button 
-              type="button" 
-              className="p-1 rounded hover:bg-gray-200 disabled:opacity-50" 
-              title="Delete" 
+            <button
+              type="button"
+              className="p-1 rounded hover:bg-gray-200 disabled:opacity-50"
+              title="Delete"
               onClick={handleDelete}
               disabled={isDeleting}
             >

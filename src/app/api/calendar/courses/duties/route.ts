@@ -4,6 +4,7 @@ import { taAllocations, taApplications, users, taRequests, notifications } from 
 import { eq, and } from 'drizzle-orm';
 import { channel } from 'diagnostics_channel';
 import {notificationService} from '@/lib/notifications/notificationService';
+import { notifyDutyAssigned, notifyDutyRemoved } from "@/lib/notifications/taDutyNotification";
 
 // GET: List all duties for an offeringId
 export async function GET(req: NextRequest) {
@@ -100,24 +101,19 @@ export async function POST(req: NextRequest) {
   }
 
   const recipientId = application[0].applicantId;
+  // TODO: Fetch the recipient's email from the database if not already available
+  const email = "imtiaznasif@gmail.com"; // Replace with actual lookup
 
-  try{
-  const [notification] = await db.insert(notifications).values({
-      channel: 'email',
-      recipientId: recipientId,
-      title: 'New Duty Assigned',
-      body: `You have been assigned a new duty: ${dutyName} with ${assignedHours} hours.`,
-      isRead: false,
-      createdAt: new Date(),
-    }).returning();
-  }
-  catch (error) {
-    console.error('Error creating notification:', error);
+  try {
+    await notifyDutyAssigned({
+      recipientId,
+      dutyName,
+      assignedHours,
+      email,
+    });
+  } catch (error) {
     return NextResponse.json({ error: 'Failed to create notification' }, { status: 500 });
   }
-
-  console.log('Notification created: Sending Email');
-  await notificationService.sendEmailNotification("imtiaznasif@gmail.com", "New Duty Assigned", `You have been assigned a new duty: ${dutyName} with ${assignedHours} hours.`);
 
   // to there
 
@@ -149,6 +145,52 @@ export async function DELETE(req: NextRequest) {
   if (!id) {
     return NextResponse.json({ error: 'Missing id' }, { status: 400 });
   }
+
+  // Fetch allocation details before deletion for notification
+  const allocation = await db
+    .select({
+      id: taAllocations.id,
+      dutyName: taAllocations.dutyName,
+      applicationId: taAllocations.applicationId,
+    })
+    .from(taAllocations)
+    .where(eq(taAllocations.id, id))
+    .limit(1);
+
+  if (allocation.length === 0) {
+    return NextResponse.json({ error: 'Allocation not found' }, { status: 404 });
+  }
+
+  const { dutyName, applicationId } = allocation[0];
+
+  // Fetch recipient details
+  const application = await db
+    .select({ applicantId: taApplications.applicantId })
+    .from(taApplications)
+    .where(eq(taApplications.id, applicationId))
+    .limit(1);
+
+  if (application.length === 0) {
+    return NextResponse.json({ error: 'Invalid applicationId' }, { status: 400 });
+  }
+
+  const recipientId = application[0].applicantId;
+  // TODO: Fetch the recipient's email from the database if not already available
+  const email = "imtiaznasif@gmail.com"; // Replace with actual lookup
+
+  // Send notification before deletion
+  try {
+    await notifyDutyRemoved({
+      recipientId,
+      dutyName,
+      email,
+    });
+  } catch (error) {
+    console.error('Failed to send duty removal notification:', error);
+    // Continue with deletion even if notification fails
+  }
+
+  // Delete the allocation
   await db.delete(taAllocations).where(eq(taAllocations.id, id));
   return NextResponse.json({ success: true });
 } 
