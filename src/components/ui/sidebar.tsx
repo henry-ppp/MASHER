@@ -208,7 +208,7 @@ export default function AnalyticsSidebar() {
             </Link>
 
             <Link 
-              href="/student-dashboard/applications"
+              href="/ta-application"
               className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/student-dashboard/applications') ? 'bg-cyan-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
