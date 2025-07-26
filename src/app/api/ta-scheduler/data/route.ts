@@ -5,7 +5,6 @@ import { eq, inArray, sql, and, count } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
 
 // Helper to get the current term code (hardcoded for demo)
-const CURRENT_TERM_CODE = '2025W1';
 
 // Modular fetch functions
 async function fetchOfferingsWithData() {
@@ -118,7 +117,9 @@ async function getCourseData() {
           totalHoursRequested: 0,
           totalHoursAssigned: 0,
           courseStatus: 'Unassigned',
-          hasConflicts: false
+          hasConflicts: false,
+          _acceptedAllocations: [], // For per-course heavy workload calculation
+          _offeringApplications: [] // For per-course heavy workload calculation
         });
       }
       
@@ -142,16 +143,13 @@ async function getCourseData() {
       const assignedTAs = acceptedAllocations.length;
       const totalAssignedHours = acceptedAllocations.reduce((sum, a) => sum + a.assignedHours, 0);
       
-      // Calculate TAs with heavy load for this section
-      const taAssignmentCounts: Record<string, number> = {};
-      acceptedAllocations.forEach(allocation => {
-        const app = offeringApplications.find(app => app.id === allocation.applicationId);
-        if (app) {
-          taAssignmentCounts[app.applicantId] = (taAssignmentCounts[app.applicantId] || 0) + 1;
-        }
-      });
-      const tasWithHeavyLoad = Object.values(taAssignmentCounts).filter(count => count > 1).length;
-      
+      // Collect accepted allocations for this course (across all its sections)
+      // We'll aggregate per-TA stats at the course level after all sections are processed
+      if (!course._acceptedAllocations) course._acceptedAllocations = [];
+      course._acceptedAllocations.push(...acceptedAllocations);
+      if (!course._offeringApplications) course._offeringApplications = [];
+      course._offeringApplications.push(...offeringApplications);
+
       // Determine section status
       let sectionStatus = 'Unassigned';
       if (request) {
@@ -172,7 +170,7 @@ async function getCourseData() {
         instructorName: offering.instructorName,
         tasRequested: request?.numberOfTAs || 0,
         tasAssigned: assignedTAs,
-        tasWithHeavyLoad,
+        tasWithHeavyLoad: 0, // This will be calculated after all sections are processed
         hoursRequested: request?.totalHours || 0,
         hoursAssigned: totalAssignedHours,
         status: hasConflicts ? 'Conflicts' : sectionStatus
@@ -181,13 +179,41 @@ async function getCourseData() {
       // Aggregate course-level metrics
       course.totalTasRequested += request?.numberOfTAs || 0;
       course.totalTasAssigned += assignedTAs;
-      course.totalTasWithHeavyLoad += tasWithHeavyLoad;
+      course.totalTasWithHeavyLoad += 0; // This will be calculated after all sections are processed
       course.totalHoursRequested += request?.totalHours || 0;
       course.totalHoursAssigned += totalAssignedHours;
       course.hasConflicts = course.hasConflicts || hasConflicts;
     });
 
-    // Convert to array and calculate course-level status
+    // Compute global heavy workload TAs (summary card logic)
+    // 1. Build global TA stats from all accepted allocations
+    const globalTAStats: Record<string, { hours: number; offerings: Set<string>; sections: number }> = {};
+    const appIdToApplicantGlobal = {};
+    applications.forEach(app => {
+      appIdToApplicantGlobal[app.id] = app.applicantId;
+    });
+    allocations.filter(a => a.status === 'accepted').forEach(alloc => {
+      const applicantId = appIdToApplicantGlobal[alloc.applicationId];
+      if (!applicantId) return;
+      if (!globalTAStats[applicantId]) {
+        globalTAStats[applicantId] = { hours: 0, offerings: new Set(), sections: 0 };
+      }
+      globalTAStats[applicantId].hours += alloc.assignedHours;
+      globalTAStats[applicantId].offerings.add(alloc.requestId); // requestId is unique per offering
+      globalTAStats[applicantId].sections += 1;
+    });
+    const allGlobalSectionCounts = Object.values(globalTAStats).map(stat => stat.sections);
+    const avgGlobalSectionCount = allGlobalSectionCounts.length > 0 ? allGlobalSectionCounts.reduce((a, b) => a + b, 0) / allGlobalSectionCounts.length : 0;
+    const heavyWorkloadTASet = new Set();
+    for (const [taId, stat] of Object.entries(globalTAStats)) {
+      let criteriaMet = 0;
+      if (stat.hours > 12) criteriaMet++;
+      if (stat.offerings.size >= 3) criteriaMet++;
+      if (stat.sections > 1.5 * avgGlobalSectionCount) criteriaMet++;
+      if (criteriaMet >= 2) heavyWorkloadTASet.add(taId);
+    }
+
+    // After all sections are processed, calculate tasWithHeavyLoad for the course
     const courseData = Array.from(courseMap.values()).map(course => {
       // Determine overall course status
       let courseStatus = 'Unassigned';
@@ -200,9 +226,49 @@ async function getCourseData() {
         courseStatus = 'Conflicts';
       }
 
-      // Calculate average assignments per TA
+      // Calculate per-TA stats for heavy workload (scoped to this course)
+      const taStats: Record<string, { hours: number; offerings: Set<string>; sections: number }> = {};
+      // Map applicationId to applicantId for this course
+      const appIdToApplicant = {};
+      (course._offeringApplications || []).forEach(app => {
+        appIdToApplicant[app.id] = app.applicantId;
+      });
+      (course._acceptedAllocations || []).forEach(alloc => {
+        const applicantId = appIdToApplicant[alloc.applicationId];
+        if (!applicantId) return;
+        if (!taStats[applicantId]) {
+          taStats[applicantId] = { hours: 0, offerings: new Set(), sections: 0 };
+        }
+        taStats[applicantId].hours += alloc.assignedHours;
+        // Find offeringId via allocation's requestId (not available here, so just use section count)
+        taStats[applicantId].offerings.add(alloc.requestId); // requestId is unique per offering in this context
+        taStats[applicantId].sections += 1;
+      });
+      const allSectionCounts = Object.values(taStats).map(stat => stat.sections);
+      const avgSectionCount = allSectionCounts.length > 0 ? allSectionCounts.reduce((a, b) => a + b, 0) / allSectionCounts.length : 0;
+      let tasWithHeavyLoad = 0;
+      for (const stat of Object.values(taStats)) {
+        let criteriaMet = 0;
+        if (stat.hours > 12) criteriaMet++;
+        if (stat.offerings.size >= 3) criteriaMet++;
+        if (stat.sections > 1.5 * avgSectionCount) criteriaMet++;
+        if (criteriaMet >= 2) tasWithHeavyLoad++;
+      }
+
+      // Calculate average assignments per TA (for display)
       const avgAssignmentsPerTA = course.totalTasAssigned > 0 ? 
         (course.totalHoursAssigned / course.totalTasAssigned) : 0;
+
+      // Find unique assigned TAs for this course
+      const assignedTAIds = new Set();
+      (course._offeringApplications || []).forEach(app => {
+        assignedTAIds.add(app.applicantId);
+      });
+      // Count how many are in the global heavy workload set
+      let tasWithHeavyLoadGlobal = 0;
+      assignedTAIds.forEach(taId => {
+        if (heavyWorkloadTASet.has(taId)) tasWithHeavyLoadGlobal++;
+      });
 
       return {
         id: course.id,
@@ -211,7 +277,7 @@ async function getCourseData() {
         term: course.term,
         tasRequested: course.totalTasRequested,
         tasAssigned: course.totalTasAssigned,
-        tasWithHeavyLoad: course.totalTasWithHeavyLoad,
+        tasWithHeavyLoad: tasWithHeavyLoadGlobal, // now matches summary card logic
         avgSectionsPerTA: avgAssignmentsPerTA,
         courseStatus: courseStatus,
         totalHoursRequested: course.totalHoursRequested,
