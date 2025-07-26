@@ -19,13 +19,14 @@
 
 ```bash
 # 1. Start database
-docker compose up db -d
+docker compose up db -d\
+
+# 2. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
 
 # 2. Run migrations
 npx drizzle-kit migrate
 
-# 3. Seed database
-npm run seed
+# 3. Seed the database on /seed page
 ```
 
 ## 🔧 Troubleshooting
@@ -37,14 +38,13 @@ npm run seed
 docker compose down db -v
 
 # 2. Sync migration files (if needed)
-git checkout dev -- src/db/migration/
+git checkout dev -- src/db/migrations/
 
-# 3. Restart and migrate
+# 3. Restart the database and migrate
 docker compose up db -d
 npx drizzle-kit migrate
 
-# 4. Seed
-npm run seed
+# 4. Seed the database on /seed page
 ```
 
 ## ✅ Success Indicators
