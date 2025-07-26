@@ -104,16 +104,19 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
       <label className="block text-md font-semibold text-blue-800 mb-2 mt-6">Assigned TAs</label>
       {/* Duty items (dynamic, persistent) */}
       {duties.length === 0 && <div className="text-gray-500">No TAs assigned yet.</div>}
-      {duties.map((item) => (
-        <DutyCard
-          key={item.id}
-          item={item}
-          editingDutyId={editingDutyId}
-          setEditingDutyId={setEditingDutyId}
-          handleEditDuty={handleEditDuty}
-          handleDeleteDuty={handleDeleteDuty}
-        />
-      ))}
+      <div className="flex flex-row flex-wrap gap-6">
+        {duties.map((item) => (
+          <div key={item.id} className="w-[340px] max-w-full">
+            <DutyCard
+              item={item}
+              editingDutyId={editingDutyId}
+              setEditingDutyId={setEditingDutyId}
+              handleEditDuty={handleEditDuty}
+              handleDeleteDuty={handleDeleteDuty}
+            />
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

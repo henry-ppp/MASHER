@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     }
 
     const payload = await verifyToken(token);
-    if (!payload.roles.includes('admin')) {
+    if (!payload.roles.includes('admin') && !payload.roles.includes('super_admin')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     }
 
     const payload = await verifyToken(token);
-    if (!payload.roles.includes('admin')) {
+    if (!payload.roles.includes('admin') && !payload.roles.includes('super_admin')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
@@ -108,7 +108,7 @@ export async function PUT(request: NextRequest) {
     }
 
     const payload = await verifyToken(token);
-    if (!payload.roles.includes('admin')) {
+    if (!payload.roles.includes('admin') && !payload.roles.includes('super_admin')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
@@ -190,7 +190,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     const payload = await verifyToken(token);
-    if (!payload.roles.includes('admin')) {
+    if (!payload.roles.includes('admin') && !payload.roles.includes('super_admin')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
@@ -220,6 +220,56 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(deletedUser);
   } catch (error) {
     console.error('Error deleting user:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const token = request.headers.get('Authorization')?.split(' ')[1];
+    if (!token) {
+      return NextResponse.json({ error: 'No token provided' }, { status: 401 });
+    }
+
+    const payload = await verifyToken(token);
+    if (!payload.roles.includes('admin') && !payload.roles.includes('super_admin')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json(
+        { error: 'User ID is required' },
+        { status: 400 }
+      );
+    }
+
+    // Reactivate user by setting isDeleted to false
+    const [reactivatedUser] = await db
+      .update(users)
+      .set({ isDeleted: false, deletedAt: null })
+      .where(eq(users.id, id))
+      .returning();
+
+    if (!reactivatedUser) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      );
+    }
+
+    // Fetch user roles
+    const userRoles = await db.query.roles.findMany({
+      where: eq(roles.userId, id)
+    });
+
+    return NextResponse.json({
+      ...reactivatedUser,
+      roles: userRoles.map(r => r.role),
+    });
+  } catch (error) {
+    console.error('Error reactivating user:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 } 

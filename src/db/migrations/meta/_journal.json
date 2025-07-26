@@ -5,43 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1749840726451,
-      "tag": "0000_easy_psynapse",
+      "when": 1753565194227,
+      "tag": "0000_petite_leo",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1750127414237,
-      "tag": "0001_eminent_kang",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1751324733098,
-      "tag": "0002_volatile_infant_terrible",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1751944127224,
-      "tag": "0003_supreme_reptil",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1752535135835,
-      "tag": "0004_aromatic_leper_queen",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1752793994355,
-      "tag": "0005_elite_guardian",
+      "when": 1753565227574,
+      "tag": "0001_total_hours_trigger",
       "breakpoints": true
     }
   ]
