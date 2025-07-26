@@ -4,7 +4,7 @@ CREATE TYPE "public"."feedback_scale" AS ENUM('poor', 'fair', 'good', 'very_good
 CREATE TYPE "public"."notif_channel" AS ENUM('in_app', 'email', 'sms', 'push');--> statement-breakpoint
 CREATE TYPE "public"."offering_status" AS ENUM('draft', 'open', 'closed', 'archived');--> statement-breakpoint
 CREATE TYPE "public"."request_status" AS ENUM('draft', 'submitted', 'partially_filled', 'filled', 'cancelled');--> statement-breakpoint
-CREATE TYPE "public"."role" AS ENUM('admin', 'ta_scheduler', 'instructor', 'student', 'ta');--> statement-breakpoint
+CREATE TYPE "public"."role" AS ENUM('super_admin', 'admin', 'ta_scheduler', 'instructor', 'student', 'ta', 'grad_student');--> statement-breakpoint
 CREATE TABLE "course_meetings" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"offering_id" uuid,
@@ -57,6 +57,33 @@ CREATE TABLE "terms" (
 	"start_date" timestamp NOT NULL,
 	"end_date" timestamp NOT NULL,
 	CONSTRAINT "terms_code_unique" UNIQUE("code")
+);
+--> statement-breakpoint
+CREATE TABLE "application_data" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"ta_application_id" uuid NOT NULL,
+	"term_id" uuid NOT NULL,
+	"student_number" varchar(16) NOT NULL,
+	"program_level" varchar(32) NOT NULL,
+	"year_standing" varchar(32) NOT NULL,
+	"major" varchar(128) NOT NULL,
+	"gpa" numeric(3, 2),
+	"percentage" numeric(5, 2),
+	"department" varchar(128),
+	"preferred_domains" text[],
+	"preferred_terms" text[],
+	"preferred_courses" uuid[],
+	"course_priorities" text[],
+	"course_display_names" text[],
+	"ta_summary" text NOT NULL,
+	"skills" text[],
+	"qualifications" text[],
+	"relevant_courses" text[],
+	"teaching_experience" text,
+	"status" varchar(32) DEFAULT 'draft',
+	"created_at" timestamp DEFAULT now(),
+	"updated_at" timestamp DEFAULT now(),
+	"submitted_at" timestamp
 );
 --> statement-breakpoint
 CREATE TABLE "audit_logs" (
@@ -207,6 +234,8 @@ ALTER TABLE "instructors" ADD CONSTRAINT "instructors_user_id_users_id_fk" FOREI
 ALTER TABLE "instructors" ADD CONSTRAINT "instructors_course_offering_id_course_offerings_id_fk" FOREIGN KEY ("course_offering_id") REFERENCES "public"."course_offerings"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "term_schedulers" ADD CONSTRAINT "term_schedulers_term_id_terms_id_fk" FOREIGN KEY ("term_id") REFERENCES "public"."terms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "term_schedulers" ADD CONSTRAINT "term_schedulers_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "application_data" ADD CONSTRAINT "application_data_ta_application_id_ta_applications_id_fk" FOREIGN KEY ("ta_application_id") REFERENCES "public"."ta_applications"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "application_data" ADD CONSTRAINT "application_data_term_id_terms_id_fk" FOREIGN KEY ("term_id") REFERENCES "public"."terms"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_actor_id_users_id_fk" FOREIGN KEY ("actor_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "availability_blocks" ADD CONSTRAINT "availability_blocks_application_id_ta_applications_id_fk" FOREIGN KEY ("application_id") REFERENCES "public"."ta_applications"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "documents" ADD CONSTRAINT "documents_uploaded_by_users_id_fk" FOREIGN KEY ("uploaded_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
@@ -227,5 +256,6 @@ ALTER TABLE "ta_requests" ADD CONSTRAINT "ta_requests_offering_id_course_offerin
 ALTER TABLE "ta_requests" ADD CONSTRAINT "ta_requests_requested_by_users_id_fk" FOREIGN KEY ("requested_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_offering_course_term_sec" ON "course_offerings" USING btree ("course_id","term_id","section");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_course_subject_number" ON "courses" USING btree ("subject","number");--> statement-breakpoint
+CREATE UNIQUE INDEX "unique_user_term_application" ON "application_data" USING btree ("ta_application_id","term_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_current_doc" ON "documents" USING btree ("related_entity","entity_id","file_name");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_allocation_feedback" ON "feedback" USING btree ("allocation_id");

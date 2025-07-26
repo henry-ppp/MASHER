@@ -5,50 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1753327818084,
-      "tag": "0000_outgoing_vanisher",
+      "when": 1753565194227,
+      "tag": "0000_petite_leo",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1753394622849,
-      "tag": "0001_trigger_total_hours",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1753314495836,
-      "tag": "0007_bright_joystick",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1753314570306,
-      "tag": "0008_chemical_sleeper",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1753314681598,
-      "tag": "0009_daffy_amphibian",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1753314759963,
-      "tag": "0010_wooden_marten_broadcloak",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1753353936378,
-      "tag": "0011_yellow_nightmare",
+      "when": 1753565227574,
+      "tag": "0001_total_hours_trigger",
       "breakpoints": true
     }
   ]

@@ -1,1 +1,0 @@
-ALTER TABLE "application_data" ADD CONSTRAINT "application_data_preferred_courses_courses_id_fk" FOREIGN KEY ("preferred_courses") REFERENCES "public"."courses"("id") ON DELETE no action ON UPDATE no action;
