@@ -89,7 +89,7 @@ export const FloatingAddEventForm: React.FC<FloatingAddEventFormProps> = ({
       ref={formRef}
       className="absolute top-full mt-2 right-0 bg-white border border-gray-300 rounded-lg shadow-lg p-4 w-full sm:w-80 z-50"
     >
-      <h3 className="text-lg font-semibold mb-4">Add New Event</h3>
+      <h3 className="text-sm font-semibold mb-4">Add New Event</h3>
       <form onSubmit={handleSubmit}>
         <div className="mb-4">
           <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">

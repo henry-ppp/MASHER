@@ -1,5 +1,5 @@
 {
-  "id": "9835d14b-96aa-4dfd-aa70-326e286f3012",
+  "id": "05d848a5-33da-41c2-a438-4feb484e62f9",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -458,6 +458,216 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.application_data": {
+      "name": "application_data",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "ta_application_id": {
+          "name": "ta_application_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "term_id": {
+          "name": "term_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_number": {
+          "name": "student_number",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "program_level": {
+          "name": "program_level",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year_standing": {
+          "name": "year_standing",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "major": {
+          "name": "major",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gpa": {
+          "name": "gpa",
+          "type": "numeric(3, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "percentage": {
+          "name": "percentage",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "department": {
+          "name": "department",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "preferred_domains": {
+          "name": "preferred_domains",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "preferred_terms": {
+          "name": "preferred_terms",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "preferred_courses": {
+          "name": "preferred_courses",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "course_priorities": {
+          "name": "course_priorities",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "course_display_names": {
+          "name": "course_display_names",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ta_summary": {
+          "name": "ta_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skills": {
+          "name": "skills",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "qualifications": {
+          "name": "qualifications",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "relevant_courses": {
+          "name": "relevant_courses",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "teaching_experience": {
+          "name": "teaching_experience",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'draft'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        },
+        "submitted_at": {
+          "name": "submitted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "unique_user_term_application": {
+          "name": "unique_user_term_application",
+          "columns": [
+            {
+              "expression": "ta_application_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "term_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "application_data_ta_application_id_ta_applications_id_fk": {
+          "name": "application_data_ta_application_id_ta_applications_id_fk",
+          "tableFrom": "application_data",
+          "tableTo": "ta_applications",
+          "columnsFrom": [
+            "ta_application_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "application_data_term_id_terms_id_fk": {
+          "name": "application_data_term_id_terms_id_fk",
+          "tableFrom": "application_data",
+          "tableTo": "terms",
+          "columnsFrom": [
+            "term_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.audit_logs": {
       "name": "audit_logs",
       "schema": "",
@@ -545,11 +755,11 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "user_id": {
-          "name": "user_id",
+        "application_id": {
+          "name": "application_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "day_of_week": {
           "name": "day_of_week",
@@ -572,12 +782,12 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "availability_blocks_user_id_users_id_fk": {
-          "name": "availability_blocks_user_id_users_id_fk",
+        "availability_blocks_application_id_ta_applications_id_fk": {
+          "name": "availability_blocks_application_id_ta_applications_id_fk",
           "tableFrom": "availability_blocks",
-          "tableTo": "users",
+          "tableTo": "ta_applications",
           "columnsFrom": [
-            "user_id"
+            "application_id"
           ],
           "columnsTo": [
             "id"
@@ -793,6 +1003,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "course_id": {
+          "name": "course_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
@@ -808,6 +1024,19 @@
             "id"
           ],
           "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "events_course_id_courses_id_fk": {
+          "name": "events_course_id_courses_id_fk",
+          "tableFrom": "events",
+          "tableTo": "courses",
+          "columnsFrom": [
+            "course_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -1248,6 +1477,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "request_id": {
+          "name": "request_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "duty_name": {
+          "name": "duty_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "assigned_hours": {
           "name": "assigned_hours",
           "type": "integer",
@@ -1268,6 +1509,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "use_course_meeting_time": {
+          "name": "use_course_meeting_time",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
         "conflict_checked": {
           "name": "conflict_checked",
           "type": "boolean",
@@ -1283,23 +1531,7 @@
           "default": "now()"
         }
       },
-      "indexes": {
-        "uq_application_alloc": {
-          "name": "uq_application_alloc",
-          "columns": [
-            {
-              "expression": "application_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "ta_allocations_application_id_ta_applications_id_fk": {
           "name": "ta_allocations_application_id_ta_applications_id_fk",
@@ -1307,6 +1539,19 @@
           "tableTo": "ta_applications",
           "columnsFrom": [
             "application_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ta_allocations_request_id_ta_requests_id_fk": {
+          "name": "ta_allocations_request_id_ta_requests_id_fk",
+          "tableFrom": "ta_allocations",
+          "tableTo": "ta_requests",
+          "columnsFrom": [
+            "request_id"
           ],
           "columnsTo": [
             "id"
@@ -1351,12 +1596,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "request_id": {
-          "name": "request_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "cv_url": {
           "name": "cv_url",
           "type": "text",
@@ -1395,31 +1634,16 @@
           "primaryKey": false,
           "notNull": false,
           "default": "now()"
+        },
+        "total_assigned_hours": {
+          "name": "total_assigned_hours",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
         }
       },
-      "indexes": {
-        "uq_applicant_request": {
-          "name": "uq_applicant_request",
-          "columns": [
-            {
-              "expression": "applicant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "request_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "ta_applications_applicant_id_users_id_fk": {
           "name": "ta_applications_applicant_id_users_id_fk",
@@ -1427,19 +1651,6 @@
           "tableTo": "users",
           "columnsFrom": [
             "applicant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "ta_applications_request_id_ta_requests_id_fk": {
-          "name": "ta_applications_request_id_ta_requests_id_fk",
-          "tableFrom": "ta_applications",
-          "tableTo": "ta_requests",
-          "columnsFrom": [
-            "request_id"
           ],
           "columnsTo": [
             "id"
@@ -1647,11 +1858,13 @@
       "name": "role",
       "schema": "public",
       "values": [
+        "super_admin",
         "admin",
         "ta_scheduler",
         "instructor",
         "student",
-        "ta"
+        "ta",
+        "grad_student"
       ]
     }
   },

@@ -43,6 +43,7 @@ export const taApplications = pgTable(
     reviewedBy: uuid("reviewed_by").references(() => users.id),
     reviewedAt: timestamp("reviewed_at"),
     appliedAt: timestamp("applied_at").defaultNow(),
+    totalAssignedHours: integer("total_assigned_hours").default(0),
   },
 );
 

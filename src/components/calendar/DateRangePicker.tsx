@@ -85,7 +85,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         >
           <ChevronLeftIcon className="w-4 h-4" />
         </button>
-        <h3 className="text-lg font-semibold">
+        <h3 className="text-sm font-semibold">
           {format(currentMonth, 'MMMM yyyy')}
         </h3>
         <button

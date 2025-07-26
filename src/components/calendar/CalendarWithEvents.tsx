@@ -4,6 +4,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Calendar from './Calendar';
 import EventInfoSidebar from './EventInfoSidebar';
 import { CourseMeeting, convertMeetingsToEvents, CalendarEvent } from '@/lib/calendar-helpers';
+import clsx from 'clsx';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 interface Course {
   id: string;
@@ -45,9 +47,14 @@ function getUserRoles(): string[] {
   }
 }
 
-export const CalendarWithEvents: React.FC = () => {
+interface CalendarWithEventsProps {
+  courseId?: string;
+}
+
+export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId }) => {
   const [courses, setCourses] = useState<Course[]>([]);
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(courseId || null);
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [regularEvents, setRegularEvents] = useState<CalendarEvent[]>([]);
   const [courseMeetings, setCourseMeetings] = useState<CourseMeeting[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | CourseMeeting[] | null>(null);
@@ -65,6 +72,7 @@ export const CalendarWithEvents: React.FC = () => {
   const [calendarDate, setCalendarDate] = useState<Date>(new Date());
   const [lastNavigatedSelection, setLastNavigatedSelection] = useState<any>(null);
   const [selectionSource, setSelectionSource] = useState<'calendar' | 'sidebar' | null>(null);
+  const [calendarCollapsed, setCalendarCollapsed] = useState(false);
 
   useEffect(() => {
     if (!selectedEvent) return;
@@ -120,12 +128,22 @@ export const CalendarWithEvents: React.FC = () => {
     fetch('/api/calendar/courses')
       .then(res => res.json())
       .then(data => {
-        setCourses(data.courses || data);
-        if ((data.courses || data).length > 0) {
-          setSelectedCourseId((data.courses || data)[0].id);
+        const fetchedCourses: Course[] = data.courses || data;
+        // Ensure we only keep distinct course IDs to prevent duplicate <option> keys
+        const uniqueCourses = fetchedCourses.filter(
+          (c, idx, arr) => c.id && arr.findIndex(x => x.id === c.id) === idx
+        );
+        setCourses(uniqueCourses);
+        
+        // If courseId is provided and exists in the fetched courses, select it
+        if (courseId && uniqueCourses.find(c => c.id === courseId)) {
+          setSelectedCourseId(courseId);
+        } else if (uniqueCourses.length > 0) {
+          // Otherwise, default to the first course
+          setSelectedCourseId(uniqueCourses[0].id);
         }
       });
-  }, []);
+  }, [courseId]);
 
   // Fetch course meetings for selected course
   useEffect(() => {
@@ -424,16 +442,37 @@ export const CalendarWithEvents: React.FC = () => {
     setCurrentDateRange({ start, end });
   }, []);
 
+  // Find the selected course and section objects
+  const selectedCourse = courses.find(c => c.id === selectedCourseId);
+  // Gather all sections for the selected course
+  const allSections = courseMeetings
+    .map(m => ({ id: m.offeringId, name: m.offeringSection }))
+    .filter((s, idx, arr) => s.id && arr.findIndex(x => x.id === s.id) === idx);
+  const selectedSection = allSections.find(s => s.id === selectedSectionId);
+
+  // Handler for selecting a section from the dropdown
+  const handleSectionSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value || null;
+    setSelectedSectionId(val);
+    // Optionally, scroll to or highlight the section in the sidebar
+  };
+
+  // Handler for selecting a section from the sidebar (if you have this logic)
+  // You would call setSelectedSectionId(sectionId) when a section is clicked in the sidebar
+
   return (
-    <div className="p-4 lg:p-6 min-h-screen w-full flex flex-col">
+    <div className="p-4 lg:p-6 w-full flex flex-col text-xs">
       {/* Dropdown at the top */}
-      <div className="w-full mb-4">
-        <label htmlFor="course-select" className="block text-sm font-medium text-gray-700 mb-1">Select Course:</label>
+      <div className="w-full mb-4 flex flex-col md:flex-row md:items-center gap-1">
+        {/* Course select */}
         <select
           id="course-select"
-          className="border rounded px-2 py-1"
+          className="border rounded px-4 py-2 text-sm min-w-[280px]"
           value={selectedCourseId || ''}
-          onChange={e => setSelectedCourseId(e.target.value)}
+          onChange={e => {
+            setSelectedCourseId(e.target.value);
+            setSelectedSectionId(null); // Reset section when course changes
+          }}
         >
           {courses.map(course => (
             <option key={course.id} value={course.id}>
@@ -444,22 +483,30 @@ export const CalendarWithEvents: React.FC = () => {
       </div>
       {/* Main content: calendar and sidebar side by side */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full flex-1 min-h-0">
-        <div className="flex-1 min-w-0">
-          <Calendar 
-            events={calendarEvents}
-            onEventClick={handleEventClickFromCalendar}
-            onDeleteEvent={handleDeleteEvent}
-            onAddEvent={handleAddEvent}
-            onSlotSelect={handleSlotSelect}
-            onEventDrop={handleEventDrop}
-            onTADrop={handleTADrop}
-            courseId={selectedCourseId}
-            onDateRangeChange={handleDateRangeChange}
-            selectedEventId={selectedEventId}
-            date={calendarDate}
-          />
-        </div>
-        <div className="w-full lg:w-96 lg:flex-shrink-0">
+        {/* Sidebar expands when calendar is collapsed */}
+        <div
+          className={clsx(
+            calendarCollapsed
+              ? 'w-full transition-all duration-500'
+              : 'w-full lg:w-96 lg:flex-shrink-0 transition-all duration-500',
+            'relative'
+          )}
+          style={{ minWidth: 0 }}
+        >
+          {/* Toggle collapse button – floats at mid-right on large screens */}
+          <button
+            className="hidden lg:flex absolute top-1/2 -right-3 -translate-y-1/2 bg-white border border-gray-300 rounded-full shadow p-1 hover:bg-gray-100 transition-colors"
+            onClick={() => setCalendarCollapsed(c => !c)}
+            type="button"
+            aria-label={calendarCollapsed ? 'Expand Calendar' : 'Collapse Calendar'}
+          >
+            {calendarCollapsed ? (
+              <ChevronLeftIcon className="w-5 h-5" />
+            ) : (
+              <ChevronRightIcon className="w-5 h-5" />
+            )}
+          </button>
+
           <EventInfoSidebar
             events={allEvents}
             allCourseMeetings={courseMeetings}
@@ -475,6 +522,31 @@ export const CalendarWithEvents: React.FC = () => {
             externalEditMode={externalEditMode}
             onExternalEditEnd={() => setExternalEditMode(false)}
             temporaryEvent={temporaryEvent}
+          />
+        </div>
+
+        {/* Calendar animates width horizontally */}
+        <div
+          className={
+            calendarCollapsed
+              ? 'w-0 min-w-0 max-w-0 overflow-hidden transition-all duration-500'
+              : 'flex-1 min-w-0 transition-all duration-500'
+          }
+          style={{ minWidth: 0 }}
+        >
+          <Calendar
+            events={calendarEvents}
+            onEventClick={handleEventClickFromCalendar}
+            onDeleteEvent={handleDeleteEvent}
+            onAddEvent={handleAddEvent}
+            onSlotSelect={handleSlotSelect}
+            onEventDrop={handleEventDrop}
+            onTADrop={handleTADrop}
+            courseId={selectedCourseId}
+            onDateRangeChange={handleDateRangeChange}
+            selectedEventId={selectedEventId}
+            date={calendarDate}
+            collapsed={calendarCollapsed}
           />
         </div>
       </div>

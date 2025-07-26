@@ -52,6 +52,7 @@
     "pg": "^8.16.0",
     "react": "^18.2.0",
     "react-big-calendar": "^1.19.3",
+    "react-datepicker": "^8.4.0",
     "react-dom": "^18.2.0",
     "sonner": "^2.0.5",
     "tailwind-animate": "^0.2.10",
