@@ -10,6 +10,7 @@ export async function GET(
 ) {
   try {
     const { taId } = await params;
+    console.log('🔍 [DEBUG] Availability API called for TA ID:', taId);
 
     // Get availability blocks for the TA
     const availabilityData = await db
@@ -26,9 +27,11 @@ export async function GET(
       .where(eq(users.id, taId))
       .orderBy(availabilityBlocks.dayOfWeek, availabilityBlocks.startTime);
 
+    console.log('🔍 [DEBUG] Availability query result for TA:', taId, ':', availabilityData);
+
     return NextResponse.json(availabilityData);
   } catch (error) {
-    console.error('Failed to fetch TA availability:', error);
+    console.error('❌ [DEBUG] Failed to fetch TA availability:', error);
     return NextResponse.json(
       { error: 'Failed to fetch TA availability' },
       { status: 500 }

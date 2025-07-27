@@ -91,7 +91,7 @@ export const testUsers = [
     avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ta1',
     isVerified: true,
     isDeleted: false,
-    roles: ['ta']
+    roles: ['grad_student']
   },
   {
     id: uuidv4(),
@@ -105,7 +105,7 @@ export const testUsers = [
     avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ta2',
     isVerified: true,
     isDeleted: false,
-    roles: ['ta']
+    roles: ['grad_student']
   },
   {
     id: uuidv4(),
@@ -119,7 +119,7 @@ export const testUsers = [
     avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ta3',
     isVerified: true,
     isDeleted: false,
-    roles: ['ta']
+    roles: ['student']
   },
   {
     id: uuidv4(),
@@ -133,7 +133,7 @@ export const testUsers = [
     avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ta4',
     isVerified: true,
     isDeleted: false,
-    roles: ['ta']
+    roles: ['student']
   },
   {
     id: uuidv4(),
@@ -147,7 +147,7 @@ export const testUsers = [
     avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ta5',
     isVerified: true,
     isDeleted: false,
-    roles: ['ta']
+    roles: ['grad_student']
   },
   {
     id: uuidv4(),
@@ -1189,7 +1189,7 @@ export function linkRelatedData(
   }));
 
   // Link applications to requests and TAs
-  const taUsers = users.filter(user => user.roles.includes('ta'));
+  const taUsers = users.filter(user => user.roles.includes('student') || user.roles.includes('grad_student'));
   const linkedApplications = applications.map((application, index) => ({
     ...application,
     // requestId: linkedRequests[index % linkedRequests.length].id, // REMOVE

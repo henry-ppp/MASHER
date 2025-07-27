@@ -39,20 +39,31 @@ const TAList: React.FC<TAListProps> = ({
     async function fetchAll() {
       setLoadingAvail(true);
       const map: Record<string, AvailabilityBlock[]> = {};
+      console.log('🔍 [DEBUG] Fetching availability for TAs:', taList.map(ta => ({ id: ta.id, name: ta.name })));
+      
       await Promise.all(
         taList.map(async (ta) => {
           try {
+            console.log('🔍 [DEBUG] Fetching availability for TA:', ta.id, ta.name);
             const res = await fetch(`/api/ta-assigning/availability/${ta.id}`);
+            console.log('🔍 [DEBUG] API response status:', res.status, 'for TA:', ta.id);
+            
             if (res.ok) {
-              map[ta.id] = await res.json();
+              const availabilityData = await res.json();
+              console.log('🔍 [DEBUG] Availability data for TA:', ta.id, ':', availabilityData);
+              map[ta.id] = availabilityData;
             } else {
+              console.log('❌ [DEBUG] API error for TA:', ta.id, 'Status:', res.status);
               map[ta.id] = [];
             }
-          } catch {
+          } catch (error) {
+            console.log('❌ [DEBUG] Fetch error for TA:', ta.id, error);
             map[ta.id] = [];
           }
         })
       );
+      
+      console.log('🔍 [DEBUG] Final availability map:', map);
       if (!cancelled) setAvailabilityMap(map);
       setLoadingAvail(false);
     }
@@ -114,6 +125,18 @@ const TAList: React.FC<TAListProps> = ({
           filteredTAs.map(ta => {
             const blocks = availabilityMap[ta.id] || [];
             const isAvailable = !hasTimeRequirement || isTAAvailableForPeriod(requiredStart, requiredEnd, blocks);
+            
+            console.log('🔍 [DEBUG] TA availability check:', {
+              taId: ta.id,
+              taName: ta.name,
+              hasTimeRequirement,
+              requiredStart,
+              requiredEnd,
+              blocksCount: blocks.length,
+              blocks,
+              isAvailable
+            });
+            
             // Create unique key using TA ID and application ID
             const uniqueKey = ta.applicationId ? `${ta.id}-${ta.applicationId}` : ta.id;
             return (
