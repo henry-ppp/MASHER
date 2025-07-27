@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
   const taUsers = await db
     .select({
       id: users.id,
+      applicationId: taApplications.id,
       name: sql<string>`CONCAT(${users.legalFirst}, ' ', ${users.legalLast})`.as('name'),
       email: users.ubcEmail,
       totalAssignedHours: taApplications.totalAssignedHours,
@@ -35,6 +36,7 @@ export async function GET(req: NextRequest) {
       const mockQualification = mockQualifications[idx % mockQualifications.length];
       return {
         id: ta.id,
+        applicationId: ta.applicationId,
         name: ta.name,
         email: ta.email,
         currentLoad,

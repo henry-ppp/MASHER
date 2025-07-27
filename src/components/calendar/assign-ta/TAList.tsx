@@ -114,9 +114,11 @@ const TAList: React.FC<TAListProps> = ({
           filteredTAs.map(ta => {
             const blocks = availabilityMap[ta.id] || [];
             const isAvailable = !hasTimeRequirement || isTAAvailableForPeriod(requiredStart, requiredEnd, blocks);
+            // Create unique key using TA ID and application ID
+            const uniqueKey = ta.applicationId ? `${ta.id}-${ta.applicationId}` : ta.id;
             return (
               <TACard
-                key={ta.id}
+                key={uniqueKey}
                 ta={ta}
                 isSelected={selectedTA === ta.id}
                 onSelect={isAvailable ? onSelectTA : () => {}}

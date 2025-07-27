@@ -23,6 +23,7 @@ export interface CourseMeeting {
 
 export interface TAData {
   id: string;
+  applicationId?: string; // Add application ID for unique identification
   name: string;
   email: string;
   currentLoad: number;
