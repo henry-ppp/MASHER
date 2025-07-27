@@ -792,8 +792,10 @@ export function SessionManagement({ className }: SessionManagementProps) {
               <TableHeader className={roleColors.tableHeader}>
                 <TableRow>
                   <TableHead className={`font-semibold ${roleColors.header}`}>Session Code</TableHead>
-                  <TableHead className={`font-semibold ${roleColors.header}`}>Session Name</TableHead>
-                  <TableHead className={`font-semibold ${roleColors.header}`}>Duration</TableHead>
+                  <TableHead className={`font-semibold ${roleColors.header}`}>Term</TableHead>
+                  <TableHead className={`font-semibold ${roleColors.header}`}>Session</TableHead>
+                  <TableHead className={`font-semibold ${roleColors.header}`}>From</TableHead>
+                  <TableHead className={`font-semibold ${roleColors.header}`}>To</TableHead>
                   <TableHead className={`font-semibold ${roleColors.header} text-right`}>Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -806,11 +808,31 @@ export function SessionManagement({ className }: SessionManagementProps) {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="font-medium">{session.name}</div>
+                      <div className="font-medium">
+                        {session.name.split(',')[0]}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium">
+                        {session.name.split(',')[1]?.trim() || ''}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="text-sm text-gray-600">
-                        {new Date(session.startDate).toLocaleDateString()} - {new Date(session.endDate).toLocaleDateString()}
+                        {new Date(session.startDate).toLocaleDateString('en-GB', { 
+                          day: 'numeric', 
+                          month: 'long', 
+                          year: 'numeric' 
+                        })}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm text-gray-600">
+                        {new Date(session.endDate).toLocaleDateString('en-GB', { 
+                          day: 'numeric', 
+                          month: 'long', 
+                          year: 'numeric' 
+                        })}
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
