@@ -5,36 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1752791193391,
-      "tag": "0000_yielding_namora",
+      "when": 1753565194227,
+      "tag": "0000_petite_leo",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1752797115510,
-      "tag": "0001_heavy_maginty",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1752535135835,
-      "tag": "0004_aromatic_leper_queen",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1752793994355,
-      "tag": "0005_elite_guardian",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1753184925293,
-      "tag": "0006_steep_wolf_cub",
+      "when": 1753565227574,
+      "tag": "0001_total_hours_trigger",
       "breakpoints": true
     }
   ]

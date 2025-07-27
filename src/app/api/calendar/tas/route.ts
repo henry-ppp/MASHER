@@ -10,10 +10,46 @@ import { sql } from 'drizzle-orm';
 export async function GET(req: NextRequest) {
   try {
     const url = new URL(req.url);
+    const offeringId = url.searchParams.get('offeringId');
     const courseId = url.searchParams.get('courseId');
     
     console.log('GET /api/calendar/tas - courseId:', courseId);
     
+    if (offeringId) {
+      // Get TAs assigned to the specific offering
+      const offeringTAs = await db
+        .select({
+          id: users.id,
+          firstName: users.legalFirst,
+          lastName: users.legalLast,
+          name: users.legalFirst, // Will be updated to full name
+          email: users.ubcEmail,
+          role: roles.role,
+          assignedHours: taAllocations.assignedHours,
+          dutyName: taAllocations.dutyName, // <-- Add this line
+          status: taAllocations.status,
+          section: sql`${courses.subject} || ' ' || ${courses.number} || ' - ' || ${courseOfferings.section}`.as('section')
+        })
+        .from(users)
+        .innerJoin(roles, eq(users.id, roles.userId))
+        .innerJoin(taApplications, eq(users.id, taApplications.applicantId))
+        .innerJoin(taAllocations, eq(taApplications.id, taAllocations.applicationId))
+        .innerJoin(taRequests, eq(taAllocations.requestId, taRequests.id))
+        .innerJoin(courseOfferings, eq(taRequests.offeringId, courseOfferings.id))
+        .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
+        .where(and(
+          eq(roles.role, 'ta'),
+          eq(courseOfferings.id, offeringId)
+        ));
+
+      const offeringTAsWithFullNames = offeringTAs.map(ta => ({
+        ...ta,
+        name: `${ta.firstName} ${ta.lastName}`.trim()
+      }));
+
+      return NextResponse.json(offeringTAsWithFullNames);
+    }
+
     if (!courseId) {
       // If no courseId provided, return all TAs
       const allTAs = await db
@@ -49,6 +85,7 @@ export async function GET(req: NextRequest) {
         email: users.ubcEmail,
         role: roles.role,
         assignedHours: taAllocations.assignedHours,
+        dutyName: taAllocations.dutyName, // <-- Add this line
         status: taAllocations.status,
         section: sql`${courses.subject} || ' ' || ${courses.number} || ' - ' || ${courseOfferings.section}`.as('section')
       })

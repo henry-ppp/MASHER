@@ -142,8 +142,21 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
         </div>
       )}
 
-      {/* Conditional Rendering: Add Event Form, Edit Event Form, Event Details, or Event List */}
-      {mode === 'add' ? (
+      {/* Responsive card container for event/section lists */}
+      {mode === 'list' ? (
+        <div className="flex flex-wrap gap-6 justify-start items-stretch w-full">
+          <EventListView
+            events={canSeeScheduledEvents ? events : []}
+            allCourseMeetings={allCourseMeetings}
+            onEventClick={handleEventClick}
+            onDeleteEvent={onDeleteEvent}
+            onEditEvent={handleEditEvent}
+            onAddEventClick={canSeeScheduledEvents ? handleAddEventClick : undefined}
+            onEditSection={handleEditSection}
+            onDeleteSection={handleDeleteSection}
+          />
+        </div>
+      ) : mode === 'add' ? (
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
             <h2 className="text-xl font-semibold text-gray-800">Details</h2>
@@ -189,18 +202,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
             />
           )}
         </>
-      ) : (
-        <EventListView
-          events={canSeeScheduledEvents ? events : []}
-          allCourseMeetings={allCourseMeetings}
-          onEventClick={handleEventClick}
-          onDeleteEvent={onDeleteEvent}
-          onEditEvent={handleEditEvent}
-          onAddEventClick={canSeeScheduledEvents ? handleAddEventClick : undefined}
-          onEditSection={handleEditSection}
-          onDeleteSection={handleDeleteSection}
-        />
-      )}
+      ) : null}
     </div>
   );
 };

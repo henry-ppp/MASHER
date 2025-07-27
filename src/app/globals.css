@@ -5,6 +5,18 @@
 /* stylelint-disable-next-line at-rule-no-unknown */
 @tailwind utilities;
 
+/* Font optimization */
+@layer base {
+  /* Optimize font loading to prevent preload warnings */
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/_next/static/media/inter-var.woff2') format('woff2');
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

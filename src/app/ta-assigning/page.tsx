@@ -11,6 +11,7 @@ import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { useRouter } from "next/navigation";
+import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
 
 export default function TASchedulingPage() {
   const [selectedTab, setSelectedTab] = useState("TAs");
@@ -31,6 +32,10 @@ export default function TASchedulingPage() {
   const [loadingApplicants, setLoadingApplicants] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
+  
+  // New state for calendar view
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [selectedCourseForCalendar, setSelectedCourseForCalendar] = useState<any>(null);
 
   const router = useRouter();
 
@@ -127,9 +132,39 @@ export default function TASchedulingPage() {
 
   const handleCourseClick = (course: any) => {
     if (course && course.id) {
-      router.push(`/ta-assigning/${encodeURIComponent(course.id)}`);
+      setSelectedCourseForCalendar(course);
+      setShowCalendar(true);
     }
   };
+
+  const handleBackToCourses = () => {
+    setShowCalendar(false);
+    setSelectedCourseForCalendar(null);
+  };
+
+  // Calendar wrapper component with back button
+  const CalendarWrapper = () => (
+    <div className="w-full">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">
+            {selectedCourseForCalendar?.code} - {selectedCourseForCalendar?.title}
+          </h2>
+          <p className="text-sm text-gray-600 mt-1">Calendar View</p>
+        </div>
+        <Button
+          onClick={handleBackToCourses}
+          className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white font-semibold px-6 py-3 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to Courses
+        </Button>
+      </div>
+      <CalendarWithEvents courseId={selectedCourseForCalendar?.id} />
+    </div>
+  );
 
   const closeCourseDetails = () => {
     setSelectedCourse(null);
@@ -342,10 +377,13 @@ export default function TASchedulingPage() {
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
             <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-              TA Scheduler - Assign TAs
+              {showCalendar ? 'Course Calendar' : 'TA Scheduler - Assign TAs'}
             </h1>
             <p className="text-gray-600">
-              {summary ? `${summary.totalCourses} courses available` : 'Assign and manage TAs for specific courses'}
+              {showCalendar 
+                ? `Calendar view for ${selectedCourseForCalendar?.code}`
+                : summary ? `${summary.totalCourses} courses available` : 'Assign and manage TAs for specific courses'
+              }
             </p>
           </div>
           <div className="flex items-center space-x-4">
@@ -356,51 +394,57 @@ export default function TASchedulingPage() {
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
-            {courses.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-gray-600 mb-4">No courses available for TA assigning</p>
-                <Button onClick={fetchCourses} className="bg-orange-600 hover:bg-orange-700">
-                  Refresh
-                </Button>
-              </div>
+            {showCalendar && selectedCourseForCalendar ? (
+              <CalendarWrapper />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {courses.map((course) => (
-                  <div
-                    key={course.id}
-                    className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
-                    onClick={() => handleCourseClick(course)}
-                  >
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      {course.code}
-                    </h3>
-                    <p className="text-gray-600 text-sm mb-4">{course.title}</p>
-                    
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">Status:</span>
-                        <span className={`font-medium ${
-                          course.status === 'Fully Assigned' ? 'text-green-600' :
-                          course.status === 'Partially Assigned' ? 'text-yellow-600' :
-                          course.status === 'Pending' ? 'text-orange-600' : 'text-gray-600'
-                        }`}>
-                          {course.status}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">TAs Assigned:</span>
-                        <span className="font-medium">{course.totalTAsAssigned}</span>
-                      </div>
-                    </div>
-                    
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <p className="text-xs text-gray-500">
-                        {course.offerings.length} offering{course.offerings.length !== 1 ? 's' : ''}
-                      </p>
-                    </div>
+              <>
+                {courses.length === 0 ? (
+                  <div className="text-center py-12">
+                    <p className="text-gray-600 mb-4">No courses available for TA assigning</p>
+                    <Button onClick={fetchCourses} className="bg-orange-600 hover:bg-orange-700">
+                      Refresh
+                    </Button>
                   </div>
-                ))}
-              </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {courses.map((course) => (
+                      <div
+                        key={course.id}
+                        className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
+                        onClick={() => handleCourseClick(course)}
+                      >
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          {course.code}
+                        </h3>
+                        <p className="text-gray-600 text-sm mb-4">{course.title}</p>
+                        
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-gray-500">Status:</span>
+                            <span className={`font-medium ${
+                              course.status === 'Fully Assigned' ? 'text-green-600' :
+                              course.status === 'Partially Assigned' ? 'text-yellow-600' :
+                              course.status === 'Pending' ? 'text-orange-600' : 'text-gray-600'
+                            }`}>
+                              {course.status}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-500">TAs Assigned:</span>
+                            <span className="font-medium">{course.totalTAsAssigned}</span>
+                          </div>
+                        </div>
+                        
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <p className="text-xs text-gray-500">
+                            {course.offerings.length} offering{course.offerings.length !== 1 ? 's' : ''}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </main>

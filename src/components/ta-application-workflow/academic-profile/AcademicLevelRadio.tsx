@@ -16,7 +16,7 @@ const AcademicLevelRadio: React.FC<AcademicLevelRadioProps> = ({ value, onChange
           value="undergrad"
           checked={value === "undergrad"}
           onChange={(e) => onChange(e.target.value)}
-          className="text-blue-600 focus:ring-blue-500"
+          className="text-cyan-600 focus:ring-cyan-500"
         />
         <span>Undergraduate</span>
       </label>
@@ -29,7 +29,7 @@ const AcademicLevelRadio: React.FC<AcademicLevelRadioProps> = ({ value, onChange
           value="masters"
           checked={value === "masters"}
           onChange={(e) => onChange(e.target.value)}
-          className="text-blue-600 focus:ring-blue-500"
+          className="text-emerald-600 focus:ring-emerald-500"
         />
         <span>Graduate</span>
       </label>

@@ -195,33 +195,324 @@ export const testUsers = [
 
 // Academic Terms Data
 export const testTerms = [
-  {
-    id: uuidv4(),
-    code: '2024W1',
-    name: 'Winter Term 1, 2024',
-    startDate: new Date('2024-09-03'),
-    endDate: new Date('2024-12-20')
-  },
-  {
-    id: uuidv4(),
-    code: '2024W2',
-    name: 'Winter Term 2, 2024',
-    startDate: new Date('2025-01-06'),
-    endDate: new Date('2025-04-25')
-  },
-  {
-    id: uuidv4(),
-    code: '2024S',
-    name: 'Summer Session, 2024',
-    startDate: new Date('2024-05-06'),
-    endDate: new Date('2024-08-23')
-  },
+  // 2025 Terms
   {
     id: uuidv4(),
     code: '2025W1',
     name: 'Winter Term 1, 2025',
     startDate: new Date('2025-09-02'),
     endDate: new Date('2025-12-19')
+  },
+  {
+    id: uuidv4(),
+    code: '2025W2',
+    name: 'Winter Term 2, 2025',
+    startDate: new Date('2026-01-05'),
+    endDate: new Date('2026-04-24')
+  },
+  {
+    id: uuidv4(),
+    code: '2025S1',
+    name: 'Summer Term 1, 2025',
+    startDate: new Date('2025-05-05'),
+    endDate: new Date('2025-06-30')
+  },
+  {
+    id: uuidv4(),
+    code: '2025S2',
+    name: 'Summer Term 2, 2025',
+    startDate: new Date('2025-07-02'),
+    endDate: new Date('2025-08-29')
+  },
+  // 2026 Terms
+  {
+    id: uuidv4(),
+    code: '2026W1',
+    name: 'Winter Term 1, 2026',
+    startDate: new Date('2026-09-01'),
+    endDate: new Date('2026-12-18')
+  },
+  {
+    id: uuidv4(),
+    code: '2026W2',
+    name: 'Winter Term 2, 2026',
+    startDate: new Date('2027-01-04'),
+    endDate: new Date('2027-04-23')
+  },
+  {
+    id: uuidv4(),
+    code: '2026S1',
+    name: 'Summer Term 1, 2026',
+    startDate: new Date('2026-05-04'),
+    endDate: new Date('2026-06-29')
+  },
+  {
+    id: uuidv4(),
+    code: '2026S2',
+    name: 'Summer Term 2, 2026',
+    startDate: new Date('2026-07-01'),
+    endDate: new Date('2026-08-28')
+  },
+  // 2027 Terms
+  {
+    id: uuidv4(),
+    code: '2027W1',
+    name: 'Winter Term 1, 2027',
+    startDate: new Date('2027-08-31'),
+    endDate: new Date('2027-12-17')
+  },
+  {
+    id: uuidv4(),
+    code: '2027W2',
+    name: 'Winter Term 2, 2027',
+    startDate: new Date('2028-01-03'),
+    endDate: new Date('2028-04-21')
+  },
+  {
+    id: uuidv4(),
+    code: '2027S1',
+    name: 'Summer Term 1, 2027',
+    startDate: new Date('2027-05-03'),
+    endDate: new Date('2027-06-28')
+  },
+  {
+    id: uuidv4(),
+    code: '2027S2',
+    name: 'Summer Term 2, 2027',
+    startDate: new Date('2027-06-30'),
+    endDate: new Date('2027-08-27')
+  },
+  // 2028 Terms
+  {
+    id: uuidv4(),
+    code: '2028W1',
+    name: 'Winter Term 1, 2028',
+    startDate: new Date('2028-08-29'),
+    endDate: new Date('2028-12-15')
+  },
+  {
+    id: uuidv4(),
+    code: '2028W2',
+    name: 'Winter Term 2, 2028',
+    startDate: new Date('2029-01-02'),
+    endDate: new Date('2029-04-20')
+  },
+  {
+    id: uuidv4(),
+    code: '2028S1',
+    name: 'Summer Term 1, 2028',
+    startDate: new Date('2028-05-02'),
+    endDate: new Date('2028-06-27')
+  },
+  {
+    id: uuidv4(),
+    code: '2028S2',
+    name: 'Summer Term 2, 2028',
+    startDate: new Date('2028-06-28'),
+    endDate: new Date('2028-08-25')
+  },
+  // 2029 Terms
+  {
+    id: uuidv4(),
+    code: '2029W1',
+    name: 'Winter Term 1, 2029',
+    startDate: new Date('2029-08-28'),
+    endDate: new Date('2029-12-14')
+  },
+  {
+    id: uuidv4(),
+    code: '2029W2',
+    name: 'Winter Term 2, 2029',
+    startDate: new Date('2030-01-01'),
+    endDate: new Date('2030-04-19')
+  },
+  {
+    id: uuidv4(),
+    code: '2029S1',
+    name: 'Summer Term 1, 2029',
+    startDate: new Date('2029-05-01'),
+    endDate: new Date('2029-06-26')
+  },
+  {
+    id: uuidv4(),
+    code: '2029S2',
+    name: 'Summer Term 2, 2029',
+    startDate: new Date('2029-06-27'),
+    endDate: new Date('2029-08-24')
+  },
+  // 2030 Terms
+  {
+    id: uuidv4(),
+    code: '2030W1',
+    name: 'Winter Term 1, 2030',
+    startDate: new Date('2030-08-27'),
+    endDate: new Date('2030-12-13')
+  },
+  {
+    id: uuidv4(),
+    code: '2030W2',
+    name: 'Winter Term 2, 2030',
+    startDate: new Date('2031-01-01'),
+    endDate: new Date('2031-04-18')
+  },
+  {
+    id: uuidv4(),
+    code: '2030S1',
+    name: 'Summer Term 1, 2030',
+    startDate: new Date('2030-04-30'),
+    endDate: new Date('2030-06-25')
+  },
+  {
+    id: uuidv4(),
+    code: '2030S2',
+    name: 'Summer Term 2, 2030',
+    startDate: new Date('2030-06-26'),
+    endDate: new Date('2030-08-23')
+  },
+  // 2031 Terms
+  {
+    id: uuidv4(),
+    code: '2031W1',
+    name: 'Winter Term 1, 2031',
+    startDate: new Date('2031-08-26'),
+    endDate: new Date('2031-12-12')
+  },
+  {
+    id: uuidv4(),
+    code: '2031W2',
+    name: 'Winter Term 2, 2031',
+    startDate: new Date('2032-01-01'),
+    endDate: new Date('2032-04-16')
+  },
+  {
+    id: uuidv4(),
+    code: '2031S1',
+    name: 'Summer Term 1, 2031',
+    startDate: new Date('2031-04-29'),
+    endDate: new Date('2031-06-24')
+  },
+  {
+    id: uuidv4(),
+    code: '2031S2',
+    name: 'Summer Term 2, 2031',
+    startDate: new Date('2031-06-25'),
+    endDate: new Date('2031-08-22')
+  },
+  // 2032 Terms
+  {
+    id: uuidv4(),
+    code: '2032W1',
+    name: 'Winter Term 1, 2032',
+    startDate: new Date('2032-08-24'),
+    endDate: new Date('2032-12-10')
+  },
+  {
+    id: uuidv4(),
+    code: '2032W2',
+    name: 'Winter Term 2, 2032',
+    startDate: new Date('2033-01-01'),
+    endDate: new Date('2033-04-15')
+  },
+  {
+    id: uuidv4(),
+    code: '2032S1',
+    name: 'Summer Term 1, 2032',
+    startDate: new Date('2032-04-28'),
+    endDate: new Date('2032-06-23')
+  },
+  {
+    id: uuidv4(),
+    code: '2032S2',
+    name: 'Summer Term 2, 2032',
+    startDate: new Date('2032-06-24'),
+    endDate: new Date('2032-08-21')
+  },
+  // 2033 Terms
+  {
+    id: uuidv4(),
+    code: '2033W1',
+    name: 'Winter Term 1, 2033',
+    startDate: new Date('2033-08-23'),
+    endDate: new Date('2033-12-09')
+  },
+  {
+    id: uuidv4(),
+    code: '2033W2',
+    name: 'Winter Term 2, 2033',
+    startDate: new Date('2034-01-01'),
+    endDate: new Date('2034-04-14')
+  },
+  {
+    id: uuidv4(),
+    code: '2033S1',
+    name: 'Summer Term 1, 2033',
+    startDate: new Date('2033-04-27'),
+    endDate: new Date('2033-06-22')
+  },
+  {
+    id: uuidv4(),
+    code: '2033S2',
+    name: 'Summer Term 2, 2033',
+    startDate: new Date('2033-06-23'),
+    endDate: new Date('2033-08-20')
+  },
+  // 2034 Terms
+  {
+    id: uuidv4(),
+    code: '2034W1',
+    name: 'Winter Term 1, 2034',
+    startDate: new Date('2034-08-22'),
+    endDate: new Date('2034-12-08')
+  },
+  {
+    id: uuidv4(),
+    code: '2034W2',
+    name: 'Winter Term 2, 2034',
+    startDate: new Date('2035-01-01'),
+    endDate: new Date('2035-04-13')
+  },
+  {
+    id: uuidv4(),
+    code: '2034S1',
+    name: 'Summer Term 1, 2034',
+    startDate: new Date('2034-04-26'),
+    endDate: new Date('2034-06-21')
+  },
+  {
+    id: uuidv4(),
+    code: '2034S2',
+    name: 'Summer Term 2, 2034',
+    startDate: new Date('2034-06-22'),
+    endDate: new Date('2034-08-19')
+  },
+  // 2035 Terms
+  {
+    id: uuidv4(),
+    code: '2035W1',
+    name: 'Winter Term 1, 2035',
+    startDate: new Date('2035-08-21'),
+    endDate: new Date('2035-12-07')
+  },
+  {
+    id: uuidv4(),
+    code: '2035W2',
+    name: 'Winter Term 2, 2035',
+    startDate: new Date('2036-01-01'),
+    endDate: new Date('2036-04-12')
+  },
+  {
+    id: uuidv4(),
+    code: '2035S1',
+    name: 'Summer Term 1, 2035',
+    startDate: new Date('2035-04-25'),
+    endDate: new Date('2035-06-20')
+  },
+  {
+    id: uuidv4(),
+    code: '2035S2',
+    name: 'Summer Term 2, 2035',
+    startDate: new Date('2035-06-21'),
+    endDate: new Date('2035-08-18')
   }
 ];
 
@@ -346,63 +637,16 @@ export const testCourses = [
   }
 ];
 
-// Course Offerings Data
-export const testOfferings = [
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 200,
-    enrolled: 180,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '002',
-    capacity: 200,
-    enrolled: 175,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 150,
-    enrolled: 120,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 180,
-    enrolled: 160,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 120,
-    enrolled: 95,
-    isActive: true
-  },
-  {
-    id: uuidv4(),
-    courseId: '', // Will be set dynamically
-    termId: '', // Will be set dynamically
-    section: '001',
-    capacity: 100,
-    enrolled: 85,
-    isActive: true
-  }
-];
+// Course Offerings Data - Generate 40 offerings
+export const testOfferings = Array.from({ length: 40 }, (_, index) => ({
+  id: uuidv4(),
+  courseId: '', // Will be set dynamically
+  termId: '', // Will be set dynamically
+  section: String(index + 1).padStart(3, '0'), // 001, 002, 003, etc.
+  capacity: 100 + Math.floor(Math.random() * 200), // Random capacity between 100-300
+  enrolled: 80 + Math.floor(Math.random() * 120), // Random enrollment between 80-200
+  isActive: true
+}));
 
 // Course Meetings Data
 export const testMeetings = [
@@ -441,163 +685,126 @@ export const testMeetings = [
   }
 ];
 
-// TA Requests Data
-export const testTARequests = [
-  {
-    id: uuidv4(),
-    offeringId: '', // Will be set dynamically
-    requestedBy: '', // Will be set dynamically (faculty ID)
-    status: 'submitted',
-    numberOfTAs: 3,
-    totalHours: 30,
-    requiredSkills: ['Java', 'Python', 'Teaching experience'],
-    requestedAt: new Date('2024-08-15'),
-    isDeleted: false
-  },
-  {
-    id: uuidv4(),
-    offeringId: '', // Will be set dynamically
-    requestedBy: '', // Will be set dynamically (faculty ID)
-    status: 'submitted',
-    numberOfTAs: 2,
-    totalHours: 20,
-    requiredSkills: ['Mathematics', 'Calculus', 'Tutoring experience'],
-    requestedAt: new Date('2024-08-20'),
-    isDeleted: false
-  },
-  {
-    id: uuidv4(),
-    offeringId: '', // Will be set dynamically
-    requestedBy: '', // Will be set dynamically (faculty ID)
-    status: 'draft',
-    numberOfTAs: 1,
-    totalHours: 10,
-    requiredSkills: ['Physics', 'Lab experience'],
-    requestedAt: new Date('2024-08-25'),
-    isDeleted: false
-  },
-  {
-    id: uuidv4(),
-    offeringId: '', // Will be set dynamically
-    requestedBy: '', // Will be set dynamically (faculty ID)
-    status: 'submitted',
-    numberOfTAs: 2,
-    totalHours: 16,
-    requiredSkills: ['Statistics', 'R programming'],
-    requestedAt: new Date('2024-08-18'),
-    isDeleted: false
-  }
-];
+// TA Requests Data - Generate 40 requests (one per offering)
+export const testTARequests = Array.from({ length: 40 }, (_, index) => ({
+  id: uuidv4(),
+  offeringId: '', // Will be set dynamically
+  requestedBy: '', // Will be set dynamically (faculty ID)
+  status: index < 30 ? 'submitted' : (index < 35 ? 'draft' : 'filled'), // 30 submitted, 5 draft, 5 filled
+  numberOfTAs: 1 + Math.floor(Math.random() * 4), // 1-4 TAs per request
+  totalHours: 10 + Math.floor(Math.random() * 30), // 10-40 hours per request
+  requiredSkills: [
+    ['Java', 'Python', 'Teaching experience'],
+    ['Mathematics', 'Calculus', 'Tutoring experience'],
+    ['Physics', 'Lab experience'],
+    ['Statistics', 'R programming'],
+    ['Computer Science', 'Programming'],
+    ['Chemistry', 'Lab supervision'],
+    ['Biology', 'Lab assistance'],
+    ['Economics', 'Statistics']
+  ][index % 8],
+  requestedAt: new Date('2024-08-15'),
+  isDeleted: false
+}));
 
-// TA Applications Data
+// --- MANUAL REALISTIC TA ASSIGNMENTS ---
+// Find user IDs for Alice and Bob
+const alice = testUsers.find(u => u.username === 'ta.alice');
+const bob = testUsers.find(u => u.username === 'ta.bob');
+// Find course and offering IDs for CPSC 110 and CPSC 121
+const cpsc110 = testCourses.find(c => c.courseCode === 'CPSC 110');
+const cpsc121 = testCourses.find(c => c.courseCode === 'CPSC 121');
+const cpsc110OfferingIds = testOfferings.filter(o => o.courseId === cpsc110?.id).slice(0, 3).map(o => o.id);
+const cpsc121OfferingId = testOfferings.find(o => o.courseId === cpsc121?.id)?.id;
+// Find requests for these offerings
+const cpsc110Requests = testTARequests.filter(r => cpsc110OfferingIds.includes(r.offeringId));
+const cpsc121Request = testTARequests.find(r => r.offeringId === cpsc121OfferingId);
+// Create applications for Alice and Bob for these requests
+const aliceApplications = cpsc110Requests.map(r => ({
+  id: uuidv4(),
+  applicantId: alice?.id,
+  cvUrl: 'https://example.com/cv/alice.pdf',
+  coverLetter: 'I am Alice and I love teaching CPSC 110.',
+  status: 'offered',
+  reviewedBy: null,
+  reviewedAt: null,
+  appliedAt: new Date('2024-08-30')
+}));
+const bobApplication = {
+  id: uuidv4(),
+  applicantId: bob?.id,
+  cvUrl: 'https://example.com/cv/bob.pdf',
+  coverLetter: 'I am Bob and I love teaching CPSC 121.',
+  status: 'offered',
+  reviewedBy: null,
+  reviewedAt: null,
+  appliedAt: new Date('2024-08-30')
+};
+// Create allocations for Alice (heavy workload)
+const aliceAllocations = aliceApplications.map((app, i) => ({
+  id: uuidv4(),
+  applicationId: app.id,
+  requestId: cpsc110Requests[i].id,
+  assignedHours: 15,
+  status: 'accepted',
+  assignedBy: '',
+  conflictChecked: true,
+  assignedAt: new Date('2024-09-05'),
+  dutyName: 'Lab Supervision',
+  useCourseMeetingTime: true
+}));
+// Create allocation for Bob (light workload)
+const bobAllocation = {
+  id: uuidv4(),
+  applicationId: bobApplication.id,
+  requestId: cpsc121Request?.id,
+  assignedHours: 8,
+  status: 'accepted',
+  assignedBy: '',
+  conflictChecked: true,
+  assignedAt: new Date('2024-09-05'),
+  dutyName: 'Tutorial Support',
+  useCourseMeetingTime: true
+};
+// Add these to the testTAApplications and testTAAllocations arrays
 export const testTAApplications = [
-  {
+  ...aliceApplications,
+  bobApplication,
+  // ...existing random applications (slice to avoid duplicates)
+  ...Array.from({ length: 117 }, (_, index) => ({
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/alice-brown.pdf',
-    coverLetter: 'I have strong programming skills and experience with Java. I would love to help students learn.',
-    status: 'pending',
+    applicantId: '', // Will be set dynamically
+    cvUrl: `https://example.com/cv/applicant-${index + 3}.pdf`,
+    coverLetter: 'Random application',
+    status: ['pending', 'interview', 'offered', 'rejected'][index % 4],
     reviewedBy: null,
     reviewedAt: null,
     appliedAt: new Date('2024-08-30')
-  },
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/bob-wilson.pdf',
-    coverLetter: 'I have a strong mathematics background and experience teaching calculus.',
-    status: 'interview',
-    reviewedBy: '', // Will be set dynamically
-    reviewedAt: new Date('2024-09-01'),
-    appliedAt: new Date('2024-08-28')
-  },
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/carol-davis.pdf',
-    coverLetter: 'I have experience with Python and enjoy helping students understand programming concepts.',
-    status: 'offered',
-    reviewedBy: '', // Will be set dynamically
-    reviewedAt: new Date('2024-09-02'),
-    appliedAt: new Date('2024-08-29')
-  },
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/david-miller.pdf',
-    coverLetter: 'I have a strong background in physics and lab experience.',
-    status: 'pending',
-    reviewedBy: null,
-    reviewedAt: null,
-    appliedAt: new Date('2024-08-31')
-  },
-  {
-    id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
-    // requestId: '', // Will be set dynamically
-    cvUrl: 'https://example.com/cv/eve-taylor.pdf',
-    coverLetter: 'I have experience with statistics and R programming.',
-    status: 'interview',
-    reviewedBy: '', // Will be set dynamically
-    reviewedAt: new Date('2024-09-03'),
-    appliedAt: new Date('2024-08-27')
-  }
+  }))
 ];
-
-// TA Allocations Data
 export const testTAAllocations = [
-  {
-    id: uuidv4(),
-    applicationId: '', // Will be set dynamically
-    requestId: '', // Will be set dynamically
-    assignedHours: 10,
-    status: 'accepted',
-    assignedBy: '', // Will be set dynamically (scheduler ID)
-    conflictChecked: true,
-    assignedAt: new Date('2024-09-05'),
-    dutyName: 'Lab Supervision', // Example duty
-    useCourseMeetingTime: true,
-  },
-  {
-    id: uuidv4(),
-    applicationId: '', // Will be set dynamically
-    requestId: '', // Will be set dynamically
-    assignedHours: 2,
-    status: 'accepted',
-    assignedBy: '', // Will be set dynamically (scheduler ID)
-    conflictChecked: true,
-    assignedAt: new Date('2024-09-06'),
-    dutyName: 'Marking',
-    useCourseMeetingTime: false,
-  },
-  {
-    id: uuidv4(),
-    applicationId: '', // Will be set dynamically
-    requestId: '', // Will be set dynamically
-    assignedHours: 6,
-    status: 'pending',
-    assignedBy: '', // Will be set dynamically (scheduler ID)
-    conflictChecked: false,
-    assignedAt: new Date('2024-09-07'),
-    dutyName: 'Tutorial Support',
-    useCourseMeetingTime: true,
-  },
-  {
-    id: uuidv4(),
-    applicationId: '', // Will be set dynamically
-    requestId: '', // Will be set dynamically
-    assignedHours: 2,
-    status: 'accepted',
-    assignedBy: '', // Will be set dynamically (scheduler ID)
-    conflictChecked: true,
-    assignedAt: new Date('2024-09-08'),
-    dutyName: 'Office Hours support',
-    useCourseMeetingTime: false,
-  }
+  ...aliceAllocations,
+  bobAllocation,
+  // ...existing random allocations (slice to avoid duplicates)
+  ...Array.from({ length: 78 }, (_, index) => {
+    // Only about 1/9th have conflicts
+    let status;
+    if (index % 9 === 0) status = 'declined'; // ~1/9th have conflicts
+    else if (index % 2 === 0) status = 'accepted';
+    else status = 'pending';
+    return {
+      id: uuidv4(),
+      applicationId: '', // Will be set dynamically
+      requestId: '', // Will be set dynamically
+      assignedHours: 5 + Math.floor(Math.random() * 15),
+      status,
+      assignedBy: '',
+      conflictChecked: status !== 'pending',
+      assignedAt: new Date('2024-09-05'),
+      dutyName: 'Random Duty',
+      useCourseMeetingTime: true
+    };
+  })
 ];
 
 // Availability Blocks Data

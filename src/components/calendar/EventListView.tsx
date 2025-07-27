@@ -101,19 +101,20 @@ export const EventListView: React.FC<EventListViewProps> = ({
       {/* Course Meetings/Sections */}
       {courseOfferings.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-blue-800 mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-blue-800 mb-3 flex items-center gap-2">
             <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
             Course Sections
           </h3>
-          <div className="space-y-3">
+          <div className="flex flex-row flex-wrap gap-6">
             {courseOfferings.map((meetingsArr) => (
-              <SectionCard
-                key={meetingsArr[0].offeringId}
-                meetings={meetingsArr}
-                onMeetingClick={() => onEventClick(meetingsArr)}
-                onEdit={onEditSection}
-                onDelete={onDeleteSection}
-              />
+              <div key={meetingsArr[0].offeringId} className="w-[340px] max-w-full">
+                <SectionCard
+                  meetings={meetingsArr}
+                  onMeetingClick={() => onEventClick(meetingsArr)}
+                  onEdit={onEditSection}
+                  onDelete={onDeleteSection}
+                />
+              </div>
             ))}
           </div>
         </div>
@@ -122,7 +123,7 @@ export const EventListView: React.FC<EventListViewProps> = ({
       {/* Regular Events with Dates */}
       {eventsWithDates.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
             <div className="w-2 h-2 bg-green-500 rounded-full"></div>
             Scheduled Events
           </h3>
@@ -132,18 +133,19 @@ export const EventListView: React.FC<EventListViewProps> = ({
             onClick={onAddEventClick}
             type="button"
           >
-            <span className="text-lg font-bold">+</span> Add Event
+            <span className="text-sm font-bold">+</span> Add Event
           </button>
-          <div className="space-y-2">
+          <div className="flex flex-row flex-wrap gap-6">
             {eventsWithDates.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onEventClick={onEventClick}
-                onDelete={onDeleteEvent}
-                onEdit={onEditEvent}
-                isScheduled={true}
-              />
+              <div key={event.id} className="w-[340px] max-w-full">
+                <EventCard
+                  event={event}
+                  onEventClick={onEventClick}
+                  onDelete={onDeleteEvent}
+                  onEdit={onEditEvent}
+                  isScheduled={true}
+                />
+              </div>
             ))}
           </div>
         </div>
@@ -152,20 +154,21 @@ export const EventListView: React.FC<EventListViewProps> = ({
       {/* Regular Events without Dates */}
       {eventsWithoutDates.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
             <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
             Unscheduled Events
           </h3>
-          <div className="space-y-2">
+          <div className="flex flex-row flex-wrap gap-6">
             {eventsWithoutDates.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onEventClick={onEventClick}
-                onDelete={onDeleteEvent}
-                onEdit={onEditEvent}
-                isScheduled={false}
-              />
+              <div key={event.id} className="w-[340px] max-w-full">
+                <EventCard
+                  event={event}
+                  onEventClick={onEventClick}
+                  onDelete={onDeleteEvent}
+                  onEdit={onEditEvent}
+                  isScheduled={false}
+                />
+              </div>
             ))}
           </div>
         </div>

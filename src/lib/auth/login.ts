@@ -32,13 +32,13 @@ export async function loginUser(req: Request): Promise<Response> {
     if (!user) {
       user = await db.query.users.findFirst({
         where: eq(users.username, emailOrUsername)
-      });
-      
-      if (!user) {
-        return NextResponse.json(
+    });
+
+    if (!user) {
+      return NextResponse.json(
           { error: "Invalid email/username or password" },
-          { status: 401 }
-        );
+        { status: 401 }
+      );
       }
     }
 

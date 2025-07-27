@@ -79,20 +79,8 @@ export default function LoginPage() {
       localStorage.setItem('user', JSON.stringify(data.user));
 
       // Clear session storage to ensure fresh animations on first visit
-      console.log('=== LOGIN PROCESS - CLEARING SESSION STORAGE ===');
-      console.log('Before clearing - sessionStorage:', {
-        hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
-        hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
-      });
-      
       sessionStorage.removeItem('hasVisitedInstructor');
       sessionStorage.removeItem('hasVisitedDashboard');
-      
-      console.log('After clearing - sessionStorage:', {
-        hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
-        hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
-      });
-      console.log('Login: Session storage cleared for fresh animations');
 
       console.log('Login - User roles for redirect:', data.user.roles);
       
@@ -104,8 +92,7 @@ export default function LoginPage() {
         console.log('Login - Redirecting instructor to /instructor');
         router.push('/instructor');
       } else if (data.user.roles?.includes('ta_scheduler')) {
-        console.log('Login - Redirecting scheduler to /ta-scheduler');
-        router.push('/ta-scheduler');
+        router.push('/ta-assigning');
       } else {
         console.log('Login - Redirecting to /dashboard (default)');
         router.push('/dashboard');

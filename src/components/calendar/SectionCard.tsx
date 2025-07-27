@@ -1,6 +1,10 @@
+'use client';
+
 import React from 'react';
 import { format } from 'date-fns';
-import { BookOpenIcon, ClockIcon, MapPinIcon, Trash2Icon, PencilIcon, UsersIcon } from 'lucide-react';
+import { BookOpenIcon, ClockIcon, MapPinIcon, UsersIcon, UserPlusIcon } from 'lucide-react';
+import AssignTAModal from './AssignTAModal';
+import { useRouter } from 'next/navigation';
 
 interface CourseMeeting {
   id?: string;
@@ -67,12 +71,16 @@ const formatTime = (time?: string) => {
 };
 
 export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingClick, onEdit, onDelete }) => {
+  const [showAssignModal, setShowAssignModal] = React.useState(false);
+
   const first = meetings[0];
   const title = first.courseTitle || first.title || 'Untitled Section';
   const section = first.offeringSection || first.section || '';
   const term = (first.termCode || '') + (first.termName ? ' - ' + first.termName : '');
   const instructor = first.instructor;
   const offeringId = first.offeringId;
+
+  const router = useRouter();
 
   const [userRoles, setUserRoles] = React.useState<string[]>([]);
   const [assignedTAs, setAssignedTAs] = React.useState<Duty[]>([]);
@@ -117,7 +125,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
       <div className="flex items-start justify-between">
         <div className="flex-1">
           {/* Section label and number, left-aligned, bold, normal size */}
-          <div className="font-bold text-blue-800 mb-1 text-base">
+          <div className="font-bold text-blue-800 mb-1 text-sm">
             Section {section}
           </div>
           {/* Course title, small and secondary */}
@@ -167,38 +175,45 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
             )}
           </div>
         </div>
-        {/* Visual indicator and action buttons */}
-        {/* <div className="flex flex-col items-end gap-2">
-          {isAdminOrScheduler && (
-            <div className="flex gap-2">
-              {onDelete && (
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    onDelete(meetings);
-                  }}
-                  className="text-red-500 hover:text-red-700 text-sm font-bold"
-                  title="Delete section"
-                >
-                  <Trash2Icon className="w-4 h-4" />
-                </button>
-              )}
-              {onEdit && (
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    onEdit(meetings);
-                  }}
-                  className="text-blue-500 hover:text-blue-700 text-sm font-bold"
-                  title="Edit section"
-                >
-                  <PencilIcon className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          )}
-        </div> */}
       </div>
+      {isAdminOrScheduler && (
+        <div className="mt-3 flex justify-center">
+          <button
+            onClick={e => {
+              e.stopPropagation();
+              // Instead of navigating away, open the inline Assign TA modal
+              setShowAssignModal(true);
+            }}
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
+            title="Assign TA"
+          >
+            <UserPlusIcon className="w-4 h-4" />
+            <span>Assign TA</span>
+          </button>
+        </div>
+      )}
+      {/* Assign TA Modal */}
+      {showAssignModal && (
+        <AssignTAModal
+          isOpen={showAssignModal}
+          sectionMeetings={meetings}
+          onClose={() => setShowAssignModal(false)}
+          onViewTADetail={(taId) => router.push(`/tas/${taId}`)}
+          onAssign={(payload) => {
+            // Simple POST to backend; replace with real endpoint as needed
+            fetch('/api/calendar/courses/duties', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...payload, offeringId }),
+            })
+              .then(() => setShowAssignModal(false))
+              .catch((err) => {
+                console.error('Failed to assign TA', err);
+                alert('Failed to assign TA');
+              });
+          }}
+        />
+      )}
     </div>
   );
 };
