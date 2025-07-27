@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 import { UserManagement } from '@/components/admin/sections/UserManagement';
+import { SessionManagement } from '@/components/admin/sections/SessionManagement';
 import { ImportManagement } from '@/components/admin/sections/ImportManagement';
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
 import Sidebar from '@/components/ui/sidebar';
@@ -92,6 +93,10 @@ export default function AdminPage() {
                   <h2 className="text-2xl font-semibold text-gray-900">Bulk Import</h2>
                 </div>
                 <ImportManagement />
+              </div>
+
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <SessionManagement />
               </div>
             </div>
           </div>

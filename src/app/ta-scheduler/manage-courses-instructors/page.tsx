@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
+import { SessionManagement } from '@/components/admin/sections/SessionManagement';
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
 import Sidebar from '@/components/ui/sidebar';
 import ProfileButton from '@/components/ProfileButton';
@@ -68,8 +69,9 @@ export default function ManageCoursesInstructorsPage() {
                 </div>
                 <AcademicManagement />
               </div>
-
-              
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <SessionManagement />
+              </div>
             </div>
           </div>
         </main>
