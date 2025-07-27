@@ -12,6 +12,18 @@ import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { useRouter } from "next/navigation";
 import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Calendar as CalendarIcon, BookOpen, Users, ArrowRight, CheckCircle } from "lucide-react";
+
+interface Term {
+  id: string;
+  code: string;
+  name: string;
+  displayName: string;
+  startDate: string;
+  endDate: string;
+}
 
 export default function TASchedulingPage() {
   const [selectedTab, setSelectedTab] = useState("TAs");
@@ -37,6 +49,12 @@ export default function TASchedulingPage() {
   const [showCalendar, setShowCalendar] = useState(false);
   const [selectedCourseForCalendar, setSelectedCourseForCalendar] = useState<any>(null);
 
+  // New state for term selection
+  const [availableTerms, setAvailableTerms] = useState<Term[]>([]);
+  const [selectedTerm, setSelectedTerm] = useState<string | null>(null);
+  const [loadingTerms, setLoadingTerms] = useState(false);
+  const [termError, setTermError] = useState<string | null>(null);
+
   const router = useRouter();
 
   // Authorization check
@@ -50,11 +68,22 @@ export default function TASchedulingPage() {
     setAuthLoading(false);
   }, [router]);
 
+  // Fetch available terms when component mounts
   useEffect(() => {
     if (!authLoading) {
-      fetchCourses();
+      fetchAvailableTerms();
     }
   }, [authLoading]);
+
+  // Fetch courses when term is selected
+  useEffect(() => {
+    if (selectedTerm) {
+      fetchCourses();
+    } else {
+      setCourses([]);
+      setSummary(null);
+    }
+  }, [selectedTerm]);
 
   useEffect(() => {
     if (selectedCourse) {
@@ -62,12 +91,53 @@ export default function TASchedulingPage() {
     }
   }, [selectedCourse]);
 
+  const fetchAvailableTerms = async () => {
+    try {
+      setLoadingTerms(true);
+      setTermError(null);
+      
+      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+      
+      if (!token) {
+        setTermError('Authentication required');
+        setLoadingTerms(false);
+        return;
+      }
+
+      const response = await fetch('/api/terms/available', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to fetch terms');
+      }
+
+      const terms = await response.json();
+      setAvailableTerms(terms);
+      
+      // Auto-select the first term if available
+      if (terms.length > 0 && !selectedTerm) {
+        setSelectedTerm(terms[0].code);
+      }
+      
+      setLoadingTerms(false);
+    } catch (err: any) {
+      setTermError(err.message);
+      setLoadingTerms(false);
+    }
+  };
+
   const fetchCourses = async () => {
+    if (!selectedTerm) return;
+    
     try {
       setLoading(true);
       setError(null);
       
-      // Get auth token from localStorage or cookies
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
       
       if (!token) {
@@ -76,7 +146,7 @@ export default function TASchedulingPage() {
         return;
       }
 
-      const response = await fetch('/api/ta-assigning', {
+      const response = await fetch(`/api/ta-assigning?termCode=${selectedTerm}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -340,28 +410,28 @@ export default function TASchedulingPage() {
     );
   }
 
-  if (loading) {
+  if (loadingTerms) {
     return (
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading courses...</p>
+            <p className="text-gray-600">Loading terms...</p>
           </div>
         </div>
       </div>
     );
   }
 
-  if (error) {
+  if (termError) {
     return (
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <p className="text-red-600 mb-4">Error: {error}</p>
-            <Button onClick={fetchCourses} className="bg-orange-600 hover:bg-orange-700">
+            <p className="text-red-600 mb-4">Error: {termError}</p>
+            <Button onClick={fetchAvailableTerms} className="bg-orange-600 hover:bg-orange-700">
               Retry
             </Button>
           </div>
@@ -375,16 +445,37 @@ export default function TASchedulingPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-              {showCalendar ? 'Course Calendar' : 'TA Scheduler - Assign TAs'}
-            </h1>
-            <p className="text-gray-600">
-              {showCalendar 
-                ? `Calendar view for ${selectedCourseForCalendar?.code}`
-                : summary ? `${summary.totalCourses} courses available` : 'Assign and manage TAs for specific courses'
-              }
-            </p>
+          <div className="flex items-center gap-6">
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                {showCalendar ? 'Course Calendar' : 'TA Scheduler - Assign TAs'}
+              </h1>
+              <p className="text-gray-600">
+                {showCalendar 
+                  ? `Calendar view for ${selectedCourseForCalendar?.code}`
+                  : selectedTerm ? `${summary ? summary.totalCourses : 'No'} courses available for ${selectedTerm}` : 'Select a term to view courses'
+                }
+              </p>
+            </div>
+            
+            {/* Term Selector */}
+            {availableTerms.length > 0 && (
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-700">Term:</span>
+                <Select value={selectedTerm || ''} onValueChange={setSelectedTerm}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Select a term" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableTerms.map((term) => (
+                      <SelectItem key={term.id} value={term.code}>
+                        {term.name} ({term.code})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
           <div className="flex items-center space-x-4">
             <NotificationsButton />
@@ -394,54 +485,182 @@ export default function TASchedulingPage() {
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
-            {showCalendar && selectedCourseForCalendar ? (
-              <CalendarWrapper />
-            ) : (
-              <>
-                {courses.length === 0 ? (
+            {!selectedTerm ? (
+              <div className="max-w-4xl mx-auto">
+                <div className="text-center mb-8">
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
+                    <CalendarIcon className="w-8 h-8 text-orange-600" />
+                  </div>
+                  <h2 className="text-3xl font-bold text-gray-900 mb-2">Select a Term</h2>
+                  <p className="text-gray-600 text-lg">Choose an academic term to view available courses for TA assignment</p>
+                </div>
+                
+                {loadingTerms ? (
+                  <div className="flex items-center justify-center py-12">
+                    <div className="text-center">
+                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
+                      <p className="text-gray-600">Loading available terms...</p>
+                    </div>
+                  </div>
+                ) : availableTerms.length === 0 ? (
                   <div className="text-center py-12">
-                    <p className="text-gray-600 mb-4">No courses available for TA assigning</p>
-                    <Button onClick={fetchCourses} className="bg-orange-600 hover:bg-orange-700">
-                      Refresh
-                    </Button>
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                      <BookOpen className="w-8 h-8 text-red-600" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">No Terms Available</h3>
+                    <p className="text-gray-600 mb-4">No academic terms are currently available for TA assignment.</p>
+                    <p className="text-sm text-gray-500">Please contact an administrator to set up academic terms.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {courses.map((course) => (
-                      <div
-                        key={course.id}
-                        className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
-                        onClick={() => handleCourseClick(course)}
+                    {availableTerms.map((term) => (
+                      <Card
+                        key={term.id}
+                        className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${
+                          selectedTerm === term.code ? 'ring-2 ring-orange-500 bg-orange-50' : 'hover:border-orange-300'
+                        }`}
+                        onClick={() => setSelectedTerm(term.code)}
                       >
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                          {course.code}
-                        </h3>
-                        <p className="text-gray-600 text-sm mb-4">{course.title}</p>
-                        
-                        <div className="space-y-2 text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-gray-500">Status:</span>
-                            <span className={`font-medium ${
-                              course.status === 'Fully Assigned' ? 'text-green-600' :
-                              course.status === 'Partially Assigned' ? 'text-yellow-600' :
-                              course.status === 'Pending' ? 'text-orange-600' : 'text-gray-600'
+                        <CardHeader className="p-6 pb-4">
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2 text-gray-600 text-sm">
+                              <CalendarIcon className="w-4 h-4" />
+                              <span className="font-medium">{term.code}</span>
+                            </div>
+                            {selectedTerm === term.code && (
+                              <CheckCircle className="w-5 h-5 text-orange-600" />
+                            )}
+                          </div>
+                          <h3 className="text-xl font-semibold text-gray-900">{term.name}</h3>
+                        </CardHeader>
+                        <CardContent className="p-6 pt-0">
+                          <div className="space-y-2 text-sm text-gray-600">
+                            <div className="flex justify-between">
+                              <span>Start Date:</span>
+                              <span className="font-medium">{new Date(term.startDate).toLocaleDateString()}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>End Date:</span>
+                              <span className="font-medium">{new Date(term.endDate).toLocaleDateString()}</span>
+                            </div>
+                          </div>
+                          <div className="mt-4 pt-4 border-t border-gray-200">
+                            <div className="flex items-center gap-2 text-orange-600 text-sm font-medium">
+                              <ArrowRight className="w-4 h-4" />
+                              Click to view courses
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                {loading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <div className="text-center">
+                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
+                      <p className="text-gray-600">Loading courses for {selectedTerm}...</p>
+                    </div>
+                  </div>
+                ) : error ? (
+                  <div className="text-center py-12">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                      <BookOpen className="w-8 h-8 text-red-600" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">Error Loading Courses</h3>
+                    <p className="text-gray-600 mb-4">{error}</p>
+                    <Button onClick={fetchCourses} className="bg-orange-600 hover:bg-orange-700">
+                      Retry
+                    </Button>
+                  </div>
+                ) : courses.length === 0 ? (
+                  <div className="text-center py-12">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+                      <BookOpen className="w-8 h-8 text-gray-600" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">No Courses Available</h3>
+                    <p className="text-gray-600 mb-4">No courses are available for TA assigning in {selectedTerm}.</p>
+                    <div className="flex items-center justify-center gap-4">
+                      <Button onClick={() => setSelectedTerm(null)} className="bg-gray-600 hover:bg-gray-700">
+                        Back to Terms
+                      </Button>
+                      <Button onClick={fetchCourses} className="bg-orange-600 hover:bg-orange-700">
+                        Refresh
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {/* Summary Stats */}
+                    {summary && (
+                      <div className="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-4">Summary for {selectedTerm}</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                          <div className="text-center p-4 bg-blue-50 rounded-lg">
+                            <div className="text-2xl font-bold text-blue-600">{summary.totalCourses}</div>
+                            <div className="text-sm text-blue-600">Total Courses</div>
+                          </div>
+                          <div className="text-center p-4 bg-green-50 rounded-lg">
+                            <div className="text-2xl font-bold text-green-600">{summary.coursesFullyAssigned}</div>
+                            <div className="text-sm text-green-600">Fully Assigned</div>
+                          </div>
+                          <div className="text-center p-4 bg-yellow-50 rounded-lg">
+                            <div className="text-2xl font-bold text-yellow-600">{summary.coursesPartiallyAssigned}</div>
+                            <div className="text-sm text-yellow-600">Partially Assigned</div>
+                          </div>
+                          <div className="text-center p-4 bg-orange-50 rounded-lg">
+                            <div className="text-2xl font-bold text-orange-600">{summary.coursesPending}</div>
+                            <div className="text-sm text-orange-600">Pending</div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Course Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {courses.map((course) => (
+                        <div
+                          key={course.id}
+                          className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
+                          onClick={() => handleCourseClick(course)}
+                        >
+                          <div className="flex items-start justify-between mb-3">
+                            <h3 className="text-lg font-semibold text-gray-900">
+                              {course.code}
+                            </h3>
+                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                              course.status === 'Fully Assigned' ? 'bg-green-100 text-green-800' :
+                              course.status === 'Partially Assigned' ? 'bg-yellow-100 text-yellow-800' :
+                              course.status === 'Pending' ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-800'
                             }`}>
                               {course.status}
                             </span>
                           </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-500">TAs Assigned:</span>
-                            <span className="font-medium">{course.totalTAsAssigned}</span>
+                          <p className="text-gray-600 text-sm mb-4">{course.title}</p>
+                          
+                          <div className="space-y-2 text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-gray-500">TAs Assigned:</span>
+                              <span className="font-medium">{course.totalTAsAssigned}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-500">Offerings:</span>
+                              <span className="font-medium">{course.offerings.length}</span>
+                            </div>
+                          </div>
+                          
+                          <div className="mt-4 pt-4 border-t border-gray-200">
+                            <div className="flex items-center gap-2 text-orange-600 text-sm font-medium">
+                              <ArrowRight className="w-4 h-4" />
+                              View details
+                            </div>
                           </div>
                         </div>
-                        
-                        <div className="mt-4 pt-4 border-t border-gray-200">
-                          <p className="text-xs text-gray-500">
-                            {course.offerings.length} offering{course.offerings.length !== 1 ? 's' : ''}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 )}
               </>
