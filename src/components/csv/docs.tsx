@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { FileText, Upload, Download, X } from 'lucide-react';
-import DocsModal from '../scheduler/csv/DocsModal';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { FileText } from 'lucide-react';
+import DocsModal from './DocsModal';
 
 interface DocsProps {
   courseId: string;
