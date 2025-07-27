@@ -60,6 +60,8 @@ npx drizzle-kit migrate
 | "Migration files not found" | `git checkout dev -- src/db/migration/` |
 | "Connection refused" | Restart db container, wait 10s, then migrate |
 | "Schema mismatch" | Clean db, sync files, migrate, seed |
+| "drizzle.config.json file does not exist" | `npx drizzle-kit migrate --config=src/db/drizzle.config.ts` (use direct file path)|
+
 
 ## 📋 Quick Checklist
 - [ ] Migration files match dev branch
