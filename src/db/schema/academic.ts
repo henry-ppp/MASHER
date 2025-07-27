@@ -17,7 +17,7 @@ import { users } from "./users";
 
 export const terms = pgTable("terms", {
   id: uuid("id").defaultRandom().primaryKey(),
-  code: varchar("code", { length: 10 }).unique().notNull(), // 2025W1
+  code: varchar("code", { length: 15 }).unique().notNull(), // 2024-25-W1
   name: varchar("name", { length: 64 }).notNull(),
   startDate: timestamp("start_date").notNull(),
   endDate: timestamp("end_date").notNull(),
