@@ -75,6 +75,9 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
 
   // Use sectionData for display instead of sectionMeetings
   const currentSectionData = sectionData.length > 0 ? sectionData : sectionMeetings;
+  
+  // Get the day of week from the first section meeting for availability checking
+  const dayOfWeek = currentSectionData[0]?.dayOfWeek;
 
   const handleConfirm = async () => {
     if (!selectedTA) return;
@@ -187,6 +190,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                 onViewTADetail={handleViewTADetails}
                 onFiltersChange={handleFiltersChange}
                 duties={duties}
+                dayOfWeek={dayOfWeek}
               />
             </div>
 

@@ -16,6 +16,7 @@ interface TASelectionPanelProps {
   onViewTADetail: (taId: string) => void;
   onFiltersChange: (updates: Partial<Filters>) => void;
   duties: Duty[]; // <-- add duties prop
+  dayOfWeek?: number; // Add day of week for availability checking
 }
 
 const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
@@ -27,7 +28,8 @@ const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
   onSelectTA,
   onViewTADetail,
   onFiltersChange,
-  duties
+  duties,
+  dayOfWeek
 }) => {
   // Determine if any duty has a time requirement
   const hasTimeRequirement = duties.some(duty => duty.useSectionTime);
@@ -62,6 +64,7 @@ const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
             hasTimeRequirement={hasTimeRequirement}
             requiredStart={requiredStart}
             requiredEnd={requiredEnd}
+            dayOfWeek={dayOfWeek}
           />
         </div>
 

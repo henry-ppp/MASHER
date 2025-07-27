@@ -16,6 +16,7 @@ interface TAListProps {
   hasTimeRequirement: boolean;
   requiredStart?: Date | string | null;
   requiredEnd?: Date | string | null;
+  dayOfWeek?: number; // Add day of week for availability checking
 }
 
 const TAList: React.FC<TAListProps> = ({
@@ -27,7 +28,8 @@ const TAList: React.FC<TAListProps> = ({
   onViewTADetail,
   hasTimeRequirement,
   requiredStart,
-  requiredEnd
+  requiredEnd,
+  dayOfWeek
 }) => {
   // State to store availability blocks for each TA
   const [availabilityMap, setAvailabilityMap] = React.useState<Record<string, AvailabilityBlock[]>>({});
@@ -92,7 +94,21 @@ const TAList: React.FC<TAListProps> = ({
     });
   }, [taList, filters]);
 
-  if (loadingTAs || loadingAvail) {
+  // Check if all TAs have their availability data loaded
+  const allAvailabilityLoaded = filteredTAs.every(ta => availabilityMap[ta.id] !== undefined);
+  
+  console.log('🔍 [DEBUG] Availability loading state:', {
+    loadingTAs,
+    loadingAvail,
+    allAvailabilityLoaded,
+    filteredTAsCount: filteredTAs.length,
+    availabilityMapKeys: Object.keys(availabilityMap),
+    availabilityMapSizes: Object.fromEntries(
+      Object.entries(availabilityMap).map(([taId, blocks]) => [taId, blocks.length])
+    )
+  });
+
+  if (loadingTAs || loadingAvail || !allAvailabilityLoaded) {
     return (
       <div className="flex justify-center py-8">
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
@@ -124,7 +140,9 @@ const TAList: React.FC<TAListProps> = ({
         ) : (
           filteredTAs.map(ta => {
             const blocks = availabilityMap[ta.id] || [];
-            const isAvailable = !hasTimeRequirement || isTAAvailableForPeriod(requiredStart, requiredEnd, blocks);
+            // Only check availability if we have the blocks data loaded
+            const isAvailable = !hasTimeRequirement || 
+              (blocks.length > 0 && isTAAvailableForPeriod(requiredStart, requiredEnd, blocks, dayOfWeek));
             
             console.log('🔍 [DEBUG] TA availability check:', {
               taId: ta.id,
@@ -134,7 +152,8 @@ const TAList: React.FC<TAListProps> = ({
               requiredEnd,
               blocksCount: blocks.length,
               blocks,
-              isAvailable
+              isAvailable,
+              hasBlocksData: blocks.length > 0
             });
             
             // Create unique key using TA ID and application ID
