@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
+import { useRouter } from 'next/navigation';
 
 export default function AnalyticsSidebar() {
   const [isCoursesExpanded, setIsCoursesExpanded] = useState(false);
@@ -12,6 +13,7 @@ export default function AnalyticsSidebar() {
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [visibleSection, setVisibleSection] = useState<string>('');
   const pathname = usePathname();
+  const router = useRouter();
 
   // Mobile sidebar state
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -288,7 +290,10 @@ export default function AnalyticsSidebar() {
 
             <div>
               <button 
-                onClick={() => setIsAdminExpanded(!isAdminExpanded)}
+                onClick={() => {
+                  setIsAdminExpanded(true);
+                  router.push('/admin');
+                }}
                 className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${
                   pathname === '/admin' ? 'bg-purple-200 text-purple-700 font-semibold' : 'text-[#71717a] hover:bg-gray-50'
                 }`}
@@ -402,7 +407,10 @@ export default function AnalyticsSidebar() {
 
             <div>
               <button 
-                onClick={() => setIsAdminExpanded(!isAdminExpanded)}
+                onClick={() => {
+                  setIsAdminExpanded(true);
+                  router.push('/admin');
+                }}
                 className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${
                   pathname === '/admin' ? 'bg-pink-500 text-white' : 'text-[#71717a] hover:bg-gray-50'
                 }`}
