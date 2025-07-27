@@ -56,6 +56,8 @@ export function SessionManagement({ className }: SessionManagementProps) {
   const [startYearOpen, setStartYearOpen] = useState(false);
   const [endYearOpen, setEndYearOpen] = useState(false);
   const [userRoles, setUserRoles] = useState<string[]>([]);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState<Term | null>(null);
 
   // Validation state for date ranges
   const isDateRangeValid = () => {
@@ -355,10 +357,13 @@ export function SessionManagement({ className }: SessionManagementProps) {
     setIsDialogOpen(true);
   };
 
-  const handleDelete = async (sessionId: string) => {
-    if (!confirm('Are you sure you want to delete this session?')) {
-      return;
-    }
+  const handleDeleteClick = (session: Term) => {
+    setSessionToDelete(session);
+    setDeleteModalOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!sessionToDelete) return;
 
     try {
       const token = localStorage.getItem('token');
@@ -366,7 +371,7 @@ export function SessionManagement({ className }: SessionManagementProps) {
         throw new Error('No authentication token found');
       }
 
-      const response = await fetch(`/api/admin/terms?id=${sessionId}`, {
+      const response = await fetch(`/api/admin/terms?id=${sessionToDelete.id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -379,10 +384,17 @@ export function SessionManagement({ className }: SessionManagementProps) {
 
       toast.success('Session deleted successfully');
       fetchSessions();
+      setDeleteModalOpen(false);
+      setSessionToDelete(null);
     } catch (error) {
       console.error('Error deleting session:', error);
       toast.error('Failed to delete session');
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteModalOpen(false);
+    setSessionToDelete(null);
   };
 
   const filteredSessions = sessions.filter(session => {
@@ -805,7 +817,7 @@ export function SessionManagement({ className }: SessionManagementProps) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDelete(session.id)}
+                        onClick={() => handleDeleteClick(session)}
                         className="text-red-500 hover:text-red-700 hover:bg-red-50"
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
@@ -819,6 +831,79 @@ export function SessionManagement({ className }: SessionManagementProps) {
           </div>
         </AccordionDetails>
       </Accordion>
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <div className="flex items-center gap-3 mb-4">
+            <div className={`w-12 h-12 rounded-full ${roleColors.bg} flex items-center justify-center`}>
+              <Trash2 className={`w-6 h-6 ${roleColors.text.replace('text-', '').includes('purple') ? 'text-purple-600' : roleColors.text.replace('text-', '').includes('pink') ? 'text-pink-600' : roleColors.text.replace('text-', '').includes('orange') ? 'text-orange-600' : 'text-blue-600'}`} />
+            </div>
+            <div>
+              <DialogTitle className={`text-xl font-semibold ${roleColors.title}`}>
+                Delete Session
+              </DialogTitle>
+              <p className="text-sm text-gray-600">
+                This action cannot be undone
+              </p>
+            </div>
+          </div>
+
+          {sessionToDelete && (
+            <div className={`border ${roleColors.border} rounded-lg p-4 ${roleColors.bg} mb-6`}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className={`font-semibold text-lg ${roleColors.code}`}>
+                    {sessionToDelete.code}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    {sessionToDelete.name}
+                  </div>
+                  <div className="text-xs text-gray-500 mt-1">
+                    {new Date(sessionToDelete.startDate).toLocaleDateString()} - {new Date(sessionToDelete.endDate).toLocaleDateString()}
+                  </div>
+                </div>
+                <div className={`px-3 py-1 rounded-full text-xs font-medium ${roleColors.badge}`}>
+                  Session
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+            <div className="flex items-start gap-3">
+              <div className="w-5 h-5 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="text-amber-600 text-xs font-bold">!</span>
+              </div>
+              <div>
+                <h4 className="font-medium text-amber-900 mb-1">Warning</h4>
+                <p className="text-sm text-amber-800">
+                  Deleting this session will permanently remove it from the system. 
+                  Any associated course offerings, TA applications, or allocations 
+                  may be affected.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3">
+            <Button
+              variant="outline"
+              onClick={handleDeleteCancel}
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleDeleteConfirm}
+              className="bg-red-600 hover:bg-red-700 text-white border-red-600"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete Session
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

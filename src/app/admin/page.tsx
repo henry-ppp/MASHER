@@ -94,7 +94,6 @@ export default function AdminPage() {
                 </div>
                 <ImportManagement />
               </div>
-
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <SessionManagement />
               </div>
