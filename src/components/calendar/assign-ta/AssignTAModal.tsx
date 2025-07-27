@@ -171,31 +171,42 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
             />
 
             <div className="flex-1 overflow-hidden flex min-h-0">
-              {/* Leftmost Panel - Assigned TAs */}
-              <AssignedTAsPanel assignedTAs={assignedTAs} loading={loadingAssignedTAs} />
-              {/* Left Panel - Duties */}
-              <DutiesPanel
-                duties={duties}
-                sectionData={sectionData}
-                onUpdateDuty={updateDuty}
-                onAddDuty={addDuty}
-                onRemoveDuty={removeDuty}
-                onTimeOptionChange={handleTimeOptionChange}
-              />
-              {/* Right Panel - TA Selection */}
-              <TASelectionPanel
-                taList={taList}
-                filters={filters}
-                selectedTA={selectedTA}
-                loadingTAs={loadingTAs}
-                totalHours={totalHours}
-                onSelectTA={handleSelectTA}
-                onViewTADetail={handleViewTADetails}
-                onFiltersChange={handleFiltersChange}
-                duties={duties}
-                dayOfWeek={dayOfWeek}
-                sectionDays={sectionDays}
-              />
+              {/* Left Side - Stacked vertically */}
+              <div className="flex-1 flex flex-col min-h-0">
+                {/* Step 1: Duties Panel */}
+                <div className="flex-shrink-0 border-b border-gray-200">
+                  <DutiesPanel
+                    duties={duties}
+                    sectionData={sectionData}
+                    onUpdateDuty={updateDuty}
+                    onAddDuty={addDuty}
+                    onRemoveDuty={removeDuty}
+                    onTimeOptionChange={handleTimeOptionChange}
+                  />
+                </div>
+                
+                {/* Step 2: TA Selection Panel */}
+                <div className="flex-1 min-h-0">
+                  <TASelectionPanel
+                    taList={taList}
+                    filters={filters}
+                    selectedTA={selectedTA}
+                    loadingTAs={loadingTAs}
+                    totalHours={totalHours}
+                    onSelectTA={handleSelectTA}
+                    onViewTADetail={handleViewTADetails}
+                    onFiltersChange={handleFiltersChange}
+                    duties={duties}
+                    dayOfWeek={dayOfWeek}
+                    sectionDays={sectionDays}
+                  />
+                </div>
+              </div>
+              
+              {/* Right Side - Assigned TAs */}
+              <div className="w-64 border-l border-gray-200">
+                <AssignedTAsPanel assignedTAs={assignedTAs} loading={loadingAssignedTAs} />
+              </div>
             </div>
 
             {/* Footer */}
