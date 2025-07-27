@@ -19,7 +19,7 @@
 
 ```bash
 # 1. Start database
-docker compose up db -d\
+docker compose up db -d
 
 # 2. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
 
