@@ -74,7 +74,7 @@ const TAList: React.FC<TAListProps> = ({
   }, [taList]);
 
   const filteredTAs = React.useMemo(() => {
-    return taList.filter(ta => {
+    const filtered = taList.filter(ta => {
       // Filter by available hours
       if (filters.minHours > 0 && ta.availableHours < filters.minHours) return false;
       if (filters.maxHours < 40 && ta.availableHours > filters.maxHours) return false;
@@ -92,7 +92,36 @@ const TAList: React.FC<TAListProps> = ({
       
       return true;
     });
-  }, [taList, filters]);
+
+    // Sort TAs by availability status - available TAs first
+    return filtered.sort((a, b) => {
+      const aBlocks = availabilityMap[a.id] || [];
+      const bBlocks = availabilityMap[b.id] || [];
+      
+      const aIsAvailable = !hasTimeRequirement || 
+        (aBlocks.length > 0 && isTAAvailableForPeriod(requiredStart, requiredEnd, aBlocks, dayOfWeek));
+      const bIsAvailable = !hasTimeRequirement || 
+        (bBlocks.length > 0 && isTAAvailableForPeriod(requiredStart, requiredEnd, bBlocks, dayOfWeek));
+      
+      // Available TAs come first
+      if (aIsAvailable && !bIsAvailable) return -1;
+      if (!aIsAvailable && bIsAvailable) return 1;
+      
+      // If both have same availability status, sort by name
+      return a.name.localeCompare(b.name);
+    });
+  }, [taList, filters, availabilityMap, hasTimeRequirement, requiredStart, requiredEnd, dayOfWeek]);
+
+  // Count available vs unavailable TAs for display
+  const availableCount = React.useMemo(() => {
+    return filteredTAs.filter(ta => {
+      const blocks = availabilityMap[ta.id] || [];
+      return !hasTimeRequirement || 
+        (blocks.length > 0 && isTAAvailableForPeriod(requiredStart, requiredEnd, blocks, dayOfWeek));
+    }).length;
+  }, [filteredTAs, availabilityMap, hasTimeRequirement, requiredStart, requiredEnd, dayOfWeek]);
+
+  const unavailableCount = filteredTAs.length - availableCount;
 
   // Check if all TAs have their availability data loaded
   const allAvailabilityLoaded = filteredTAs.every(ta => availabilityMap[ta.id] !== undefined);
@@ -121,10 +150,15 @@ const TAList: React.FC<TAListProps> = ({
       <div className="flex justify-between items-center mb-3">
         <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
           <Users className="w-4 h-4 text-green-600" />
-          Available TAs
+          TAs (Available First)
           {filteredTAs.length !== taList.length && (
             <span className="text-xs font-normal text-gray-500 ml-2">
               ({filteredTAs.length} of {taList.length})
+            </span>
+          )}
+          {hasTimeRequirement && filteredTAs.length > 0 && (
+            <span className="text-xs font-normal text-gray-500 ml-2">
+              • {availableCount} available, {unavailableCount} unavailable
             </span>
           )}
         </h3>
