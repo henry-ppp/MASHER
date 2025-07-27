@@ -17,6 +17,7 @@ interface TAListProps {
   requiredStart?: Date | string | null;
   requiredEnd?: Date | string | null;
   dayOfWeek?: number; // Add day of week for availability checking
+  sectionDays?: number[]; // Add all section days for comprehensive availability checking
 }
 
 const TAList: React.FC<TAListProps> = ({
@@ -29,7 +30,8 @@ const TAList: React.FC<TAListProps> = ({
   hasTimeRequirement,
   requiredStart,
   requiredEnd,
-  dayOfWeek
+  dayOfWeek,
+  sectionDays
 }) => {
   // State to store availability blocks for each TA
   const [availabilityMap, setAvailabilityMap] = React.useState<Record<string, AvailabilityBlock[]>>({});
@@ -98,10 +100,19 @@ const TAList: React.FC<TAListProps> = ({
       const aBlocks = availabilityMap[a.id] || [];
       const bBlocks = availabilityMap[b.id] || [];
       
+      // Check availability for all section days if provided, otherwise fall back to single day
       const aIsAvailable = !hasTimeRequirement || 
-        (aBlocks.length > 0 && isTAAvailableForPeriod(requiredStart, requiredEnd, aBlocks, dayOfWeek));
+        (aBlocks.length > 0 && (
+          sectionDays && sectionDays.length > 0
+            ? sectionDays.every(day => isTAAvailableForPeriod(requiredStart, requiredEnd, aBlocks, day))
+            : isTAAvailableForPeriod(requiredStart, requiredEnd, aBlocks, dayOfWeek)
+        ));
       const bIsAvailable = !hasTimeRequirement || 
-        (bBlocks.length > 0 && isTAAvailableForPeriod(requiredStart, requiredEnd, bBlocks, dayOfWeek));
+        (bBlocks.length > 0 && (
+          sectionDays && sectionDays.length > 0
+            ? sectionDays.every(day => isTAAvailableForPeriod(requiredStart, requiredEnd, bBlocks, day))
+            : isTAAvailableForPeriod(requiredStart, requiredEnd, bBlocks, dayOfWeek)
+        ));
       
       // Available TAs come first
       if (aIsAvailable && !bIsAvailable) return -1;
@@ -110,16 +121,20 @@ const TAList: React.FC<TAListProps> = ({
       // If both have same availability status, sort by name
       return a.name.localeCompare(b.name);
     });
-  }, [taList, filters, availabilityMap, hasTimeRequirement, requiredStart, requiredEnd, dayOfWeek]);
+  }, [taList, filters, availabilityMap, hasTimeRequirement, requiredStart, requiredEnd, dayOfWeek, sectionDays]);
 
   // Count available vs unavailable TAs for display
   const availableCount = React.useMemo(() => {
     return filteredTAs.filter(ta => {
       const blocks = availabilityMap[ta.id] || [];
       return !hasTimeRequirement || 
-        (blocks.length > 0 && isTAAvailableForPeriod(requiredStart, requiredEnd, blocks, dayOfWeek));
+        (blocks.length > 0 && (
+          sectionDays && sectionDays.length > 0
+            ? sectionDays.every(day => isTAAvailableForPeriod(requiredStart, requiredEnd, blocks, day))
+            : isTAAvailableForPeriod(requiredStart, requiredEnd, blocks, dayOfWeek)
+        ));
     }).length;
-  }, [filteredTAs, availabilityMap, hasTimeRequirement, requiredStart, requiredEnd, dayOfWeek]);
+  }, [filteredTAs, availabilityMap, hasTimeRequirement, requiredStart, requiredEnd, dayOfWeek, sectionDays]);
 
   const unavailableCount = filteredTAs.length - availableCount;
 
@@ -176,7 +191,11 @@ const TAList: React.FC<TAListProps> = ({
             const blocks = availabilityMap[ta.id] || [];
             // Only check availability if we have the blocks data loaded
             const isAvailable = !hasTimeRequirement || 
-              (blocks.length > 0 && isTAAvailableForPeriod(requiredStart, requiredEnd, blocks, dayOfWeek));
+              (blocks.length > 0 && (
+                sectionDays && sectionDays.length > 0
+                  ? sectionDays.every(day => isTAAvailableForPeriod(requiredStart, requiredEnd, blocks, day))
+                  : isTAAvailableForPeriod(requiredStart, requiredEnd, blocks, dayOfWeek)
+              ));
             
             console.log('🔍 [DEBUG] TA availability check:', {
               taId: ta.id,
@@ -187,7 +206,9 @@ const TAList: React.FC<TAListProps> = ({
               blocksCount: blocks.length,
               blocks,
               isAvailable,
-              hasBlocksData: blocks.length > 0
+              hasBlocksData: blocks.length > 0,
+              sectionDays,
+              dayOfWeek
             });
             
             // Create unique key using TA ID and application ID
