@@ -572,7 +572,7 @@ export function UserManagement({ className }: UserManagementProps) {
                           // Only super admins can create admin or super_admin
                           if (currentUserRoles.includes('super_admin')) return true;
                           // Regular admins can only create instructor, scheduler, student
-                          return ['instructor', 'ta_scheduler', 'student'].includes(role);
+                          return ['instructor', 'ta_scheduler', 'student', 'grad_student'].includes(role);
                         })
                         .map((role) => {
                           const isSelected = formData.roles[0] === role;
