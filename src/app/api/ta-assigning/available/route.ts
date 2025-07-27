@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { users, roles, taApplications } from '@/db/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, sql, or } from 'drizzle-orm';
 
 const mockQualifications = ['undergrad', 'masters', 'phd'];
 
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
       totalAssignedHours: taApplications.totalAssignedHours,
     })
     .from(users)
-    .innerJoin(roles, and(eq(users.id, roles.userId), eq(roles.role, 'ta')))
+    .innerJoin(roles, and(eq(users.id, roles.userId), or(eq(roles.role, 'student'), eq(roles.role, 'grad_student'))))
     .leftJoin(taApplications, eq(users.id, taApplications.applicantId));
 
   // Filter and format

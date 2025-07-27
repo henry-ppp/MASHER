@@ -56,7 +56,7 @@ export async function POST() {
     const rolesData = testUsers.flatMap((user, index) => 
       user.roles.map(role => ({
         userId: insertedUsers[index].id,
-        role: role as 'super_admin' | 'admin' | 'instructor' | 'ta' | 'student' | 'ta_scheduler',
+        role: role as 'super_admin' | 'admin' | 'instructor' | 'grad_student' | 'student' | 'ta_scheduler',
       }))
     );
 

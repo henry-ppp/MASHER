@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { users, roles, taApplications } from '@/db/schema';
 import { availabilityBlocks } from '@/db/schema/availability';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, or } from 'drizzle-orm';
 
 export async function GET(
   request: NextRequest,
@@ -22,7 +22,7 @@ export async function GET(
       .from(availabilityBlocks)
       .innerJoin(taApplications, eq(availabilityBlocks.applicationId, taApplications.id))
       .innerJoin(users, eq(taApplications.applicantId, users.id))
-      .innerJoin(roles, and(eq(users.id, roles.userId), eq(roles.role, 'ta')))
+      .innerJoin(roles, and(eq(users.id, roles.userId), or(eq(roles.role, 'student'), eq(roles.role, 'grad_student'))))
       .where(eq(users.id, taId))
       .orderBy(availabilityBlocks.dayOfWeek, availabilityBlocks.startTime);
 
