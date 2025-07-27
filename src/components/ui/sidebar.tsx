@@ -341,7 +341,7 @@ export default function AnalyticsSidebar() {
 
             <Link 
               href="/ta-application"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/ta-application') ? 'bg-cyan-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname.startsWith('/student-dashboard/applications') ? 'bg-cyan-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -352,37 +352,40 @@ export default function AnalyticsSidebar() {
         )}
       </nav>
 
-      {/* Profile Link - show for all users */}
-      <div className="px-4 py-2">
-        <Link 
-          href="/profile"
-          className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
-            pathname === '/profile' 
-              ? userRoles.includes('super_admin')
+      {/* Profile Link - only show when on profile page */}
+      {pathname === '/profile' && (
+        <div className="px-4 py-2">
+          <Link 
+            href="/profile"
+            className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+              pathname === '/profile' 
+                ? userRoles.includes('super_admin')
                 ? 'bg-purple-200 text-purple-700 font-semibold'
                 : userRoles.includes('admin')
-                ? 'bg-pink-500 text-white'
-                : userRoles.includes('instructor')
-                ? 'bg-blue-500 text-white'
-                : userRoles.includes('ta_scheduler')
-                ? 'bg-orange-500 text-white'
+                  ? 'bg-pink-500 text-white'
+                  : userRoles.includes('instructor')
+                  ? 'bg-blue-500 text-white'
+                  : userRoles.includes('ta_scheduler')
+                  ? 'bg-orange-500 text-white'
                 : userRoles.includes('grad_student')
                 ? 'bg-emerald-500 text-white'
-                : 'bg-cyan-500 text-white'
-              : 'text-[#71717a] hover:bg-gray-50'
-          }`}
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-          Profile
-        </Link>
-      </div>
+                  : 'bg-cyan-500 text-white'
+                : 'text-[#71717a] hover:bg-gray-50'
+            }`}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            Profile
+          </Link>
+        </div>
+      )}
 
       {/* Logout Button */}
       <div className="px-4 py-2 border-t border-[#dfdfdf]">
         <LogoutButton />
       </div>
+      
     </aside>
 </>
   );
