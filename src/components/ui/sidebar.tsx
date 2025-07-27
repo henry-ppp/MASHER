@@ -7,7 +7,10 @@ import LogoutButton from '@/components/LogoutButton';
 
 export default function AnalyticsSidebar() {
   const [isCoursesExpanded, setIsCoursesExpanded] = useState(false);
+  const [isAdminExpanded, setIsAdminExpanded] = useState(false);
+  const [isSchedulerExpanded, setIsSchedulerExpanded] = useState(false);
   const [userRoles, setUserRoles] = useState<string[]>([]);
+  const [visibleSection, setVisibleSection] = useState<string>('');
   const pathname = usePathname();
 
   // Mobile sidebar state
@@ -31,12 +34,103 @@ export default function AnalyticsSidebar() {
   // Keep dropdown open when on course pages, close when on other pages
   useEffect(() => {
     const isOnCoursesPage = pathname === '/courses' || pathname.startsWith('/courses/');
+    const isOnAdminPage = pathname === '/admin';
+    const isOnSchedulerPage = pathname === '/ta-scheduler/manage-courses-instructors';
+    
     if (isOnCoursesPage) {
       setIsCoursesExpanded(true);
     } else {
       setIsCoursesExpanded(false);
     }
+    
+    if (isOnAdminPage) {
+      setIsAdminExpanded(true);
+    } else {
+      setIsAdminExpanded(false);
+    }
+    
+    if (isOnSchedulerPage) {
+      setIsSchedulerExpanded(true);
+    } else {
+      setIsSchedulerExpanded(false);
+    }
   }, [pathname]);
+
+  // Intersection Observer to track visible sections
+  useEffect(() => {
+    if (!pathname.includes('/admin') && !pathname.includes('/ta-scheduler/manage-courses-instructors')) {
+      return;
+    }
+
+    const sections = [
+      'instructor-assignment',
+      'academic-management', 
+      'user-management',
+      'import-management',
+      'session-management',
+      'deadline-management'
+    ];
+
+    const observers: IntersectionObserver[] = [];
+    let allowIntersectionChanges = false;
+
+    // Wait for DOM to be ready
+    setTimeout(() => {
+      let firstFoundSection = '';
+      let foundSections: string[] = [];
+      
+      sections.forEach(sectionId => {
+        const element = document.getElementById(sectionId);
+        
+        if (element) {
+          foundSections.push(sectionId);
+          if (!firstFoundSection) {
+            firstFoundSection = sectionId;
+          }
+          
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting && allowIntersectionChanges) {
+                  setVisibleSection(sectionId);
+                }
+              });
+            },
+            {
+              rootMargin: '-33% 0px -67% 0px',
+              threshold: [0, 0.1, 0.5, 1.0]
+            }
+          );
+          
+          observer.observe(element);
+          observers.push(observer);
+        }
+      });
+
+      // Set instructor-assignment as default immediately
+      const instructorSection = document.getElementById('instructor-assignment');
+      if (instructorSection && !visibleSection) {
+        setVisibleSection('instructor-assignment');
+      }
+
+      // After 2 seconds, allow intersection observer to take over
+      setTimeout(() => {
+        allowIntersectionChanges = true;
+        // Only change if no section is currently intersecting
+        if (!visibleSection) {
+          const instructorSection = document.getElementById('instructor-assignment');
+          if (instructorSection) {
+            setVisibleSection('instructor-assignment');
+          }
+        }
+      }, 2000);
+    }, 100);
+
+    // Cleanup observers on unmount
+    return () => {
+      observers.forEach(observer => observer.disconnect());
+    };
+  }, [pathname]); // Removed visibleSection from dependencies
 
   // Detect screen size to automatically collapse sidebar on small screens
   useEffect(() => {
@@ -44,7 +138,6 @@ export default function AnalyticsSidebar() {
       const mobile = window.innerWidth < 1280; // Tailwind md breakpoint
       setIsMobile(mobile);
       if (mobile) {
-        console.log("Mobile");
         setIsSidebarOpen(false);
       } else {
         setIsSidebarOpen(true);
@@ -193,16 +286,96 @@ export default function AnalyticsSidebar() {
               Dashboard
             </Link>
 
-            <Link 
-              href="/admin"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/admin' ? 'bg-purple-200 text-purple-700 font-semibold' : 'text-[#71717a] hover:bg-gray-50'}`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              Admin Management
-            </Link>
+            <div>
+              <button 
+                onClick={() => setIsAdminExpanded(!isAdminExpanded)}
+                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${
+                  pathname === '/admin' ? 'bg-purple-200 text-purple-700 font-semibold' : 'text-[#71717a] hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Management</span>
+                </div>
+                <svg 
+                  className={`w-4 h-4 transition-transform ${isAdminExpanded ? 'rotate-180' : ''}`} 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              
+              {/* Admin Management Subsections */}
+              {isAdminExpanded && (
+                <div className="mt-1 ml-4 space-y-1">
+                  <Link 
+                    href="/admin#instructor-assignment"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'instructor-assignment' 
+                        ? 'bg-purple-100 text-purple-700 font-medium' 
+                        : 'text-[#71717a] hover:text-purple-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Instructor Assignment
+                  </Link>
+                  <Link 
+                    href="/admin#academic-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'academic-management' 
+                        ? 'bg-purple-100 text-purple-700 font-medium' 
+                        : 'text-[#71717a] hover:text-purple-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Academic Management
+                  </Link>
+                  <Link 
+                    href="/admin#user-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'user-management' 
+                        ? 'bg-purple-100 text-purple-700 font-medium' 
+                        : 'text-[#71717a] hover:text-purple-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    User Management
+                  </Link>
+                  <Link 
+                    href="/admin#import-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'import-management' 
+                        ? 'bg-purple-100 text-purple-700 font-medium' 
+                        : 'text-[#71717a] hover:text-purple-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Import Management
+                  </Link>
+                  <Link 
+                    href="/admin#session-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'session-management' 
+                        ? 'bg-purple-100 text-purple-700 font-medium' 
+                        : 'text-[#71717a] hover:text-purple-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Session Management
+                  </Link>
+                  <Link 
+                    href="/admin#deadline-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'deadline-management' 
+                        ? 'bg-purple-100 text-purple-700 font-medium' 
+                        : 'text-[#71717a] hover:text-purple-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Deadline Management
+                  </Link>
+                </div>
+              )}
+            </div>
 
             <Link 
               href="/ta-scheduler"
@@ -227,15 +400,105 @@ export default function AnalyticsSidebar() {
               Dashboard
             </Link>
 
+            <div>
+              <button 
+                onClick={() => setIsAdminExpanded(!isAdminExpanded)}
+                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${
+                  pathname === '/admin' ? 'bg-pink-500 text-white' : 'text-[#71717a] hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Management</span>
+                </div>
+                <svg 
+                  className={`w-4 h-4 transition-transform ${isAdminExpanded ? 'rotate-180' : ''}`} 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              
+              {/* Admin Management Subsections */}
+              {isAdminExpanded && (
+                <div className="mt-1 ml-4 space-y-1">
+                  <Link 
+                    href="/admin#instructor-assignment"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'instructor-assignment' 
+                        ? 'bg-pink-100 text-pink-700 font-medium' 
+                        : 'text-[#71717a] hover:text-pink-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Instructor Assignment
+                  </Link>
+                  <Link 
+                    href="/admin#academic-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'academic-management' 
+                        ? 'bg-pink-100 text-pink-700 font-medium' 
+                        : 'text-[#71717a] hover:text-pink-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Academic Management
+                  </Link>
+                  <Link 
+                    href="/admin#user-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'user-management' 
+                        ? 'bg-pink-100 text-pink-700 font-medium' 
+                        : 'text-[#71717a] hover:text-pink-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    User Management
+                  </Link>
+                  <Link 
+                    href="/admin#import-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'import-management' 
+                        ? 'bg-pink-100 text-pink-700 font-medium' 
+                        : 'text-[#71717a] hover:text-pink-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Import Management
+                  </Link>
+                  <Link 
+                    href="/admin#session-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'session-management' 
+                        ? 'bg-pink-100 text-pink-700 font-medium' 
+                        : 'text-[#71717a] hover:text-pink-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Session Management
+                  </Link>
+                  <Link 
+                    href="/admin#deadline-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'deadline-management' 
+                        ? 'bg-pink-100 text-pink-700 font-medium' 
+                        : 'text-[#71717a] hover:text-pink-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Deadline Management
+                  </Link>
+                </div>
+              )}
+            </div>
+
             <Link 
-              href="/admin"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/admin' ? 'bg-pink-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+              href="/ta-scheduler"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              Management
+              Scheduler Dashboard
             </Link>
           </>
         ) : isScheduler ? (
@@ -260,16 +523,76 @@ export default function AnalyticsSidebar() {
               </svg>
               Assign TAs
             </Link>
-            <Link 
-              href="/ta-scheduler/manage-courses-instructors"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler/manage-courses-instructors' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              Management
-            </Link>
+            <div>
+              <button 
+                onClick={() => setIsSchedulerExpanded(!isSchedulerExpanded)}
+                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${
+                  pathname === '/ta-scheduler/manage-courses-instructors' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Management</span>
+                </div>
+                <svg 
+                  className={`w-4 h-4 transition-transform ${isSchedulerExpanded ? 'rotate-180' : ''}`} 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              
+              {/* Scheduler Management Subsections */}
+              {isSchedulerExpanded && (
+                <div className="mt-1 ml-4 space-y-1">
+                  <Link 
+                    href="/ta-scheduler/manage-courses-instructors#instructor-assignment"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'instructor-assignment' 
+                        ? 'bg-orange-100 text-orange-700 font-medium' 
+                        : 'text-[#71717a] hover:text-orange-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Instructor Assignment
+                  </Link>
+                  <Link 
+                    href="/ta-scheduler/manage-courses-instructors#academic-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'academic-management' 
+                        ? 'bg-orange-100 text-orange-700 font-medium' 
+                        : 'text-[#71717a] hover:text-orange-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Academic Management
+                  </Link>
+                  <Link 
+                    href="/ta-scheduler/manage-courses-instructors#session-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'session-management' 
+                        ? 'bg-orange-100 text-orange-700 font-medium' 
+                        : 'text-[#71717a] hover:text-orange-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Session Management
+                  </Link>
+                  <Link 
+                    href="/ta-scheduler/manage-courses-instructors#deadline-management"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-colors ${
+                      visibleSection === 'deadline-management' 
+                        ? 'bg-orange-100 text-orange-700 font-medium' 
+                        : 'text-[#71717a] hover:text-orange-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Deadline Management
+                  </Link>
+                </div>
+              )}
+            </div>
           </>
         ) : isInstructor ? (
           /* Instructor navigation - show Dashboard and TA Requests */

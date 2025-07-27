@@ -55,7 +55,7 @@ export default function ManageCoursesInstructorsPage() {
           <div className="p-6">
             <div className="space-y-6">
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="instructor-assignment">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="h-12 w-1 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></div>
                   <h2 className="text-2xl font-semibold text-gray-900">Instructor Assignment</h2>
@@ -63,17 +63,13 @@ export default function ManageCoursesInstructorsPage() {
                 <InstructorAssignment />
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-12 w-1 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></div>
-                  <h2 className="text-2xl font-semibold text-gray-900">Academic Management</h2>
-                </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="academic-management">
                 <AcademicManagement />
               </div>
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="session-management">
                 <SessionManagement />
               </div>
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="deadline-management">
                 <DeadlineManagement />
               </div>
             </div>

@@ -39,7 +39,7 @@ export function SessionManagement({ className }: SessionManagementProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingSession, setEditingSession] = useState<Term | null>(null);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [formData, setFormData] = useState({
     code: '',
     name: '',
@@ -411,7 +411,7 @@ export function SessionManagement({ className }: SessionManagementProps) {
   return (
     <div className={className}>
       <Accordion 
-        defaultExpanded={false} 
+        defaultExpanded={true} 
         expanded={isExpanded}
         onChange={(event, expanded) => setIsExpanded(expanded)}
         sx={{ boxShadow: 'none', border: 'none', backgroundColor: 'transparent', marginLeft: '-16px' }}

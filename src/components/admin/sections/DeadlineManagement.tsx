@@ -32,7 +32,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTerm, setEditingTerm] = useState<Term | null>(null);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [formData, setFormData] = useState({
     deadline: '',
     month: '',
@@ -325,7 +325,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
   return (
     <div className={className}>
       <Accordion 
-        defaultExpanded={false} 
+        defaultExpanded={true} 
         expanded={isExpanded}
         onChange={(event, expanded) => setIsExpanded(expanded)}
         sx={{ boxShadow: 'none', border: 'none', backgroundColor: 'transparent', marginLeft: '-16px' }}

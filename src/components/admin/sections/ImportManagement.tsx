@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 
 export function ImportManagement() {
   const [userRoles, setUserRoles] = useState<string[]>([]);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
 
   // Get current user roles
   useEffect(() => {
@@ -47,7 +47,7 @@ export function ImportManagement() {
   return (
     <div>
       <Accordion 
-        defaultExpanded={false} 
+        defaultExpanded={true} 
         expanded={isExpanded}
         onChange={(event, expanded) => setIsExpanded(expanded)}
         sx={{ boxShadow: 'none', border: 'none', backgroundColor: 'transparent', marginLeft: '-16px' }}
