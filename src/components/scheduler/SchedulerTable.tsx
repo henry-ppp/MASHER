@@ -414,7 +414,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                 </td>
                                 <td className="p-4 text-right flex gap-2">
                                     <Docs 
-                                        courseId={row.courseId || row.id}
+                                        courseId={row.id}
                                         courseCode={row.course}
                                     >
                                         Docs

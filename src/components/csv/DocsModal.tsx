@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { X, Download, Upload, FileText, AlertCircle } from 'lucide-react';
-import DocsDownloadList from '../../csv/DocsDownloadList';
+import DocsDownloadList from './DocsDownloadList';
 import DocsUploadButton from './DocsUploadButton';
 import ExportCSVButton from './ExportCSVButton';
 
