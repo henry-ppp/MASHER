@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 import { UserManagement } from '@/components/admin/sections/UserManagement';
 import { SessionManagement } from '@/components/admin/sections/SessionManagement';
+import { DeadlineManagement } from '@/components/admin/sections/DeadlineManagement';
 import { ImportManagement } from '@/components/admin/sections/ImportManagement';
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
 import Sidebar from '@/components/ui/sidebar';
@@ -96,6 +97,9 @@ export default function AdminPage() {
               </div>
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <SessionManagement />
+              </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <DeadlineManagement />
               </div>
             </div>
           </div>

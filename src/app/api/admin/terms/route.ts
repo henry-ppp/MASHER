@@ -28,6 +28,7 @@ export async function GET(request: Request) {
       ...term,
       startDate: term.startDate.toISOString(),
       endDate: term.endDate.toISOString(),
+      applicationDeadline: term.applicationDeadline?.toISOString() || null,
     }));
     return NextResponse.json(formattedTerms);
   } catch (error) {
