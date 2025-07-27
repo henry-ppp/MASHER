@@ -21,6 +21,7 @@ export const terms = pgTable("terms", {
   name: varchar("name", { length: 64 }).notNull(),
   startDate: timestamp("start_date").notNull(),
   endDate: timestamp("end_date").notNull(),
+  applicationDeadline: timestamp("application_deadline"),
 });
 
 export const courses = pgTable(
