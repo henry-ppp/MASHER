@@ -39,6 +39,7 @@ export function SessionManagement({ className }: SessionManagementProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingSession, setEditingSession] = useState<Term | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [formData, setFormData] = useState({
     code: '',
     name: '',
@@ -409,7 +410,12 @@ export function SessionManagement({ className }: SessionManagementProps) {
 
   return (
     <div className={className}>
-      <Accordion defaultExpanded={false} sx={{ boxShadow: 'none', border: 'none', backgroundColor: 'transparent', marginLeft: '-16px' }}>
+      <Accordion 
+        defaultExpanded={false} 
+        expanded={isExpanded}
+        onChange={(event, expanded) => setIsExpanded(expanded)}
+        sx={{ boxShadow: 'none', border: 'none', backgroundColor: 'transparent', marginLeft: '-16px' }}
+      >
         <AccordionSummary
           expandIcon={<ArrowDropDownIcon sx={{ color: roleColors.text.replace('text-', '').includes('purple') ? '#7c3aed' : roleColors.text.replace('text-', '').includes('pink') ? '#ec4899' : roleColors.text.replace('text-', '').includes('orange') ? '#f97316' : '#3b82f6' }} />}
           aria-controls="session-content"
@@ -427,14 +433,17 @@ export function SessionManagement({ className }: SessionManagementProps) {
             }
           }}
         >
-          <div className={`h-16 w-1 bg-gradient-to-r ${roleColors.gradient} rounded-full`}></div>
+          <div className={`h-10 w-1 ${userRoles.includes('ta_scheduler') ? 'bg-gradient-to-b from-orange-600 to-orange-700' : 'bg-gradient-to-b from-pink-600 to-purple-600'} rounded-full`}></div>
           <div className="flex flex-col">
-            <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: 'black' }}>
-              Academic Sessions
-            </Typography>
-            <Typography component="div" sx={{ fontSize: '0.875rem', color: roleColors.text.replace('text-', '').includes('purple') ? '#7c3aed' : roleColors.text.replace('text-', '').includes('pink') ? '#ec4899' : roleColors.text.replace('text-', '').includes('orange') ? '#f97316' : '#3b82f6', opacity: 0.8 }}>
-              Manage academic terms and sessions
-            </Typography>
+            <div className="flex items-center gap-4">
+              <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: 'black' }}>
+                Academic Sessions
+              </Typography>
+              <span className="text-gray-400">|</span>
+              <Typography component="div" sx={{ fontSize: '0.875rem', color: '#6b7280', opacity: 0.8 }}>
+                Manage academic terms and sessions
+              </Typography>
+            </div>
           </div>
         </AccordionSummary>
         

@@ -89,10 +89,6 @@ export default function AdminPage() {
               </div>
 
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-12 w-1 bg-gradient-to-b from-pink-600 to-purple-600 rounded-full"></div>
-                  <h2 className="text-2xl font-semibold text-gray-900">Bulk Import</h2>
-                </div>
                 <ImportManagement />
               </div>
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
