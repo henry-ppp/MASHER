@@ -18,15 +18,18 @@
 ## 🚀 Quick Setup
 
 ```bash
-# 1. Start database
+# 1. Change directory
+cd src/db
+
+# 2. Start database
 docker compose up db -d
 
-# 2. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
+# 3. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
 
-# 2. Run migrations
+# 4. Run migrations
 npx drizzle-kit migrate
 
-# 3. Seed the database on /seed page
+# 5. Seed the database on /seed page
 ```
 
 ## 🔧 Troubleshooting
