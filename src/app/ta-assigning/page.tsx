@@ -593,11 +593,7 @@ export default function TASchedulingPage() {
                     )}
                     
                     {/* Show All Terms Toggle Button */}
-                    <div className="flex flex-col items-center mt-8">
-                      <p className="text-sm text-gray-500 mb-2">
-                        Showing {terms.length} term{terms.length !== 1 ? 's' : ''} 
-                        {showAllTerms ? ' (all available)' : ' (recent only)'}
-                      </p>
+                    <div className="flex justify-center mt-8">
                       <Button
                         onClick={() => {
                           const newShowAllTerms = !showAllTerms;
