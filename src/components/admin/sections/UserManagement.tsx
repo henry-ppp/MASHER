@@ -569,7 +569,11 @@ export function UserManagement({ className }: UserManagementProps) {
                       {(roleEnum.enumValues || ["super_admin", "admin", "ta_scheduler", "instructor", "student", "ta", "grad_student"])
                         .filter(role => role !== 'ta')
                         .filter(role => {
-                          // Only super admins can create admin or super_admin
+                          // When editing, don't allow creating new admins (even for super admins)
+                          if (editingUser) {
+                            return ['instructor', 'ta_scheduler', 'student', 'grad_student'].includes(role);
+                          }
+                          // When creating new user, only super admins can create admin or super_admin
                           if (currentUserRoles.includes('super_admin')) return true;
                           // Regular admins can only create instructor, scheduler, student
                           return ['instructor', 'ta_scheduler', 'student', 'grad_student'].includes(role);
