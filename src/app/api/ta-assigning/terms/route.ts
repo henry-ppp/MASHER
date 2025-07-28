@@ -138,8 +138,8 @@ export async function GET(request: NextRequest) {
         filteredRecentTerms = pastTerms.slice(0, 1);
         filteredPastTerms = []; // Don't show past terms separately if we're using them as recent
       } else {
-        // When showing recent terms, don't show past terms separately
-        filteredPastTerms = [];
+        // When showing recent terms, show only the most recent past term
+        filteredPastTerms = pastTerms.slice(0, 1);
       }
     }
 

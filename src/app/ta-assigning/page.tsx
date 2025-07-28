@@ -29,6 +29,7 @@ export default function TASchedulingPage() {
   const [terms, setTerms] = useState<any[]>([]);
   const [recentTerms, setRecentTerms] = useState<any[]>([]);
   const [pastTerms, setPastTerms] = useState<any[]>([]);
+  const [showPastTerms, setShowPastTerms] = useState(false);
   const [courses, setCourses] = useState<any[]>([]);
   const [currentTerm, setCurrentTerm] = useState<any>(null);
   const [showAllTerms, setShowAllTerms] = useState(false);
@@ -563,37 +564,8 @@ export default function TASchedulingPage() {
                       </div>
                     )}
 
-                    {/* Past Terms Section */}
-                    {pastTerms.length > 0 && (
-                      <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">Past Terms</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-                          {pastTerms.map((term) => (
-                            <div
-                              key={term.id}
-                              className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-all cursor-pointer opacity-75"
-                              onClick={() => handleTermSelect(term)}
-                            >
-                              <div className="flex items-center justify-between mb-2">
-                                <h3 className="text-lg font-semibold text-gray-900">
-                                  {term.name}
-                                </h3>
-                              </div>
-                              <p className="text-gray-600 text-sm mb-4">
-                                {new Date(term.startDate).toLocaleDateString()} - {new Date(term.endDate).toLocaleDateString()}
-                              </p>
-                              <div className="flex items-center justify-between text-sm">
-                                <span className="text-gray-500">Courses:</span>
-                                <span className="font-medium">{term.offeringCount}</span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    
                     {/* Show All Terms Toggle Button */}
-                    <div className="flex justify-center mt-8">
+                    <div className="flex justify-center mt-8 mb-6">
                       <Button
                         onClick={() => {
                           const newShowAllTerms = !showAllTerms;
@@ -617,6 +589,49 @@ export default function TASchedulingPage() {
                         )}
                       </Button>
                     </div>
+
+                    {/* Past Terms Section */}
+                    {pastTerms.length > 0 && (
+                      <div>
+                        <button
+                          onClick={() => setShowPastTerms(!showPastTerms)}
+                          className="flex items-center gap-2 mb-4 hover:text-gray-700 transition-colors cursor-pointer"
+                        >
+                          <h2 className="text-xl font-semibold text-gray-900">
+                            Past Terms
+                          </h2>
+                          {showPastTerms ? (
+                            <ChevronUp className="w-4 h-4 text-gray-500" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-gray-500" />
+                          )}
+                        </button>
+                        {showPastTerms && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                            {pastTerms.map((term) => (
+                              <div
+                                key={term.id}
+                                className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-all cursor-pointer opacity-75"
+                                onClick={() => handleTermSelect(term)}
+                              >
+                                <div className="flex items-center justify-between mb-2">
+                                  <h3 className="text-lg font-semibold text-gray-900">
+                                    {term.name}
+                                  </h3>
+                                </div>
+                                <p className="text-gray-600 text-sm mb-4">
+                                  {new Date(term.startDate).toLocaleDateString()} - {new Date(term.endDate).toLocaleDateString()}
+                                </p>
+                                <div className="flex items-center justify-between text-sm">
+                                  <span className="text-gray-500">Courses:</span>
+                                  <span className="font-medium">{term.offeringCount}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
