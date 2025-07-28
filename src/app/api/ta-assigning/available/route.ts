@@ -48,9 +48,9 @@ export async function GET(req: NextRequest) {
     })
     .from(users)
     .innerJoin(roles, and(eq(users.id, roles.userId), or(eq(roles.role, 'student'), eq(roles.role, 'grad_student'))))
-    .leftJoin(taApplications, eq(users.id, taApplications.applicantId))
-    .leftJoin(applicationData, eq(taApplications.id, applicationData.taApplicationId))
-    .leftJoin(terms, eq(applicationData.termId, terms.id));
+    .innerJoin(taApplications, eq(users.id, taApplications.applicantId))
+    .innerJoin(applicationData, eq(taApplications.id, applicationData.taApplicationId))
+    .innerJoin(terms, eq(applicationData.termId, terms.id));
 
   console.log('🔍 [DEBUG] TA Available API - Raw TA users data:', taUsers.length);
 
@@ -91,9 +91,9 @@ export async function GET(req: NextRequest) {
         return false;
       }
       
-      // Filter by term if specified
-      if (termCode && ta.termCode) {
-        if (ta.termCode !== termCode) {
+      // Filter by term if specified - only include TAs who have applications for this specific term
+      if (termCode) {
+        if (!ta.termCode || ta.termCode !== termCode) {
           console.log('🔍 [DEBUG] TA Available API - Term filtering: excluding TA', {
             taId: ta.id,
             taName: ta.name,
