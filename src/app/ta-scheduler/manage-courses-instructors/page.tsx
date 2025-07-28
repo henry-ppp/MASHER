@@ -15,7 +15,7 @@ export default function ManageCoursesInstructorsPage() {
 
   useEffect(() => {
     const userData = JSON.parse(localStorage.getItem("user") || "{}");
-    if ( !userData?.roles?.includes("ta_scheduler")) {
+    if (!userData?.roles?.includes("ta_scheduler") && !userData?.roles?.includes("admin") && !userData?.roles?.includes("super_admin")) {
       router.push("/login");
       return;
     }
