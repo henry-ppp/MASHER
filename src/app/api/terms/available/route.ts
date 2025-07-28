@@ -60,7 +60,8 @@ export async function GET(request: NextRequest) {
       name: term.name, // e.g., "Winter Term 1, 2024-25 Session"
       displayName: `${term.name} (${term.code})`, // e.g., "Winter Term 1, 2024-25 Session (2024-25-W1)"
       startDate: term.startDate,
-      endDate: term.endDate
+      endDate: term.endDate,
+      applicationDeadline: term.applicationDeadline
     }));
 
     console.log('✅ Available terms being returned:', formattedTerms.map(t => ({ code: t.code, name: t.name })));
