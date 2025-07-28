@@ -36,7 +36,7 @@ The enhanced audit log wrapper provides:
 
 Begin by implementing audit logging on the most critical operations:
 
-- User authentication changes
+- **User authentication changes** ✅ (Login implemented, Logout implemented)
 - Course modifications
 - TA assignments
 - Grade changes

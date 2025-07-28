@@ -10,6 +10,8 @@
 - **Frontend Components** - Audit logs table with filtering and modal details
 - **API Endpoints** - `/api/audit/*` routes for fetching and creating audit logs
 - **Authentication** - Admin and super_admin access to audit logs
+- **Login API Audit** - Complete audit logging for login attempts (success/failure scenarios)
+- **Logout API Audit** - Complete audit logging for logout events with JWT token validation
 
 ### **🔧 Schema Cleanup & Motivation:**
 
@@ -78,10 +80,32 @@ npx drizzle-kit migrate
 - **Audit Test**: `http://localhost:3001/api/audit/test-audit`
 - **Frontend**: `/admin/audit-logs` (admin/super_admin access)
 
+### **🔐 Authentication Audit Implementation:**
+
+#### **Login API (`/api/auth/login`):**
+
+- **Audit Events**: `LOGIN_SUCCESS`, `LOGIN_FAILED_MISSING_CREDENTIALS`, `LOGIN_FAILED_USER_NOT_FOUND`, `LOGIN_FAILED_INVALID_PASSWORD`, `LOGIN_FAILED_UNVERIFIED_USER`, `LOGIN_FAILED_DEACTIVATED_USER`, `LOGIN_FAILED_SYSTEM_ERROR`
+- **Client Info**: Captures user agent, IP address, and timestamp
+- **User Context**: Logs user roles and login method (email/username)
+
+#### **Logout API (`/api/auth/logout`):**
+
+- **JWT Token Validation**: Extracts and verifies JWT token from `Authorization: Bearer <token>` header
+- **Audit Events**: `LOGOUT_SUCCESS`, `LOGOUT_FAILED_NO_TOKEN`, `LOGOUT_FAILED_INVALID_TOKEN`, `LOGOUT_FAILED_USER_NOT_FOUND`, `LOGOUT_FAILED_SYSTEM_ERROR`
+- **Frontend Integration**: Updated `LogoutButton` component to call logout API with JWT token
+- **Security**: Proper token validation before logging logout events
+- **Authentication Method**: Uses JWT token validation instead of `isVerified` field (which is for email verification, not session status)
+
+#### **Key Changes:**
+
+- **Moved Logic**: Login and logout logic moved from `src/lib/auth/` back to their respective API route files
+- **JWT Integration**: Logout now requires valid JWT token in Authorization header
+- **Frontend Fix**: `LogoutButton` component now calls logout API instead of just clearing localStorage
+
 ### **📋 Next Steps:**
 
 See `audit-todo.md` for the implementation roadmap.
 
 ---
 
-**Note**: This PR focuses on the core infrastructure. The next phase will integrate audit logging into existing API endpoints.
+**Note**: This PR includes core infrastructure and authentication audit logging. The next phase will integrate audit logging into remaining API endpoints.
