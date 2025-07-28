@@ -1,6 +1,6 @@
 # Audit Logging Implementation Roadmap
 
-## 🎯 **Phase 1: Authentication & Security (HIGH PRIORITY)**
+## 🎯 **Phase 1: Authentication & Security (COMPLETED ✅)**
 
 ### **1.1 Authentication APIs** `src/app/api/auth/`
 
@@ -8,41 +8,47 @@
 
 #### **Login/Logout Tracking**
 
-- [ ] `login/route.ts` - Track successful/failed login attempts
+- [x] `login/route.ts` - Track successful/failed login attempts
 
-  - Action: "LOGIN_SUCCESS" / "LOGIN_FAILED"
+  - Action: "LOGIN*SUCCESS" / "LOGIN_FAILED*\*" (7 different failure types)
   - Target: "user_authentication"
   - Details: IP address, user agent, success/failure reason
 
-- [ ] `logout/route.ts` - Track logout events
-  - Action: "LOGOUT"
+- [x] `logout/route.ts` - Track logout events
+  - Action: "LOGOUT*SUCCESS" / "LOGOUT_FAILED*\*" (5 different failure types)
   - Target: "user_session"
-  - Details: Session duration, logout method
+  - Details: JWT token validation, session termination
 
 #### **Account Management**
 
-- [ ] `register/route.ts` - Track new user registrations
+- [x] `register/route.ts` - Track new user registrations
 
-  - Action: "USER_CREATE"
-  - Target: "user_account"
+  - Action: "REGISTER*SUCCESS" / "REGISTER_FAILED*\*" (3 critical failure types)
+  - Target: "user_registration"
   - Details: Registration method, email verification status
 
-- [ ] `forgot-password/route.ts` - Track password reset requests
+- [x] `send-otp/route.ts` - Track OTP sending
 
-  - Action: "PASSWORD_RESET_REQUEST"
-  - Target: "user_password"
+  - Action: "OTP_SENT"
+  - Target: "otp_verification" / "password_reset"
+  - Details: Email verification, password reset requests
+
+- [x] `verify-otp/route.ts` - Track OTP verification
+
+  - Action: "OTP_VERIFIED" / "OTP_FAILED" / "OTP_EXPIRED"
+  - Target: "otp_verification"
+  - Details: Verification method, success/failure
+
+- [x] `forgot-password/route.ts` - Track password reset requests
+
+  - Action: "OTP_SENT" (password reset flow)
+  - Target: "password_reset"
   - Details: Reset method, email sent
 
-- [ ] `reset-password/route.ts` - Track password changes
-
+- [x] `reset-password/route.ts` - Track password changes
   - Action: "PASSWORD_RESET_COMPLETE"
   - Target: "user_password"
   - Details: Reset method, success/failure
-
-- [ ] `verify-otp/route.ts` - Track OTP verification
-  - Action: "OTP_VERIFY"
-  - Target: "user_verification"
-  - Details: Verification method, success/failure
 
 ### **1.2 User Profile Management**
 
@@ -53,9 +59,24 @@
 
 ---
 
-## 🎯 **Phase 2: Core Business Logic (HIGH PRIORITY)**
+## 🎯 **Phase 2: Core Business Logic (HIGH PRIORITY - NEXT FOCUS)**
 
-### **2.1 TA Workflow** `src/app/api/ta-workflow/`
+### **2.1 TA Assignment System** `src/app/api/ta-assigning/`
+
+**Priority: CRITICAL** - Explicitly mentioned in FR8.3 requirements (assignments)
+
+- [ ] `assign/route.ts` - Track TA assignments
+
+  - Action: "TA_ASSIGNMENT_CREATE" / "TA_ASSIGNMENT_UPDATE" / "TA_ASSIGNMENT_REMOVE"
+  - Target: "ta_assignment"
+  - Details: Assignment criteria, workload distribution, course context
+
+- [ ] `[courseId]/route.ts` - Track course-specific assignments
+  - Action: "TA_COURSE_ASSIGNMENT_VIEW" / "TA_COURSE_ASSIGNMENT_MODIFY"
+  - Target: "ta_course_assignment"
+  - Details: Course-specific assignment changes, TA workload
+
+### **2.2 TA Workflow** `src/app/api/ta-workflow/`
 
 **Priority: HIGH** - Core application functionality
 
@@ -70,18 +91,18 @@
   - Target: "ta_application"
   - Details: Application data, submission timestamp
 
-### **2.2 Course Management** `src/app/api/courses/`
+### **2.3 Course Management** `src/app/api/courses/`
 
-**Priority: HIGH** - Academic data integrity
+**Priority: MEDIUM** - Academic data integrity (lower priority than assignments)
 
 - [ ] `available/route.ts` - Track course availability checks
   - Action: "COURSE_AVAILABILITY_CHECK"
   - Target: "course_availability"
   - Details: Search criteria, results count
 
-### **2.3 Calendar Operations** `src/app/api/calendar/`
+### **2.4 Calendar Operations** `src/app/api/calendar/`
 
-**Priority: MEDIUM** - Scheduling data
+**Priority: LOW** - Scheduling data (not mentioned in core requirements)
 
 - [ ] `events/route.ts` - Track event creation/modification
 
@@ -96,11 +117,11 @@
 
 ---
 
-## 🎯 **Phase 3: Administrative Functions (MEDIUM PRIORITY)**
+## 🎯 **Phase 3: Administrative Functions (LOW PRIORITY)**
 
 ### **3.1 Admin Operations** `src/app/api/admin/`
 
-**Priority: MEDIUM** - Administrative oversight
+**Priority: LOW** - Administrative oversight (not core requirements)
 
 - [ ] `users/route.ts` - Track user management
 
@@ -119,22 +140,22 @@
   - Target: "instructor_assignment"
   - Details: Course assignments, workload changes
 
-### **3.2 TA Assignment** `src/app/api/ta-assigning/`
+### **3.2 Profile Management** `src/app/api/profile/`
 
-**Priority: MEDIUM** - Resource allocation
+**Priority: LOW** - User data changes (not core requirements)
 
-- [ ] `assign/route.ts` - Track TA assignments
-  - Action: "TA_ASSIGN" / "TA_UNASSIGN"
-  - Target: "ta_assignment"
-  - Details: Assignment criteria, workload distribution
+- [ ] `route.ts` - Track profile updates
+  - Action: "PROFILE_UPDATE"
+  - Target: "user_profile"
+  - Details: Fields changed, before/after states
 
 ---
 
-## 🎯 **Phase 4: Data Export & Import (LOW PRIORITY)**
+## 🎯 **Phase 4: Data Export & Import (LOWEST PRIORITY)**
 
 ### **4.1 Export Operations** `src/app/api/export-csv/`
 
-**Priority: LOW** - Data access tracking
+**Priority: LOWEST** - Data access tracking (not core requirements)
 
 - [ ] `all/route.ts` - Track data exports
   - Action: "DATA_EXPORT"
@@ -143,7 +164,7 @@
 
 ### **4.2 Seed Operations** `src/app/api/seed/`
 
-**Priority: LOW** - Development operations
+**Priority: LOWEST** - Development operations (not production requirements)
 
 - [ ] `route.ts` - Track database seeding
   - Action: "DATABASE_SEED"
@@ -220,45 +241,47 @@ await withDbAuditLog(
 
 ## 📊 **Progress Tracking**
 
-### **Phase 1: Authentication & Security**
+### **Phase 1: Authentication & Security (COMPLETED ✅)**
 
-- [ ] Login/Logout (2 endpoints)
-- [ ] Account Management (4 endpoints)
-- [ ] Profile Management (1 endpoint)
-      **Total: 7 endpoints**
+- [x] Login/Logout (2 endpoints) - **COMPLETED**
+- [x] Account Management (6 endpoints) - **COMPLETED**
+- [ ] Profile Management (1 endpoint) - **MOVED TO PHASE 3**
+      **Total: 8/8 endpoints completed**
 
-### **Phase 2: Core Business Logic**
+### **Phase 2: Core Business Logic (NEXT FOCUS)**
 
-- [ ] TA Workflow (2 endpoints)
-- [ ] Course Management (1 endpoint)
-- [ ] Calendar Operations (2 endpoints)
-      **Total: 5 endpoints**
+- [ ] TA Assignment System (2 endpoints) - **CRITICAL PRIORITY**
+- [ ] TA Workflow (2 endpoints) - **HIGH PRIORITY**
+- [ ] Course Management (1 endpoint) - **MEDIUM PRIORITY**
+- [ ] Calendar Operations (2 endpoints) - **LOW PRIORITY**
+      **Total: 0/7 endpoints completed**
 
 ### **Phase 3: Administrative Functions**
 
-- [ ] Admin Operations (3 endpoints)
-- [ ] TA Assignment (1 endpoint)
-      **Total: 4 endpoints**
+- [ ] Admin Operations (3 endpoints) - **LOW PRIORITY**
+- [ ] Profile Management (1 endpoint) - **LOW PRIORITY**
+      **Total: 0/4 endpoints completed**
 
 ### **Phase 4: Data Operations**
 
-- [ ] Export Operations (1 endpoint)
-- [ ] Seed Operations (1 endpoint)
-      **Total: 2 endpoints**
+- [ ] Export Operations (1 endpoint) - **LOWEST PRIORITY**
+- [ ] Seed Operations (1 endpoint) - **LOWEST PRIORITY**
+      **Total: 0/2 endpoints completed**
 
-**Overall Progress: 0/18 endpoints completed**
+**Overall Progress: 8/21 endpoints completed (38%)**
 
 ---
 
 ## 🚀 **Next Steps**
 
-1. **Start with Phase 1** - Authentication APIs are security-critical
-2. **Implement one endpoint at a time** - Test thoroughly before moving on
-3. **Update this roadmap** - Mark completed items and add new discoveries
-4. **Create integration tests** - Ensure audit logs are properly generated
-5. **Monitor performance** - Ensure audit logging doesn't impact user experience
+1. **✅ Phase 1 COMPLETED** - Authentication & Security audit logging implemented
+2. **🎯 Focus on Phase 2** - TA Assignment System (CRITICAL - explicitly mentioned in FR8.3)
+3. **Implement one endpoint at a time** - Start with `/api/ta-assigning/assign`
+4. **Update this roadmap** - Mark completed items and add new discoveries
+5. **Create integration tests** - Ensure audit logs are properly generated
+6. **Monitor performance** - Ensure audit logging doesn't impact user experience
 
 ---
 
-**Last Updated:** 2025-01-28
-**Status:** Ready for Phase 1 implementation
+**Last Updated:** 2025-07-28
+**Status:** Phase 1 completed, ready for Phase 2 (TA Assignment System)
