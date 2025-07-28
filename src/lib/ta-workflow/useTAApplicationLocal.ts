@@ -38,9 +38,18 @@ export interface PreviousExperience {
 export interface WeeklyAvailability {
   availability: Record<string, {
     id: string;
-    day: string;
-    time: string;
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
     selected: boolean;
+    slots: Array<{
+      id: string;
+      day: string;
+      time: string;
+      selected: boolean;
+      hour: number;
+      minute: number;
+    }>;
   }>;
 }
 
@@ -274,6 +283,17 @@ export const useTAApplicationLocal = () => {
     }));
     setError(null);
   }, []);
+
+  // Helper function to check if weekly availability has selected slots
+  const hasWeeklyAvailability = useCallback(() => {
+    const availability = formData.weeklyAvailability.availability;
+    if (!availability) return false;
+    
+    // Handle new selectedRanges format
+    return Object.values(availability).some((range: any) => {
+      return range && typeof range === 'object' && range.selected === true;
+    });
+  }, [formData.weeklyAvailability.availability]);
 
   // Database operations with comprehensive error handling
   const saveDraft = useCallback(async (userId: string, currentData?: TAApplicationData) => {
@@ -518,18 +538,6 @@ export const useTAApplicationLocal = () => {
     setError(null);
   }, []);
 
-  // Helper function to check if weekly availability has selected slots
-  const hasWeeklyAvailability = useCallback(() => {
-    const availability = formData.weeklyAvailability.availability;
-    if (!availability) return false;
-    
-    // Handle flat structure from WeeklyAvailabilityForm
-    // availability is a direct mapping of slotId -> slot object
-    return Object.values(availability).some((slot: any) => {
-      return slot && typeof slot === 'object' && slot.selected === true;
-    });
-  }, [formData.weeklyAvailability.availability]);
-
   // Get current step based on form completion
   const getCurrentStep = useCallback(() => {
     if (!formData.basicInfo.firstName || !formData.basicInfo.lastName) {
@@ -593,4 +601,4 @@ export const useTAApplicationLocal = () => {
     isFormValid,
     hasWeeklyAvailability,
   };
-}; 
+};

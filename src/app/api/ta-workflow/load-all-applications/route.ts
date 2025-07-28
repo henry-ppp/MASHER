@@ -56,7 +56,7 @@ export async function GET(req: Request) {
         
         const availabilityData = allAvailabilityBlocks.filter(block => block.applicationId === taApp.id);
 
-        // Transform availability data to the format expected by the frontend
+        // Transform availability data to the format expected by the frontend (selectedRanges format)
         const availability = {};
         availabilityData.forEach(block => {
           const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
@@ -64,17 +64,57 @@ export async function GET(req: Request) {
           const startTime = block.startTime;
           const endTime = block.endTime;
           
-          // Parse start time to get hour and minute
+          // Parse start time to get hour and minute for the range key
           const [startHour, startMinute] = startTime.split(':').map(Number);
           
-          // Create flat structure with time slot ID as key (matching form format)
-          const timeSlotId = `${dayName}-${startHour}-${startMinute}`;
-          availability[timeSlotId] = {
-            id: timeSlotId,
-            day: dayName,
-            time: `${startTime} - ${endTime}`,
-            selected: true
+          // Create range key in the format expected by frontend (e.g., "monday-9-0")
+          const rangeKey = `${dayName}-${startHour}-${startMinute}`;
+          
+          // Create the range object with the new format
+          availability[rangeKey] = {
+            id: rangeKey,
+            dayOfWeek: block.dayOfWeek,
+            startTime: startTime,
+            endTime: endTime,
+            selected: true,
+            slots: [] // We'll populate this with the individual slots that make up this range
           };
+          
+          // Generate the individual 30-minute slots that make up this range
+          const slots = [];
+          const [startHourNum, startMinuteNum] = startTime.split(':').map(Number);
+          const [endHourNum, endMinuteNum] = endTime.split(':').map(Number);
+          
+          let currentHour = startHourNum;
+          let currentMinute = startMinuteNum;
+          
+          while (currentHour < endHourNum || (currentHour === endHourNum && currentMinute < endMinuteNum)) {
+            const slotId = `${dayName}-${currentHour}-${currentMinute}`;
+            const slotTime = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')} - ${
+              currentMinute === 30 
+                ? `${(currentHour + 1).toString().padStart(2, '0')}:00`
+                : `${currentHour.toString().padStart(2, '0')}:30`
+            }`;
+            
+            slots.push({
+              id: slotId,
+              day: dayName,
+              time: slotTime,
+              selected: true,
+              hour: currentHour,
+              minute: currentMinute
+            });
+            
+            // Move to next 30-minute slot
+            if (currentMinute === 30) {
+              currentHour++;
+              currentMinute = 0;
+            } else {
+              currentMinute = 30;
+            }
+          }
+          
+          availability[rangeKey].slots = slots;
         });
 
         // Build the form data structure

@@ -122,25 +122,18 @@ export async function POST(req: Request) {
       // Insert new availability blocks
       const availabilityData = [];
       
-      // Handle the flat structure from WeeklyAvailabilityForm
-      // Each slot has an ID like "monday-9-0" and contains the full slot data
-      Object.entries(formData.weeklyAvailability.availability).forEach(([slotId, slot]: [string, any]) => {
-        if (slot && slot.selected) {
-          const [startTime, endTime] = slot.time.split(' - ');
-          const dayMap: Record<string, number> = {
-            'sunday': 0, 'monday': 1, 'tuesday': 2, 'wednesday': 3,
-            'thursday': 4, 'friday': 5, 'saturday': 6
+      // Handle the new selectedRanges format
+      // Each range has dayOfWeek, startTime, endTime directly
+      Object.values(formData.weeklyAvailability.availability).forEach((range: any) => {
+        if (range && range.selected && range.dayOfWeek !== undefined && range.startTime && range.endTime) {
+          const availabilityBlock = {
+            applicationId: taApplication.id as string,
+            dayOfWeek: Number(range.dayOfWeek),
+            startTime: range.startTime as string,
+            endTime: range.endTime as string,
           };
           
-          // Extract day from slotId (e.g., "monday-9-0" -> "monday")
-          const dayName = slotId.split('-')[0].toLowerCase();
-          
-          availabilityData.push({
-            applicationId: taApplication.id as string,
-            dayOfWeek: dayMap[dayName] || 0,
-            startTime: startTime,
-            endTime: endTime,
-          });
+          availabilityData.push(availabilityBlock);
         }
       });
 
