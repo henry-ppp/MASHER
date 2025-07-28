@@ -570,7 +570,7 @@ export default function ViewApplicationPage() {
                                <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm`}>
                                  <div className="grid grid-cols-7 gap-4">
                                    {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => {
-                                     // Handle new selectedRanges format
+                                     // Handle stored available ranges format
                                      const dayRanges = Object.values(selectedApplication.data.weeklyAvailability.availability).filter(
                                        (range: any) => {
                                          if (range && range.selected && range.startTime && range.endTime) {
@@ -590,7 +590,7 @@ export default function ViewApplicationPage() {
                                          <div className="space-y-2">
                                            {dayRanges.length > 0 ? (
                                              dayRanges.map((range: any, idx: number) => (
-                                               <div key={idx} className={`text-xs p-2 rounded-lg bg-red-100 text-red-700 font-medium border border-red-200`}>
+                                               <div key={idx} className={`text-xs p-2 rounded-lg ${colorScheme.successBg} ${colorScheme.successColor} font-medium border border-green-200`}>
                                                  <div className="font-semibold">
                                                    {range.startTime.split(':').slice(0, 2).join(':')}
                                                  </div>
@@ -600,8 +600,8 @@ export default function ViewApplicationPage() {
                                                </div>
                                              ))
                                            ) : (
-                                             <div className={`text-xs p-2 rounded-lg ${colorScheme.successBg} ${colorScheme.successColor} font-medium border border-green-200`}>
-                                               <div className="font-semibold">Available</div>
+                                             <div className={`text-xs p-2 rounded-lg bg-red-100 text-red-700 font-medium border border-red-200`}>
+                                               <div className="font-semibold">Unavailable</div>
                                                <div className="text-xs opacity-75">All day</div>
                                              </div>
                                            )}
@@ -614,23 +614,23 @@ export default function ViewApplicationPage() {
                                  <div className="mt-6 pt-4 border-t border-gray-200">
                                    <div className="flex items-center justify-center space-x-6 text-sm">
                                      <div className="flex items-center space-x-2">
-                                       <div className="w-3 h-3 rounded-full bg-red-100 border border-red-200"></div>
-                                       <span className="text-gray-600">Unavailable</span>
-                                     </div>
-                                     <div className="flex items-center space-x-2">
                                        <div className={`w-3 h-3 rounded-full ${colorScheme.successBg} border ${colorScheme.successColor}`}></div>
                                        <span className="text-gray-600">Available</span>
+                                     </div>
+                                     <div className="flex items-center space-x-2">
+                                       <div className="w-3 h-3 rounded-full bg-red-100 border border-red-200"></div>
+                                       <span className="text-gray-600">Unavailable</span>
                                      </div>
                                    </div>
                                  </div>
                                </div>
                              ) : (
                                <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm text-center`}>
-                                 <div className={`w-16 h-16 mx-auto mb-4 rounded-full ${colorScheme.successBg} flex items-center justify-center`}>
-                                   <CheckCircle2 className={`w-8 h-8 ${colorScheme.successColor}`} />
+                                 <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center`}>
+                                   <XCircle className={`w-8 h-8 text-red-600`} />
                                  </div>
-                                 <h4 className="text-lg font-semibold text-gray-800 mb-2">Fully Available</h4>
-                                 <p className="text-gray-600">No unavailable time slots selected - you're available all week!</p>
+                                 <h4 className="text-lg font-semibold text-gray-800 mb-2">Fully Unavailable</h4>
+                                 <p className="text-gray-600">No available time slots - you're unavailable all week!</p>
                                </div>
                              )}
                            </div>

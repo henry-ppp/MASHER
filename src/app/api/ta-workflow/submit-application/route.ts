@@ -122,19 +122,100 @@ export async function POST(req: Request) {
       // Insert new availability blocks
       const availabilityData = [];
       
-      // Handle the new selectedRanges format
-      // Each range has dayOfWeek, startTime, endTime directly
-      Object.values(formData.weeklyAvailability.availability).forEach((range: any) => {
-        if (range && range.selected && range.dayOfWeek !== undefined && range.startTime && range.endTime) {
-          const availabilityBlock = {
-            applicationId: taApplication.id as string,
-            dayOfWeek: Number(range.dayOfWeek),
-            startTime: range.startTime as string,
-            endTime: range.endTime as string,
-          };
-          
-          availabilityData.push(availabilityBlock);
+      // Get the unavailable ranges that user selected
+      const unavailableRanges = Object.values(formData.weeklyAvailability.availability).filter(
+        (range: any) => range && range.selected && range.dayOfWeek !== undefined && range.startTime && range.endTime
+      );
+      
+      // Generate all possible time slots for the week (8 AM to 8 PM, 30-minute intervals)
+      const allTimeSlots = [];
+      const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+      
+      days.forEach((day, dayIndex) => {
+        for (let hour = 8; hour < 20; hour++) {
+          for (let minute = 0; minute < 60; minute += 30) {
+            const startTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+            const endTime = minute === 30 
+              ? `${(hour + 1).toString().padStart(2, '0')}:00`
+              : `${hour.toString().padStart(2, '0')}:30`;
+            
+            allTimeSlots.push({
+              dayOfWeek: dayIndex,
+              startTime,
+              endTime
+            });
+          }
         }
+      });
+      
+      // Filter out the unavailable slots to get available slots
+      const availableSlots = allTimeSlots.filter(slot => {
+        return !unavailableRanges.some((range: any) => {
+          const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+          const rangeDayName = dayNames[range.dayOfWeek];
+          const slotDayName = dayNames[slot.dayOfWeek];
+          
+          return slotDayName === rangeDayName && 
+                 slot.startTime >= range.startTime && 
+                 slot.endTime <= range.endTime;
+        });
+      });
+      
+      // Group consecutive available slots into ranges
+      const availableRanges = [];
+      const groupedByDay = {};
+      
+      availableSlots.forEach(slot => {
+        const dayKey = slot.dayOfWeek;
+        if (!groupedByDay[dayKey]) {
+          groupedByDay[dayKey] = [];
+        }
+        groupedByDay[dayKey].push(slot);
+      });
+      
+      // For each day, group consecutive slots into ranges
+      Object.entries(groupedByDay).forEach(([dayKey, slots]: [string, any]) => {
+        if (slots.length === 0) return;
+        
+        // Sort slots by start time
+        slots.sort((a, b) => a.startTime.localeCompare(b.startTime));
+        
+        let currentRange = {
+          dayOfWeek: Number(dayKey),
+          startTime: slots[0].startTime,
+          endTime: slots[0].endTime
+        };
+        
+        for (let i = 1; i < slots.length; i++) {
+          const slot = slots[i];
+          if (slot.startTime === currentRange.endTime) {
+            // Consecutive slot, extend the range
+            currentRange.endTime = slot.endTime;
+          } else {
+            // Non-consecutive, save current range and start new one
+            availableRanges.push({ ...currentRange });
+            currentRange = {
+              dayOfWeek: Number(dayKey),
+              startTime: slot.startTime,
+              endTime: slot.endTime
+            };
+          }
+        }
+        
+        // Don't forget the last range
+        availableRanges.push(currentRange);
+      });
+      
+      // Store the available ranges in the database
+      availableRanges.forEach(range => {
+        const availabilityBlock = {
+          applicationId: taApplication.id as string,
+          dayOfWeek: range.dayOfWeek,
+          startTime: range.startTime,
+          endTime: range.endTime,
+        };
+        
+        availabilityData.push(availabilityBlock);
       });
 
       if (availabilityData.length > 0) {
