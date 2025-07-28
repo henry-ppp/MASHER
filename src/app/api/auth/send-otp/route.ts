@@ -4,6 +4,21 @@ import { sendOTPEmail } from "@/lib/email";
 import { db } from "@/db/index";
 import { users } from "@/db/schema/users";
 import { eq } from "drizzle-orm";
+import { withSimpleAuditLog } from "@/utils/withAuditLog";
+
+// Helper function to extract client information from request
+function getClientInfo(req: Request) {
+  const userAgent = req.headers.get('user-agent') || 'Unknown';
+  const forwardedFor = req.headers.get('x-forwarded-for');
+  const realIp = req.headers.get('x-real-ip');
+  const ip = forwardedFor?.split(',')[0] || realIp || 'Unknown';
+  
+  return {
+    userAgent,
+    ip,
+    timestamp: new Date().toISOString()
+  };
+}
 
 const MAX_ATTEMPTS = 3; // Maximum number of OTP requests within the time window
 
@@ -11,6 +26,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     console.log("Received request body:", body);
+    const clientInfo = getClientInfo(request);
 
     const { email, isVerification = false } = body;
 
@@ -71,11 +87,41 @@ export async function POST(request: Request) {
     // For development, also log the OTP
     console.log(`OTP for ${email}: ${otp}`);
 
+    // Audit log: OTP sent successfully
+    await withSimpleAuditLog(
+      async () => ({ success: true }),
+      { id: existingUser?.id || 'anonymous', email: email, roles: ['user'] },
+      "OTP_SENT",
+      "otp_verification",
+      { 
+        isVerification,
+        userExists: !!existingUser,
+        clientInfo 
+      }
+    );
+
     return NextResponse.json({ 
       message: "OTP sent successfully"
     });
   } catch (error) {
     console.error("Error in send-otp:", error);
+    
+    // Audit log: OTP send failed
+    try {
+      await withSimpleAuditLog(
+        async () => ({ error: "Failed to send OTP" }),
+        { id: 'anonymous', email: 'anonymous@system', roles: ['anonymous'] },
+        "OTP_FAILED",
+        "otp_verification",
+        { 
+          error: error instanceof Error ? error.message : 'Unknown error',
+          clientInfo: getClientInfo(request)
+        }
+      );
+    } catch (auditError) {
+      console.error("Failed to log audit event:", auditError);
+    }
+    
     return NextResponse.json(
       { error: "Failed to send OTP" },
       { status: 500 }

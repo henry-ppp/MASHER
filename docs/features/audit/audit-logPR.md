@@ -12,6 +12,8 @@
 - **Authentication** - Admin and super_admin access to audit logs
 - **Login API Audit** - Complete audit logging for login attempts (success/failure scenarios)
 - **Logout API Audit** - Complete audit logging for logout events with JWT token validation
+- **Register API Audit** - Complete audit logging for user registration (success/failure scenarios)
+- **OTP System Audit** - Comprehensive audit logging for OTP verification and password reset flows
 
 ### **🔧 Schema Cleanup & Motivation:**
 
@@ -95,6 +97,21 @@ npx drizzle-kit migrate
 - **Frontend Integration**: Updated `LogoutButton` component to call logout API with JWT token
 - **Security**: Proper token validation before logging logout events
 - **Authentication Method**: Uses JWT token validation instead of `isVerified` field (which is for email verification, not session status)
+
+#### **Register API (`/api/auth/register`):**
+
+- **Critical Events Only**: Streamlined audit logging focusing on essential events
+- **Audit Events**: `REGISTER_SUCCESS`, `REGISTER_FAILED_PASSWORD_VALIDATION_ERROR`, `REGISTER_FAILED_SYSTEM_ERROR`
+- **User Context**: Logs registered email, username, and assigned role for successful registrations
+- **Storage Optimized**: Reduced log volume by focusing on critical events only
+
+#### **OTP System APIs (`/api/auth/send-otp`, `/api/auth/verify-otp`, `/api/auth/forgot-password`):**
+
+- **Four Core Events**: `OTP_SENT`, `OTP_VERIFIED`, `OTP_FAILED`, `OTP_EXPIRED`
+- **Multi-Purpose OTP**: Handles email verification, password reset, and registration verification
+- **Security Tracking**: Logs OTP attempts, failures, and successful verifications
+- **Client Context**: Captures IP address and user agent for security analysis
+- **User Context**: Tracks whether user exists and verification status
 
 #### **Key Changes:**
 
