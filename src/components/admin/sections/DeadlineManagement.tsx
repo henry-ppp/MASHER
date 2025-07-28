@@ -33,6 +33,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTerm, setEditingTerm] = useState<Term | null>(null);
   const [isExpanded, setIsExpanded] = useState(true);
+  const [isListExpanded, setIsListExpanded] = useState(false);
   const [formData, setFormData] = useState({
     deadline: '',
     month: '',
@@ -311,6 +312,14 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
       term.name.toLowerCase().includes(searchLower)
     );
   }).sort((a, b) => {
+    // First, sort by status: completed terms go to the bottom
+    const aStarted = isTermStarted(a.startDate);
+    const bStarted = isTermStarted(b.startDate);
+    
+    if (aStarted !== bStarted) {
+      return aStarted ? 1 : -1; 
+    }
+    
     const yearA = new Date(a.startDate).getFullYear();
     const yearB = new Date(b.startDate).getFullYear();
     
@@ -321,6 +330,10 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
   });
 
   const roleColors = getRoleBasedColors();
+
+  // Limit displayed terms based on collapse state
+  const displayTerms = isListExpanded ? filteredTerms : filteredTerms.slice(0, 6);
+  const hasMoreTerms = filteredTerms.length > 6;
 
   return (
     <div className={className}>
@@ -390,7 +403,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredTerms.map((term) => {
+                {displayTerms.map((term) => {
                   const deadlineStatus = getDeadlineStatus(term.applicationDeadline);
                   return (
                     <TableRow key={term.id} className={roleColors.tableRow}>
@@ -489,6 +502,18 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
               </TableBody>
             </Table>
           </div>
+
+          {hasMoreTerms && (
+            <div className="flex justify-center mt-4">
+              <Button
+                variant="outline"
+                onClick={() => setIsListExpanded(!isListExpanded)}
+                className="text-gray-600 hover:bg-gray-100"
+              >
+                {isListExpanded ? 'Show Less' : 'Show More'}
+              </Button>
+            </div>
+          )}
         </AccordionDetails>
       </Accordion>
 
