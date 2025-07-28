@@ -94,7 +94,7 @@ export async function GET(req: Request) {
         .where(eq(instructors.userId, user.id));
 
       console.log(`Found ${userCourses.length} courses for instructor ${user.ubcEmail}`);
-    } else if (user.role === 'ta') {
+    } else if (user.role === 'student' || user.role === 'grad_student') {
       // For TAs, return all courses for now (can be refined later)
       userCourses = await db
         .select({

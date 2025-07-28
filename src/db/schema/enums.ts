@@ -6,7 +6,6 @@ export const roleEnum = pgEnum("role", [
   "ta_scheduler",
   "instructor",
   "student",
-  "ta",
   "grad_student",
 ]);
 export const appStatusEnum = pgEnum("app_status", [
