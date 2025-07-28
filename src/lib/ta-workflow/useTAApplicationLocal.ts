@@ -359,6 +359,9 @@ export const useTAApplicationLocal = () => {
         submittedAt: new Date().toISOString()
       }));
       
+      // Clear localStorage after successful submission
+      localStorage.removeItem(STORAGE_KEY);
+      
       console.log('Application submitted successfully');
       setLastSaved(new Date());
       setIsLoading(false);
@@ -409,6 +412,14 @@ export const useTAApplicationLocal = () => {
       });
       
       if (result.success && result.data) {
+        // Don't load submitted applications when starting fresh
+        if (result.data.status === 'submitted') {
+          console.log('Skipping submitted application - starting fresh');
+          // Clear localStorage to ensure fresh start
+          localStorage.removeItem(STORAGE_KEY);
+          return { success: true };
+        }
+        
         if (validateFormData(result.data)) {
           setFormData(result.data);
           // Also update localStorage
