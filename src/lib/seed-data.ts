@@ -1077,6 +1077,57 @@ export const testTAAllocations = [
 
 // Availability Blocks Data
 export const testAvailabilityBlocks = [
+  // Alice's 24/7 availability blocks
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 1, // Monday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 2, // Tuesday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 3, // Wednesday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 4, // Thursday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 5, // Friday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 6, // Saturday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 0, // Sunday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  // Other TAs' availability blocks (original ones)
   {
     id: uuidv4(),
     // applicationId: '', // Will be set dynamically
@@ -1397,11 +1448,22 @@ export function linkRelatedData(
     assignedBy: schedulerUsers[index % schedulerUsers.length].id
   }));
 
-  // Link availability blocks to users
-  const linkedAvailabilityBlocks = availabilityBlocks.map((block, index) => ({
-    ...block,
-    // applicationId: users[index % users.length].id // REMOVE
-  }));
+  // Link availability blocks to applications
+  const linkedAvailabilityBlocks = availabilityBlocks.map((block, index) => {
+    // First 7 blocks (Alice's 24/7 availability) go to Alice's application
+    if (index < 7) {
+      return {
+        ...block,
+        applicationId: linkedApplications[0].id // Alice's application
+      };
+    }
+    // Remaining blocks go to other TAs in rotation
+    const taIndex = (index - 7) % (linkedApplications.length - 1) + 1; // Skip Alice, start from Bob
+    return {
+      ...block,
+      applicationId: linkedApplications[taIndex].id
+    };
+  });
 
   // Link documents to users and entities
   const linkedDocuments = documents.map((doc, index) => ({
