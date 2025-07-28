@@ -6,7 +6,7 @@ export async function GET(request: NextRequest) {
   
   try {
     // Test basic logging with clear messages
-    logger.info('=== PINO LOGGING TEST STARTED ===');
+    logger.info('=== CONSOLE LOGGING TEST STARTED ===');
     
     // Test structured logging
     logger.info({
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
       method: 'GET',
       url: request.url,
       timestamp: new Date().toISOString(),
-      message: 'This is a structured log message from Pino'
+              message: 'This is a structured log message from console logger'
     });
     
     // Test audit logging
@@ -53,14 +53,14 @@ export async function GET(request: NextRequest) {
       event: 'test_api_completed',
       duration,
       status: 'success',
-      message: 'Pino logging test completed successfully'
+      message: 'Console logging test completed successfully'
     });
     
-    logger.info('=== PINO LOGGING TEST COMPLETED ===');
+    logger.info('=== CONSOLE LOGGING TEST COMPLETED ===');
     
     return NextResponse.json({
       success: true,
-      message: 'Pino logging test completed',
+              message: 'Console logging test completed',
       duration,
       timestamp: new Date().toISOString(),
       logsGenerated: [
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
       error: error instanceof Error ? error.message : 'Unknown error',
       stack: error instanceof Error ? error.stack : undefined,
       duration,
-      message: 'Pino logging test failed'
+              message: 'Console logging test failed'
     });
     
     return NextResponse.json(

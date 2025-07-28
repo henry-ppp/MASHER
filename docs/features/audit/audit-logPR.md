@@ -53,10 +53,10 @@ audit_logs {
 docker compose down db -v
 ```
 
-#### **2. Restart the database**
+#### **2. Rebuild containers (must build)**
 
 ```bash
-docker compose up db -d
+docker compose up --build
 ```
 
 #### **3. Run the updated migration**

@@ -12,6 +12,23 @@ The enhanced audit log wrapper provides:
 2. **Flexible Configuration**: Options to control audit behavior
 3. **Authentication Integration**: Easy integration with user context
 4. **Gradual Migration**: Can be implemented incrementally
+5. **Console-Based Logging**: Simple, effective logging for current scale (250-500 users)
+
+## Logging Strategy
+
+### Current Implementation: Console Logging
+
+- **Why**: Sufficient for current scale and requirements
+- **Benefits**: Simple, no dependencies, easy debugging
+- **Scale**: Optimized for 250-500 peak users
+- **Future**: Can upgrade to structured logging if performance becomes critical
+
+### Why Not Pino?
+
+- **Current scale**: 250-500 users doesn't require high-performance logging
+- **Simplicity**: Console logs are easier to debug in development
+- **No build issues**: Works immediately without dependency problems
+- **Sufficient functionality**: All audit features work perfectly
 
 ## Implementation Strategies
 
@@ -227,9 +244,26 @@ const updatedUser = await withApiAuditLog(
    - Implement audit log batching
 
 3. **Missing User Context**
+
    - Ensure authentication middleware runs first
    - Verify user object structure
    - Check token validation
+
+4. **Database Constraint Errors**
+
+   - **Issue**: `duplicate key value violates unique constraint "audit_logs_pkey"`
+   - **Cause**: Seed data with hardcoded IDs conflicts with auto-generated IDs
+   - **Solution**: Remove hardcoded `id` fields from seed data, let database auto-generate
+   - **Prevention**: Never use hardcoded IDs in audit log seed data
+   - **Example Fix**:
+
+     ```typescript
+     // ❌ Wrong - hardcoded ID
+     { id: 1, action: 'CREATE', ... }
+
+     // ✅ Correct - auto-generated ID
+     { action: 'CREATE', ... }
+     ```
 
 ### Debug Mode
 

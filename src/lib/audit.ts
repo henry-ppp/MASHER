@@ -20,7 +20,7 @@ export async function logAuditEvent({
   const startTime = Date.now();
   
   try {
-    // 1. Fast structured logging with Pino
+    // 1. Console logging for audit events
     auditLogger.info({
       event: 'audit',
       actor,
@@ -67,17 +67,17 @@ export async function logAuditEvent({
         actor,
         action,
         target,
-        message: 'Database audit logging failed, but Pino logging succeeded'
+        message: 'Database audit logging failed, but console logging succeeded'
       });
       
-      // Don't re-throw - we still have Pino logging
+      // Don't re-throw - we still have console logging
       console.warn('Database audit logging failed:', dbError);
     }
     
   } catch (error) {
     const duration = Date.now() - startTime;
     
-    // Log failure to Pino with detailed error information
+    // Log failure to console with detailed error information
     auditLogger.error({
       event: 'audit_failure',
       error: error instanceof Error ? error.message : 'Unknown error',

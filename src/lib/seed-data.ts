@@ -1095,7 +1095,6 @@ export const testNotifications = [
 // Audit Logs Data
 export const testAuditLogs = [
   {
-    id: 1,
     actorId: '', // Will be set dynamically
     tableName: 'ta_requests',
     rowPk: '', // Will be set dynamically
@@ -1108,7 +1107,6 @@ export const testAuditLogs = [
     target: 'ta_request'
   },
   {
-    id: 2,
     actorId: '', // Will be set dynamically
     tableName: 'ta_applications',
     rowPk: '', // Will be set dynamically
@@ -1121,7 +1119,6 @@ export const testAuditLogs = [
     target: 'ta_application'
   },
   {
-    id: 3,
     actorId: '', // Will be set dynamically
     tableName: 'ta_allocations',
     rowPk: '', // Will be set dynamically
@@ -1134,7 +1131,6 @@ export const testAuditLogs = [
     target: 'ta_allocation'
   },
   {
-    id: 4,
     actorId: '', // Will be set dynamically
     tableName: 'users',
     rowPk: '', // Will be set dynamically
