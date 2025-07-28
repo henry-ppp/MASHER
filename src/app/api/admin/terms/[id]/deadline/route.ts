@@ -31,15 +31,15 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     // Validate deadline
     const deadlineDate = new Date(applicationDeadline);
     const now = new Date();
-    const termStartDate = new Date(term.startDate);
+    const termEndDate = new Date(term.endDate);
 
     // Validation checks
     if (deadlineDate <= now) {
       return NextResponse.json({ error: 'Application deadline must be in the future' }, { status: 400 });
     }
 
-    if (deadlineDate >= termStartDate) {
-      return NextResponse.json({ error: 'Application deadline cannot be on or after the term start date' }, { status: 400 });
+    if (deadlineDate >= termEndDate) {
+      return NextResponse.json({ error: 'Application deadline cannot be on or after the term end date' }, { status: 400 });
     }
 
     const updated = await db
