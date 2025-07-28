@@ -24,13 +24,12 @@ export default function SeedPage() {
     { name: 'Assignments', endpoint: '/api/seed/assignments', description: 'Instructor and TA assignments' },
     { name: 'Meetings', endpoint: '/api/seed/meetings', description: 'Course meetings' },
     { name: 'TA Flow', endpoint: '/api/seed/ta-flow', description: 'TA workflow data' },
-    { name: 'Application Data', endpoint: '/api/seed/application-data', description: 'TA application data' },
+    { name: 'Application Data', endpoint: '/api/seed/application-data', description: 'TA application data (includes fixing existing assignments)' },
     { name: 'Documents', endpoint: '/api/seed/documents', description: 'Sample documents' },
-    { name: 'Feedback', endpoint: '/api/seed/feedback', description: 'Sample feedback' },
-    { name: 'Audit', endpoint: '/api/seed/audit', description: 'Audit logs' },
-    { name: 'Notifications', endpoint: '/api/seed/notifications', description: 'Notifications' },
-    { name: 'Availability', endpoint: '/api/seed/availability', description: 'Availability blocks' },
-    { name: 'Events', endpoint: '/api/seed/events', description: 'Sample calendar events' },
+    { name: 'Feedback', endpoint: '/api/seed/feedback', description: 'TA feedback data' },
+    { name: 'Audit', endpoint: '/api/seed/audit', description: 'Audit log entries' },
+    { name: 'Notifications', endpoint: '/api/seed/notifications', description: 'Notification data' },
+    { name: 'Availability', endpoint: '/api/seed/availability', description: 'TA availability blocks' },
   ];
 
   const fetchDataCounts = async () => {
@@ -145,7 +144,6 @@ export default function SeedPage() {
         { name: 'Audit', endpoint: '/api/seed/audit' },
         { name: 'Notifications', endpoint: '/api/seed/notifications' },
         { name: 'Availability', endpoint: '/api/seed/availability' },
-        { name: 'Events', endpoint: '/api/seed/events' },
       ];
 
       const results = [];
