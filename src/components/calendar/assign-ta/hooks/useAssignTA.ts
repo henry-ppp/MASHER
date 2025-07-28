@@ -73,6 +73,22 @@ export const useAssignTA = (
       setLoadingTAs(true);
       const query = new URLSearchParams();
       
+      // Extract term information from section meetings
+      const termCode = sectionMeetings[0]?.termCode;
+      const termName = sectionMeetings[0]?.termName;
+      
+      console.log('🔍 [DEBUG] Term information from section meetings:', {
+        termCode,
+        termName,
+        sectionMeetings: sectionMeetings.map(m => ({ termCode: m.termCode, termName: m.termName }))
+      });
+      
+      // Add term filter if available
+      if (termCode) {
+        query.append('termCode', termCode);
+        console.log('🔍 [DEBUG] Added termCode filter:', termCode);
+      }
+      
       // Use the first duty's meeting time if it has flexible time
       const flexibleDuty = duties.find(d => !d.useSectionTime);
       const currentSection = sectionMeetings[0]?.offeringSection || sectionMeetings[0]?.section;
