@@ -223,47 +223,6 @@ export default function ViewApplicationPage() {
     }
   };
 
-  // Function to group continuous time ranges
-  const groupContinuousTimeRanges = (daySlots: any[]) => {
-    if (daySlots.length === 0) return [];
-    
-    // Sort slots by start time
-    const sortedSlots = daySlots.sort((a, b) => {
-      const aStart = a.time.split(' - ')[0];
-      const bStart = b.time.split(' - ')[0];
-      return aStart.localeCompare(bStart);
-    });
-    
-    const ranges = [];
-    let currentRange = {
-      start: sortedSlots[0].time.split(' - ')[0],
-      end: sortedSlots[0].time.split(' - ')[1]
-    };
-    
-    for (let i = 1; i < sortedSlots.length; i++) {
-      const slot = sortedSlots[i];
-      const slotStart = slot.time.split(' - ')[0];
-      const slotEnd = slot.time.split(' - ')[1];
-      
-      // Check if this slot is continuous with the current range
-      if (slotStart === currentRange.end) {
-        // Extend the current range
-        currentRange.end = slotEnd;
-      } else {
-        // End current range and start a new one
-        ranges.push({ ...currentRange });
-        currentRange = {
-          start: slotStart,
-          end: slotEnd
-        };
-      }
-    }
-    
-    // Add the last range
-    ranges.push(currentRange);
-    
-    return ranges;
-  };
 
   const handleViewApplication = (application: Application) => {
     setSelectedApplication(application);
@@ -600,28 +559,43 @@ export default function ViewApplicationPage() {
                            </div>
         <div>
                              <label className="block text-sm font-medium text-gray-500 mb-4">Weekly Schedule</label>
+                             {(() => {
+                               console.log('🔍 View Application - selectedApplication.data:', selectedApplication.data);
+                               console.log('🔍 View Application - weeklyAvailability:', selectedApplication.data.weeklyAvailability);
+                               console.log('🔍 View Application - availability keys:', Object.keys(selectedApplication.data.weeklyAvailability?.availability || {}));
+                               console.log('🔍 View Application - availability values:', Object.values(selectedApplication.data.weeklyAvailability?.availability || {}));
+                               return null;
+                             })()}
                              {Object.keys(selectedApplication.data.weeklyAvailability.availability).length > 0 ? (
                                <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm`}>
                                  <div className="grid grid-cols-7 gap-4">
                                    {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => {
-                                     const daySlots = Object.values(selectedApplication.data.weeklyAvailability.availability).filter(
-                (slot: any) => slot.day === day
-              );
-                                     const groupedSlots = groupContinuousTimeRanges(daySlots);
-              return (
-                <div key={day} className="text-center">
+                                     // Handle new selectedRanges format
+                                     const dayRanges = Object.values(selectedApplication.data.weeklyAvailability.availability).filter(
+                                       (range: any) => {
+                                         if (range && range.selected && range.startTime && range.endTime) {
+                                           const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+                                           const rangeDayName = dayNames[range.dayOfWeek] || 'unknown';
+                                           return rangeDayName === day;
+                                         }
+                                         return false;
+                                       }
+                                     );
+                                     
+                                     return (
+                                       <div key={day} className="text-center">
                                          <div className={`font-semibold text-sm text-gray-800 mb-3 capitalize ${colorScheme.accentColor}`}>
                                            {day.charAt(0).toUpperCase() + day.slice(1)}
                                          </div>
                                          <div className="space-y-2">
-                                           {groupedSlots.length > 0 ? (
-                                             groupedSlots.map((range: any, idx: number) => (
+                                           {dayRanges.length > 0 ? (
+                                             dayRanges.map((range: any, idx: number) => (
                                                <div key={idx} className={`text-xs p-2 rounded-lg bg-red-100 text-red-700 font-medium border border-red-200`}>
                                                  <div className="font-semibold">
-                                                   {range.start.split(':').slice(0, 2).join(':')}
+                                                   {range.startTime.split(':').slice(0, 2).join(':')}
                                                  </div>
                                                  <div className="text-xs opacity-75">
-                                                   to {range.end.split(':').slice(0, 2).join(':')}
+                                                   to {range.endTime.split(':').slice(0, 2).join(':')}
                                                  </div>
                                                </div>
                                              ))
@@ -631,11 +605,12 @@ export default function ViewApplicationPage() {
                                                <div className="text-xs opacity-75">All day</div>
                                              </div>
                                            )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                                         </div>
+                                       </div>
+                                     );
+                                   })}
+                                 </div>
+                                 
                                  <div className="mt-6 pt-4 border-t border-gray-200">
                                    <div className="flex items-center justify-center space-x-6 text-sm">
                                      <div className="flex items-center space-x-2">

@@ -353,7 +353,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
     return (
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-500">Available Time Slots</label>
+          <label className="text-sm font-medium text-gray-500">Unavailable Time Slots</label>
           {groupedRanges && groupedRanges.length > 0 ? (
             <div className="space-y-2">
               {groupedRanges.map((range: any, index: number) => (
@@ -364,7 +364,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
               ))}
             </div>
           ) : (
-            <p className="text-gray-500">No available time slots selected</p>
+            <p className="text-gray-500">No unavailable time slots selected</p>
           )}
         </div>
       </div>
