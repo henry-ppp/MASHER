@@ -457,12 +457,12 @@ export default function TASchedulingPage() {
           <div>
             <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
               {currentView === 'terms' && 'Select Term'}
-              {currentView === 'courses' && `${selectedTerm?.name} Courses`}
+              {currentView === 'courses' && 'Select Course'}
               {currentView === 'calendar' && `${selectedCourse?.code} Calendar`}
             </h1>
             <p className="text-gray-600">
               {currentView === 'terms' && 'Select a term to assign TAs to courses'}
-              {currentView === 'courses' && `${courses.length} courses available for ${selectedTerm?.name} (${new Date(selectedTerm?.startDate).toLocaleDateString()} - ${new Date(selectedTerm?.endDate).toLocaleDateString()})`}
+              {currentView === 'courses' && `Select a course in ${selectedTerm?.name} to assign TAs to its sections`}
               {currentView === 'calendar' && `Calendar view for ${selectedCourse?.code} - ${selectedCourse?.title}`}
             </p>
             {/* Breadcrumb info in header */}
