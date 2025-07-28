@@ -26,8 +26,12 @@ interface AuditLog {
   actor: string;
   role: string;
   action: string;
-  details: string | object;
   target?: string;
+  // Legacy fields for backward compatibility
+  actorId?: string;
+  tableName?: string;
+  beforeState?: any;
+  afterState?: any;
 }
 
 interface AuditLogsProps {
@@ -205,7 +209,16 @@ export function AuditLogs({ className }: AuditLogsProps) {
                 const csvContent = [
                   headers.join(','),
                   ...filteredLogs.map(log => {
-                    const details = formatDetails(log.details);
+                    const details = formatDetails({ 
+                      beforeState: log.beforeState, 
+                      afterState: log.afterState,
+                      tableName: log.tableName,
+                      action: log.action,
+                      actor: log.actor,
+                      role: log.role,
+                      target: log.target,
+                      timestamp: log.timestamp
+                    });
                     return [
                       formatTimestamp(log.timestamp),
                       log.actor,
@@ -306,31 +319,49 @@ export function AuditLogs({ className }: AuditLogsProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredLogs.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell className="font-mono text-sm">{formatTimestamp(log.timestamp)}</TableCell>
-                  <TableCell className="text-sm">{log.actor}</TableCell>
-                  <TableCell className="text-sm">{log.role}</TableCell>
-                  <TableCell>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getActionColor(log.action)}`}>
-                      {log.action}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-sm text-gray-600">{log.target || '-'}</TableCell>
-                  <TableCell className="text-sm text-gray-600 max-w-xs truncate" title={formatDetails(log.details)}>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedDetails(log.details);
-                        setIsDetailsModalOpen(true);
-                      }}
-                    >
-                      <Eye className="w-4 h-4 mr-1" /> View
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {filteredLogs.map((log) => {
+                // Handle both legacy and new data formats
+                const actor = log.actor || log.actorId || 'Unknown';
+                const role = log.role || 'Unknown';
+                const action = log.action || 'Unknown';
+                const target = log.target || log.tableName || '-';
+                const details = { 
+                  beforeState: log.beforeState, 
+                  afterState: log.afterState,
+                  tableName: log.tableName,
+                  action: log.action,
+                  actor: log.actor,
+                  role: log.role,
+                  target: log.target,
+                  timestamp: log.timestamp
+                };
+                
+                return (
+                  <TableRow key={log.id}>
+                    <TableCell className="font-mono text-sm">{formatTimestamp(log.timestamp)}</TableCell>
+                    <TableCell className="text-sm">{actor}</TableCell>
+                    <TableCell className="text-sm">{role}</TableCell>
+                    <TableCell>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getActionColor(action)}`}>
+                        {action}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-sm text-gray-600">{target}</TableCell>
+                    <TableCell className="text-sm text-gray-600 max-w-xs truncate" title={formatDetails(details)}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedDetails(details);
+                          setIsDetailsModalOpen(true);
+                        }}
+                      >
+                        <Eye className="w-4 h-4 mr-1" /> View
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>

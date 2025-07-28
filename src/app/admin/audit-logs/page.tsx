@@ -13,7 +13,7 @@ export default function AuditLogsPage() {
   useEffect(() => {
     try {
       const userData = JSON.parse(localStorage.getItem('user'));
-      if (!userData?.roles?.includes('admin')) {
+      if (!userData?.roles?.includes('admin') && !userData?.roles?.includes('super_admin')) {
         router.push('/login');
       } else {
         setUser(userData);

@@ -39,12 +39,10 @@ export async function logAuditEvent({
     try {
       await db.insert(auditLogs).values({
         tableName: 'audit_logs', // Required field
-        operation: action, // Map action to operation field
         actor,
         role,
         action,
         target,
-        details: detailsStr,
         timestamp: new Date()
       });
       

@@ -89,17 +89,14 @@ CREATE TABLE "application_data" (
 CREATE TABLE "audit_logs" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"actor_id" uuid,
+	"actor" varchar(255),
+	"action" varchar(50) NOT NULL,
 	"table_name" varchar(128) NOT NULL,
+	"target" varchar(255),
 	"row_pk" uuid,
-	"operation" varchar(16) NOT NULL,
 	"before_state" jsonb,
 	"after_state" jsonb,
-	"occurred_at" timestamp DEFAULT now(),
-	"actor" varchar(255),
 	"role" varchar(50),
-	"action" varchar(50),
-	"target" varchar(255),
-	"details" text,
 	"timestamp" timestamp DEFAULT now()
 );
 --> statement-breakpoint
@@ -267,4 +264,5 @@ CREATE UNIQUE INDEX "uq_current_doc" ON "documents" USING btree ("related_entity
 CREATE UNIQUE INDEX "uq_allocation_feedback" ON "feedback" USING btree ("allocation_id");--> statement-breakpoint
 CREATE INDEX "idx_audit_logs_timestamp" ON "audit_logs" ("timestamp");--> statement-breakpoint
 CREATE INDEX "idx_audit_logs_actor" ON "audit_logs" ("actor");--> statement-breakpoint
-CREATE INDEX "idx_audit_logs_role" ON "audit_logs" ("role");
+CREATE INDEX "idx_audit_logs_role" ON "audit_logs" ("role");--> statement-breakpoint
+CREATE INDEX "idx_audit_logs_action" ON "audit_logs" ("action");

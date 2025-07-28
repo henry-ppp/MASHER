@@ -1015,40 +1015,52 @@ export const testAuditLogs = [
     actorId: '', // Will be set dynamically
     tableName: 'ta_requests',
     rowPk: '', // Will be set dynamically
-    operation: 'INSERT',
+    action: 'CREATE',
     beforeState: null,
     afterState: { status: 'submitted', numberOfTAs: 3 },
-    occurredAt: new Date('2024-08-15')
+    timestamp: new Date('2024-08-15'),
+    actor: 'scheduler@ubc.ca',
+    role: 'ta scheduler',
+    target: 'ta_request'
   },
   {
     id: 2,
     actorId: '', // Will be set dynamically
     tableName: 'ta_applications',
     rowPk: '', // Will be set dynamically
-    operation: 'INSERT',
+    action: 'CREATE',
     beforeState: null,
     afterState: { status: 'pending' },
-    occurredAt: new Date('2024-08-30')
+    timestamp: new Date('2024-08-30'),
+    actor: 'student@ubc.ca',
+    role: 'student',
+    target: 'ta_application'
   },
   {
     id: 3,
     actorId: '', // Will be set dynamically
     tableName: 'ta_allocations',
     rowPk: '', // Will be set dynamically
-    operation: 'UPDATE',
+    action: 'UPDATE',
     beforeState: { status: 'pending' },
     afterState: { status: 'accepted' },
-    occurredAt: new Date('2024-09-05')
+    timestamp: new Date('2024-09-05'),
+    actor: 'scheduler@ubc.ca',
+    role: 'ta scheduler',
+    target: 'ta_allocation'
   },
   {
     id: 4,
     actorId: '', // Will be set dynamically
     tableName: 'users',
     rowPk: '', // Will be set dynamically
-    operation: 'UPDATE',
+    action: 'UPDATE',
     beforeState: { isVerified: false },
     afterState: { isVerified: true },
-    occurredAt: new Date('2024-08-01')
+    timestamp: new Date('2024-08-01'),
+    actor: 'admin@ubc.ca',
+    role: 'admin',
+    target: 'user_verification'
   }
 ];
 
