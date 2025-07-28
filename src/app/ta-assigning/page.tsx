@@ -536,10 +536,14 @@ export default function TASchedulingPage() {
                           {recentTerms.map((term) => (
                             <div
                               key={term.id}
-                              className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-all cursor-pointer ${
+                              className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${
                                 currentTerm?.id === term.id ? 'border-green-500 bg-green-50' : ''
+                              } ${
+                                term.offeringCount === 0 
+                                  ? 'opacity-50 cursor-not-allowed' 
+                                  : 'hover:shadow-lg cursor-pointer'
                               }`}
-                              onClick={() => handleTermSelect(term)}
+                              onClick={() => term.offeringCount > 0 && handleTermSelect(term)}
                             >
                               <div className="flex items-center justify-between mb-2">
                                 <h3 className="text-lg font-semibold text-gray-900">
@@ -556,8 +560,13 @@ export default function TASchedulingPage() {
                               </p>
                               <div className="flex items-center justify-between text-sm">
                                 <span className="text-gray-500">Courses:</span>
-                                <span className="font-medium">{term.offeringCount}</span>
+                                <span className={`font-medium ${term.offeringCount === 0 ? 'text-gray-400' : ''}`}>
+                                  {term.offeringCount}
+                                </span>
                               </div>
+                              {term.offeringCount === 0 && (
+                                <p className="text-xs text-gray-400 mt-2">No courses available</p>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -611,8 +620,12 @@ export default function TASchedulingPage() {
                             {pastTerms.map((term) => (
                               <div
                                 key={term.id}
-                                className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-all cursor-pointer opacity-75"
-                                onClick={() => handleTermSelect(term)}
+                                className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${
+                                  term.offeringCount === 0 
+                                    ? 'opacity-50 cursor-not-allowed' 
+                                    : 'hover:shadow-lg cursor-pointer'
+                                }`}
+                                onClick={() => term.offeringCount > 0 && handleTermSelect(term)}
                               >
                                 <div className="flex items-center justify-between mb-2">
                                   <h3 className="text-lg font-semibold text-gray-900">
@@ -624,8 +637,13 @@ export default function TASchedulingPage() {
                                 </p>
                                 <div className="flex items-center justify-between text-sm">
                                   <span className="text-gray-500">Courses:</span>
-                                  <span className="font-medium">{term.offeringCount}</span>
+                                  <span className={`font-medium ${term.offeringCount === 0 ? 'text-gray-400' : ''}`}>
+                                    {term.offeringCount}
+                                  </span>
                                 </div>
+                                {term.offeringCount === 0 && (
+                                  <p className="text-xs text-gray-400 mt-2">No courses available</p>
+                                )}
                               </div>
                             ))}
                           </div>

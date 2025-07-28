@@ -33,7 +33,9 @@ export async function GET(request: NextRequest) {
           name: schema.terms.name,
           startDate: schema.terms.startDate,
           endDate: schema.terms.endDate,
-          offeringCount: schema.courseOfferings.id, // We'll count this
+          offeringId: schema.courseOfferings.id, // We'll count this
+          offeringStatus: schema.courseOfferings.status,
+          offeringIsDeleted: schema.courseOfferings.isDeleted,
         })
         .from(schema.terms)
         .leftJoin(schema.courseOfferings, eq(schema.terms.id, schema.courseOfferings.termId))
@@ -47,7 +49,9 @@ export async function GET(request: NextRequest) {
           name: schema.terms.name,
           startDate: schema.terms.startDate,
           endDate: schema.terms.endDate,
-          offeringCount: schema.courseOfferings.id, // We'll count this
+          offeringId: schema.courseOfferings.id, // We'll count this
+          offeringStatus: schema.courseOfferings.status,
+          offeringIsDeleted: schema.courseOfferings.isDeleted,
         })
         .from(schema.terms)
         .innerJoin(schema.courseOfferings, eq(schema.terms.id, schema.courseOfferings.termId))
@@ -77,11 +81,26 @@ export async function GET(request: NextRequest) {
           isPast: currentDate > row.endDate,
         });
       }
-      termMap.get(row.id).offeringCount++;
+      
+      // Only count valid offerings
+      if (showAll) {
+        // For showAll=true, check if offering exists and is valid
+        if (row.offeringId && row.offeringStatus === 'open' && row.offeringIsDeleted === false) {
+          termMap.get(row.id).offeringCount++;
+        }
+      } else {
+        // For showAll=false, all offerings are already filtered as valid
+        if (row.offeringId) {
+          termMap.get(row.id).offeringCount++;
+        }
+      }
     }
 
+    // Debug: Log the raw data to see what's happening
+    console.log('Raw termsWithOfferings:', termsWithOfferings.slice(0, 5));
+    console.log('TermMap after counting:', Array.from(termMap.entries()).slice(0, 3));
+
     const allTerms = Array.from(termMap.values())
-      .filter(term => term.offeringCount > 0) // Only terms with offerings
       .sort((a, b) => {
         // Priority: Current > Upcoming > Past
         if (a.isCurrent && !b.isCurrent) return -1;
