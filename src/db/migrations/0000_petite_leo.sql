@@ -89,15 +89,12 @@ CREATE TABLE "application_data" (
 CREATE TABLE "audit_logs" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"actor_id" uuid,
-	"actor" varchar(255),
-	"action" varchar(50) NOT NULL,
 	"table_name" varchar(128) NOT NULL,
-	"target" varchar(255),
 	"row_pk" uuid,
+	"operation" varchar(16) NOT NULL,
 	"before_state" jsonb,
 	"after_state" jsonb,
-	"role" varchar(50),
-	"timestamp" timestamp DEFAULT now()
+	"occurred_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
 CREATE TABLE "availability_blocks" (
@@ -261,8 +258,4 @@ CREATE UNIQUE INDEX "uq_offering_course_term_sec" ON "course_offerings" USING bt
 CREATE UNIQUE INDEX "uq_course_subject_number" ON "courses" USING btree ("subject","number");--> statement-breakpoint
 CREATE UNIQUE INDEX "unique_user_term_application" ON "application_data" USING btree ("ta_application_id","term_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_current_doc" ON "documents" USING btree ("related_entity","entity_id","file_name");--> statement-breakpoint
-CREATE UNIQUE INDEX "uq_allocation_feedback" ON "feedback" USING btree ("allocation_id");--> statement-breakpoint
-CREATE INDEX "idx_audit_logs_timestamp" ON "audit_logs" ("timestamp");--> statement-breakpoint
-CREATE INDEX "idx_audit_logs_actor" ON "audit_logs" ("actor");--> statement-breakpoint
-CREATE INDEX "idx_audit_logs_role" ON "audit_logs" ("role");--> statement-breakpoint
-CREATE INDEX "idx_audit_logs_action" ON "audit_logs" ("action");
+CREATE UNIQUE INDEX "uq_allocation_feedback" ON "feedback" USING btree ("allocation_id");
