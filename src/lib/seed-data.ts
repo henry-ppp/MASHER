@@ -784,7 +784,7 @@ export const testTARequests = [
 export const testTAApplications = [
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - Alice
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/alice-brown.pdf',
     coverLetter: 'I have strong programming skills and experience with Java. I would love to help students learn.',
@@ -795,7 +795,7 @@ export const testTAApplications = [
   },
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - Bob
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/bob-wilson.pdf',
     coverLetter: 'I have a strong mathematics background and experience teaching calculus.',
@@ -806,7 +806,7 @@ export const testTAApplications = [
   },
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - Carol
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/carol-davis.pdf',
     coverLetter: 'I have experience with Python and enjoy helping students understand programming concepts.',
@@ -817,7 +817,7 @@ export const testTAApplications = [
   },
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - David
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/david-miller.pdf',
     coverLetter: 'I have a strong background in physics and lab experience.',
@@ -828,7 +828,7 @@ export const testTAApplications = [
   },
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - Eve
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/eve-taylor.pdf',
     coverLetter: 'I have experience with statistics and R programming.',
@@ -843,7 +843,7 @@ export const testTAApplications = [
 export const testApplicationData = [
   {
     id: uuidv4(),
-    taApplicationId: '', // Will be set dynamically
+    taApplicationId: '', // Will be set dynamically - Alice's application
     termId: '', // Will be set dynamically
     
     // Basic Information (only what's not in users table)
@@ -859,7 +859,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['computer-science', 'mathematics'],
-    preferredTerms: ['2025W1', '2025W2'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1', '2'],
     courseDisplayNames: ['CPSC 110', 'CPSC 121'],
@@ -879,7 +879,7 @@ export const testApplicationData = [
   },
   {
     id: uuidv4(),
-    taApplicationId: '', // Will be set dynamically
+    taApplicationId: '', // Will be set dynamically - Bob's application
     termId: '', // Will be set dynamically
     
     // Basic Information
@@ -895,7 +895,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['mathematics', 'statistics'],
-    preferredTerms: ['2025W1', '2025S1'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1', '2'],
     courseDisplayNames: ['MATH 100', 'MATH 101'],
@@ -915,7 +915,7 @@ export const testApplicationData = [
   },
   {
     id: uuidv4(),
-    taApplicationId: '', // Will be set dynamically
+    taApplicationId: '', // Will be set dynamically - Carol's application
     termId: '', // Will be set dynamically
     
     // Basic Information
@@ -931,7 +931,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['computer-science'],
-    preferredTerms: ['2025W1'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1'],
     courseDisplayNames: ['CPSC 110'],
@@ -951,7 +951,7 @@ export const testApplicationData = [
   },
   {
     id: uuidv4(),
-    taApplicationId: '', // Will be set dynamically
+    taApplicationId: '', // Will be set dynamically - David's application
     termId: '', // Will be set dynamically
     
     // Basic Information
@@ -967,7 +967,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['physics'],
-    preferredTerms: ['2025W1', '2025W2'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1', '2'],
     courseDisplayNames: ['PHYS 101', 'PHYS 102'],
@@ -987,7 +987,7 @@ export const testApplicationData = [
   },
   {
     id: uuidv4(),
-    taApplicationId: '', // Will be set dynamically
+    taApplicationId: '', // Will be set dynamically - Eve's application
     termId: '', // Will be set dynamically
     
     // Basic Information
@@ -1003,7 +1003,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['statistics', 'mathematics'],
-    preferredTerms: ['2025W1', '2025S1'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1', '2'],
     courseDisplayNames: ['STAT 200', 'STAT 251'],
