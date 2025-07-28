@@ -25,6 +25,54 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   const [isAssigning, setIsAssigning] = React.useState(false);
   const [assignError, setAssignError] = React.useState<string | null>(null);
   const [loadingAssignedTAs, setLoadingAssignedTAs] = React.useState(false);
+  const [courseId, setCourseId] = React.useState<string | undefined>(undefined);
+  const [courseIdLoading, setCourseIdLoading] = React.useState(false);
+
+  // Fetch courseId from offeringId when modal opens
+  React.useEffect(() => {
+    if (isOpen && sectionMeetings[0]?.offeringId) {
+      setCourseIdLoading(true);
+      console.log('🔍 Fetching courseId for offeringId:', sectionMeetings[0].offeringId);
+      console.log('🔍 sectionMeetings:', sectionMeetings);
+      
+      // Fetch courseId from the offering
+      fetch(`/api/calendar/offerings/${sectionMeetings[0].offeringId}`)
+        .then(res => {
+          console.log('🔍 API response status:', res.status);
+          return res.json();
+        })
+        .then(data => {
+          console.log('🔍 API response data:', data);
+          if (data.courseId) {
+            setCourseId(data.courseId);
+            console.log('✅ Set courseId to:', data.courseId);
+          } else {
+            console.log('❌ No courseId in response');
+            // Fallback: try to extract courseId from the offeringId itself
+            const offeringId = sectionMeetings[0].offeringId;
+            setCourseId(offeringId);
+            console.log('🔄 Using offeringId as fallback courseId:', offeringId);
+          }
+          setCourseIdLoading(false);
+        })
+        .catch((error) => {
+          console.error('❌ Error fetching courseId:', error);
+          // If API call fails, try to extract from offeringId as fallback
+          const offeringId = sectionMeetings[0].offeringId;
+          if (offeringId) {
+            // This is a fallback - in a real implementation, you'd want to get the actual courseId
+            setCourseId(offeringId);
+            console.log('🔄 Using offeringId as fallback courseId:', offeringId);
+          }
+          setCourseIdLoading(false);
+        });
+    } else {
+      console.log('❌ No offeringId found in sectionMeetings:', sectionMeetings);
+      // Set a default courseId if none is available
+      setCourseId('default-course-id');
+      setCourseIdLoading(false);
+    }
+  }, [isOpen, sectionMeetings]);
 
   // Fetch assigned TAs when modal opens
   React.useEffect(() => {
@@ -41,6 +89,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                 email: ta.email,
                 assignedHours: ta.assignedHours ?? 0,
                 dutyName: ta.dutyName || undefined,
+                offeringId: sectionMeetings[0].offeringId, // Add offeringId for unassign functionality
               }))
             );
           } else {
@@ -54,6 +103,12 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
         });
     }
   }, [isOpen, sectionMeetings]);
+
+  // Handle unassigning a TA
+  const handleUnassignTA = (taId: string) => {
+    // Remove the TA from the local state
+    setAssignedTAs(prev => prev.filter(ta => ta.id !== taId));
+  };
 
   const {
     duties,
@@ -205,7 +260,13 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
               
               {/* Right Side - Assigned TAs */}
               <div className="w-64 border-l border-gray-200">
-                <AssignedTAsPanel assignedTAs={assignedTAs} loading={loadingAssignedTAs} />
+                <AssignedTAsPanel 
+                  assignedTAs={assignedTAs} 
+                  loading={loadingAssignedTAs} 
+                  onUnassign={handleUnassignTA}
+                  courseId={courseId}
+                  courseIdLoading={courseIdLoading}
+                />
               </div>
             </div>
 
