@@ -459,7 +459,7 @@ export default function TASchedulingPage() {
               {currentView === 'calendar' && `${selectedCourse?.code} Calendar`}
             </h1>
             <p className="text-gray-600">
-              {currentView === 'terms' && 'Select a term to manage course assignments'}
+              {currentView === 'terms' && 'Select a term to assign TAs to courses'}
               {currentView === 'courses' && `${courses.length} courses available for ${selectedTerm?.name} (${new Date(selectedTerm?.startDate).toLocaleDateString()} - ${new Date(selectedTerm?.endDate).toLocaleDateString()})`}
               {currentView === 'calendar' && `Calendar view for ${selectedCourse?.code} - ${selectedCourse?.title}`}
             </p>
