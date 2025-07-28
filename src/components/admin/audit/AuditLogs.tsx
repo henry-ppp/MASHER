@@ -140,6 +140,11 @@ export function AuditLogs({ className }: AuditLogsProps) {
     return timestamp.toLocaleString();
   };
 
+  // Helper function to format action and target strings (replace underscores with spaces)
+  const formatDisplayText = (text: string): string => {
+    return text.replace(/_/g, ' ');
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
@@ -223,8 +228,8 @@ export function AuditLogs({ className }: AuditLogsProps) {
                       formatTimestamp(log.timestamp),
                       log.actor,
                       log.role,
-                      log.action,
-                      log.target || '',
+                      formatDisplayText(log.action),
+                      formatDisplayText(log.target || ''),
                       `"${details?.replace(/"/g, '""') || ''}"`
                     ].join(',');
                   })
@@ -343,10 +348,10 @@ export function AuditLogs({ className }: AuditLogsProps) {
                     <TableCell className="text-sm">{role}</TableCell>
                     <TableCell>
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getActionColor(action)}`}>
-                        {action}
+                        {formatDisplayText(action)}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm text-gray-600">{target}</TableCell>
+                    <TableCell className="text-sm text-gray-600">{formatDisplayText(target)}</TableCell>
                     <TableCell className="text-sm text-gray-600 max-w-xs truncate" title={formatDetails(details)}>
                       <Button
                         variant="outline"
