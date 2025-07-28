@@ -666,7 +666,7 @@ export default function TASchedulingPage() {
                       <div
                         key={course.id}
                         className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${
-                          course.isAvailableForTA 
+                          course.hasInstructor 
                             ? 'hover:shadow-lg cursor-pointer' 
                             : 'opacity-60 cursor-not-allowed'
                         }`}
@@ -716,9 +716,9 @@ export default function TASchedulingPage() {
                               </span>
                             )}
                           </p>
-                          {!course.isAvailableForTA && (
+                          {!course.hasInstructor && (
                             <p className="text-xs text-red-500 mt-1">
-                              {!course.hasInstructor ? 'No instructor assigned' : 'No TA request submitted'}
+                              No instructor assigned
                             </p>
                           )}
                         </div>
