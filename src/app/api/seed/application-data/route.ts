@@ -36,31 +36,37 @@ export async function POST() {
     await db.delete(applicationData);
 
     // Link and insert application data
-    const linkedApplicationData = testApplicationData.map((appData, index) => ({
-      taApplicationId: existingApplications[index % existingApplications.length].id,
-      termId: existingTerms[index % existingTerms.length].id,
-      studentNumber: appData.studentNumber,
-      programLevel: appData.programLevel,
-      yearStanding: appData.yearStanding,
-      major: appData.major,
-      gpa: appData.gpa ? appData.gpa.toString() : null,
-      percentage: appData.percentage ? appData.percentage.toString() : null,
-      department: appData.department,
-      preferredDomains: appData.preferredDomains,
-      preferredTerms: appData.preferredTerms,
-      preferredCourses: appData.preferredCourses,
-      coursePriorities: appData.coursePriorities,
-      courseDisplayNames: appData.courseDisplayNames,
-      taSummary: appData.taSummary,
-      skills: appData.skills,
-      qualifications: appData.qualifications,
-      relevantCourses: appData.relevantCourses,
-      teachingExperience: appData.teachingExperience,
-      status: appData.status,
-      createdAt: appData.createdAt,
-      updatedAt: appData.updatedAt,
-      submittedAt: appData.submittedAt,
-    }));
+    const linkedApplicationData = testApplicationData.map((appData, index) => {
+      // Find the 2025W1 term for all TAs since they all prefer 2025W1
+      const term2025W1 = existingTerms.find(term => term.code === '2025W1');
+      const termId = term2025W1?.id || existingTerms[index % existingTerms.length].id;
+      
+      return {
+        taApplicationId: existingApplications[index % existingApplications.length].id,
+        termId: termId,
+        studentNumber: appData.studentNumber,
+        programLevel: appData.programLevel,
+        yearStanding: appData.yearStanding,
+        major: appData.major,
+        gpa: appData.gpa ? appData.gpa.toString() : null,
+        percentage: appData.percentage ? appData.percentage.toString() : null,
+        department: appData.department,
+        preferredDomains: appData.preferredDomains,
+        preferredTerms: appData.preferredTerms,
+        preferredCourses: appData.preferredCourses,
+        coursePriorities: appData.coursePriorities,
+        courseDisplayNames: appData.courseDisplayNames,
+        taSummary: appData.taSummary,
+        skills: appData.skills,
+        qualifications: appData.qualifications,
+        relevantCourses: appData.relevantCourses,
+        teachingExperience: appData.teachingExperience,
+        status: appData.status,
+        createdAt: appData.createdAt,
+        updatedAt: appData.updatedAt,
+        submittedAt: appData.submittedAt,
+      };
+    });
 
     const insertedApplicationData = await db.insert(applicationData).values(linkedApplicationData).returning();
 

@@ -1433,11 +1433,17 @@ export function linkRelatedData(
   }));
 
   // Link applicationData to applications and terms
-  const linkedApplicationData = applicationData.map((appData, index) => ({
-    ...appData,
-    taApplicationId: linkedApplications[index % linkedApplications.length].id,
-    termId: terms[index % terms.length].id
-  }));
+  const linkedApplicationData = applicationData.map((appData, index) => {
+    // Find the 2025W1 term for all TAs since they all prefer 2025W1
+    const term2025W1 = terms.find(term => term.code === '2025W1');
+    const termId = term2025W1?.id || terms[index % terms.length].id;
+    
+    return {
+      ...appData,
+      taApplicationId: linkedApplications[index % linkedApplications.length].id,
+      termId: termId
+    };
+  });
 
   // Link allocations to applications, requests, and schedulers
   const schedulerUsers = users.filter(user => user.roles.includes('ta_scheduler'));
