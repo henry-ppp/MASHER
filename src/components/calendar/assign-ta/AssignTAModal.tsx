@@ -171,8 +171,8 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
             />
 
             <div className="flex-1 overflow-hidden flex min-h-0">
-              {/* Left Side - Stacked vertically */}
-              <div className="flex-1 flex flex-col min-h-0">
+              {/* Left Side - Combined scrollable container */}
+              <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
                 {/* Step 1: Duties Panel */}
                 <div className="flex-shrink-0 border-b border-gray-200">
                   <DutiesPanel
