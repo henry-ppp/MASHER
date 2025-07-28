@@ -27,7 +27,7 @@ const DutiesPanel: React.FC<DutiesPanelProps> = ({
   return (
     <div className="w-full flex flex-col">
       {/* Fixed Total Hours Section */}
-      <div className="flex-shrink-0 p-4 pb-2">
+      <div className="flex-shrink-0 p-4 pb-2 bg-white sticky top-0 z-10 border-b border-gray-100">
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             <Users className="w-4 h-4 text-blue-600" />
