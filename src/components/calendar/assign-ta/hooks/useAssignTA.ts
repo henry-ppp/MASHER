@@ -40,7 +40,7 @@ export const useAssignTA = (
   const [duties, setDuties] = useState<Duty[]>([
     {
       id: Date.now().toString(),
-      name: 'Type duty name here (e.g. Lab)',
+      name: '(e.g. Lab)',
       hoursPerWeek: totalSectionHours,
       useSectionTime: true,
       meetingStart: sectionMeetings[0]?.startTime || new Date(),
