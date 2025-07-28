@@ -51,12 +51,56 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
     fetchExistingApplications();
   }, [userId]);
 
+  // Helper function to find term by code with fallback
+  const findTermByCode = (termCode: string): Term | null => {
+    // First try exact match on code
+    let foundTerm = availableTerms.find(term => term.code === termCode);
+    
+    if (foundTerm) return foundTerm;
+    
+    // Try matching by display name
+    foundTerm = availableTerms.find(term => term.displayName === termCode);
+    
+    if (foundTerm) {
+      console.log(`Found term by display name match: ${termCode} -> ${foundTerm.code}`);
+      return foundTerm;
+    }
+    
+    // Try partial match on display name
+    foundTerm = availableTerms.find(term => 
+      term.displayName.toLowerCase().includes(termCode.toLowerCase()) ||
+      termCode.toLowerCase().includes(term.displayName.toLowerCase())
+    );
+    
+    if (foundTerm) {
+      console.log(`Found term by partial match: ${termCode} -> ${foundTerm.code}`);
+      return foundTerm;
+    }
+    
+    return null;
+  };
+
   // Update selectedTerm when value prop changes
   useEffect(() => {
-    if (value && value.length > 0) {
-      setSelectedTerm(value[0]);
+    if (value && value.length > 0 && availableTerms.length > 0) {
+      const termCode = value[0];
+      const foundTerm = findTermByCode(termCode);
+      
+      if (foundTerm) {
+        setSelectedTerm(foundTerm.code);
+      } else {
+        console.warn(`Term not found in available terms: ${termCode}`);
+        console.log('Available terms:', availableTerms.map(t => ({ code: t.code, displayName: t.displayName })));
+        console.log('Stored values:', value);
+        setSelectedTerm("");
+      }
+    } else if (value && value.length > 0 && availableTerms.length === 0) {
+      // If we have stored values but no available terms yet, wait for terms to load
+      console.log('Waiting for available terms to load before initializing selected term');
+    } else if (value && value.length === 0) {
+      setSelectedTerm("");
     }
-  }, [value]);
+  }, [value, availableTerms]);
 
   // Fetch available terms from the API
   useEffect(() => {
@@ -234,8 +278,17 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
                               ? 'text-blue-900'
                               : 'text-gray-900'
                           }`}>
-                            {term.displayName}
+                            {term.name}
                           </h4>
+                          <p className={`text-xs mt-1 transition-colors duration-200 ${
+                            hasExistingApplication
+                              ? 'text-gray-400'
+                              : isSelected
+                              ? 'text-blue-700'
+                              : 'text-gray-600'
+                          }`}>
+                            Code: {term.code}
+                          </p>
                         </div>
                         
                         {/* Term Code Badge - Hidden if applied */}

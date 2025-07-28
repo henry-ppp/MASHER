@@ -61,6 +61,7 @@ export async function POST(req: Request) {
       await db
         .update(applicationData)
         .set({
+          termId: termId as string,
           studentNumber: formData.basicInfo?.studentNumber || '',
           programLevel: formData.academicProfile?.programLevel || '',
           yearStanding: formData.academicProfile?.yearStanding || '',

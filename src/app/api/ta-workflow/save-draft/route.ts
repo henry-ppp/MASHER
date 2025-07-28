@@ -61,6 +61,7 @@ export async function POST(req: Request) {
       await db
         .update(applicationData)
         .set({
+          termId: termId as string,
           studentNumber: formData.basicInfo?.studentNumber || '',
           programLevel: formData.academicProfile?.programLevel || '',
           yearStanding: formData.academicProfile?.yearStanding || '',
@@ -112,8 +113,6 @@ export async function POST(req: Request) {
 
     // Handle availability blocks
     if (formData.weeklyAvailability?.availability) {
-      console.log('🔍 Weekly availability data received:', formData.weeklyAvailability);
-      
       // Delete existing availability blocks
       await db
         .delete(availabilityBlocks)
@@ -125,7 +124,6 @@ export async function POST(req: Request) {
       // Handle the flat structure from WeeklyAvailabilityForm
       // Each slot has an ID like "monday-9-0" and contains the full slot data
       Object.entries(formData.weeklyAvailability.availability).forEach(([slotId, slot]: [string, any]) => {
-        console.log('🔍 Processing slot:', slotId, slot);
         if (slot && slot.selected) {
           const [startTime, endTime] = slot.time.split(' - ');
           const dayMap: Record<string, number> = {
@@ -143,15 +141,12 @@ export async function POST(req: Request) {
             endTime: endTime,
           };
           
-          console.log('🔍 Adding availability block:', availabilityBlock);
           availabilityData.push(availabilityBlock);
         }
       });
 
-      console.log('🔍 Total availability blocks to insert:', availabilityData.length);
       if (availabilityData.length > 0) {
         await db.insert(availabilityBlocks).values(availabilityData);
-        console.log('✅ Weekly availability blocks saved to database');
       }
     } else {
       console.log('⚠️ No weekly availability data found in formData');

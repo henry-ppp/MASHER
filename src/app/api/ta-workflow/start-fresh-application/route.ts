@@ -23,7 +23,7 @@ export async function POST(req: Request) {
       })
       .returning();
 
-    // Get a default term for the application data
+    // Get a default term for the application data (will be overridden when user selects preferred term)
     const defaultTerm = await db.query.terms.findFirst();
     const termId = defaultTerm?.id;
 

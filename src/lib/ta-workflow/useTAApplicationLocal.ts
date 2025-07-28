@@ -246,10 +246,13 @@ export const useTAApplicationLocal = () => {
   }, []);
 
   const updateDomainPreferences = useCallback((data: Partial<DomainPreferences>) => {
-    setFormData(prev => ({
-      ...prev,
-      domainPreferences: { ...prev.domainPreferences, ...data }
-    }));
+    setFormData(prev => {
+      const updated = {
+        ...prev,
+        domainPreferences: { ...prev.domainPreferences, ...data }
+      };
+      return updated;
+    });
     setError(null);
   }, []);
 
@@ -273,28 +276,25 @@ export const useTAApplicationLocal = () => {
   }, []);
 
   // Database operations with comprehensive error handling
-  const saveDraft = useCallback(async (userId: string) => {
+  const saveDraft = useCallback(async (userId: string, currentData?: TAApplicationData) => {
     if (!userId) {
       const errorMsg = 'User ID is required for saving draft';
       setError(errorMsg);
       return { success: false, error: errorMsg };
     }
 
-    console.log('🔍 Saving draft with formData:', formData);
-    console.log('🔍 Weekly availability in formData:', formData.weeklyAvailability);
-
+    // Use currentData if provided, otherwise fall back to formData state
+    const dataToSave = currentData || formData;
+    
     setIsLoading(true);
     setError(null);
     
     try {
       const result = await retryApiCall(async () => {
-        const response = await fetch("/api/ta-workflow/save-draft", {
-          method: "POST",
-          headers: { 
-            "Content-Type": "application/json",
-            "Cache-Control": "no-cache"
-          },
-          body: safeJsonStringify({ userId, formData }),
+        const response = await fetch('/api/ta-workflow/save-draft', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, formData: dataToSave })
         });
         
         if (!response.ok) {
@@ -304,19 +304,24 @@ export const useTAApplicationLocal = () => {
         
         return response.json();
       });
-      
-      console.log('✅ Draft saved successfully to database');
-      setLastSaved(new Date());
+
+      if (result.success) {
+        console.log('Draft saved successfully to database');
+        setError(null);
+        return { success: true };
+      } else {
+        console.error('Draft save failed:', result.error);
+        setError(result.error || 'Failed to save draft');
+        return { success: false, error: result.error };
+      }
+    } catch (error: any) {
+      console.error('❌ Draft save error:', error);
+      setError(error.message || 'Failed to save draft');
+      return { success: false, error: error.message };
+    } finally {
       setIsLoading(false);
-      return { success: true };
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save draft';
-      console.error('❌ Save draft failed:', errorMessage);
-      setError(errorMessage);
-      setIsLoading(false);
-      return { success: false, error: errorMessage };
     }
-  }, [formData]);
+  }, [formData, retryApiCall]);
 
   const submitApplication = useCallback(async (userId: string) => {
     if (!userId) {
@@ -354,13 +359,13 @@ export const useTAApplicationLocal = () => {
         submittedAt: new Date().toISOString()
       }));
       
-      console.log('✅ Application submitted successfully');
+      console.log('Application submitted successfully');
       setLastSaved(new Date());
       setIsLoading(false);
       return { success: true };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to submit application';
-      console.error('❌ Submit application failed:', errorMessage);
+      console.error('Submit application failed:', errorMessage);
       setError(errorMessage);
       setIsLoading(false);
       return { success: false, error: errorMessage };
@@ -384,10 +389,6 @@ export const useTAApplicationLocal = () => {
           params.append('applicationId', applicationId || formData.applicationId!);
         }
         
-        console.log('🔍 Load application API call params:', params.toString());
-        console.log('🔍 Form data applicationId:', formData.applicationId);
-        console.log('🔍 Passed applicationId:', applicationId);
-        
         const response = await fetch(`/api/ta-workflow/load-application?${params.toString()}`, {
           headers: { "Cache-Control": "no-cache" }
         });
@@ -397,7 +398,7 @@ export const useTAApplicationLocal = () => {
           
           // Handle "No application found" as a normal case, not an error
           if (response.status === 404 && errorData.error === "No application found") {
-            console.log('ℹ️ No existing application found - starting fresh');
+            console.log('No existing application found - using default form data');
             return { success: true, data: null };
           }
           
@@ -412,13 +413,13 @@ export const useTAApplicationLocal = () => {
           setFormData(result.data);
           // Also update localStorage
           localStorage.setItem(STORAGE_KEY, safeJsonStringify(result.data));
-          console.log('✅ Application loaded successfully from database');
+          console.log('Application loaded successfully from database');
         } else {
           throw new Error('Invalid data structure received from server');
         }
       } else if (result.success && !result.data) {
         // No application found - this is normal for new users
-        console.log('ℹ️ No existing application found - using default form data');
+        console.log('No existing application found - using default form data');
       }
       
       setLastSaved(new Date());
@@ -426,7 +427,7 @@ export const useTAApplicationLocal = () => {
       return { success: true };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load application';
-      console.error('❌ Load application failed:', errorMessage);
+      console.error('Load application failed:', errorMessage);
       setError(errorMessage);
       setIsLoading(false);
       return { success: false, error: errorMessage };
@@ -439,7 +440,7 @@ export const useTAApplicationLocal = () => {
     localStorage.removeItem(STORAGE_KEY);
     setError(null);
     setLastSaved(null);
-    console.log('🗑️ Form cleared');
+    console.log('Form cleared');
   }, []);
 
   const startFreshApplication = useCallback(async (userId: string) => {
