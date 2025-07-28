@@ -82,7 +82,29 @@ export async function GET(request: NextRequest) {
 
     const allTerms = Array.from(termMap.values())
       .filter(term => term.offeringCount > 0) // Only terms with offerings
-      .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+      .sort((a, b) => {
+        // Priority: Current > Upcoming > Past
+        if (a.isCurrent && !b.isCurrent) return -1;
+        if (!a.isCurrent && b.isCurrent) return 1;
+        if (a.isUpcoming && !b.isUpcoming) return -1;
+        if (!a.isUpcoming && b.isUpcoming) return 1;
+        
+        // Within same category:
+        if (a.isCurrent && b.isCurrent) {
+          // Current terms: sort by start date (most recent first)
+          return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
+        }
+        if (a.isUpcoming && b.isUpcoming) {
+          // Upcoming terms: sort by start date (nearest future first)
+          return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+        }
+        if (a.isPast && b.isPast) {
+          // Past terms: sort by start date (most recent past first)
+          return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
+        }
+        
+        return 0;
+      });
 
     // Debug: Log current date and term classifications
     console.log('Terms API Debug:', {
