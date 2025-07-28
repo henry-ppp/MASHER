@@ -490,15 +490,7 @@ export default function TASchedulingPage() {
             )}
           </div>
           <div className="flex items-center space-x-4">
-            {currentView === 'calendar' && selectedCourse && (
-              <Button
-                onClick={handleOpenAssignModal}
-                className="bg-orange-600 hover:bg-orange-700 text-white"
-              >
-                <Users className="w-4 h-4 mr-2" />
-                Assign TA
-              </Button>
-            )}
+            {/* Assign TA button removed */}
             <NotificationsButton />
             <ProfileButton />
           </div>
