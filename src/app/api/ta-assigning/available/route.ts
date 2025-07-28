@@ -5,6 +5,18 @@ import { eq, and, sql, or } from 'drizzle-orm';
 
 const mockQualifications = ['undergrad', 'masters', 'phd'];
 
+// Helper function to get consistent qualification based on email
+function getQualificationFromEmail(email: string): string {
+  // Use a simple hash of the email to get consistent qualification
+  let hash = 0;
+  for (let i = 0; i < email.length; i++) {
+    const char = email.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+  return mockQualifications[Math.abs(hash) % mockQualifications.length];
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
 
@@ -29,11 +41,11 @@ export async function GET(req: NextRequest) {
 
   // Filter and format
   const filtered = taUsers
-    .map((ta, idx) => {
+    .map((ta) => {
       const currentLoad = ta.totalAssignedHours || 0;
       const availableHours = 12 - currentLoad;
-      // Assign a mock qualification in a round-robin fashion
-      const mockQualification = mockQualifications[idx % mockQualifications.length];
+      // Assign a mock qualification based on email for consistency
+      const mockQualification = getQualificationFromEmail(ta.email);
       return {
         id: ta.id,
         applicationId: ta.applicationId,

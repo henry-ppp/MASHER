@@ -18,16 +18,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Access denied. TA Scheduler or Instructor role required.' }, { status: 403 });
     }
 
-    // Get query parameters
     const { searchParams } = new URL(request.url);
-    const termCode = searchParams.get('termCode');
+    const termId = searchParams.get('termId');
 
     // If user is ta_scheduler, show all courses. If user is instructor, show only their assigned courses
     const isInstructor = payload.roles.includes('instructor');
     const isTAScheduler = payload.roles.includes('ta_scheduler');
 
-    // Build the base query
-    let query = db
+    // Fetch courses where the current user is assigned as an instructor
+    const coursesWithData = await db
       .select({
         courseId: schema.courses.id,
         courseCode: schema.courses.subject,
@@ -36,6 +35,8 @@ export async function GET(request: NextRequest) {
         offeringId: schema.courseOfferings.id,
         section: schema.courseOfferings.section,
         termCode: schema.terms.code,
+        termName: schema.terms.name,
+        termId: schema.terms.id,
         instructorName: schema.instructors.name,
         taRequestId: schema.taRequests.id,
         taRequestStatus: schema.taRequests.status,
@@ -58,27 +59,17 @@ export async function GET(request: NextRequest) {
       .leftJoin(schema.taRequests, eq(schema.courseOfferings.id, schema.taRequests.offeringId))
       .leftJoin(schema.taAllocations, eq(schema.taRequests.id, schema.taAllocations.requestId))
       .leftJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
-      .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id));
-
-    // Build where conditions
-    const conditions = [
-      eq(schema.courseOfferings.status, 'open'),
-      eq(schema.courseOfferings.isDeleted, false),
-    ];
-
-    // Add term filter if specified
-    if (termCode) {
-      conditions.push(eq(schema.terms.code, termCode));
-    }
-
-    // Add instructor filter if user is instructor
-    if (isInstructor) {
-      conditions.push(eq(schema.instructors.userId, payload.userId));
-    }
-
-    // Apply where conditions
-    const coursesWithData = await query
-      .where(and(...conditions))
+      .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
+      .where(
+        and(
+          eq(schema.courseOfferings.status, 'open'),
+          eq(schema.courseOfferings.isDeleted, false),
+          // Add term filter if provided
+          termId ? eq(schema.terms.id, termId) : undefined,
+          // Only filter by instructor if user is an instructor (not a TA scheduler)
+          isInstructor ? eq(schema.instructors.userId, payload.userId) : undefined
+        )
+      )
       .orderBy(desc(schema.courses.subject), schema.courses.number);
 
     // Group by course and calculate summary data
@@ -109,6 +100,8 @@ export async function GET(request: NextRequest) {
           id: row.offeringId,
           section: row.section,
           term: row.termCode,
+          termName: row.termName,
+          termId: row.termId,
           instructor: row.instructorName || 'Unassigned',
           taRequestStatus: row.taRequestStatus || 'none',
           numberOfTAs: row.numberOfTAs || 0,
