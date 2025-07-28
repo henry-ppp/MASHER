@@ -82,23 +82,23 @@ export default function ViewApplicationPage() {
   }, []);
 
   // Load applications
-  useEffect(() => {
-    const loadApplications = async () => {
-      if (!userId) return;
-      
-      try {
-        const response = await fetch(`/api/ta-workflow/load-all-applications?userId=${userId}`);
-        if (response.ok) {
-          const data = await response.json();
-          setApplications(data.applications || []);
-        }
-      } catch (error) {
-        console.error('Failed to load applications:', error);
-      } finally {
-        setIsLoading(false);
+  const loadApplications = async () => {
+    if (!userId) return;
+    
+    try {
+      const response = await fetch(`/api/ta-workflow/load-all-applications?userId=${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setApplications(data.applications || []);
       }
-    };
+    } catch (error) {
+      console.error('Failed to load applications:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     loadApplications();
   }, [userId]);
 
@@ -254,8 +254,17 @@ export default function ViewApplicationPage() {
         setShowDeleteModal(false);
         setApplicationToDelete(null);
         
-        // Redirect back to the view applications page
-        router.push('/ta-application/view-application');
+        // If we're currently viewing the deleted application, go back to list view
+        if (selectedApplication && selectedApplication.id === applicationToDelete.id) {
+          setSelectedApplication(null);
+          setViewMode('list');
+        }
+        
+        // Refresh the applications data
+        await loadApplications();
+        
+        // Show success message
+        console.log('Application deleted successfully');
       } else {
         const errorData = await response.json();
         console.error('Failed to delete application:', errorData.error);
