@@ -41,6 +41,8 @@ export default function TASchedulingPage() {
 
   // Modal states
   const [showAssignTAModal, setShowAssignTAModal] = useState(false);
+  const [showNoInstructorModal, setShowNoInstructorModal] = useState(false);
+  const [clickedCourse, setClickedCourse] = useState<any>(null);
   const [selectedApplicant, setSelectedApplicant] = useState<any>(null);
   const [availableApplicants, setAvailableApplicants] = useState<any[]>([]);
   const [loadingApplicants, setLoadingApplicants] = useState(false);
@@ -671,8 +673,19 @@ export default function TASchedulingPage() {
                     {courses.map((course) => (
                       <div
                         key={course.id}
-                        className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-all cursor-pointer"
-                        onClick={() => handleCourseSelect(course)}
+                        className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${
+                          course.isAvailableForTA 
+                            ? 'hover:shadow-lg cursor-pointer' 
+                            : 'opacity-60 cursor-not-allowed'
+                        }`}
+                        onClick={() => {
+                          if (!course.hasInstructor) {
+                            setShowNoInstructorModal(true);
+                            setClickedCourse(course);
+                            return;
+                          }
+                          handleCourseSelect(course);
+                        }}
                       >
                         <h3 className="text-lg font-semibold text-gray-900 mb-2">
                           {course.code}
@@ -694,12 +707,28 @@ export default function TASchedulingPage() {
                             <span className="text-gray-500">TAs Assigned:</span>
                             <span className="font-medium">{course.totalTAsAssigned}</span>
                           </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-500">Instructor:</span>
+                            <span className={`font-medium ${course.hasInstructor ? 'text-green-600' : 'text-red-600'}`}>
+                              {course.hasInstructor ? 'Assigned' : 'Not Assigned'}
+                            </span>
+                          </div>
                         </div>
                         
                         <div className="mt-4 pt-4 border-t border-gray-200">
                           <p className="text-xs text-gray-500">
-                            {course.offerings.length} offering{course.offerings.length !== 1 ? 's' : ''}
+                            {course.totalOfferings} offering{course.totalOfferings !== 1 ? 's' : ''}
+                            {course.offeringsWithInstructor > 0 && course.offeringsWithInstructor < course.totalOfferings && (
+                              <span className="text-orange-600 ml-1">
+                                ({course.offeringsWithInstructor} with instructor)
+                              </span>
+                            )}
                           </p>
+                          {!course.isAvailableForTA && (
+                            <p className="text-xs text-red-500 mt-1">
+                              {!course.hasInstructor ? 'No instructor assigned' : 'No TA request submitted'}
+                            </p>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -859,6 +888,47 @@ export default function TASchedulingPage() {
                   ))}
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* No Instructor Modal */}
+      {showNoInstructorModal && clickedCourse && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-hidden">
+            <div className="p-6 text-center">
+              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">No Instructor Assigned</h2>
+              <div className="bg-gray-50 rounded-lg p-4 mb-4">
+                <h3 className="font-semibold text-gray-900 mb-2">{clickedCourse.code}</h3>
+                <p className="text-gray-600 text-sm">{clickedCourse.title}</p>
+                <p className="text-gray-500 text-xs mt-1">
+                  {clickedCourse.totalOfferings} offering{clickedCourse.totalOfferings !== 1 ? 's' : ''} • {clickedCourse.offeringsWithInstructor} with instructor
+                </p>
+              </div>
+              <p className="text-gray-600 mb-4">
+                This course does not have an instructor assigned to all its offerings. 
+                You need to assign an instructor first before you can assign TAs to this course.
+              </p>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                <p className="text-sm text-blue-800">
+                  <strong>Next Step:</strong> Go to the Management section to assign an instructor to this course.
+                </p>
+              </div>
+              <Button
+                onClick={() => {
+                  setShowNoInstructorModal(false);
+                  setClickedCourse(null);
+                }}
+                className="bg-orange-600 hover:bg-orange-700 text-white"
+              >
+                Got it
+              </Button>
             </div>
           </div>
         </div>
