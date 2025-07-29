@@ -18,15 +18,18 @@
 ## 🚀 Quick Setup
 
 ```bash
-# 1. Start database
-docker compose up db -d\
+# 1. Change directory
+cd src/db
 
-# 2. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
+# 2. Start database
+docker compose up db -d
 
-# 2. Run migrations
+# 3. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
+
+# 4. Run migrations
 npx drizzle-kit migrate
 
-# 3. Seed the database on /seed page
+# 5. Seed the database on /seed page
 ```
 
 ## 🔧 Troubleshooting
@@ -60,6 +63,8 @@ npx drizzle-kit migrate
 | "Migration files not found" | `git checkout dev -- src/db/migration/` |
 | "Connection refused" | Restart db container, wait 10s, then migrate |
 | "Schema mismatch" | Clean db, sync files, migrate, seed |
+| "drizzle.config.json file does not exist" | `npx drizzle-kit migrate --config=src/db/drizzle.config.ts` (use direct file path)|
+
 
 ## 📋 Quick Checklist
 - [ ] Migration files match dev branch

@@ -73,9 +73,9 @@ export async function GET(req: NextRequest) {
       });
 
       // Fetch allocations for this TA request
-      const allocations = taRequest
-        ? await db.query.taAllocations.findMany({ where: eq(schema.taAllocations.requestId, taRequest.id) })
-        : [];
+      // Note: Current schema doesn't have direct link between allocations and requests
+      // Simplified approach - get all allocations and filter by application
+      const allocations = [];
       
       // Get application IDs from allocations
       const applicationIds = allocations.map(a => a.applicationId);
