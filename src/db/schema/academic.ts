@@ -17,10 +17,11 @@ import { users } from "./users";
 
 export const terms = pgTable("terms", {
   id: uuid("id").defaultRandom().primaryKey(),
-  code: varchar("code", { length: 10 }).unique().notNull(), // 2025W1
+  code: varchar("code", { length: 15 }).unique().notNull(), // 2024-25-W1
   name: varchar("name", { length: 64 }).notNull(),
   startDate: timestamp("start_date").notNull(),
   endDate: timestamp("end_date").notNull(),
+  applicationDeadline: timestamp("application_deadline"),
 });
 
 export const courses = pgTable(
@@ -42,10 +43,10 @@ export const courseOfferings = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     courseId: uuid("course_id")
-      .references(() => courses.id)
+      .references(() => courses.id, { onDelete: "cascade" })
       .notNull(),
     termId: uuid("term_id")
-      .references(() => terms.id)
+      .references(() => terms.id, { onDelete: "cascade" })
       .notNull(),
     section: varchar("section", { length: 4 }).notNull(),
     seats: integer("seats").default(0).notNull(),
@@ -89,6 +90,6 @@ export const termSchedulers = pgTable(
 export const instructors = pgTable("instructors", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id).notNull(),
-  courseOfferingId: uuid("course_offering_id").references(() => courseOfferings.id).notNull(),
+  courseOfferingId: uuid("course_offering_id").references(() => courseOfferings.id, { onDelete: "cascade" }).notNull(),
   name: varchar("name", { length: 128 }).notNull(),
 });

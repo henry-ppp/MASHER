@@ -11,6 +11,7 @@ import CourseMeetingForm from './forms/CourseMeetingForm';
 import { courses, terms, courseOfferings, courseMeetings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 
 type Course = InferModel<typeof courses>;
 type Term = InferModel<typeof terms>;
@@ -62,15 +63,23 @@ export default function CourseHierarchy({
 }: CourseHierarchyProps) {
   const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
   const [expandedOfferings, setExpandedOfferings] = useState<Set<string>>(new Set());
+  const [expandedMeetings, setExpandedMeetings] = useState<Set<string>>(new Set());
   const [showCourseForm, setShowCourseForm] = useState(false);
   const [showOfferingForm, setShowOfferingForm] = useState(false);
   const [showMeetingForm, setShowMeetingForm] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [selectedOffering, setSelectedOffering] = useState<CourseOfferingWithRelations | null>(null);
-  const [selectedMeeting, setSelectedMeeting] = useState<{ id: string; dayOfWeek: number; startTime: string; endTime: string } | null>(null);
+  const [selectedMeeting, setSelectedMeeting] = useState<CourseMeeting | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [offeringFormData, setOfferingFormData] = useState<Partial<CourseOffering>>({});
+  const [meetingFormData, setMeetingFormData] = useState<Partial<CourseMeeting>>({});
   const [searchQuery, setSearchQuery] = useState('');
+  const [confirmationDialog, setConfirmationDialog] = useState({
+    open: false,
+    title: '',
+    description: '',
+    onConfirm: () => {},
+  });
 
   const toggleCourse = (courseId: string) => {
     const newExpanded = new Set(expandedCourses);
@@ -101,6 +110,7 @@ export default function CourseHierarchy({
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add course');
+      throw err; // Re-throw so the form stays open
     }
   };
 
@@ -119,6 +129,7 @@ export default function CourseHierarchy({
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add offering');
+      throw err; // Re-throw so the form stays open
     }
   };
 
@@ -141,6 +152,7 @@ export default function CourseHierarchy({
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to edit course');
+      throw err; // Re-throw so the form stays open
     }
   };
 
@@ -152,6 +164,7 @@ export default function CourseHierarchy({
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to edit offering');
+      throw err; // Re-throw so the form stays open
     }
   };
 
@@ -167,36 +180,54 @@ export default function CourseHierarchy({
   };
 
   const handleDeleteCourse = async (courseId: string) => {
-    if (window.confirm('Are you sure you want to delete this course?')) {
-      try {
-        await onDeleteCourse(courseId);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to delete course');
-      }
-    }
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course',
+      description: 'Are you sure you want to delete this course? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          await onDeleteCourse(courseId);
+          setError(null);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Failed to delete course');
+          throw err; // Re-throw so the dialog stays open
+        }
+      },
+    });
   };
 
   const handleDeleteOffering = async (offeringId: string) => {
-    if (window.confirm('Are you sure you want to delete this offering?')) {
-      try {
-        await onDeleteOffering(offeringId);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to delete offering');
-      }
-    }
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course Offering',
+      description: 'Are you sure you want to delete this offering? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          await onDeleteOffering(offeringId);
+          setError(null);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Failed to delete offering');
+          throw err; // Re-throw so the dialog stays open
+        }
+      },
+    });
   };
 
   const handleDeleteMeeting = async (meetingId: string) => {
-    if (window.confirm('Are you sure you want to delete this meeting?')) {
-      try {
-        await onDeleteMeeting(meetingId);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to delete meeting');
-      }
-    }
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course Meeting',
+      description: 'Are you sure you want to delete this meeting? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          await onDeleteMeeting(meetingId);
+          setError(null);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Failed to delete meeting');
+          throw err; // Re-throw so the dialog stays open
+        }
+      },
+    });
   };
 
   const filteredCourses = courses.filter((course) => {
@@ -238,10 +269,7 @@ export default function CourseHierarchy({
 
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Course Hierarchy</h2>
-        <Button onClick={() => {
-          setSelectedCourse(null);
-          setShowCourseForm(true);
-        }}>
+        <Button onClick={() => onAddCourse({})}>
           <Plus className="w-4 h-4 mr-2" />
           Add Course
         </Button>
@@ -464,11 +492,21 @@ export default function CourseHierarchy({
           <CourseForm
             formData={selectedCourse || {}}
             setFormData={(data) => setSelectedCourse(data as Course)}
-            onSubmit={(data) => {
-              if (data.id) {
-                handleEditCourse(data);
-              } else {
-                handleAddCourse(data);
+            error={error}
+            existingCourses={courses}
+            onSubmit={async (data) => {
+              try {
+                if (data.id) {
+                  await handleEditCourse(data);
+                } else {
+                  await handleAddCourse(data);
+                }
+                // Only close form on success
+                setShowCourseForm(false);
+                setSelectedCourse(null);
+              } catch (error) {
+                // Form stays open on error, error is already set by handleAddCourse/handleEditCourse
+                console.log('Form submission failed, keeping form open');
               }
             }}
           />
@@ -483,21 +521,29 @@ export default function CourseHierarchy({
           <CourseOfferingForm
             formData={offeringFormData}
             setFormData={setOfferingFormData}
-            onSubmit={(data) => {
-              if (selectedOffering) {
-                handleEditOffering(data);
-              } else {
-                handleAddOffering(data);
+            error={error}
+            onSubmit={async (data) => {
+              try {
+                if (selectedOffering) {
+                  await handleEditOffering(data);
+                } else {
+                  await handleAddOffering(data);
+                }
+                // Only close form on success
+                setShowOfferingForm(false);
+                setSelectedOffering(null);
+                setOfferingFormData({});
+                setSelectedCourse(null);
+              } catch (error) {
+                // Form stays open on error, error is already set by handleAddOffering/handleEditOffering
+                console.log('Form submission failed, keeping form open');
               }
-              setShowOfferingForm(false);
-              setSelectedOffering(null);
-              setOfferingFormData({});
-              setSelectedCourse(null);
             }}
             courses={courses}
             terms={terms}
             lockCourse={!!selectedCourse || !!selectedOffering}
             lockedCourseId={selectedOffering ? selectedOffering.courseId : selectedCourse?.id}
+            existingOfferings={courses.flatMap(c => c.offerings)}
           />
         </DialogContent>
       </Dialog>
@@ -526,6 +572,18 @@ export default function CourseHierarchy({
           />
         </DialogContent>
       </Dialog>
+
+      {/* Confirmation Dialog */}
+      <ConfirmationDialog
+        open={confirmationDialog.open}
+        onOpenChange={(open) => setConfirmationDialog(prev => ({ ...prev, open }))}
+        title={confirmationDialog.title}
+        description={confirmationDialog.description}
+        onConfirm={confirmationDialog.onConfirm}
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="destructive"
+      />
     </div>
   );
 } 

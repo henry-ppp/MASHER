@@ -7,6 +7,7 @@ interface Term {
   displayName: string;
   startDate: string;
   endDate: string;
+  applicationDeadline?: string;
 }
 
 interface TermAvailabilitySectionProps {
@@ -51,12 +52,56 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
     fetchExistingApplications();
   }, [userId]);
 
+  // Helper function to find term by code with fallback
+  const findTermByCode = (termCode: string): Term | null => {
+    // First try exact match on code
+    let foundTerm = availableTerms.find(term => term.code === termCode);
+    
+    if (foundTerm) return foundTerm;
+    
+    // Try matching by display name
+    foundTerm = availableTerms.find(term => term.displayName === termCode);
+    
+    if (foundTerm) {
+      console.log(`Found term by display name match: ${termCode} -> ${foundTerm.code}`);
+      return foundTerm;
+    }
+    
+    // Try partial match on display name
+    foundTerm = availableTerms.find(term => 
+      term.displayName.toLowerCase().includes(termCode.toLowerCase()) ||
+      termCode.toLowerCase().includes(term.displayName.toLowerCase())
+    );
+    
+    if (foundTerm) {
+      console.log(`Found term by partial match: ${termCode} -> ${foundTerm.code}`);
+      return foundTerm;
+    }
+    
+    return null;
+  };
+
   // Update selectedTerm when value prop changes
   useEffect(() => {
-    if (value && value.length > 0) {
-      setSelectedTerm(value[0]);
+    if (value && value.length > 0 && availableTerms.length > 0) {
+      const termCode = value[0];
+      const foundTerm = findTermByCode(termCode);
+      
+      if (foundTerm) {
+        setSelectedTerm(foundTerm.code);
+      } else {
+        console.warn(`Term not found in available terms: ${termCode}`);
+        console.log('Available terms:', availableTerms.map(t => ({ code: t.code, displayName: t.displayName })));
+        console.log('Stored values:', value);
+        setSelectedTerm("");
+      }
+    } else if (value && value.length > 0 && availableTerms.length === 0) {
+      // If we have stored values but no available terms yet, wait for terms to load
+      console.log('Waiting for available terms to load before initializing selected term');
+    } else if (value && value.length === 0) {
+      setSelectedTerm("");
     }
-  }, [value]);
+  }, [value, availableTerms]);
 
   // Fetch available terms from the API
   useEffect(() => {
@@ -99,6 +144,19 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
     return existingApplications.some(app => app.term === termCode && app.status === 'submitted');
   };
 
+  // Check if a term's deadline has passed
+  const hasDeadlinePassed = (term: Term) => {
+    if (!term.applicationDeadline) return false;
+    const deadline = new Date(term.applicationDeadline);
+    const now = new Date();
+    return deadline < now;
+  };
+
+  // Check if a term is disabled (either applied for or deadline passed)
+  const isTermDisabled = (term: Term) => {
+    return hasApplicationForTerm(term.code) || hasDeadlinePassed(term);
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -139,24 +197,25 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
         {availableTerms.map((term) => {
           const hasExistingApplication = hasApplicationForTerm(term.code);
           const isSelected = selectedTerm === term.code;
+          const isTermDisabled = hasApplicationForTerm(term.code) || hasDeadlinePassed(term);
           
           return (
             <label
               key={term.id}
               htmlFor={`term-${term.id}`}
               className={`block relative group transition-all duration-200 select-none ${
-                hasExistingApplication 
+                isTermDisabled
                   ? 'cursor-not-allowed' 
                   : 'cursor-pointer hover:scale-[1.02]'
               }`}
-              tabIndex={hasExistingApplication ? -1 : 0}
+              tabIndex={isTermDisabled ? -1 : 0}
               onKeyDown={e => {
-                if (!hasExistingApplication && (e.key === 'Enter' || e.key === ' ')) {
+                if (!isTermDisabled && (e.key === 'Enter' || e.key === ' ')) {
                   handleTermChange(term.code);
                 }
               }}
               onClick={e => {
-                if (hasExistingApplication) {
+                if (isTermDisabled) {
                   e.preventDefault();
                   e.stopPropagation();
                 }
@@ -165,7 +224,7 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
               {/* Background Card */}
               <div
                 className={`relative overflow-hidden rounded-2xl border-2 transition-all duration-200 ${
-                  hasExistingApplication
+                  isTermDisabled
                     ? 'bg-gray-50 border-gray-300 shadow-gray-200 shadow-lg'
                     : isSelected
                     ? 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-300 shadow-lg'
@@ -203,12 +262,12 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
                           value={term.code}
                           checked={isSelected}
                           onChange={(e) => handleTermChange(e.target.value)}
-                          disabled={hasExistingApplication}
+                          disabled={isTermDisabled}
                           className="sr-only"
                         />
                         <span
                           className={`block w-4 h-4 rounded-full border-2 transition-all duration-200 ${
-                            hasExistingApplication
+                            isTermDisabled
                               ? 'border-gray-400 bg-gray-300 cursor-not-allowed opacity-60'
                               : isSelected
                               ? 'border-blue-500 bg-blue-500 cursor-pointer'
@@ -234,12 +293,12 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
                               ? 'text-blue-900'
                               : 'text-gray-900'
                           }`}>
-                            {term.displayName}
+                            {term.name}
                           </h4>
                         </div>
                         
-                        {/* Term Code Badge - Hidden if applied */}
-                        {!hasExistingApplication && (
+                        {/* Term Code Badge - Hidden if disabled */}
+                        {!isTermDisabled && (
                           <div className={`px-1.5 py-0.5 rounded text-xs font-mono font-medium ${
                             isSelected
                               ? 'bg-blue-200 text-blue-800'
@@ -252,6 +311,24 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
                     </div>
                   </div>
 
+                  {/* Deadline Passed Badge */}
+                  {hasDeadlinePassed(term) && (
+                    <div className="absolute top-4 right-4 z-10 group/deadline">
+                      <div
+                        className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-200 text-red-600 border border-red-300 shadow-sm cursor-help"
+                        title="Application deadline has passed!"
+                      >
+                        <svg className="w-4 h-4 mr-1 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Deadline Passed
+                      </div>
+                      <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg p-2 text-xs text-gray-700 opacity-0 group-hover/deadline:opacity-100 transition-opacity duration-200 pointer-events-none">
+                        The application deadline for this term has passed.
+                      </div>
+                    </div>
+                  )}
+
                   {/* Applied Message */}
                   {hasExistingApplication && (
                     <div className="mt-2 inline-flex p-1.5 bg-gray-100 border border-gray-200 rounded items-center space-x-1.5">
@@ -259,6 +336,16 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
                         <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                       </svg>
                       <span className="text-gray-700 font-medium text-xs">You have already submitted an application for this term</span>
+                    </div>
+                  )}
+
+                  {/* Deadline Passed Message */}
+                  {hasDeadlinePassed(term) && (
+                    <div className="mt-2 inline-flex p-1.5 bg-red-100 border border-red-200 rounded items-center space-x-1.5">
+                      <svg className="w-3 h-3 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                      </svg>
+                      <span className="text-red-700 font-medium text-xs">Application deadline has passed for this term</span>
                     </div>
                   )}
                 </div>
@@ -276,7 +363,7 @@ const TermAvailabilitySection: React.FC<TermAvailabilitySectionProps> = ({ value
           </svg>
           <div className="text-sm text-blue-800">
             <p className="font-medium mb-1">Term Selection Guide</p>
-            <p>Choose the term you'd like to apply for TA positions. Terms with existing applications are marked as "Applied" and cannot be selected again.</p>
+            <p>Choose the term you'd like to apply for TA positions. Terms with existing applications or passed deadlines are marked and cannot be selected.</p>
           </div>
         </div>
       </div>

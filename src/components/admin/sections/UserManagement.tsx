@@ -19,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { toast } from 'sonner';
 import { roleEnum } from '@/db/schema/enums';
 import { UserCSVImport } from './../UserCSVImport';
@@ -58,6 +59,17 @@ export function UserManagement({ className }: UserManagementProps) {
   });
   const [error, setError] = useState<string | null>(null);
   const [currentUserRoles, setCurrentUserRoles] = useState<string[]>([]);
+  const [confirmationDialog, setConfirmationDialog] = useState<{
+    open: boolean;
+    title: string;
+    description: string;
+    onConfirm: () => void;
+  }>({
+    open: false,
+    title: '',
+    description: '',
+    onConfirm: () => {},
+  });
 
   const fetchUsers = async () => {
     try {
@@ -143,63 +155,69 @@ export function UserManagement({ className }: UserManagementProps) {
   };
 
   const handleDeactivate = async (userId: string) => {
-    if (!confirm('Are you sure you want to deactivate this user? They will no longer be able to access the system.')) {
-      return;
-    }
+    setConfirmationDialog({
+      open: true,
+      title: 'Deactivate User',
+      description: 'Are you sure you want to deactivate this user? They will no longer be able to access the system.',
+      onConfirm: async () => {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) {
+            throw new Error('No authentication token found');
+          }
 
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('No authentication token found');
-      }
+          const response = await fetch(`/api/admin/users?id=${userId}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
 
-      const response = await fetch(`/api/admin/users?id=${userId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+          if (!response.ok) {
+            throw new Error('Failed to deactivate user');
+          }
 
-      if (!response.ok) {
-        throw new Error('Failed to deactivate user');
-      }
-
-      toast.success('User deactivated successfully');
-      fetchUsers();
-    } catch (error) {
-      console.error('Error deactivating user:', error);
-      toast.error('Failed to deactivate user');
-    }
+          toast.success('User deactivated successfully');
+          fetchUsers();
+        } catch (error) {
+          console.error('Error deactivating user:', error);
+          toast.error('Failed to deactivate user');
+        }
+      },
+    });
   };
 
   const handleReactivate = async (userId: string) => {
-    if (!confirm('Are you sure you want to reactivate this user? They will be able to access the system again.')) {
-      return;
-    }
+    setConfirmationDialog({
+      open: true,
+      title: 'Reactivate User',
+      description: 'Are you sure you want to reactivate this user? They will be able to access the system again.',
+      onConfirm: async () => {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) {
+            throw new Error('No authentication token found');
+          }
 
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('No authentication token found');
-      }
+          const response = await fetch(`/api/admin/users?id=${userId}`, {
+            method: 'PATCH',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
 
-      const response = await fetch(`/api/admin/users?id=${userId}`, {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+          if (!response.ok) {
+            throw new Error('Failed to reactivate user');
+          }
 
-      if (!response.ok) {
-        throw new Error('Failed to reactivate user');
-      }
-
-      toast.success('User reactivated successfully');
-      fetchUsers();
-    } catch (error) {
-      console.error('Error reactivating user:', error);
-      toast.error('Failed to reactivate user');
-    }
+          toast.success('User reactivated successfully');
+          fetchUsers();
+        } catch (error) {
+          console.error('Error reactivating user:', error);
+          toast.error('Failed to reactivate user');
+        }
+      },
+    });
   };
 
   const handleRoleChange = (role: string) => {
@@ -569,10 +587,14 @@ export function UserManagement({ className }: UserManagementProps) {
                       {(roleEnum.enumValues || ["super_admin", "admin", "ta_scheduler", "instructor", "student", "ta", "grad_student"])
                         .filter(role => role !== 'ta')
                         .filter(role => {
-                          // Only super admins can create admin or super_admin
+                          // When editing, don't allow creating new admins (even for super admins)
+                          if (editingUser) {
+                            return ['instructor', 'ta_scheduler', 'student', 'grad_student'].includes(role);
+                          }
+                          // When creating new user, only super admins can create admin or super_admin
                           if (currentUserRoles.includes('super_admin')) return true;
                           // Regular admins can only create instructor, scheduler, student
-                          return ['instructor', 'ta_scheduler', 'student'].includes(role);
+                          return ['instructor', 'ta_scheduler', 'student', 'grad_student'].includes(role);
                         })
                         .map((role) => {
                           const isSelected = formData.roles[0] === role;
@@ -987,6 +1009,18 @@ export function UserManagement({ className }: UserManagementProps) {
           <UserCSVImport onUsersImported={fetchUsers} />
         </div>
       )}
+
+      {/* Confirmation Dialog */}
+      <ConfirmationDialog
+        open={confirmationDialog.open}
+        onOpenChange={(open) => setConfirmationDialog(prev => ({ ...prev, open }))}
+        title={confirmationDialog.title}
+        description={confirmationDialog.description}
+        onConfirm={confirmationDialog.onConfirm}
+        confirmText="Confirm"
+        cancelText="Cancel"
+        variant="destructive"
+      />
     </div>
   );
 } 

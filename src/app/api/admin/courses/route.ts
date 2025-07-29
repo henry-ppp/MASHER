@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db/db';
 import { courses } from '@/db/schema/academic';
+import { eq, and } from 'drizzle-orm';
 
 export async function GET(req: NextRequest) {
   try {
@@ -23,11 +24,30 @@ export async function POST(req: NextRequest) {
     const token = req.headers.get('authorization')?.replace('Bearer ', '');
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const user = await verifyToken(token);
-    if (!user.roles.includes('admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!user.roles.includes('admin') && !user.roles.includes('ta_scheduler') && !user.roles.includes('super_admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { subject, number, title, description } = await req.json();
     if (!subject || !number || !title) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Validate course number is not negative and is a valid number
+    if (!number || number.trim() === '') {
+      return NextResponse.json({ error: 'Course number is required' }, { status: 400 });
+    }
+    if (parseInt(number) < 0) {
+      return NextResponse.json({ error: 'Course number cannot be negative' }, { status: 400 });
+    }
+    if (isNaN(parseInt(number))) {
+      return NextResponse.json({ error: 'Course number must be a valid number' }, { status: 400 });
+    }
+
+    // Check for duplicate course code (subject + number)
+    const existingCourses = await db.select().from(courses).where(
+      and(eq(courses.subject, subject), eq(courses.number, number))
+    );
+    if (existingCourses.length > 0) {
+      return NextResponse.json({ error: 'A course with this subject and number already exists.' }, { status: 409 });
     }
 
     const [newCourse] = await db

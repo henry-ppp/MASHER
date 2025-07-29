@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
+import { SessionManagement } from '@/components/admin/sections/SessionManagement';
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
+import { DeadlineManagement } from '@/components/admin/sections/DeadlineManagement';
 import Sidebar from '@/components/ui/sidebar';
 import ProfileButton from '@/components/ProfileButton';
 
@@ -13,7 +15,7 @@ export default function ManageCoursesInstructorsPage() {
 
   useEffect(() => {
     const userData = JSON.parse(localStorage.getItem("user") || "{}");
-    if ( !userData?.roles?.includes("ta_scheduler")) {
+    if (!userData?.roles?.includes("ta_scheduler") && !userData?.roles?.includes("admin") && !userData?.roles?.includes("super_admin")) {
       router.push("/login");
       return;
     }
@@ -53,7 +55,7 @@ export default function ManageCoursesInstructorsPage() {
           <div className="p-6">
             <div className="space-y-6">
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="instructor-assignment">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="h-12 w-1 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></div>
                   <h2 className="text-2xl font-semibold text-gray-900">Instructor Assignment</h2>
@@ -61,18 +63,18 @@ export default function ManageCoursesInstructorsPage() {
                 <InstructorAssignment />
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-12 w-1 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></div>
-                  <h2 className="text-2xl font-semibold text-gray-900">Academic Management</h2>
-                </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="academic-management">
                 <AcademicManagement />
               </div>
-
-              
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="session-management">
+                <SessionManagement />
+              </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="deadline-management">
+                <DeadlineManagement />
+              </div>
             </div>
           </div>
-        </main>
+      </main>
       </div>
     </div>
   );

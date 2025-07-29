@@ -12,8 +12,13 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     if (!user.roles.includes('admin') && !user.roles.includes('ta_scheduler') && !user.roles.includes('super_admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { courseId, termId, section, seats, status, startDate, endDate, syllabusUrl } = await req.json();
-    if (!courseId || !termId || !section || !seats || !status || !startDate || !endDate) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    if (!courseId || !termId || !section || seats === undefined || seats === null || !status || !startDate || !endDate) {
+      return NextResponse.json({ error: 'Missing required fields: courseId, termId, section, seats, status, startDate, and endDate are required' }, { status: 400 });
+    }
+
+    // Validate seats is not negative
+    if (seats < 0) {
+      return NextResponse.json({ error: 'Seats cannot be negative' }, { status: 400 });
     }
 
     const updated = await db
@@ -47,7 +52,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     const token = req.headers.get('authorization')?.replace('Bearer ', '');
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const user = await verifyToken(token);
-    if (!user.roles.includes('admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!user.roles.includes('admin') && !user.roles.includes('ta_scheduler') && !user.roles.includes('super_admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const deleted = await db
       .delete(courseOfferings)

@@ -283,53 +283,73 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
   );
 
   const renderWeeklyAvailability = (data: any) => {
-    // Use the same grouping logic as the view application page
+    // Handle the new selectedRanges format
     let groupedRanges: any[] = [];
     if (data?.availability) {
       const availability = data.availability;
-      // Group slots by day
-      const dayGroups: Record<string, any[]> = {};
-      Object.values(availability).forEach((slot: any) => {
-        if (slot && slot.selected) {
-          const day = slot.day;
-          if (!dayGroups[day]) dayGroups[day] = [];
-          dayGroups[day].push(slot);
-        }
-      });
-      // For each day, group continuous ranges using the same logic as view application
-      Object.entries(dayGroups).forEach(([day, slots]) => {
-        if (slots.length === 0) return;
-        // Sort slots by start time
-        const sortedSlots = slots.sort((a, b) => {
-          const aStart = a.time.split(' - ')[0];
-          const bStart = b.time.split(' - ')[0];
-          return aStart.localeCompare(bStart);
-        });
-        let currentRange = {
-          day,
-          startTime: sortedSlots[0].time.split(' - ')[0],
-          endTime: sortedSlots[0].time.split(' - ')[1]
-        };
-        for (let i = 1; i < sortedSlots.length; i++) {
-          const slot = sortedSlots[i];
-          const slotStart = slot.time.split(' - ')[0];
-          const slotEnd = slot.time.split(' - ')[1];
-          if (slotStart === currentRange.endTime) {
-            currentRange.endTime = slotEnd;
-          } else {
-            groupedRanges.push({ ...currentRange });
-            currentRange = {
-              day,
-              startTime: slotStart,
-              endTime: slotEnd
-            };
+      
+      // Check if this is the new selectedRanges format
+      if (typeof availability === 'object' && Object.values(availability).some((range: any) => range && range.startTime && range.endTime)) {
+        // New format: selectedRanges with startTime and endTime
+        Object.values(availability).forEach((range: any) => {
+          if (range && range.selected && range.startTime && range.endTime) {
+            const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const dayName = dayNames[range.dayOfWeek] || 'unknown';
+            
+            groupedRanges.push({
+              day: dayName.charAt(0).toUpperCase() + dayName.slice(1), // Capitalize first letter
+              startTime: range.startTime,
+              endTime: range.endTime
+            });
           }
-        }
-        groupedRanges.push(currentRange);
-      });
+        });
+      } else {
+        // Fallback: old format with individual slots
+        const dayGroups: Record<string, any[]> = {};
+        Object.values(availability).forEach((slot: any) => {
+          if (slot && slot.selected) {
+            const day = slot.day;
+            if (!dayGroups[day]) dayGroups[day] = [];
+            dayGroups[day].push(slot);
+          }
+        });
+        
+        // For each day, group continuous ranges using the same logic as view application
+        Object.entries(dayGroups).forEach(([day, slots]) => {
+          if (slots.length === 0) return;
+          // Sort slots by start time
+          const sortedSlots = slots.sort((a, b) => {
+            const aStart = a.time.split(' - ')[0];
+            const bStart = b.time.split(' - ')[0];
+            return aStart.localeCompare(bStart);
+          });
+          let currentRange = {
+            day,
+            startTime: sortedSlots[0].time.split(' - ')[0],
+            endTime: sortedSlots[0].time.split(' - ')[1]
+          };
+          for (let i = 1; i < sortedSlots.length; i++) {
+            const slot = sortedSlots[i];
+            const slotStart = slot.time.split(' - ')[0];
+            const slotEnd = slot.time.split(' - ')[1];
+            if (slotStart === currentRange.endTime) {
+              currentRange.endTime = slotEnd;
+            } else {
+              groupedRanges.push({ ...currentRange });
+              currentRange = {
+                day,
+                startTime: slotStart,
+                endTime: slotEnd
+              };
+            }
+          }
+          groupedRanges.push(currentRange);
+        });
+      }
     } else if (data?.groupedRanges) {
       groupedRanges = data.groupedRanges;
     }
+    
     return (
       <div className="space-y-4">
         <div className="space-y-2">

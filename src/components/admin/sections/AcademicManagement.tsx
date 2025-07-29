@@ -35,6 +35,7 @@ import { AcademicCSVImport } from '@/components/admin/AcademicCSVImport';
 import { courses, terms, courseOfferings, courseMeetings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 
 type Course = InferModel<typeof courses>;
 type Term = InferModel<typeof terms>;
@@ -98,6 +99,16 @@ export default function AcademicManagement() {
   const [showOfferingForm, setShowOfferingForm] = useState(false);
   const [selectedOffering, setSelectedOffering] = useState<CourseOfferingWithRelations | null>(null);
   const [offeringFormData, setOfferingFormData] = useState<Partial<CourseOffering>>({});
+  const [confirmationDialog, setConfirmationDialog] = useState({
+    open: false,
+    title: '',
+    description: '',
+    onConfirm: () => {},
+  });
+
+  const clearError = () => {
+    setError(null);
+  };
 
   const fetchData = async () => {
     try {
@@ -149,6 +160,7 @@ export default function AcademicManagement() {
   }, []);
 
   const handleAddCourse = async (course: Partial<Course>) => {
+    // Remove frontend duplicate check - let backend handle it
     try {
       const token = localStorage.getItem('token');
       if (!token) throw new Error('No authentication token found');
@@ -163,13 +175,24 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to add course');
+        // Try to parse error from backend
+        let errorMsg = 'Failed to add course';
+        try {
+          const data = await response.json();
+          if (data?.error) errorMsg = data.error;
+        } catch (parseError) {
+          console.error('Error parsing response:', parseError);
+        }
+        throw new Error(errorMsg);
       }
 
       await fetchData();
+      // Clear any existing errors on success
+      setError(null);
     } catch (error) {
       console.error('Error adding course:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
+      throw error; // Re-throw so the form submission can catch it
     }
   };
 
@@ -188,38 +211,65 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to edit course');
+        // Try to parse error from backend
+        let errorMsg = 'Failed to edit course';
+        try {
+          const data = await response.json();
+          if (data?.error) errorMsg = data.error;
+        } catch (parseError) {
+          console.error('Error parsing response:', parseError);
+        }
+        throw new Error(errorMsg);
       }
 
       await fetchData();
+      // Clear any existing errors on success
+      setError(null);
     } catch (error) {
       console.error('Error editing course:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
+      throw error; // Re-throw so the form submission can catch it
     }
   };
 
   const handleDeleteCourse = async (id: string) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('No authentication token found');
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course',
+      description: 'Are you sure you want to delete this course? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`/api/admin/courses/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          const response = await fetch(`/api/admin/courses/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (!response.ok) {
+            // Try to parse error from backend
+            let errorMsg = 'Failed to delete course';
+            try {
+              const data = await response.json();
+              if (data?.error) errorMsg = data.error;
+            } catch (parseError) {
+              console.error('Error parsing response:', parseError);
+            }
+            throw new Error(errorMsg);
+          }
+
+          await fetchData();
+        } catch (error) {
+          console.error('Error deleting course:', error);
+          setError(error instanceof Error ? error.message : 'An error occurred');
+          throw error; // Re-throw so the dialog stays open
         }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to delete course');
-      }
-
-      await fetchData();
-    } catch (error) {
-      console.error('Error deleting course:', error);
-      setError(error instanceof Error ? error.message : 'An error occurred');
-    }
+      },
+    });
   };
 
   const handleAddTerm = async (term: Partial<Term>) => {
@@ -316,15 +366,24 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        const errorData = await response.text();
-        console.error('Server response:', errorData);
-        throw new Error(`Failed to add offering: ${errorData}`);
+        // Try to parse error from backend
+        let errorMsg = 'Failed to add offering';
+        try {
+          const data = await response.json();
+          if (data?.error) errorMsg = data.error;
+        } catch (parseError) {
+          console.error('Error parsing response:', parseError);
+        }
+        throw new Error(errorMsg);
       }
 
       await fetchData();
+      // Clear any existing errors on success
+      setError(null);
     } catch (error) {
       console.error('Error adding offering:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
+      throw error; // Re-throw so the form submission can catch it
     }
   };
 
@@ -352,40 +411,65 @@ export default function AcademicManagement() {
       });
 
       if (!response.ok) {
-        const errorData = await response.text();
-        console.error('Server response:', errorData);
-        throw new Error(`Failed to edit offering: ${errorData}`);
+        // Try to parse error from backend
+        let errorMsg = 'Failed to edit offering';
+        try {
+          const data = await response.json();
+          if (data?.error) errorMsg = data.error;
+        } catch (parseError) {
+          console.error('Error parsing response:', parseError);
+        }
+        throw new Error(errorMsg);
       }
 
       await fetchData();
+      // Clear any existing errors on success
+      setError(null);
     } catch (error) {
       console.error('Error editing offering:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
+      throw error; // Re-throw so the form submission can catch it
     }
   };
 
   const handleDeleteOffering = async (id: string) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('No authentication token found');
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course Offering',
+      description: 'Are you sure you want to delete this offering? This action cannot be undone.',
+      onConfirm: async () => {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`/api/admin/offerings/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          const response = await fetch(`/api/admin/offerings/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (!response.ok) {
+            // Try to parse error from backend
+            let errorMsg = 'Failed to delete offering';
+            try {
+              const data = await response.json();
+              if (data?.error) errorMsg = data.error;
+            } catch (parseError) {
+              console.error('Error parsing response:', parseError);
+            }
+            throw new Error(errorMsg);
+          }
+
+          await fetchData();
+        } catch (error) {
+          console.error('Error deleting offering:', error);
+          setError(error instanceof Error ? error.message : 'An error occurred');
+          throw error; // Re-throw so the dialog stays open
         }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to delete offering');
-      }
-
-      await fetchData();
-    } catch (error) {
-      console.error('Error deleting offering:', error);
-      setError(error instanceof Error ? error.message : 'An error occurred');
-    }
+      },
+    });
   };
 
   const handleAddMeeting = async (meeting: Partial<CourseMeeting>) => {
@@ -475,14 +559,6 @@ export default function AcademicManagement() {
     return (
       <div className="flex items-center justify-center h-64">
         <Loader2 className="w-8 h-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-4 text-red-500">
-        Error: {error}
       </div>
     );
   }
@@ -622,14 +698,22 @@ export default function AcademicManagement() {
             <CourseForm
               formData={selectedCourse || {}}
               setFormData={(data) => setSelectedCourse(data as Course)}
-              onSubmit={(data) => {
-                if (data.id) {
-                  handleEditCourse(data);
-                } else {
-                  handleAddCourse(data);
+              error={error}
+              existingCourses={courses}
+              onSubmit={async (data) => {
+                try {
+                  if (data.id) {
+                    await handleEditCourse(data);
+                  } else {
+                    await handleAddCourse(data);
+                  }
+                  // Only close form on success
+                  setShowCourseForm(false);
+                  setSelectedCourse(null);
+                } catch (error) {
+                  // Form stays open on error, error is already set by handleAddCourse/handleEditCourse
+                  console.log('Form submission failed, keeping form open');
                 }
-                setShowCourseForm(false);
-                setSelectedCourse(null);
               }}
             />
             <div className="flex justify-end mt-4">
@@ -650,21 +734,29 @@ export default function AcademicManagement() {
           <CourseOfferingForm
             formData={offeringFormData}
             setFormData={setOfferingFormData}
-            onSubmit={(data) => {
-              if (selectedOffering) {
-                handleEditOffering(data);
-              } else {
-                handleAddOffering(data);
+            error={error}
+            onSubmit={async (data) => {
+              try {
+                if (selectedOffering) {
+                  await handleEditOffering(data);
+                } else {
+                  await handleAddOffering(data);
+                }
+                // Only close form on success
+                setShowOfferingForm(false);
+                setSelectedOffering(null);
+                setOfferingFormData({});
+                setSelectedCourse(null);
+              } catch (error) {
+                // Form stays open on error, error is already set by handleAddOffering/handleEditOffering
+                console.log('Form submission failed, keeping form open');
               }
-              setShowOfferingForm(false);
-              setSelectedOffering(null);
-              setOfferingFormData({});
-              setSelectedCourse(null);
             }}
             courses={courses}
             terms={terms}
             lockCourse={!!selectedCourse || !!selectedOffering}
             lockedCourseId={selectedOffering ? selectedOffering.courseId : selectedCourse?.id}
+            existingOfferings={offerings}
           />
         </DialogContent>
       </Dialog>
@@ -714,6 +806,17 @@ export default function AcademicManagement() {
         </div>
       )}
 
+      {/* Confirmation Dialog */}
+      <ConfirmationDialog
+        open={confirmationDialog.open}
+        onOpenChange={(open) => setConfirmationDialog(prev => ({ ...prev, open }))}
+        title={confirmationDialog.title}
+        description={confirmationDialog.description}
+        onConfirm={confirmationDialog.onConfirm}
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="destructive"
+      />
     </div>
   );
 } 

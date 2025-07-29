@@ -24,7 +24,7 @@ const TAList: React.FC<TAListProps> = ({ courseId, onDragStartTA }) => {
   useEffect(() => {
     // Check user role on mount
     const user = JSON.parse(localStorage.getItem('user') || '{}');
-    setIsTA(Array.isArray(user.roles) && user.roles.includes('ta'));
+    setIsTA(Array.isArray(user.roles) && (user.roles.includes('student') || user.roles.includes('grad_student')));
   }, []);
 
   useEffect(() => {

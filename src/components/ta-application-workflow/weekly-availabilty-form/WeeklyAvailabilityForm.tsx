@@ -69,14 +69,18 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
         data.availability.map((slot: any) => [slot.id, !!slot.selected])
       );
     } else if (data?.availability && typeof data.availability === 'object') {
-      selectedMap = Object.fromEntries(
-        Object.entries(data.availability).map(([id, slot]) => [
-          id,
-          typeof slot === 'object' && slot !== null && 'selected' in slot && typeof (slot as any).selected === 'boolean'
-            ? (slot as any).selected
-            : false
-        ])
-      );
+      // Handle new selectedRanges format
+      const ranges = data.availability;
+      Object.values(ranges).forEach((range: any) => {
+        if (range && range.slots && Array.isArray(range.slots)) {
+          // Mark all slots in this range as selected
+          range.slots.forEach((slot: any) => {
+            if (slot && slot.id) {
+              selectedMap[slot.id] = true;
+            }
+          });
+        }
+      });
     }
     return timeSlots.map(slot => ({
       ...slot,
@@ -100,14 +104,18 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
         );
       } else if (typeof data.availability === 'object') {
         console.log('🔍 WeeklyAvailabilityForm - data.availability is object');
-        selectedMap = Object.fromEntries(
-          Object.entries(data.availability).map(([id, slot]) => [
-            id,
-            typeof slot === 'object' && slot !== null && 'selected' in slot && typeof (slot as any).selected === 'boolean'
-              ? (slot as any).selected
-              : false
-          ])
-        );
+        // Handle new selectedRanges format
+        const ranges = data.availability;
+        Object.values(ranges).forEach((range: any) => {
+          if (range && range.slots && Array.isArray(range.slots)) {
+            // Mark all slots in this range as selected
+            range.slots.forEach((slot: any) => {
+              if (slot && slot.id) {
+                selectedMap[slot.id] = true;
+              }
+            });
+          }
+        });
       }
       
       console.log('🔍 WeeklyAvailabilityForm - selectedMap created:', selectedMap);
@@ -169,18 +177,20 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
               currentRange.end = slot;
             } else {
               // Break in selection, save current range and start new one
-              ranges.push({
-                day: currentRange.start.day,
-                startTime: `${currentRange.start.hour.toString().padStart(2, '0')}:${currentRange.start.minute.toString().padStart(2, '0')}`,
-                endTime: `${(currentRange.end.hour + (currentRange.end.minute === 30 ? 1 : 0)).toString().padStart(2, '0')}:${currentRange.end.minute === 30 ? '00' : '30'}`
-              });
+              if (currentRange.start && currentRange.end) {
+                ranges.push({
+                  day: currentRange.start.day,
+                  startTime: `${currentRange.start.hour.toString().padStart(2, '0')}:${currentRange.start.minute.toString().padStart(2, '0')}`,
+                  endTime: `${(currentRange.end.hour + (currentRange.end.minute === 30 ? 1 : 0)).toString().padStart(2, '0')}:${currentRange.end.minute === 30 ? '00' : '30'}`
+                });
+              }
               currentRange = { start: slot, end: slot };
             }
           }
         });
 
         // Don't forget to add the last range
-        if (currentRange) {
+        if (currentRange && currentRange.start && currentRange.end) {
           ranges.push({
             day: currentRange.start.day,
             startTime: `${currentRange.start.hour.toString().padStart(2, '0')}:${currentRange.start.minute.toString().padStart(2, '0')}`,
@@ -189,15 +199,74 @@ const WeeklyAvailabilityForm: React.FC<WeeklyAvailabilityFormProps> = ({ data, o
         }
       });
       
+      console.log('🔍 Generated ranges:', ranges);
       // Save both individual slots (for internal use) and grouped ranges (for display/saving)
       const selectedSlotsMap = selectedSlots.reduce((acc, slot) => {
         acc[slot.id] = slot;
         return acc;
       }, {} as Record<string, TimeSlot>);
       
+      // Convert selectedSlotsMap to selectedRanges with flexible intervals
+      const selectedRanges = (ranges || []).reduce((acc, range, index) => {
+        try {
+          // Skip invalid ranges
+          if (!range || typeof range !== 'object') {
+            console.warn('Invalid range object:', range);
+            return acc;
+          }
+          
+          if (!range.day || !range.startTime || !range.endTime) {
+            console.warn('Missing required range properties:', range);
+            return acc;
+          }
+          
+          // Get the slots that make up this range
+          const rangeSlots = selectedSlots.filter(slot => {
+            try {
+              const slotStartTime = `${slot.hour.toString().padStart(2, '0')}:${slot.minute.toString().padStart(2, '0')}`;
+              const slotEndTime = slot.minute === 30 
+                ? `${(slot.hour + 1).toString().padStart(2, '0')}:00`
+                : `${slot.hour.toString().padStart(2, '0')}:30`;
+              
+              return slot.day === range.day && 
+                     slotStartTime >= range.startTime && 
+                     slotEndTime <= range.endTime;
+            } catch (error) {
+              console.warn('Error processing slot:', slot, error);
+              return false;
+            }
+          });
+          
+          // Only include the range if it has selected slots
+          if (rangeSlots.length > 0) {
+            // Convert time strings to hour-minute format for the key
+            const [startHour, startMinute] = range.startTime.split(':').map(Number);
+            
+            // Convert day name to dayOfWeek integer (0=Sunday, 6=Saturday)
+            const dayMap: Record<string, number> = {
+              'sunday': 0, 'monday': 1, 'tuesday': 2, 'wednesday': 3,
+              'thursday': 4, 'friday': 5, 'saturday': 6
+            };
+            
+            const rangeKey = `${range.day.toLowerCase()}-${startHour}-${startMinute}`;
+            acc[rangeKey] = {
+              id: rangeKey,
+              dayOfWeek: dayMap[range.day.toLowerCase()] || 0,
+              startTime: range.startTime,
+              endTime: range.endTime,
+              selected: true,
+              slots: rangeSlots
+            };
+          }
+        } catch (error) {
+          console.error('Error processing range:', range, error);
+        }
+        
+        return acc;
+      }, {} as Record<string, any>);
+      
       onChange({ 
-        availability: selectedSlotsMap,
-        groupedRanges: ranges
+        availability: selectedRanges
       });
     }
   }, [onChange]);
