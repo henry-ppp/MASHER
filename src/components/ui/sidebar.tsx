@@ -383,6 +383,16 @@ export default function AnalyticsSidebar() {
             </div>
 
             <Link 
+              href="/admin/audit-logs"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/admin/audit-logs' ? 'bg-purple-200 text-purple-700 font-semibold' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Audit Logs
+            </Link>
+
+            <Link 
               href="/ta-scheduler"
               className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/ta-scheduler' ? 'bg-purple-200 text-purple-700 font-semibold' : 'text-[#71717a] hover:bg-gray-50'}`}
             >
@@ -508,6 +518,16 @@ export default function AnalyticsSidebar() {
               </svg>
               Scheduler Dashboard
             </Link>
+
+            <Link 
+              href="/admin/audit-logs"
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${pathname === '/admin/audit-logs' ? 'bg-pink-500 text-white' : 'text-[#71717a] hover:bg-gray-50'}`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Audit Logs
+            </Link>
           </>
         ) : isScheduler ? (
           /* Scheduler navigation - show Dashboard and Scheduler tools */
@@ -533,7 +553,10 @@ export default function AnalyticsSidebar() {
             </Link>
             <div>
               <button 
-                onClick={() => setIsSchedulerExpanded(!isSchedulerExpanded)}
+                onClick={() => {
+                  setIsSchedulerExpanded(true);
+                  router.push('/ta-scheduler/manage-courses-instructors');
+                }}
                 className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${
                   pathname === '/ta-scheduler/manage-courses-instructors' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'
                 }`}

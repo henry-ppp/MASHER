@@ -38,7 +38,7 @@ export async function POST() {
       existingRoles.some(role => role.userId === user.id && role.role === 'instructor')
     );
     const taUsers = existingUsers.filter(user => 
-      existingRoles.some(role => role.userId === user.id && role.role === 'ta')
+      existingRoles.some(role => role.userId === user.id && (role.role === 'student' || role.role === 'grad_student'))
     );
     const schedulerUsers = existingUsers.filter(user => 
       existingRoles.some(role => role.userId === user.id && role.role === 'ta_scheduler')

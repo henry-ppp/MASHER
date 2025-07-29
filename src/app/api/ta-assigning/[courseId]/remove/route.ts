@@ -26,6 +26,8 @@ export async function DELETE(
     const applicantId = searchParams.get('applicantId');
     const offeringId = searchParams.get('offeringId');
 
+    console.log('🔍 Remove API called with:', { courseId, applicantId, offeringId });
+
     if (!applicantId || !offeringId) {
       return NextResponse.json(
         { error: 'Missing required parameters: applicantId, offeringId' },
@@ -60,25 +62,33 @@ export async function DELETE(
       );
     }
 
-    // Find the course-specific application for this applicant
-    const courseApplication = await db.query.taApplications.findFirst({
-      where: and(
-        eq(schema.taApplications.requestId, taRequest.id),
+    // Find the allocation for this applicant and request
+    const allocation = await db
+      .select({
+        allocationId: schema.taAllocations.id,
+        applicationId: schema.taAllocations.applicationId,
+        status: schema.taAllocations.status,
+        assignedHours: schema.taAllocations.assignedHours,
+      })
+      .from(schema.taAllocations)
+      .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
+      .where(and(
+        eq(schema.taAllocations.requestId, taRequest.id),
         eq(schema.taApplications.applicantId, applicantId)
-      ),
-    });
+      ))
+      .limit(1);
 
-    if (!courseApplication) {
+    console.log('🔍 Found allocation:', allocation);
+
+    if (allocation.length === 0) {
+      console.log('❌ No allocation found for applicantId:', applicantId, 'and requestId:', taRequest.id);
       return NextResponse.json(
         { error: 'TA assignment not found for this course' },
         { status: 404 }
       );
     }
 
-    // Find and delete the allocation
-    const allocation = await db.query.taAllocations.findFirst({
-      where: eq(schema.taAllocations.applicationId, courseApplication.id),
-    });
+    const allocationData = allocation[0];
 
     // Get current allocation count BEFORE deleting
     const currentAllocations = await db
@@ -86,29 +96,27 @@ export async function DELETE(
         allocationStatus: schema.taAllocations.status,
       })
       .from(schema.taAllocations)
-      .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
-      .where(eq(schema.taApplications.requestId, taRequest.id));
+      .where(eq(schema.taAllocations.requestId, taRequest.id));
 
     const acceptedAllocations = currentAllocations.filter(a => a.allocationStatus === 'accepted');
     const currentAcceptedCount = acceptedAllocations.length;
     
-    // Find and update the allocation status instead of deleting
-    if (allocation) {
-      await db
-        .update(schema.taAllocations)
-        .set({ status: 'pending' }) // Mark as unassigned
-        .where(eq(schema.taAllocations.id, allocation.id));
-    }
+    // ACTUALLY DELETE the allocation record
+    await db
+      .delete(schema.taAllocations)
+      .where(eq(schema.taAllocations.id, allocationData.allocationId));
 
-    // Update the course-specific application status instead of deleting
+    console.log('✅ Deleted allocation with ID:', allocationData.allocationId);
+
+    // Update the application status to pending
     await db
       .update(schema.taApplications)
-      .set({ status: 'pending' }) // Mark as unassigned
-      .where(eq(schema.taApplications.id, courseApplication.id));
+      .set({ status: 'pending' })
+      .where(eq(schema.taApplications.id, allocationData.applicationId));
 
     // Update the TA request to decrement numberOfTAs
     let newRequestStatus = taRequest.status;
-    const newAcceptedCount = allocation ? currentAcceptedCount - 1 : currentAcceptedCount;
+    const newAcceptedCount = currentAcceptedCount - 1;
     
     if (newAcceptedCount === 0) {
       newRequestStatus = 'submitted';
@@ -120,11 +128,13 @@ export async function DELETE(
       .update(schema.taRequests)
       .set({
         numberOfTAs: Math.max(0, taRequest.numberOfTAs - 1),
-        totalHours: Math.max(0, taRequest.totalHours - (allocation?.assignedHours || 0)),
+        totalHours: Math.max(0, taRequest.totalHours - (allocationData?.assignedHours || 0)),
         status: newRequestStatus,
         updatedAt: new Date(),
       })
       .where(eq(schema.taRequests.id, taRequest.id));
+
+    console.log('✅ Updated TA request status to:', newRequestStatus);
 
     return NextResponse.json({
       message: 'TA removed successfully',

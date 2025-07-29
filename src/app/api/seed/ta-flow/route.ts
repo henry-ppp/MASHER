@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { taRequests, taApplications, taAllocations, users, courseOfferings, roles } from '@/db/schema';
 import { testTARequests, testTAApplications, testTAAllocations } from '@/lib/seed-data';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, or } from 'drizzle-orm';
 
 // Only allow in development
 function checkEnvironment() {
@@ -42,7 +42,7 @@ export async function POST() {
     const taUsers = await db
       .select()
       .from(users)
-      .innerJoin(roles, and(eq(users.id, roles.userId), eq(roles.role, 'ta')));
+      .innerJoin(roles, and(eq(users.id, roles.userId), or(eq(roles.role, 'student'), eq(roles.role, 'grad_student'))));
 
     if (existingOfferings.length === 0) {
       return NextResponse.json(

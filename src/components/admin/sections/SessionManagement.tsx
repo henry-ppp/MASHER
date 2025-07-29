@@ -398,6 +398,18 @@ export function SessionManagement({ className }: SessionManagementProps) {
     setSessionToDelete(null);
   };
 
+  const handleCreateClick = () => {
+    // Reset edit state when creating new session
+    setEditingSession(null);
+    setFormData({
+      code: '',
+      name: '',
+      startDate: '',
+      endDate: '',
+    });
+    setError(null);
+  };
+
   const filteredSessions = sessions.filter(session => {
     const searchLower = searchQuery.toLowerCase();
     return (
@@ -460,7 +472,10 @@ export function SessionManagement({ className }: SessionManagementProps) {
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button className={`${roleColors.button} flex items-center gap-2`}>
+                <Button 
+                  className={`${roleColors.button} flex items-center gap-2`}
+                  onClick={handleCreateClick}
+                >
                   <Plus className="h-4 w-4" />
                   Add Session
                 </Button>
@@ -493,7 +508,7 @@ export function SessionManagement({ className }: SessionManagementProps) {
                         className="bg-gray-50"
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="startDate" className="text-sm text-gray-600">
                           Start Date <span className="text-gray-400 text-xs">(Day/Month only)</span>

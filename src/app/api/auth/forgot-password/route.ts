@@ -4,6 +4,21 @@ import { users } from "@/db/schema/users";
 import { eq } from "drizzle-orm";
 import { createHash } from "crypto";
 import { storeOTP } from "@/lib/redis";
+import { withSimpleAuditLog } from "@/utils/withAuditLog";
+
+// Helper function to extract client information from request
+function getClientInfo(req: Request) {
+  const userAgent = req.headers.get('user-agent') || 'Unknown';
+  const forwardedFor = req.headers.get('x-forwarded-for');
+  const realIp = req.headers.get('x-real-ip');
+  const ip = forwardedFor?.split(',')[0] || realIp || 'Unknown';
+  
+  return {
+    userAgent,
+    ip,
+    timestamp: new Date().toISOString()
+  };
+}
 
 // Hash function for the reset token
 const sha256 = (text: string) => {
@@ -13,6 +28,7 @@ const sha256 = (text: string) => {
 export async function POST(request: Request) {
   try {
     const { email } = await request.json();
+    const clientInfo = getClientInfo(request);
 
     if (!email) {
       return NextResponse.json(
@@ -48,6 +64,19 @@ export async function POST(request: Request) {
     // Store the reset token in Redis with 24 hour expiration
     await storeOTP(email, resetToken);
 
+    // Audit log: Password reset OTP sent
+    await withSimpleAuditLog(
+      async () => ({ success: true }),
+      { id: user?.id || 'anonymous', email: email, roles: ['user'] },
+      "OTP_SENT",
+      "password_reset",
+      { 
+        isPasswordReset: true,
+        userExists: !!user,
+        clientInfo 
+      }
+    );
+
     // In development mode, return the reset token
     if (process.env.NODE_ENV === 'development') {
       return NextResponse.json(
@@ -67,6 +96,23 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("Error in forgot password:", error);
+    
+    // Audit log: Password reset OTP failed
+    try {
+      await withSimpleAuditLog(
+        async () => ({ error: "Failed to process password reset request" }),
+        { id: 'anonymous', email: 'anonymous@system', roles: ['anonymous'] },
+        "OTP_FAILED",
+        "password_reset",
+        { 
+          error: error instanceof Error ? error.message : 'Unknown error',
+          clientInfo: getClientInfo(request)
+        }
+      );
+    } catch (auditError) {
+      console.error("Failed to log audit event:", auditError);
+    }
+    
     return NextResponse.json(
       { error: "Failed to process password reset request" },
       { status: 500 }
