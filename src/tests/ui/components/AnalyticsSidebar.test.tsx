@@ -21,6 +21,14 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
+// Mock localStorage for user roles
+beforeEach(() => {
+  localStorage.setItem('user', JSON.stringify({ id: '1', roles: ['student'] }));
+});
+afterEach(() => {
+  localStorage.clear();
+});
+
 describe('AnalyticsSidebar', () => {
   it('should render the sidebar with correct logo and admin badge', () => {
     render(<AnalyticsSidebar />);
@@ -77,5 +85,16 @@ describe('AnalyticsSidebar', () => {
 
     expect(sidebar).toContainElement(logoSection);
     expect(sidebar).toContainElement(navSection);
+  });
+
+  it('does not render the Profile button for students', () => {
+    render(<AnalyticsSidebar />);
+    expect(screen.queryByText('Profile')).not.toBeInTheDocument();
+  });
+
+  it('renders Dashboard and TA Application links for students', () => {
+    render(<AnalyticsSidebar />);
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    expect(screen.getByText('TA Application')).toBeInTheDocument();
   });
 }); 

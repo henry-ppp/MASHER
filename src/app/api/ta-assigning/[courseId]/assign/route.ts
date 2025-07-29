@@ -99,7 +99,7 @@ export async function POST(
       .select()
       .from(schema.taAllocations)
       .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
-      .innerJoin(schema.taRequests, eq(schema.taApplications.requestId, schema.taRequests.id))
+      .innerJoin(schema.taRequests, eq(schema.taAllocations.requestId, schema.taRequests.id))
       .where(
         and(
           eq(schema.taApplications.applicantId, applicantId),
@@ -115,7 +115,7 @@ export async function POST(
       );
     }
 
-    // Check for an existing 'pending' allocation for this TA and course
+    // Check for existing pending allocation for this TA and offering
     const existingPending = await db
       .select({
         allocationId: schema.taAllocations.id,
@@ -123,7 +123,7 @@ export async function POST(
       })
       .from(schema.taAllocations)
       .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
-      .innerJoin(schema.taRequests, eq(schema.taApplications.requestId, schema.taRequests.id))
+      .innerJoin(schema.taRequests, eq(schema.taAllocations.requestId, schema.taRequests.id))
       .where(
         and(
           eq(schema.taApplications.applicantId, applicantId),
@@ -134,6 +134,7 @@ export async function POST(
 
     let courseSpecificApplication;
     let newAllocation;
+
     if (existingPending.length > 0) {
       // Update the existing application and allocation to 'accepted'
       const { allocationId, applicationId } = existingPending[0];
@@ -160,7 +161,6 @@ export async function POST(
         .insert(schema.taApplications)
         .values({
           applicantId: applicantId,
-          requestId: taRequest.id,
           status: 'offered',
           reviewedBy: payload.userId,
           reviewedAt: new Date(),
@@ -168,8 +168,53 @@ export async function POST(
         })
         .returning();
       courseSpecificApplication = createdApplication;
+      
+      // Check if applicationData record already exists for this application and term
+      const offering = await db.query.courseOfferings.findFirst({
+        where: eq(schema.courseOfferings.id, offeringId),
+      });
+      
+      if (offering) {
+        // Check if applicationData already exists for this application and term
+        const existingApplicationData = await db.query.applicationData.findFirst({
+          where: and(
+            eq(schema.applicationData.taApplicationId, createdApplication.id),
+            eq(schema.applicationData.termId, offering.termId)
+          ),
+        });
+
+        // Only create applicationData if it doesn't already exist
+        if (!existingApplicationData) {
+          await db.insert(schema.applicationData).values({
+            taApplicationId: createdApplication.id,
+            termId: offering.termId,
+            studentNumber: '00000000', // Placeholder since we don't have this info
+            programLevel: 'graduate', // Default value
+            yearStanding: '1st year', // Default value
+            major: 'Computer Science', // Default value
+            gpa: null,
+            percentage: null,
+            department: 'Computer Science',
+            preferredDomains: [],
+            preferredTerms: [],
+            preferredCourses: [],
+            coursePriorities: [],
+            courseDisplayNames: [],
+            taSummary: 'Assigned via scheduler',
+            skills: [],
+            qualifications: [],
+            relevantCourses: [],
+            teachingExperience: '',
+            status: 'submitted',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            submittedAt: new Date(),
+          });
+        }
+      }
+      
       // Create the TA allocation
-      const newAllocation = await db.insert(schema.taAllocations).values({
+      const [createdAllocation] = await db.insert(schema.taAllocations).values({
         applicationId: courseSpecificApplication.id,
         requestId: taRequest.id, // Set requestId
         assignedHours,
@@ -178,7 +223,7 @@ export async function POST(
         conflictChecked: true,
         assignedAt: new Date(),
       }).returning();
-      newAllocation = newAllocation[0];
+      newAllocation = createdAllocation;
     }
 
     // Update the TA request status if needed

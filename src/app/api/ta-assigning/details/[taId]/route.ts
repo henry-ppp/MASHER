@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { users, roles, taApplications } from '@/db/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { users, roles, taApplications, applicationData } from '@/db/schema';
+import { eq, and, sql, or } from 'drizzle-orm';
 
 export async function GET(
   req: NextRequest,
@@ -20,7 +20,7 @@ export async function GET(
         applicationId: taApplications.id,
       })
       .from(users)
-      .innerJoin(roles, and(eq(users.id, roles.userId), eq(roles.role, 'ta')))
+      .innerJoin(roles, and(eq(users.id, roles.userId), or(eq(roles.role, 'student'), eq(roles.role, 'grad_student'))))
       .leftJoin(taApplications, eq(users.id, taApplications.applicantId))
       .where(eq(users.id, taId))
       .limit(1);
@@ -31,34 +31,58 @@ export async function GET(
 
     const ta = taData[0];
     const currentLoad = ta.totalAssignedHours || 0;
-    const availableHours = 40 - currentLoad;
+    const availableHours = 12 - currentLoad; // Changed from 40 to 12 to match the system
 
-    // Mock application data (replace with actual query when schema is implemented)
-    const mockApplicationData = {
-      id: 'mock-id',
-      taApplicationId: ta.applicationId || 'mock-application-id',
-      termId: 'mock-term-id',
-      studentNumber: '12345678',
-      programLevel: 'graduate' as const,
-      yearStanding: '2nd year',
-      major: 'Computer Science',
-      gpa: 3.85,
-      percentage: 85.50,
-      department: 'Computer Science',
-      preferredDomains: ['computer-science', 'mathematics'],
-      preferredTerms: ['2024W1', '2024W2'],
-      preferredCourses: ['course-1', 'course-2'],
-      coursePriorities: ['1', '2'],
-      courseDisplayNames: ['CPSC 110', 'CPSC 121'],
-      taSummary: 'Experienced TA with strong background in computer science fundamentals. Previously TA\'d for CPSC 110 and CPSC 121. Excellent communication skills and patient with students.',
-      skills: ['Python', 'Java', 'JavaScript', 'Teaching', 'Debugging'],
-      qualifications: ['MSc Computer Science', 'BSc Computer Science'],
-      relevantCourses: ['CPSC 110', 'CPSC 121', 'CPSC 210'],
-      teachingExperience: '2 years as TA for introductory programming courses. Led weekly labs and office hours.',
-      status: 'submitted' as const,
-      createdAt: '2024-01-15T10:00:00Z',
-      updatedAt: '2024-01-20T14:30:00Z',
-      submittedAt: '2024-01-20T14:30:00Z',
+    // Get real application data from the database
+    let realApplicationData = null;
+    if (ta.applicationId) {
+      realApplicationData = await db.query.applicationData.findFirst({
+        where: eq(applicationData.taApplicationId, ta.applicationId),
+      });
+    }
+
+    // If no real application data found, return basic TA info
+    if (!realApplicationData) {
+      const basicTA = {
+        id: ta.id,
+        name: ta.name,
+        email: ta.email,
+        currentLoad,
+        availableHours,
+        qualification: 'graduate', // Default qualification
+        applicationData: null,
+        totalAssignedHours: ta.totalAssignedHours,
+        applicationId: ta.applicationId,
+      };
+      return NextResponse.json(basicTA);
+    }
+
+    // Transform the real application data to match the expected format
+    const transformedApplicationData = {
+      id: realApplicationData.id,
+      taApplicationId: realApplicationData.taApplicationId,
+      termId: realApplicationData.termId,
+      studentNumber: realApplicationData.studentNumber,
+      programLevel: realApplicationData.programLevel,
+      yearStanding: realApplicationData.yearStanding,
+      major: realApplicationData.major,
+      gpa: realApplicationData.gpa ? parseFloat(realApplicationData.gpa) : null,
+      percentage: realApplicationData.percentage ? parseFloat(realApplicationData.percentage) : null,
+      department: realApplicationData.department,
+      preferredDomains: realApplicationData.preferredDomains || [],
+      preferredTerms: realApplicationData.preferredTerms || [],
+      preferredCourses: realApplicationData.preferredCourses || [],
+      coursePriorities: realApplicationData.coursePriorities || [],
+      courseDisplayNames: realApplicationData.courseDisplayNames || [],
+      taSummary: realApplicationData.taSummary,
+      skills: realApplicationData.skills || [],
+      qualifications: realApplicationData.qualifications || [],
+      relevantCourses: realApplicationData.relevantCourses || [],
+      teachingExperience: realApplicationData.teachingExperience,
+      status: realApplicationData.status,
+      createdAt: realApplicationData.createdAt?.toISOString(),
+      updatedAt: realApplicationData.updatedAt?.toISOString(),
+      submittedAt: realApplicationData.submittedAt?.toISOString(),
     };
 
     const detailedTA = {
@@ -67,8 +91,8 @@ export async function GET(
       email: ta.email,
       currentLoad,
       availableHours,
-      qualification: 'graduate', // Mock qualification
-      applicationData: mockApplicationData,
+      qualification: realApplicationData.programLevel === 'graduate' ? 'graduate' : 'undergraduate',
+      applicationData: transformedApplicationData,
       totalAssignedHours: ta.totalAssignedHours,
       applicationId: ta.applicationId,
     };

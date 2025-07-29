@@ -82,7 +82,9 @@ export default function DomainSelectionPage() {
   };
 
   const handleFormChange = async (newData: any) => {
+    // Update the form data first
     updateDomainPreferences(newData);
+    
     if (showErrors) {
       setShowErrors(false);
       setValidationErrors([]);
@@ -93,14 +95,23 @@ export default function DomainSelectionPage() {
     if (userId) {
       setTimeout(async () => {
         try {
-          const result = await saveDraft(userId);
+          // Create the updated formData with the new domain preferences
+          const updatedFormData = {
+            ...formData,
+            domainPreferences: {
+              ...formData.domainPreferences,
+              ...newData
+            }
+          };
+          
+          const result = await saveDraft(userId, updatedFormData);
           if (result.success) {
-            console.log("✅ Auto-saved to database");
+            console.log("Auto-saved to database");
           } else {
-            console.error("❌ Auto-save failed:", result.error);
+            console.error("Auto-save failed:", result.error);
           }
         } catch (error) {
-          console.error("❌ Auto-save error:", error);
+          console.error("Auto-save error:", error);
         }
       }, 1000); // 1 second delay to avoid too many API calls
     }

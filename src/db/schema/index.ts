@@ -10,4 +10,5 @@ export * from "./documents";
 export * from "./feedback";
 export * from "./audit";
 export * from "./events";
+export * from "./finalExamAvailability";
 export * from "./relations";

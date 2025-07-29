@@ -1,59 +1,73 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { terms } from '@/db/schema/academic';
+import { isAfter } from 'date-fns';
 
 export async function GET(request: NextRequest) {
   try {
     // Get all terms from the database
     const allTerms = await db.select().from(terms);
     
-    // Get current year and month for intelligent filtering
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth() + 1; // 1-12
+    // Force UTC timezone for consistent behavior
+    process.env.TZ = 'UTC';
     
-    // Filter terms based on current date and academic calendar logic
+    // Get current date (server time, not affected by client's local time)
+    const now = new Date();
+    
+    console.log(`🔍 Current date: ${now.toISOString().split('T')[0]}`);
+    
+    // Filter terms: only show terms that haven't started yet (or are currently ongoing)
     const relevantTerms = allTerms.filter(term => {
-      const termYear = parseInt(term.code.substring(0, 4));
-      const termType = term.code.substring(4); // W1, W2, S1, S2
+      const isTermNotStartedYet = isAfter(term.startDate, now);
       
-      // Academic year logic based on UBC calendar
-      if (currentMonth >= 9 && currentMonth <= 12) {
-        // September to December: show W2 and S2 of current year
-        return termYear === currentYear && (termType === 'W2' || termType === 'S2');
-      } else if (currentMonth >= 1 && currentMonth <= 4) {
-        // January to April: show S1 and S2 of current year
-        return termYear === currentYear && (termType === 'S1' || termType === 'S2');
-      } else if (currentMonth >= 5 && currentMonth <= 8) {
-        // May to August: show all terms of NEXT year (applying for next academic year)
-        return termYear === currentYear + 1;
-      } else {
-        // Fallback: show current year terms
-        return termYear === currentYear;
+      if (!isTermNotStartedYet) {
+        console.log(`⏰ Term ${term.code} started on ${term.startDate}, excluding from options`);
       }
+      
+      return isTermNotStartedYet;
     });
     
-    // If no terms found for the filtered year, fallback to current and next year
-    if (relevantTerms.length === 0) {
-      const fallbackTerms = allTerms.filter(term => {
-        const termYear = parseInt(term.code.substring(0, 4));
-        return termYear >= currentYear && termYear <= currentYear + 1;
-      });
-      relevantTerms.push(...fallbackTerms);
+    console.log(`🔍 Found ${relevantTerms.length} relevant terms that haven't started yet`);
+    console.log('🔍 Available terms:', relevantTerms.map(t => ({ 
+      code: t.code, 
+      name: t.name, 
+      startDate: t.startDate, 
+      endDate: t.endDate 
+    })));
+    
+    // Sort by start date (earliest first) and limit to next 4 terms
+    const sortedTerms = relevantTerms.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+    const limitedTerms = sortedTerms.slice(0, 4);
+    
+    console.log(`🔍 Limited to next 4 upcoming terms:`, limitedTerms.map(t => ({ 
+      code: t.code, 
+      name: t.name, 
+      startDate: t.startDate 
+    })));
+    
+    // If no terms found, show all terms for debugging
+    if (limitedTerms.length === 0) {
+      console.log('⚠️ No relevant terms found, showing all terms for debugging:');
+      console.log('🔍 All terms in database:', allTerms.map(t => ({ 
+        code: t.code, 
+        name: t.name, 
+        startDate: t.startDate, 
+        endDate: t.endDate 
+      })));
     }
     
     // Format terms for the frontend
-    const formattedTerms = relevantTerms.map(term => ({
+    const formattedTerms = limitedTerms.map(term => ({
       id: term.id,
-      code: term.code, // e.g., "2025W1"
-      name: term.name, // e.g., "Winter Term 1 2025"
-      displayName: `${term.name} (${term.code})`, // e.g., "Winter Term 1 2025 (2025W1)"
+      code: term.code, // e.g., "2024-25-W1"
+      name: term.name, // e.g., "Winter Term 1, 2024-25 Session"
+      displayName: `${term.name} (${term.code})`, // e.g., "Winter Term 1, 2024-25 Session (2024-25-W1)"
       startDate: term.startDate,
-      endDate: term.endDate
+      endDate: term.endDate,
+      applicationDeadline: term.applicationDeadline
     }));
 
-    // Sort by start date (earliest first for better UX)
-    formattedTerms.sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+    console.log('✅ Available terms being returned:', formattedTerms.map(t => ({ code: t.code, name: t.name })));
 
     return NextResponse.json(formattedTerms);
   } catch (error) {

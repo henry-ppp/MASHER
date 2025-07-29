@@ -39,7 +39,7 @@ const DutyCard: React.FC<DutyCardProps> = ({
           <input
             value={duty.name}
             onChange={e => onUpdate(duty.id, { name: e.target.value })}
-            className="flex-1 font-semibold text-blue-900 bg-transparent border-none outline-none text-sm"
+            className="flex-1 font-semibold text-blue-900 bg-white/70 border border-blue-200 rounded px-2 py-1 outline-none text-sm focus:bg-white focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition-all placeholder:text-blue-400/70"
             placeholder="Duty Name (e.g., Office Hours, Marking, etc.)"
           />
         </div>

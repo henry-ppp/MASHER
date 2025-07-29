@@ -125,8 +125,8 @@ export async function POST(request: NextRequest) {
       { userId: createdUsers[0].id, role: 'admin' as const },           // admin
       { userId: createdUsers[1].id, role: 'instructor' as const },      // instructor1
       { userId: createdUsers[2].id, role: 'instructor' as const },      // instructor2
-      { userId: createdUsers[3].id, role: 'ta' as const },              // ta1
-      { userId: createdUsers[4].id, role: 'ta' as const },              // ta2
+      { userId: createdUsers[3].id, role: 'grad_student' as const },    // ta1
+      { userId: createdUsers[4].id, role: 'grad_student' as const },    // ta2
       { userId: createdUsers[5].id, role: 'student' as const },         // student1
       { userId: createdUsers[6].id, role: 'ta_scheduler' as const },    // scheduler
     ];
@@ -146,18 +146,21 @@ export async function POST(request: NextRequest) {
         name: "Winter 2024",
         startDate: new Date("2024-01-01"),
         endDate: new Date("2024-04-30"),
+        applicationDeadline: null
       },
       {
         code: "2024S1",
         name: "Summer 2024",
         startDate: new Date("2024-05-01"),
         endDate: new Date("2024-08-31"),
+        applicationDeadline: null
       },
       {
         code: "2024W2",
         name: "Winter 2025",
         startDate: new Date("2025-01-01"),
         endDate: new Date("2025-04-30"),
+        applicationDeadline: null
       },
     ];
 

@@ -72,17 +72,27 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
       const updatePosition = () => {
         const button = document.querySelector(`[data-ta-id="${taId}"] .calendar-button`);
         const calendarHeight = calendarRef.current?.offsetHeight || 320; // fallback height
+        const calendarWidth = 200; // calendar width from CSS
         if (button) {
           const rect = button.getBoundingClientRect();
           let top = rect.top - 20;
+          let left = rect.right + 8;
           const margin = 8;
+          
           // Prevent overflow below the screen
           if (top + calendarHeight + margin > window.innerHeight) {
             top = window.innerHeight - calendarHeight - margin;
             if (top < margin) top = margin; // prevent negative
           }
+          
+          // Prevent overflow to the right of the screen
+          if (left + calendarWidth + margin > window.innerWidth) {
+            left = rect.left - calendarWidth - margin;
+            if (left < margin) left = margin; // prevent negative
+          }
+          
           setPosition({
-            x: rect.right + 8,
+            x: left,
             y: top
           });
         }
