@@ -1,11 +1,26 @@
-// app/app/api/signup/route.ts
+// src/app/api/auth/register/route.ts
 import { NextResponse } from "next/server";
-import { db } from "../../../../db/db";
-import { users } from "../../../../db/schema";
-import { roles } from "../../../../db/schema/roles";
+import { db } from "@/db/index";
+import { users } from "@/db/schema/users";
+import { roles } from "@/db/schema/roles";
 import { randomBytes, createHash } from "crypto";
 import { eq } from "drizzle-orm";
-import { validatePassword, validatePasswordConfirmation } from "../../../../lib/passwordValidation";
+import { validatePassword, validatePasswordConfirmation } from "@/lib/passwordValidation";
+import { withSimpleAuditLog } from "@/utils/withAuditLog";
+
+// Helper function to extract client information from request
+function getClientInfo(req: Request) {
+  const userAgent = req.headers.get('user-agent') || 'Unknown';
+  const forwardedFor = req.headers.get('x-forwarded-for');
+  const realIp = req.headers.get('x-real-ip');
+  const ip = forwardedFor?.split(',')[0] || realIp || 'Unknown';
+  
+  return {
+    userAgent,
+    ip,
+    timestamp: new Date().toISOString()
+  };
+}
 
 function sha256(str: string) {
   return createHash("sha256").update(str).digest("hex");
@@ -14,6 +29,7 @@ function sha256(str: string) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    const clientInfo = getClientInfo(req);
 
     // Validate password strength
     try {
@@ -26,6 +42,21 @@ export async function POST(req: Request) {
       }
     } catch (error) {
       console.error('Password validation error:', error);
+      
+      // Audit log: Password validation system error
+      await withSimpleAuditLog(
+        async () => ({ error: "Error validating password" }),
+        { id: 'anonymous', email: 'anonymous@system', roles: ['anonymous'] },
+        "REGISTER_FAILED_PASSWORD_VALIDATION_ERROR",
+        "user_registration",
+        { 
+          attemptedEmail: body.email,
+          attemptedUsername: body.username,
+          error: error instanceof Error ? error.message : 'Unknown error',
+          clientInfo 
+        }
+      );
+
       return NextResponse.json(
         { error: "Error validating password" },
         { status: 500 }
@@ -93,9 +124,41 @@ export async function POST(req: Request) {
 
     console.log("Inserted user row →", row); // prints to server log
     console.log("Assigned student role to user →", row.id);
+    
+    // Audit log: Successful registration
+    await withSimpleAuditLog(
+      async () => ({ success: true, userId: row.id }),
+      { id: row.id, email: row.ubcEmail, roles: [body.role || "student"] },
+      "REGISTER_SUCCESS",
+      "user_registration",
+      { 
+        registeredEmail: row.ubcEmail,
+        registeredUsername: row.username,
+        registeredRole: body.role || "student",
+        clientInfo 
+      }
+    );
+    
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Sign-up failed:", err);
+    
+    // Audit log: System error during registration
+    try {
+      await withSimpleAuditLog(
+        async () => ({ error: "System error" }),
+        { id: 'anonymous', email: 'anonymous@system', roles: ['anonymous'] },
+        "REGISTER_FAILED_SYSTEM_ERROR",
+        "user_registration",
+        { 
+          error: err instanceof Error ? err.message : 'Unknown error',
+          clientInfo: getClientInfo(req)
+        }
+      );
+    } catch (auditError) {
+      console.error("Failed to log audit event:", auditError);
+    }
+    
     return NextResponse.json({ error: "internal" }, { status: 500 });
   }
 }

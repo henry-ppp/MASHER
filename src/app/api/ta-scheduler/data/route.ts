@@ -304,7 +304,7 @@ export async function GET(request: NextRequest) {
     const token = authHeader.substring(7);
     const payload = verifyToken(token);
     
-    if (!payload || (!payload.roles.includes('ta_scheduler') && !payload.roles.includes('admin'))) {
+    if (!payload || (!payload.roles.includes('ta_scheduler') && !payload.roles.includes('admin') && !payload.roles.includes('super_admin'))) {
       return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
     }
 

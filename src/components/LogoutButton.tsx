@@ -13,8 +13,38 @@ export default function LogoutButton() {
     setUserRoles(user.roles || []);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     console.log('=== LOGOUT PROCESS STARTED ===');
+    
+    try {
+      // Get JWT token from localStorage
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      
+      if (token && user.email) {
+        console.log('Calling logout API for user:', user.email);
+        
+        // Call logout API with JWT token
+        const response = await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (response.ok) {
+          console.log('Logout API call successful');
+        } else {
+          console.warn('Logout API call failed:', response.status);
+        }
+      } else {
+        console.warn('No token or user email found for logout API call');
+      }
+    } catch (error) {
+      console.error('Error calling logout API:', error);
+    }
+    
     console.log('Before logout - sessionStorage:', {
       hasVisitedInstructor: sessionStorage.getItem('hasVisitedInstructor'),
       hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
