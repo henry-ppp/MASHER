@@ -159,7 +159,7 @@ export default function TASchedulerPage() {
         <AnalyticsSidebar />
         <div className="flex-1 flex items-center justify-center bg-gray-50">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-600 mx-auto mb-4"></div>
             <p className="text-gray-600">Loading scheduler dashboard...</p>
           </div>
         </div>
@@ -168,11 +168,11 @@ export default function TASchedulerPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50 text-gray-800">
+    <div className="flex h-screen bg-gray-50 text-gray-800">
       <AnalyticsSidebar />
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
-        <main className="p-8">
+        <main className="flex-1 overflow-y-auto p-8">
           <section className="mb-6">
             <h2 className="text-xl font-semibold mb-4">
               {selectedTermName ? `${selectedTermName} Summary` : 'All Terms Summary'}
