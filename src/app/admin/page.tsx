@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 import { UserManagement } from '@/components/admin/sections/UserManagement';
+import { SessionManagement } from '@/components/admin/sections/SessionManagement';
+import { DeadlineManagement } from '@/components/admin/sections/DeadlineManagement';
 import { ImportManagement } from '@/components/admin/sections/ImportManagement';
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
 import Sidebar from '@/components/ui/sidebar';
@@ -60,7 +62,7 @@ export default function AdminPage() {
           <div className="p-6">
             <div className="space-y-6">
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="instructor-assignment">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="h-12 w-1 bg-gradient-to-b from-pink-600 to-purple-600 rounded-full"></div>
                   <h2 className="text-2xl font-semibold text-gray-900">Instructor Assignment</h2>
@@ -69,7 +71,7 @@ export default function AdminPage() {
               </div>
 
 
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="academic-management">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="h-12 w-1 bg-gradient-to-b from-pink-600 to-purple-600 rounded-full"></div>
                   <h2 className="text-2xl font-semibold text-gray-900">Academic Management</h2>
@@ -78,7 +80,7 @@ export default function AdminPage() {
               </div>
 
 
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="user-management">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="h-12 w-1 bg-gradient-to-b from-pink-600 to-purple-600 rounded-full"></div>
                   <h2 className="text-2xl font-semibold text-gray-900">User Management</h2>
@@ -86,12 +88,14 @@ export default function AdminPage() {
                 <UserManagement />
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-12 w-1 bg-gradient-to-b from-pink-600 to-purple-600 rounded-full"></div>
-                  <h2 className="text-2xl font-semibold text-gray-900">Bulk Import</h2>
-                </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="import-management">
                 <ImportManagement />
+              </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="session-management">
+                <SessionManagement />
+              </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="deadline-management">
+                <DeadlineManagement />
               </div>
             </div>
           </div>

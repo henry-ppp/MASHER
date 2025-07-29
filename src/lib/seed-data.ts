@@ -195,324 +195,368 @@ export const testUsers = [
 
 // Academic Terms Data
 export const testTerms = [
-  // 2025 Terms
+  // 2024-25 Session
   {
     id: uuidv4(),
-    code: '2025W1',
-    name: 'Winter Term 1, 2025',
-    startDate: new Date('2025-09-02'),
-    endDate: new Date('2025-12-19')
+    code: '2024-25-W1',
+    name: 'Winter Term 1, 2024-25 Session',
+    startDate: new Date('2024-09-02'),
+    endDate: new Date('2024-12-19'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2025W2',
-    name: 'Winter Term 2, 2025',
-    startDate: new Date('2026-01-05'),
-    endDate: new Date('2026-04-24')
+    code: '2024-25-W2',
+    name: 'Winter Term 2, 2024-25 Session',
+    startDate: new Date('2025-01-05'),
+    endDate: new Date('2025-04-24'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2025S1',
-    name: 'Summer Term 1, 2025',
+    code: '2024-25-S1',
+    name: 'Summer Term 1, 2024-25 Session',
     startDate: new Date('2025-05-05'),
-    endDate: new Date('2025-06-30')
+    endDate: new Date('2025-06-30'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2025S2',
-    name: 'Summer Term 2, 2025',
+    code: '2024-25-S2',
+    name: 'Summer Term 2, 2024-25 Session',
     startDate: new Date('2025-07-02'),
-    endDate: new Date('2025-08-29')
+    endDate: new Date('2025-08-29'),
+    applicationDeadline: null
   },
-  // 2026 Terms
+  // 2025-26 Session
   {
     id: uuidv4(),
-    code: '2026W1',
-    name: 'Winter Term 1, 2026',
-    startDate: new Date('2026-09-01'),
-    endDate: new Date('2026-12-18')
-  },
-  {
-    id: uuidv4(),
-    code: '2026W2',
-    name: 'Winter Term 2, 2026',
-    startDate: new Date('2027-01-04'),
-    endDate: new Date('2027-04-23')
+    code: '2025-26-W1',
+    name: 'Winter Term 1, 2025-26 Session',
+    startDate: new Date('2025-09-01'),
+    endDate: new Date('2025-12-18'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2026S1',
-    name: 'Summer Term 1, 2026',
+    code: '2025-26-W2',
+    name: 'Winter Term 2, 2025-26 Session',
+    startDate: new Date('2026-01-04'),
+    endDate: new Date('2026-04-23'),
+    applicationDeadline: null
+  },
+  {
+    id: uuidv4(),
+    code: '2025-26-S1',
+    name: 'Summer Term 1, 2025-26 Session',
     startDate: new Date('2026-05-04'),
-    endDate: new Date('2026-06-29')
+    endDate: new Date('2026-06-29'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2026S2',
-    name: 'Summer Term 2, 2026',
+    code: '2025-26-S2',
+    name: 'Summer Term 2, 2025-26 Session',
     startDate: new Date('2026-07-01'),
-    endDate: new Date('2026-08-28')
+    endDate: new Date('2026-08-28'),
+    applicationDeadline: null
   },
-  // 2027 Terms
+  // 2026-27 Session
   {
     id: uuidv4(),
-    code: '2027W1',
-    name: 'Winter Term 1, 2027',
-    startDate: new Date('2027-08-31'),
-    endDate: new Date('2027-12-17')
-  },
-  {
-    id: uuidv4(),
-    code: '2027W2',
-    name: 'Winter Term 2, 2027',
-    startDate: new Date('2028-01-03'),
-    endDate: new Date('2028-04-21')
+    code: '2026-27-W1',
+    name: 'Winter Term 1, 2026-27 Session',
+    startDate: new Date('2026-08-31'),
+    endDate: new Date('2026-12-17'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2027S1',
-    name: 'Summer Term 1, 2027',
+    code: '2026-27-W2',
+    name: 'Winter Term 2, 2026-27 Session',
+    startDate: new Date('2027-01-03'),
+    endDate: new Date('2027-04-21'),
+    applicationDeadline: null
+  },
+  {
+    id: uuidv4(),
+    code: '2026-27-S1',
+    name: 'Summer Term 1, 2026-27 Session',
     startDate: new Date('2027-05-03'),
-    endDate: new Date('2027-06-28')
+    endDate: new Date('2027-06-28'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2027S2',
-    name: 'Summer Term 2, 2027',
+    code: '2026-27-S2',
+    name: 'Summer Term 2, 2026-27 Session',
     startDate: new Date('2027-06-30'),
-    endDate: new Date('2027-08-27')
+    endDate: new Date('2027-08-27'),
+    applicationDeadline: null
   },
-  // 2028 Terms
+  // 2027-28 Session
   {
     id: uuidv4(),
-    code: '2028W1',
-    name: 'Winter Term 1, 2028',
-    startDate: new Date('2028-08-29'),
-    endDate: new Date('2028-12-15')
-  },
-  {
-    id: uuidv4(),
-    code: '2028W2',
-    name: 'Winter Term 2, 2028',
-    startDate: new Date('2029-01-02'),
-    endDate: new Date('2029-04-20')
+    code: '2027-28-W1',
+    name: 'Winter Term 1, 2027-28 Session',
+    startDate: new Date('2027-08-29'),
+    endDate: new Date('2027-12-15'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2028S1',
-    name: 'Summer Term 1, 2028',
+    code: '2027-28-W2',
+    name: 'Winter Term 2, 2027-28 Session',
+    startDate: new Date('2028-01-02'),
+    endDate: new Date('2028-04-20'),
+    applicationDeadline: null
+  },
+  {
+    id: uuidv4(),
+    code: '2027-28-S1',
+    name: 'Summer Term 1, 2027-28 Session',
     startDate: new Date('2028-05-02'),
-    endDate: new Date('2028-06-27')
+    endDate: new Date('2028-06-27'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2028S2',
-    name: 'Summer Term 2, 2028',
+    code: '2027-28-S2',
+    name: 'Summer Term 2, 2027-28 Session',
     startDate: new Date('2028-06-28'),
-    endDate: new Date('2028-08-25')
+    endDate: new Date('2028-08-25'),
+    applicationDeadline: null
   },
-  // 2029 Terms
+  // 2028-29 Session
   {
     id: uuidv4(),
-    code: '2029W1',
-    name: 'Winter Term 1, 2029',
-    startDate: new Date('2029-08-28'),
-    endDate: new Date('2029-12-14')
-  },
-  {
-    id: uuidv4(),
-    code: '2029W2',
-    name: 'Winter Term 2, 2029',
-    startDate: new Date('2030-01-01'),
-    endDate: new Date('2030-04-19')
+    code: '2028-29-W1',
+    name: 'Winter Term 1, 2028-29 Session',
+    startDate: new Date('2028-09-03'),
+    endDate: new Date('2028-12-20'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2029S1',
-    name: 'Summer Term 1, 2029',
-    startDate: new Date('2029-05-01'),
-    endDate: new Date('2029-06-26')
+    code: '2028-29-W2',
+    name: 'Winter Term 2, 2028-29 Session',
+    startDate: new Date('2029-01-07'),
+    endDate: new Date('2029-04-26'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2029S2',
-    name: 'Summer Term 2, 2029',
-    startDate: new Date('2029-06-27'),
-    endDate: new Date('2029-08-24')
-  },
-  // 2030 Terms
-  {
-    id: uuidv4(),
-    code: '2030W1',
-    name: 'Winter Term 1, 2030',
-    startDate: new Date('2030-08-27'),
-    endDate: new Date('2030-12-13')
+    code: '2028-29-S1',
+    name: 'Summer Term 1, 2028-29 Session',
+    startDate: new Date('2029-05-07'),
+    endDate: new Date('2029-07-02'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2030W2',
-    name: 'Winter Term 2, 2030',
-    startDate: new Date('2031-01-01'),
-    endDate: new Date('2031-04-18')
+    code: '2028-29-S2',
+    name: 'Summer Term 2, 2028-29 Session',
+    startDate: new Date('2029-07-03'),
+    endDate: new Date('2029-08-30'),
+    applicationDeadline: null
+  },
+  // 2029-30 Session
+  {
+    id: uuidv4(),
+    code: '2029-30-W1',
+    name: 'Winter Term 1, 2029-30 Session',
+    startDate: new Date('2029-09-02'),
+    endDate: new Date('2029-12-19'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2030S1',
-    name: 'Summer Term 1, 2030',
-    startDate: new Date('2030-04-30'),
-    endDate: new Date('2030-06-25')
+    code: '2029-30-W2',
+    name: 'Winter Term 2, 2029-30 Session',
+    startDate: new Date('2030-01-06'),
+    endDate: new Date('2030-04-25'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2030S2',
-    name: 'Summer Term 2, 2030',
-    startDate: new Date('2030-06-26'),
-    endDate: new Date('2030-08-23')
-  },
-  // 2031 Terms
-  {
-    id: uuidv4(),
-    code: '2031W1',
-    name: 'Winter Term 1, 2031',
-    startDate: new Date('2031-08-26'),
-    endDate: new Date('2031-12-12')
+    code: '2029-30-S1',
+    name: 'Summer Term 1, 2029-30 Session',
+    startDate: new Date('2030-05-06'),
+    endDate: new Date('2030-07-01'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2031W2',
-    name: 'Winter Term 2, 2031',
-    startDate: new Date('2032-01-01'),
-    endDate: new Date('2032-04-16')
+    code: '2029-30-S2',
+    name: 'Summer Term 2, 2029-30 Session',
+    startDate: new Date('2030-07-02'),
+    endDate: new Date('2030-08-29'),
+    applicationDeadline: null
+  },
+  // 2030-31 Session
+  {
+    id: uuidv4(),
+    code: '2030-31-W1',
+    name: 'Winter Term 1, 2030-31 Session',
+    startDate: new Date('2030-09-01'),
+    endDate: new Date('2030-12-18'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2031S1',
-    name: 'Summer Term 1, 2031',
-    startDate: new Date('2031-04-29'),
-    endDate: new Date('2031-06-24')
+    code: '2030-31-W2',
+    name: 'Winter Term 2, 2030-31 Session',
+    startDate: new Date('2031-01-05'),
+    endDate: new Date('2031-04-24'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2031S2',
-    name: 'Summer Term 2, 2031',
-    startDate: new Date('2031-06-25'),
-    endDate: new Date('2031-08-22')
-  },
-  // 2032 Terms
-  {
-    id: uuidv4(),
-    code: '2032W1',
-    name: 'Winter Term 1, 2032',
-    startDate: new Date('2032-08-24'),
-    endDate: new Date('2032-12-10')
+    code: '2030-31-S1',
+    name: 'Summer Term 1, 2030-31 Session',
+    startDate: new Date('2031-05-05'),
+    endDate: new Date('2031-06-30'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2032W2',
-    name: 'Winter Term 2, 2032',
-    startDate: new Date('2033-01-01'),
-    endDate: new Date('2033-04-15')
+    code: '2030-31-S2',
+    name: 'Summer Term 2, 2030-31 Session',
+    startDate: new Date('2031-07-01'),
+    endDate: new Date('2031-08-28'),
+    applicationDeadline: null
+  },
+  // 2031-32 Session
+  {
+    id: uuidv4(),
+    code: '2031-32-W1',
+    name: 'Winter Term 1, 2031-32 Session',
+    startDate: new Date('2031-08-31'),
+    endDate: new Date('2031-12-17'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2032S1',
-    name: 'Summer Term 1, 2032',
-    startDate: new Date('2032-04-28'),
-    endDate: new Date('2032-06-23')
+    code: '2031-32-W2',
+    name: 'Winter Term 2, 2031-32 Session',
+    startDate: new Date('2032-01-04'),
+    endDate: new Date('2032-04-23'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2032S2',
-    name: 'Summer Term 2, 2032',
-    startDate: new Date('2032-06-24'),
-    endDate: new Date('2032-08-21')
-  },
-  // 2033 Terms
-  {
-    id: uuidv4(),
-    code: '2033W1',
-    name: 'Winter Term 1, 2033',
-    startDate: new Date('2033-08-23'),
-    endDate: new Date('2033-12-09')
+    code: '2031-32-S1',
+    name: 'Summer Term 1, 2031-32 Session',
+    startDate: new Date('2032-05-03'),
+    endDate: new Date('2032-06-28'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2033W2',
-    name: 'Winter Term 2, 2033',
-    startDate: new Date('2034-01-01'),
-    endDate: new Date('2034-04-14')
+    code: '2031-32-S2',
+    name: 'Summer Term 2, 2031-32 Session',
+    startDate: new Date('2032-06-29'),
+    endDate: new Date('2032-08-26'),
+    applicationDeadline: null
+  },
+  // 2032-33 Session
+  {
+    id: uuidv4(),
+    code: '2032-33-W1',
+    name: 'Winter Term 1, 2032-33 Session',
+    startDate: new Date('2032-08-30'),
+    endDate: new Date('2032-12-16'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2033S1',
-    name: 'Summer Term 1, 2033',
-    startDate: new Date('2033-04-27'),
-    endDate: new Date('2033-06-22')
+    code: '2032-33-W2',
+    name: 'Winter Term 2, 2032-33 Session',
+    startDate: new Date('2033-01-03'),
+    endDate: new Date('2033-04-22'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2033S2',
-    name: 'Summer Term 2, 2033',
-    startDate: new Date('2033-06-23'),
-    endDate: new Date('2033-08-20')
-  },
-  // 2034 Terms
-  {
-    id: uuidv4(),
-    code: '2034W1',
-    name: 'Winter Term 1, 2034',
-    startDate: new Date('2034-08-22'),
-    endDate: new Date('2034-12-08')
+    code: '2032-33-S1',
+    name: 'Summer Term 1, 2032-33 Session',
+    startDate: new Date('2033-05-02'),
+    endDate: new Date('2033-06-27'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2034W2',
-    name: 'Winter Term 2, 2034',
+    code: '2032-33-S2',
+    name: 'Summer Term 2, 2032-33 Session',
+    startDate: new Date('2033-06-28'),
+    endDate: new Date('2033-08-25'),
+    applicationDeadline: null
+  },
+  // 2033-34 Session
+  {
+    id: uuidv4(),
+    code: '2033-34-W1',
+    name: 'Winter Term 1, 2033-34 Session',
+    startDate: new Date('2033-08-29'),
+    endDate: new Date('2033-12-15'),
+    applicationDeadline: null
+  },
+  {
+    id: uuidv4(),
+    code: '2033-34-W2',
+    name: 'Winter Term 2, 2033-34 Session',
+    startDate: new Date('2034-01-02'),
+    endDate: new Date('2034-04-21'),
+    applicationDeadline: null
+  },
+  {
+    id: uuidv4(),
+    code: '2033-34-S1',
+    name: 'Summer Term 1, 2033-34 Session',
+    startDate: new Date('2034-05-01'),
+    endDate: new Date('2034-06-26'),
+    applicationDeadline: null
+  },
+  {
+    id: uuidv4(),
+    code: '2033-34-S2',
+    name: 'Summer Term 2, 2033-34 Session',
+    startDate: new Date('2034-06-27'),
+    endDate: new Date('2034-08-24'),
+    applicationDeadline: null
+  },
+  // 2034-35 Session
+  {
+    id: uuidv4(),
+    code: '2034-35-W1',
+    name: 'Winter Term 1, 2034-35 Session',
+    startDate: new Date('2034-08-28'),
+    endDate: new Date('2034-12-14'),
+    applicationDeadline: null
+  },
+  {
+    id: uuidv4(),
+    code: '2034-35-W2',
+    name: 'Winter Term 2, 2034-35 Session',
     startDate: new Date('2035-01-01'),
-    endDate: new Date('2035-04-13')
+    endDate: new Date('2035-04-20'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2034S1',
-    name: 'Summer Term 1, 2034',
-    startDate: new Date('2034-04-26'),
-    endDate: new Date('2034-06-21')
+    code: '2034-35-S1',
+    name: 'Summer Term 1, 2034-35 Session',
+    startDate: new Date('2035-04-30'),
+    endDate: new Date('2035-06-25'),
+    applicationDeadline: null
   },
   {
     id: uuidv4(),
-    code: '2034S2',
-    name: 'Summer Term 2, 2034',
-    startDate: new Date('2034-06-22'),
-    endDate: new Date('2034-08-19')
-  },
-  // 2035 Terms
-  {
-    id: uuidv4(),
-    code: '2035W1',
-    name: 'Winter Term 1, 2035',
-    startDate: new Date('2035-08-21'),
-    endDate: new Date('2035-12-07')
-  },
-  {
-    id: uuidv4(),
-    code: '2035W2',
-    name: 'Winter Term 2, 2035',
-    startDate: new Date('2036-01-01'),
-    endDate: new Date('2036-04-12')
-  },
-  {
-    id: uuidv4(),
-    code: '2035S1',
-    name: 'Summer Term 1, 2035',
-    startDate: new Date('2035-04-25'),
-    endDate: new Date('2035-06-20')
-  },
-  {
-    id: uuidv4(),
-    code: '2035S2',
-    name: 'Summer Term 2, 2035',
-    startDate: new Date('2035-06-21'),
-    endDate: new Date('2035-08-18')
+    code: '2034-35-S2',
+    name: 'Summer Term 2, 2034-35 Session',
+    startDate: new Date('2035-06-26'),
+    endDate: new Date('2035-08-23'),
+    applicationDeadline: null
   }
 ];
 

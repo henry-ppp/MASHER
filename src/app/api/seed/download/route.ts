@@ -146,18 +146,21 @@ export async function POST(request: NextRequest) {
         name: "Winter 2024",
         startDate: new Date("2024-01-01"),
         endDate: new Date("2024-04-30"),
+        applicationDeadline: null
       },
       {
         code: "2024S1",
         name: "Summer 2024",
         startDate: new Date("2024-05-01"),
         endDate: new Date("2024-08-31"),
+        applicationDeadline: null
       },
       {
         code: "2024W2",
         name: "Winter 2025",
         startDate: new Date("2025-01-01"),
         endDate: new Date("2025-04-30"),
+        applicationDeadline: null
       },
     ];
 
