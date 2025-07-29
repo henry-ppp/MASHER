@@ -365,14 +365,14 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
             <div className="p-6 flex justify-between items-center">
                 <h2 className="text-xl font-semibold">Found: {data.length}</h2>
                 <div className="flex gap-4">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700"
+                    <button className="flex items-center justify-center gap-2 px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700 min-w-[120px]"
                         onClick={handleExportAllCSV}
                     >
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
                     </button>
                     <button 
-                        className="px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700"
+                        className="flex items-center justify-center px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700 min-w-[120px]"
                         onClick={handleBulkImport}
                     >
                         Bulk Import
