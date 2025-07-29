@@ -553,7 +553,10 @@ export default function AnalyticsSidebar() {
             </Link>
             <div>
               <button 
-                onClick={() => setIsSchedulerExpanded(!isSchedulerExpanded)}
+                onClick={() => {
+                  setIsSchedulerExpanded(true);
+                  router.push('/ta-scheduler/manage-courses-instructors');
+                }}
                 className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${
                   pathname === '/ta-scheduler/manage-courses-instructors' ? 'bg-orange-500 text-white' : 'text-[#71717a] hover:bg-gray-50'
                 }`}

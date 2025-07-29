@@ -38,6 +38,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
     deadline: '',
     month: '',
     day: '',
+    year: '',
   });
   const [error, setError] = useState<string | null>(null);
   const [userRoles, setUserRoles] = useState<string[]>([]);
@@ -170,7 +171,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
     // Validate deadline
     const deadlineDate = new Date(formData.deadline);
     const now = new Date();
-    const termStartDate = editingTerm ? new Date(editingTerm.startDate) : null;
+    const termEndDate = editingTerm ? new Date(editingTerm.endDate) : null;
 
     // Validation checks
     if (deadlineDate <= now) {
@@ -178,8 +179,8 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
       return;
     }
 
-    if (termStartDate && deadlineDate >= termStartDate) {
-      setError('Deadline cannot be on or after the term start date');
+    if (termEndDate && deadlineDate >= termEndDate) {
+      setError('Deadline cannot be on or after the term end date');
       return;
     }
 
@@ -208,7 +209,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
       toast.success('Deadline updated successfully');
       setIsDialogOpen(false);
       setEditingTerm(null);
-      setFormData({ deadline: '', month: '', day: '' });
+      setFormData({ deadline: '', month: '', day: '', year: '' });
       fetchTerms();
     } catch (error) {
       console.error('Error updating deadline:', error);
@@ -236,6 +237,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
       deadline: deadlineValue,
       month: monthValue,
       day: dayValue,
+      year: new Date(term.startDate).getFullYear().toString(),
     });
     setIsDialogOpen(true);
   };
@@ -552,14 +554,35 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
                     <select
+                      value={formData.day || ''}
+                      onChange={(e) => {
+                        const day = e.target.value;
+                        setFormData(prev => ({ ...prev, day }));
+                        // Update the full deadline when day changes
+                        if (formData.month && day && formData.year) {
+                          const deadlineDateTime = `${formData.year}-${formData.month.padStart(2, '0')}-${day.padStart(2, '0')}T23:59`;
+                          setFormData(prev => ({ ...prev, deadline: deadlineDateTime }));
+                        }
+                      }}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                      <option value="">Select Day</option>
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
+                        <option key={day} value={day.toString().padStart(2, '0')}>
+                          {day}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex-1">
+                    <select
                       value={formData.month || ''}
                       onChange={(e) => {
                         const month = e.target.value;
                         setFormData(prev => ({ ...prev, month }));
                         // Update the full deadline when month changes
-                        if (month && formData.day && editingTerm) {
-                          const termYear = new Date(editingTerm.startDate).getFullYear();
-                          const deadlineDateTime = `${termYear}-${month.padStart(2, '0')}-${formData.day.padStart(2, '0')}T23:59`;
+                        if (month && formData.day && formData.year) {
+                          const deadlineDateTime = `${formData.year}-${month.padStart(2, '0')}-${formData.day.padStart(2, '0')}T23:59`;
                           setFormData(prev => ({ ...prev, deadline: deadlineDateTime }));
                         }
                       }}
@@ -582,25 +605,29 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
                   </div>
                   <div className="flex-1">
                     <select
-                      value={formData.day || ''}
+                      value={formData.year || ''}
                       onChange={(e) => {
-                        const day = e.target.value;
-                        setFormData(prev => ({ ...prev, day }));
-                        // Update the full deadline when day changes
-                        if (formData.month && day && editingTerm) {
-                          const termYear = new Date(editingTerm.startDate).getFullYear();
-                          const deadlineDateTime = `${termYear}-${formData.month.padStart(2, '0')}-${day.padStart(2, '0')}T23:59`;
+                        const year = e.target.value;
+                        setFormData(prev => ({ ...prev, year }));
+                        // Update the full deadline when year changes
+                        if (formData.month && formData.day && year) {
+                          const deadlineDateTime = `${year}-${formData.month.padStart(2, '0')}-${formData.day.padStart(2, '0')}T23:59`;
                           setFormData(prev => ({ ...prev, deadline: deadlineDateTime }));
                         }
                       }}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
-                      <option value="">Select Day</option>
-                      {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
-                        <option key={day} value={day.toString().padStart(2, '0')}>
-                          {day}
-                        </option>
-                      ))}
+                      <option value="">Select Year</option>
+                      {(() => {
+                        const currentYear = new Date().getFullYear();
+                        const termEndYear = editingTerm ? new Date(editingTerm.endDate).getFullYear() : currentYear + 10;
+                        const maxYear = Math.min(termEndYear, currentYear + 10);
+                        return Array.from({ length: maxYear - currentYear + 1 }, (_, i) => currentYear + i).map(year => (
+                          <option key={year} value={year.toString()}>
+                            {year}
+                          </option>
+                        ));
+                      })()}
                     </select>
                   </div>
                   <div className="text-sm text-gray-500 whitespace-nowrap">
@@ -610,11 +637,6 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
                 <p className="text-xs text-gray-500">
                   Students will not be able to submit TA applications after this deadline
                 </p>
-                {editingTerm && (
-                  <p className="text-xs text-gray-400">
-                    Year: {new Date(editingTerm.startDate).getFullYear()} (locked to term year)
-                  </p>
-                )}
               </div>
 
               {error && (
@@ -645,7 +667,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
                   onClick={() => {
                     setIsDialogOpen(false);
                     setEditingTerm(null);
-                    setFormData({ deadline: '', month: '', day: '' });
+                    setFormData({ deadline: '', month: '', day: '', year: '' });
                     setError(null);
                   }}
                 >
@@ -653,7 +675,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
                 </Button>
                 <Button
                   onClick={handleSubmit}
-                  disabled={!formData.month || !formData.day}
+                  disabled={!formData.month || !formData.day || !formData.year}
                   className={roleColors.button}
                 >
                   {editingTerm?.applicationDeadline ? 'Update' : 'Set'} Deadline
