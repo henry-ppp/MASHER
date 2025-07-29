@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '@/components/ui/button';
 
 interface ExportCSVButtonProps {
   courseId: string;
@@ -27,13 +28,14 @@ const ExportCSVButton: React.FC<ExportCSVButtonProps> = ({ courseId, filename, c
     }
   };
 
-  const defaultStyles = "px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition";
-  const buttonStyles = className || defaultStyles;
-
   return (
-    <button type="button" className={buttonStyles} onClick={handleExportCSV}>
+    <Button
+      variant="outline"
+      onClick={handleExportCSV}
+      className={className || "w-full"}
+    >
       {children || 'Export CSV'}
-    </button>
+    </Button>
   );
 };
 

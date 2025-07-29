@@ -104,7 +104,7 @@ const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, onClose }) 
               onUploadSuccess={handleUploadSuccess}
             />
           </div>
-          <div className="flex-1">
+          <div className="flex-1 space-y-2">
             <ExportCSVButton 
               courseId={courseId}
               filename={`${displayCourseCode}_current_term.csv`}
