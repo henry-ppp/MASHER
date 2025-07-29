@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import ConfirmationForm from "../../../components/ta-application-workflow/confirmation-form/ConfirmationForm";
-import * as Store from "../../../lib/ta-workflow/useTAApplicationStore";
+import * as Store from "../../../lib/ta-workflow/useTAApplicationLocal";
 
 const mockFormData = {
   basicInfo: {
@@ -38,8 +38,8 @@ const mockFormData = {
   }
 };
 
-vi.mock("../../../lib/ta-workflow/useTAApplicationStore", () => ({
-  useTAApplicationStore: () => ({
+vi.mock("../../../lib/ta-workflow/useTAApplicationLocal", () => ({
+  useTAApplicationLocal: () => ({
     formData: mockFormData
   })
 }));

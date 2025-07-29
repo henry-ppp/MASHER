@@ -8,6 +8,9 @@ import { eq } from "drizzle-orm";
 
 export async function POST(req: Request) {
   try {
+    // Force UTC timezone for consistent behavior
+    process.env.TZ = 'UTC';
+    
     const { userId, formData } = await req.json();
 
     // Use the specific application ID from formData
@@ -51,6 +54,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "No terms available" }, { status: 400 });
     }
 
+    // Get current timestamp for consistent UTC time
+    const now = new Date();
+    console.log('🔍 Save draft - server time:', {
+      serverTime: now.toISOString(),
+      serverTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      serverTimeString: now.toString()
+    });
+
     // Check if application data already exists
     const existingAppData = await db.query.applicationData.findFirst({
       where: eq(applicationData.taApplicationId, taApplication.id)
@@ -61,6 +72,7 @@ export async function POST(req: Request) {
       await db
         .update(applicationData)
         .set({
+          termId: termId as string,
           studentNumber: formData.basicInfo?.studentNumber || '',
           programLevel: formData.academicProfile?.programLevel || '',
           yearStanding: formData.academicProfile?.yearStanding || '',
@@ -79,7 +91,7 @@ export async function POST(req: Request) {
           relevantCourses: formData.previousExperience?.relevantCourses || [],
           teachingExperience: formData.previousExperience?.teachingExperience || '',
           status: 'draft',
-          updatedAt: new Date(),
+          updatedAt: now,
         })
         .where(eq(applicationData.taApplicationId, taApplication.id));
     } else {
@@ -112,7 +124,7 @@ export async function POST(req: Request) {
 
     // Handle availability blocks
     if (formData.weeklyAvailability?.availability) {
-      console.log('🔍 Weekly availability data received:', formData.weeklyAvailability);
+      console.log('🔍 Save draft - processing weekly availability:', formData.weeklyAvailability.availability);
       
       // Delete existing availability blocks
       await db
@@ -122,36 +134,114 @@ export async function POST(req: Request) {
       // Insert new availability blocks
       const availabilityData = [];
       
-      // Handle the flat structure from WeeklyAvailabilityForm
-      // Each slot has an ID like "monday-9-0" and contains the full slot data
-      Object.entries(formData.weeklyAvailability.availability).forEach(([slotId, slot]: [string, any]) => {
-        console.log('🔍 Processing slot:', slotId, slot);
-        if (slot && slot.selected) {
-          const [startTime, endTime] = slot.time.split(' - ');
-          const dayMap: Record<string, number> = {
-            'sunday': 0, 'monday': 1, 'tuesday': 2, 'wednesday': 3,
-            'thursday': 4, 'friday': 5, 'saturday': 6
-          };
-          
-          // Extract day from slotId (e.g., "monday-9-0" -> "monday")
-          const dayName = slotId.split('-')[0].toLowerCase();
-          
-          const availabilityBlock = {
-            applicationId: taApplication.id as string,
-            dayOfWeek: dayMap[dayName] || 0,
-            startTime: startTime,
-            endTime: endTime,
-          };
-          
-          console.log('🔍 Adding availability block:', availabilityBlock);
-          availabilityData.push(availabilityBlock);
+      // Get the unavailable ranges that user selected
+      const unavailableRanges = Object.values(formData.weeklyAvailability.availability).filter(
+        (range: any) => range && range.selected && range.dayOfWeek !== undefined && range.startTime && range.endTime
+      );
+      
+      console.log('🔍 Save draft - unavailable ranges selected by user:', unavailableRanges);
+      
+      // Generate all possible time slots for the week (8 AM to 8 PM, 30-minute intervals)
+      const allTimeSlots = [];
+      const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+      
+      days.forEach((day, dayIndex) => {
+        for (let hour = 8; hour < 20; hour++) {
+          for (let minute = 0; minute < 60; minute += 30) {
+            const startTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+            const endTime = minute === 30 
+              ? `${(hour + 1).toString().padStart(2, '0')}:00`
+              : `${hour.toString().padStart(2, '0')}:30`;
+            
+            allTimeSlots.push({
+              dayOfWeek: dayIndex,
+              startTime,
+              endTime
+            });
+          }
         }
       });
+      
+      console.log('🔍 Save draft - total possible time slots:', allTimeSlots.length);
+      
+      // Filter out the unavailable slots to get available slots
+      const availableSlots = allTimeSlots.filter(slot => {
+        return !unavailableRanges.some((range: any) => {
+          const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+          const rangeDayName = dayNames[range.dayOfWeek];
+          const slotDayName = dayNames[slot.dayOfWeek];
+          
+          return slotDayName === rangeDayName && 
+                 slot.startTime >= range.startTime && 
+                 slot.endTime <= range.endTime;
+        });
+      });
+      
+      console.log('🔍 Save draft - available slots to store:', availableSlots.length);
+      
+      // Group consecutive available slots into ranges
+      const availableRanges = [];
+      const groupedByDay = {};
+      
+      availableSlots.forEach(slot => {
+        const dayKey = slot.dayOfWeek;
+        if (!groupedByDay[dayKey]) {
+          groupedByDay[dayKey] = [];
+        }
+        groupedByDay[dayKey].push(slot);
+      });
+      
+      // For each day, group consecutive slots into ranges
+      Object.entries(groupedByDay).forEach(([dayKey, slots]: [string, any]) => {
+        if (slots.length === 0) return;
+        
+        // Sort slots by start time
+        slots.sort((a, b) => a.startTime.localeCompare(b.startTime));
+        
+        let currentRange = {
+          dayOfWeek: Number(dayKey),
+          startTime: slots[0].startTime,
+          endTime: slots[0].endTime
+        };
+        
+        for (let i = 1; i < slots.length; i++) {
+          const slot = slots[i];
+          if (slot.startTime === currentRange.endTime) {
+            // Consecutive slot, extend the range
+            currentRange.endTime = slot.endTime;
+          } else {
+            // Non-consecutive, save current range and start new one
+            availableRanges.push({ ...currentRange });
+            currentRange = {
+              dayOfWeek: Number(dayKey),
+              startTime: slot.startTime,
+              endTime: slot.endTime
+            };
+          }
+        }
+        
+        // Don't forget the last range
+        availableRanges.push(currentRange);
+      });
+      
+      console.log('🔍 Save draft - grouped available ranges:', availableRanges);
+      
+      // Store the available ranges in the database
+      availableRanges.forEach(range => {
+        const availabilityBlock = {
+          applicationId: taApplication.id as string,
+          dayOfWeek: range.dayOfWeek,
+          startTime: range.startTime,
+          endTime: range.endTime,
+        };
+        
+        availabilityData.push(availabilityBlock);
+      });
 
-      console.log('🔍 Total availability blocks to insert:', availabilityData.length);
+      console.log('🔍 Save draft - total availability blocks to insert:', availabilityData.length);
       if (availabilityData.length > 0) {
         await db.insert(availabilityBlocks).values(availabilityData);
-        console.log('✅ Weekly availability blocks saved to database');
+        console.log('🔍 Save draft - availability blocks inserted successfully');
       }
     } else {
       console.log('⚠️ No weekly availability data found in formData');

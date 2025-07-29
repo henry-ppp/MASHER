@@ -1,4 +1,4 @@
-import { BasicInfo, AcademicProfile, DomainPreferences, PreviousExperience, WeeklyAvailability } from './useTAApplicationStore';
+import { BasicInfo, AcademicProfile, DomainPreferences, PreviousExperience, WeeklyAvailability } from './useTAApplicationLocal';
 
 export interface ValidationResult {
   isValid: boolean;

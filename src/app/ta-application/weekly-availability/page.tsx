@@ -131,7 +131,7 @@ export default function WeeklyAvailabilityPage() {
       
       const result = await saveDraft(userId);
       if (result.success) {
-        console.log("✅ Draft saved successfully");
+        console.log("Draft saved successfully");
         // Navigate back to main page
         router.push("/ta-application");
       } else {

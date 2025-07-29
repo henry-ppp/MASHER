@@ -56,26 +56,117 @@ export async function GET(req: Request) {
         
         const availabilityData = allAvailabilityBlocks.filter(block => block.applicationId === taApp.id);
 
-        // Transform availability data to the format expected by the frontend
+        // Transform availability data to the format expected by the frontend (selectedRanges format)
         const availability = {};
-        availabilityData.forEach(block => {
-          const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-          const dayName = dayNames[block.dayOfWeek];
-          const startTime = block.startTime;
-          const endTime = block.endTime;
+        console.log('🔍 Load all applications - availabilityData from DB:', availabilityData);
+        
+        // Generate all possible time slots for the week (8 AM to 8 PM, 30-minute intervals)
+        const allTimeSlots = [];
+        const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        
+        days.forEach((day, dayIndex) => {
+          for (let hour = 8; hour < 20; hour++) {
+            for (let minute = 0; minute < 60; minute += 30) {
+              const startTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+              const endTime = minute === 30 
+                ? `${(hour + 1).toString().padStart(2, '0')}:00`
+                : `${hour.toString().padStart(2, '0')}:30`;
+              
+              allTimeSlots.push({
+                dayOfWeek: dayIndex,
+                startTime,
+                endTime
+              });
+            }
+          }
+        });
+        
+        // Get the available ranges from the database
+        const availableRanges = availabilityData.map(block => ({
+          dayOfWeek: block.dayOfWeek,
+          startTime: block.startTime,
+          endTime: block.endTime
+        }));
+        
+        console.log('🔍 Load all applications - available ranges from DB:', availableRanges);
+        
+        // Find unavailable slots (everything that's not in available ranges)
+        const unavailableSlots = allTimeSlots.filter(slot => {
+          return !availableRanges.some(range => {
+            const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const rangeDayName = dayNames[range.dayOfWeek];
+            const slotDayName = dayNames[slot.dayOfWeek];
+            
+            return slotDayName === rangeDayName && 
+                   slot.startTime >= range.startTime && 
+                   slot.endTime <= range.endTime;
+          });
+        });
+        
+        console.log('🔍 Load all applications - unavailable slots calculated:', unavailableSlots.length);
+        
+        // Group consecutive unavailable slots into ranges for frontend
+        const groupedByDay = {};
+        
+        unavailableSlots.forEach(slot => {
+          const dayKey = slot.dayOfWeek;
+          if (!groupedByDay[dayKey]) {
+            groupedByDay[dayKey] = [];
+          }
+          groupedByDay[dayKey].push(slot);
+        });
+        
+        // For each day, group consecutive slots into ranges
+        Object.entries(groupedByDay).forEach(([dayKey, slots]: [string, any]) => {
+          if (slots.length === 0) return;
           
-          // Parse start time to get hour and minute
-          const [startHour, startMinute] = startTime.split(':').map(Number);
+          // Sort slots by start time
+          slots.sort((a, b) => a.startTime.localeCompare(b.startTime));
           
-          // Create flat structure with time slot ID as key (matching form format)
-          const timeSlotId = `${dayName}-${startHour}-${startMinute}`;
-          availability[timeSlotId] = {
-            id: timeSlotId,
-            day: dayName,
-            time: `${startTime} - ${endTime}`,
-            selected: true
+          let currentRange = {
+            dayOfWeek: Number(dayKey),
+            startTime: slots[0].startTime,
+            endTime: slots[0].endTime
+          };
+          
+          for (let i = 1; i < slots.length; i++) {
+            const slot = slots[i];
+            if (slot.startTime === currentRange.endTime) {
+              // Consecutive slot, extend the range
+              currentRange.endTime = slot.endTime;
+            } else {
+              // Non-consecutive, save current range and start new one
+              const rangeKey = `${days[currentRange.dayOfWeek]}-${currentRange.startTime.split(':')[0]}-${currentRange.startTime.split(':')[1]}`;
+              availability[rangeKey] = {
+                id: rangeKey,
+                dayOfWeek: currentRange.dayOfWeek,
+                startTime: currentRange.startTime,
+                endTime: currentRange.endTime,
+                selected: true,
+                slots: [] // We'll populate this with the individual slots that make up this range
+              };
+              
+              currentRange = {
+                dayOfWeek: Number(dayKey),
+                startTime: slot.startTime,
+                endTime: slot.endTime
+              };
+            }
+          }
+          
+          // Don't forget the last range
+          const rangeKey = `${days[currentRange.dayOfWeek]}-${currentRange.startTime.split(':')[0]}-${currentRange.startTime.split(':')[1]}`;
+          availability[rangeKey] = {
+            id: rangeKey,
+            dayOfWeek: currentRange.dayOfWeek,
+            startTime: currentRange.startTime,
+            endTime: currentRange.endTime,
+            selected: true,
+            slots: [] // We'll populate this with the individual slots that make up this range
           };
         });
+        
+        console.log('🔍 Load all applications - transformed unavailable ranges for frontend:', availability);
 
         // Build the form data structure
         const formData = {
@@ -111,6 +202,7 @@ export async function GET(req: Request) {
           weeklyAvailability: {
             availability: availability
           },
+          availabilityBlocks: availabilityData, // Add raw availability blocks data
           status: appData?.status || 'draft',
           submittedAt: appData?.submittedAt?.toISOString(),
           applicationId: taApp.id,
