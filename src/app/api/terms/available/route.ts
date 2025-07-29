@@ -1,21 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { terms } from '@/db/schema/academic';
+import { isAfter } from 'date-fns';
 
 export async function GET(request: NextRequest) {
   try {
     // Get all terms from the database
     const allTerms = await db.select().from(terms);
     
-    // Get current date
+    // Force UTC timezone for consistent behavior
+    process.env.TZ = 'UTC';
+    
+    // Get current date (server time, not affected by client's local time)
     const now = new Date();
     
     console.log(`🔍 Current date: ${now.toISOString().split('T')[0]}`);
     
     // Filter terms: only show terms that haven't started yet (or are currently ongoing)
     const relevantTerms = allTerms.filter(term => {
-      const termStartDate = new Date(term.startDate);
-      const isTermNotStartedYet = termStartDate > now;
+      const isTermNotStartedYet = isAfter(term.startDate, now);
       
       if (!isTermNotStartedYet) {
         console.log(`⏰ Term ${term.code} started on ${term.startDate}, excluding from options`);
@@ -33,7 +36,7 @@ export async function GET(request: NextRequest) {
     })));
     
     // Sort by start date (earliest first) and limit to next 4 terms
-    const sortedTerms = relevantTerms.sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+    const sortedTerms = relevantTerms.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
     const limitedTerms = sortedTerms.slice(0, 4);
     
     console.log(`🔍 Limited to next 4 upcoming terms:`, limitedTerms.map(t => ({ 

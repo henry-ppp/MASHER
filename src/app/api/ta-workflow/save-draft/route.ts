@@ -8,6 +8,9 @@ import { eq } from "drizzle-orm";
 
 export async function POST(req: Request) {
   try {
+    // Force UTC timezone for consistent behavior
+    process.env.TZ = 'UTC';
+    
     const { userId, formData } = await req.json();
 
     // Use the specific application ID from formData
@@ -51,6 +54,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "No terms available" }, { status: 400 });
     }
 
+    // Get current timestamp for consistent UTC time
+    const now = new Date();
+    console.log('🔍 Save draft - server time:', {
+      serverTime: now.toISOString(),
+      serverTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      serverTimeString: now.toString()
+    });
+
     // Check if application data already exists
     const existingAppData = await db.query.applicationData.findFirst({
       where: eq(applicationData.taApplicationId, taApplication.id)
@@ -80,7 +91,7 @@ export async function POST(req: Request) {
           relevantCourses: formData.previousExperience?.relevantCourses || [],
           teachingExperience: formData.previousExperience?.teachingExperience || '',
           status: 'draft',
-          updatedAt: new Date(),
+          updatedAt: now,
         })
         .where(eq(applicationData.taApplicationId, taApplication.id));
     } else {

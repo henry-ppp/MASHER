@@ -15,6 +15,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       CHOKIDAR_USEPOLLING: "true"
       REDIS_URL: redis://redis:6379
+      TZ: UTC
     volumes:
       - ./src:/app
       - node_modules:/app/node_modules

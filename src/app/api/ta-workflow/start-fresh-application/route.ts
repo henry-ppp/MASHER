@@ -7,6 +7,9 @@ import { eq } from "drizzle-orm";
 
 export async function POST(req: Request) {
   try {
+    // Force UTC timezone for consistent behavior
+    process.env.TZ = 'UTC';
+    
     const { userId } = await req.json();
 
     if (!userId) {
@@ -14,12 +17,19 @@ export async function POST(req: Request) {
     }
 
     // Create a new TA application (this will be a fresh application)
+    const now = new Date();
+    console.log('🔍 Start fresh application - server time:', {
+      serverTime: now.toISOString(),
+      serverTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      serverTimeString: now.toString()
+    });
+    
     const [newApplication] = await db
       .insert(taApplications)
       .values({
         applicantId: userId,
         status: 'pending',
-        appliedAt: new Date(),
+        appliedAt: now,
       })
       .returning();
 

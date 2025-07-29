@@ -4,6 +4,7 @@ import { terms } from "@/db/schema/academic";
 import { taApplications } from "@/db/schema/taFlow";
 import { applicationData } from "@/db/schema/applicationData";
 import { eq, and, gte, lte } from "drizzle-orm";
+import { isAfter, startOfDay } from "date-fns";
 
 export async function GET(req: Request) {
   try {
@@ -17,17 +18,27 @@ export async function GET(req: Request) {
     // Get all terms from the database
     const allTerms = await db.select().from(terms);
     
-    // Get current date
+    // Force UTC timezone for consistent behavior
+    process.env.TZ = 'UTC';
+    
+    // Get current date (server time, not affected by client's local time)
     const now = new Date();
+    
+    // Log server timezone info for debugging
+    console.log('🔍 Server time info:', {
+      serverTime: now.toISOString(),
+      serverTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      serverTimeString: now.toString(),
+      serverUTCOffset: now.getTimezoneOffset()
+    });
     
     // Filter terms: only check terms that haven't started yet (same logic as /api/terms/available)
     const relevantTerms = allTerms.filter(term => {
-      const termStartDate = new Date(term.startDate);
-      return termStartDate > now;
+      return isAfter(term.startDate, now);
     });
     
     // Sort by start date (earliest first) and limit to next 4 terms (same as /api/terms/available)
-    const sortedTerms = relevantTerms.sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+    const sortedTerms = relevantTerms.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
     const termsToCheck = sortedTerms.slice(0, 4);
 
     // Get user's submitted applications
@@ -64,7 +75,7 @@ export async function GET(req: Request) {
     const unavailableTerms = [];
 
     for (const term of termsToCheck) {
-      const isDeadlinePassed = term.applicationDeadline && term.applicationDeadline < now;
+      const isDeadlinePassed = term.applicationDeadline && isAfter(now, term.applicationDeadline);
       
       // Check if user has submitted an application for this term using termId
       const hasAppliedForTerm = applicationDataList.some(appData => 
