@@ -828,7 +828,7 @@ export const testTARequests = [
 export const testTAApplications = [
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - Alice
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/alice-brown.pdf',
     coverLetter: 'I have strong programming skills and experience with Java. I would love to help students learn.',
@@ -839,7 +839,7 @@ export const testTAApplications = [
   },
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - Bob
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/bob-wilson.pdf',
     coverLetter: 'I have a strong mathematics background and experience teaching calculus.',
@@ -850,7 +850,7 @@ export const testTAApplications = [
   },
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - Carol
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/carol-davis.pdf',
     coverLetter: 'I have experience with Python and enjoy helping students understand programming concepts.',
@@ -861,7 +861,7 @@ export const testTAApplications = [
   },
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - David
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/david-miller.pdf',
     coverLetter: 'I have a strong background in physics and lab experience.',
@@ -872,7 +872,7 @@ export const testTAApplications = [
   },
   {
     id: uuidv4(),
-    applicantId: '', // Will be set dynamically (TA ID)
+    applicantId: '', // Will be set dynamically (TA ID) - Eve
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/eve-taylor.pdf',
     coverLetter: 'I have experience with statistics and R programming.',
@@ -880,6 +880,190 @@ export const testTAApplications = [
     reviewedBy: '', // Will be set dynamically
     reviewedAt: new Date('2024-09-03'),
     appliedAt: new Date('2024-08-27')
+  }
+];
+
+// Application Data - One-to-one relationship with taApplications
+export const testApplicationData = [
+  {
+    id: uuidv4(),
+    taApplicationId: '', // Will be set dynamically - Alice's application
+    termId: '', // Will be set dynamically
+    
+    // Basic Information (only what's not in users table)
+    studentNumber: '12345678',
+    
+    // Academic Profile
+    programLevel: 'graduate',
+    yearStanding: '2nd year',
+    major: 'Computer Science',
+    gpa: 3.85,
+    percentage: 85.50,
+    department: 'Computer Science',
+    
+    // Domain & Course Preferences
+    preferredDomains: ['computer-science', 'mathematics'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredCourses: [], // Will be set dynamically
+    coursePriorities: ['1', '2'],
+    courseDisplayNames: ['CPSC 110', 'CPSC 121'],
+    
+    // Previous Experience
+    taSummary: 'I have experience as a TA for CPSC 110 and CPSC 121. I enjoy helping students understand programming concepts and have received positive feedback from both students and instructors.',
+    skills: ['Java', 'Python', 'Teaching', 'Problem Solving'],
+    qualifications: ['MSc Computer Science', 'Teaching Assistant Certificate'],
+    relevantCourses: ['CPSC 110', 'CPSC 121', 'CPSC 210'],
+    teachingExperience: '2 years as TA for introductory programming courses',
+    
+    // Metadata
+    status: 'submitted',
+    createdAt: new Date('2024-08-30'),
+    updatedAt: new Date('2024-08-30'),
+    submittedAt: new Date('2024-08-30')
+  },
+  {
+    id: uuidv4(),
+    taApplicationId: '', // Will be set dynamically - Bob's application
+    termId: '', // Will be set dynamically
+    
+    // Basic Information
+    studentNumber: '23456789',
+    
+    // Academic Profile
+    programLevel: 'undergraduate',
+    yearStanding: '3rd year',
+    major: 'Mathematics',
+    gpa: 3.92,
+    percentage: 92.00,
+    department: 'Mathematics',
+    
+    // Domain & Course Preferences
+    preferredDomains: ['mathematics', 'statistics'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredCourses: [], // Will be set dynamically
+    coursePriorities: ['1', '2'],
+    courseDisplayNames: ['MATH 100', 'MATH 101'],
+    
+    // Previous Experience
+    taSummary: 'I have tutored mathematics for 2 years and have a strong understanding of calculus concepts. I enjoy explaining complex mathematical ideas in simple terms.',
+    skills: ['Calculus', 'Linear Algebra', 'Tutoring', 'Problem Solving'],
+    qualifications: ['BSc Mathematics', 'Tutoring Certificate'],
+    relevantCourses: ['MATH 100', 'MATH 101', 'MATH 200'],
+    teachingExperience: '2 years as private tutor for calculus students',
+    
+    // Metadata
+    status: 'submitted',
+    createdAt: new Date('2024-08-28'),
+    updatedAt: new Date('2024-09-01'),
+    submittedAt: new Date('2024-08-28')
+  },
+  {
+    id: uuidv4(),
+    taApplicationId: '', // Will be set dynamically - Carol's application
+    termId: '', // Will be set dynamically
+    
+    // Basic Information
+    studentNumber: '34567890',
+    
+    // Academic Profile
+    programLevel: 'graduate',
+    yearStanding: '1st year',
+    major: 'Computer Science',
+    gpa: 3.78,
+    percentage: 78.00,
+    department: 'Computer Science',
+    
+    // Domain & Course Preferences
+    preferredDomains: ['computer-science'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredCourses: [], // Will be set dynamically
+    coursePriorities: ['1'],
+    courseDisplayNames: ['CPSC 110'],
+    
+    // Previous Experience
+    taSummary: 'I have experience with Python programming and have helped classmates with programming assignments. I am patient and good at explaining technical concepts.',
+    skills: ['Python', 'JavaScript', 'Teaching', 'Communication'],
+    qualifications: ['MSc Computer Science'],
+    relevantCourses: ['CPSC 110', 'CPSC 121'],
+    teachingExperience: '1 year as peer tutor for programming courses',
+    
+    // Metadata
+    status: 'submitted',
+    createdAt: new Date('2024-08-29'),
+    updatedAt: new Date('2024-09-02'),
+    submittedAt: new Date('2024-08-29')
+  },
+  {
+    id: uuidv4(),
+    taApplicationId: '', // Will be set dynamically - David's application
+    termId: '', // Will be set dynamically
+    
+    // Basic Information
+    studentNumber: '45678901',
+    
+    // Academic Profile
+    programLevel: 'undergraduate',
+    yearStanding: '4th year',
+    major: 'Physics',
+    gpa: 3.65,
+    percentage: 65.00,
+    department: 'Physics',
+    
+    // Domain & Course Preferences
+    preferredDomains: ['physics'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredCourses: [], // Will be set dynamically
+    coursePriorities: ['1', '2'],
+    courseDisplayNames: ['PHYS 101', 'PHYS 102'],
+    
+    // Previous Experience
+    taSummary: 'I have worked as a lab assistant for physics courses and have experience with experimental setups and data analysis.',
+    skills: ['Physics', 'Lab Experience', 'Data Analysis', 'Teaching'],
+    qualifications: ['BSc Physics', 'Lab Assistant Certificate'],
+    relevantCourses: ['PHYS 101', 'PHYS 102'],
+    teachingExperience: '1 year as lab assistant for physics courses',
+    
+    // Metadata
+    status: 'draft',
+    createdAt: new Date('2024-08-31'),
+    updatedAt: new Date('2024-08-31'),
+    submittedAt: null
+  },
+  {
+    id: uuidv4(),
+    taApplicationId: '', // Will be set dynamically - Eve's application
+    termId: '', // Will be set dynamically
+    
+    // Basic Information
+    studentNumber: '56789012',
+    
+    // Academic Profile
+    programLevel: 'graduate',
+    yearStanding: '2nd year',
+    major: 'Statistics',
+    gpa: 3.88,
+    percentage: 88.00,
+    department: 'Statistics',
+    
+    // Domain & Course Preferences
+    preferredDomains: ['statistics', 'mathematics'],
+    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredCourses: [], // Will be set dynamically
+    coursePriorities: ['1', '2'],
+    courseDisplayNames: ['STAT 200', 'STAT 251'],
+    
+    // Previous Experience
+    taSummary: 'I have experience with statistical analysis and R programming. I have helped students understand statistical concepts and data analysis techniques.',
+    skills: ['Statistics', 'R Programming', 'Data Analysis', 'Teaching'],
+    qualifications: ['MSc Statistics', 'R Programming Certificate'],
+    relevantCourses: ['STAT 200', 'STAT 251'],
+    teachingExperience: '1 year as TA for statistics courses',
+    
+    // Metadata
+    status: 'submitted',
+    createdAt: new Date('2024-08-27'),
+    updatedAt: new Date('2024-09-03'),
+    submittedAt: new Date('2024-08-27')
   }
 ];
 
@@ -937,6 +1121,57 @@ export const testTAAllocations = [
 
 // Availability Blocks Data
 export const testAvailabilityBlocks = [
+  // Alice's 24/7 availability blocks
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 1, // Monday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 2, // Tuesday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 3, // Wednesday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 4, // Thursday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 5, // Friday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 6, // Saturday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  {
+    id: uuidv4(),
+    // applicationId: '', // Will be set dynamically - Alice's application
+    dayOfWeek: 0, // Sunday
+    startTime: '00:00',
+    endTime: '23:59'
+  },
+  // Other TAs' availability blocks (original ones)
   {
     id: uuidv4(),
     // applicationId: '', // Will be set dynamically
@@ -1217,7 +1452,8 @@ export function linkRelatedData(
   feedback: any[],
   notificationPreferences: any[],
   notifications: any[],
-  auditLogs: any[]
+  auditLogs: any[],
+  applicationData: any[]
 ) {
   // Link offerings to courses and terms
   const linkedOfferings = offerings.map((offering, index) => ({
@@ -1248,6 +1484,19 @@ export function linkRelatedData(
     applicantId: taUsers[index % taUsers.length].id
   }));
 
+  // Link applicationData to applications and terms
+  const linkedApplicationData = applicationData.map((appData, index) => {
+    // Find the 2025W1 term for all TAs since they all prefer 2025W1
+    const term2025W1 = terms.find(term => term.code === '2025W1');
+    const termId = term2025W1?.id || terms[index % terms.length].id;
+    
+    return {
+      ...appData,
+      taApplicationId: linkedApplications[index % linkedApplications.length].id,
+      termId: termId
+    };
+  });
+
   // Link allocations to applications, requests, and schedulers
   const schedulerUsers = users.filter(user => user.roles.includes('ta_scheduler'));
   const linkedAllocations = allocations.map((allocation, index) => ({
@@ -1257,11 +1506,22 @@ export function linkRelatedData(
     assignedBy: schedulerUsers[index % schedulerUsers.length].id
   }));
 
-  // Link availability blocks to users
-  const linkedAvailabilityBlocks = availabilityBlocks.map((block, index) => ({
-    ...block,
-    // applicationId: users[index % users.length].id // REMOVE
-  }));
+  // Link availability blocks to applications
+  const linkedAvailabilityBlocks = availabilityBlocks.map((block, index) => {
+    // First 7 blocks (Alice's 24/7 availability) go to Alice's application
+    if (index < 7) {
+      return {
+        ...block,
+        applicationId: linkedApplications[0].id // Alice's application
+      };
+    }
+    // Remaining blocks go to other TAs in rotation
+    const taIndex = (index - 7) % (linkedApplications.length - 1) + 1; // Skip Alice, start from Bob
+    return {
+      ...block,
+      applicationId: linkedApplications[taIndex].id
+    };
+  });
 
   // Link documents to users and entities
   const linkedDocuments = documents.map((doc, index) => ({
@@ -1301,6 +1561,7 @@ export function linkRelatedData(
     linkedMeetings,
     linkedRequests,
     linkedApplications,
+    linkedApplicationData,
     linkedAllocations,
     linkedAvailabilityBlocks,
     linkedDocuments,

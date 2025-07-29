@@ -29,10 +29,21 @@ export async function POST() {
     await db.delete(availabilityBlocks);
 
     // Link and insert availability blocks to applications
-    const linkedBlocks = testAvailabilityBlocks.map((block, index) => ({
-      ...block,
-      applicationId: existingApplications[index % existingApplications.length].id
-    }));
+    const linkedBlocks = testAvailabilityBlocks.map((block, index) => {
+      // First 7 blocks (Alice's 24/7 availability) go to Alice's application
+      if (index < 7) {
+        return {
+          ...block,
+          applicationId: existingApplications[0].id // Alice's application
+        };
+      }
+      // Remaining blocks go to other TAs in rotation
+      const taIndex = (index - 7) % (existingApplications.length - 1) + 1; // Skip Alice, start from Bob
+      return {
+        ...block,
+        applicationId: existingApplications[taIndex].id
+      };
+    });
 
     const insertedBlocks = await db.insert(availabilityBlocks).values(linkedBlocks).returning();
 

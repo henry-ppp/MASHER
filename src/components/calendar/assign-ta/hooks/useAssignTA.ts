@@ -40,7 +40,7 @@ export const useAssignTA = (
   const [duties, setDuties] = useState<Duty[]>([
     {
       id: Date.now().toString(),
-      name: 'Type duty name here (e.g. Lab)',
+      name: '(e.g. Lab)',
       hoursPerWeek: totalSectionHours,
       useSectionTime: true,
       meetingStart: sectionMeetings[0]?.startTime || new Date(),
@@ -72,6 +72,22 @@ export const useAssignTA = (
     try {
       setLoadingTAs(true);
       const query = new URLSearchParams();
+      
+      // Extract term information from section meetings
+      const termCode = sectionMeetings[0]?.termCode;
+      const termName = sectionMeetings[0]?.termName;
+      
+      console.log('🔍 [DEBUG] Term information from section meetings:', {
+        termCode,
+        termName,
+        sectionMeetings: sectionMeetings.map(m => ({ termCode: m.termCode, termName: m.termName }))
+      });
+      
+      // Add term filter if available
+      if (termCode) {
+        query.append('termCode', termCode);
+        console.log('🔍 [DEBUG] Added termCode filter:', termCode);
+      }
       
       // Use the first duty's meeting time if it has flexible time
       const flexibleDuty = duties.find(d => !d.useSectionTime);
