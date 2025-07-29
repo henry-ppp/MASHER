@@ -1,4 +1,5 @@
 import { pgTable, uuid, integer, time } from "drizzle-orm/pg-core";
+
 import { taApplications } from "./taFlow";
 
 export const availabilityBlocks = pgTable("availability_blocks", {
@@ -9,3 +10,5 @@ export const availabilityBlocks = pgTable("availability_blocks", {
   startTime: time("start_time").notNull(),
   endTime: time("end_time").notNull(),
 });
+
+// Relations moved to relations.ts to avoid circular imports

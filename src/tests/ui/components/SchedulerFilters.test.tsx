@@ -6,6 +6,7 @@ import { CourseData, Filters } from '@/types/ta-scheduler';
 // Mock data for testing
 const mockCourseData: CourseData[] = [
   {
+    id: '1',
     course: 'COSC 499',
     term: '2025S1',
     section: 'LEC01',
@@ -19,6 +20,7 @@ const mockCourseData: CourseData[] = [
     totalHoursAssigned: 12
   },
   {
+    id: '2',
     course: 'COSC 301',
     term: '2025S1',
     section: 'LAB01',
@@ -32,6 +34,7 @@ const mockCourseData: CourseData[] = [
     totalHoursAssigned: 10
   },
   {
+    id: '3',
     course: 'MATH 200',
     term: '2025S1',
     section: 'LEC01',

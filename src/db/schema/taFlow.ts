@@ -9,6 +9,7 @@ import {
   uniqueIndex,
   primaryKey,
 } from "drizzle-orm/pg-core";
+
 import { requestStatusEnum, appStatusEnum, allocStatusEnum } from "./enums";
 import { courseOfferings } from "./academic";
 import { users } from "./users";
@@ -42,8 +43,11 @@ export const taApplications = pgTable(
     reviewedBy: uuid("reviewed_by").references(() => users.id),
     reviewedAt: timestamp("reviewed_at"),
     appliedAt: timestamp("applied_at").defaultNow(),
+    totalAssignedHours: integer("total_assigned_hours").default(0),
   },
 );
+
+// Relations will be defined in a separate file to avoid circular imports
 
 export const taAllocations = pgTable(
   "ta_allocations",

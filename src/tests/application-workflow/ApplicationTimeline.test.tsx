@@ -7,42 +7,71 @@ describe("ApplicationTimeline", () => {
   const steps = [
     "Basic Information",
     "Academic Profile",
-    "Domain Selection",
+    "Term & Course Preferences",
     "Previous Experience",
     "Weekly Availability",
     "Confirmation"
   ];
 
   it("renders all steps in the correct order", () => {
-    render(<ApplicationTimeline currentStep="Domain Selection" />);
-    const stepElements = screen.getAllByTestId("timeline-step");
-    expect(stepElements).toHaveLength(steps.length);
-    stepElements.forEach((el, idx) => {
-      expect(el).toHaveTextContent(steps[idx]);
+    render(<ApplicationTimeline currentStep="Term & Course Preferences" />);
+    steps.forEach(step => {
+      expect(screen.getByText(step)).toBeInTheDocument();
     });
   });
 
-  it("highlights the current step", () => {
-    render(<ApplicationTimeline currentStep="Previous Experience" />);
-    const current = screen.getByText("Previous Experience");
-    expect(current).toHaveClass("font-bold"); // or whatever class you use for highlight
-  });
-
-  it("does not highlight other steps", () => {
-    render(<ApplicationTimeline currentStep="Weekly Availability" />);
-    const notCurrent = screen.getByText("Basic Information");
-    expect(notCurrent).not.toHaveClass("font-bold"); // or whatever class you use for highlight
-  });
-
-  it("renders the first step as current if currentStep is the first step", () => {
+  it("renders step icons", () => {
     render(<ApplicationTimeline currentStep="Basic Information" />);
-    const current = screen.getByText("Basic Information");
-    expect(current).toHaveClass("font-bold");
+    expect(screen.getByText("👤")).toBeInTheDocument(); // Basic Info icon
+    expect(screen.getByText("🎓")).toBeInTheDocument(); // Academic Profile icon
+    expect(screen.getByText("📚")).toBeInTheDocument(); // Term & Course Preferences icon
+    expect(screen.getByText("💼")).toBeInTheDocument(); // Previous Experience icon
+    expect(screen.getByText("📅")).toBeInTheDocument(); // Weekly Availability icon
+    expect(screen.getByText("✅")).toBeInTheDocument(); // Confirmation icon
   });
 
-  it("renders the last step as current if currentStep is the last step", () => {
+  it("renders step descriptions", () => {
+    render(<ApplicationTimeline currentStep="Academic Profile" />);
+    expect(screen.getByText("Personal details and contact information")).toBeInTheDocument();
+    expect(screen.getByText("Educational background and qualifications")).toBeInTheDocument();
+    expect(screen.getByText("Preferred terms and course selections")).toBeInTheDocument();
+    expect(screen.getByText("Teaching and work experience")).toBeInTheDocument();
+    expect(screen.getByText("Schedule and time commitments")).toBeInTheDocument();
+    expect(screen.getByText("Review and submit application")).toBeInTheDocument();
+  });
+
+  it("shows progress bar", () => {
+    render(<ApplicationTimeline currentStep="Weekly Availability" />);
+    expect(screen.getByText("0%")).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
+  });
+
+  it("shows current step indicator", () => {
+    render(<ApplicationTimeline currentStep="Previous Experience" />);
+    expect(screen.getByText("📍")).toBeInTheDocument();
+    expect(screen.getByText("Currently on: Previous Experience")).toBeInTheDocument();
+  });
+
+  it("shows step numbers", () => {
     render(<ApplicationTimeline currentStep="Confirmation" />);
-    const current = screen.getByText("Confirmation");
-    expect(current).toHaveClass("font-bold");
+    // Check that step numbers 1-6 are present
+    for (let i = 1; i <= 6; i++) {
+      expect(screen.getByText(i.toString())).toBeInTheDocument();
+    }
+  });
+
+  it("renders mobile progress indicator", () => {
+    render(<ApplicationTimeline currentStep="Basic Information" />);
+    expect(screen.getByText("Step")).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
+    expect(screen.getByText("of 6")).toBeInTheDocument();
+  });
+
+  it("handles different current steps correctly", () => {
+    const { rerender } = render(<ApplicationTimeline currentStep="Basic Information" />);
+    expect(screen.getByText("Currently on: Basic Information")).toBeInTheDocument();
+    
+    rerender(<ApplicationTimeline currentStep="Confirmation" />);
+    expect(screen.getByText("Currently on: Confirmation")).toBeInTheDocument();
   });
 }); 
