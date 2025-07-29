@@ -251,13 +251,22 @@ export default function AcademicManagement() {
           });
 
           if (!response.ok) {
-            throw new Error('Failed to delete course');
+            // Try to parse error from backend
+            let errorMsg = 'Failed to delete course';
+            try {
+              const data = await response.json();
+              if (data?.error) errorMsg = data.error;
+            } catch (parseError) {
+              console.error('Error parsing response:', parseError);
+            }
+            throw new Error(errorMsg);
           }
 
           await fetchData();
         } catch (error) {
           console.error('Error deleting course:', error);
           setError(error instanceof Error ? error.message : 'An error occurred');
+          throw error; // Re-throw so the dialog stays open
         }
       },
     });
@@ -442,13 +451,22 @@ export default function AcademicManagement() {
           });
 
           if (!response.ok) {
-            throw new Error('Failed to delete offering');
+            // Try to parse error from backend
+            let errorMsg = 'Failed to delete offering';
+            try {
+              const data = await response.json();
+              if (data?.error) errorMsg = data.error;
+            } catch (parseError) {
+              console.error('Error parsing response:', parseError);
+            }
+            throw new Error(errorMsg);
           }
 
           await fetchData();
         } catch (error) {
           console.error('Error deleting offering:', error);
           setError(error instanceof Error ? error.message : 'An error occurred');
+          throw error; // Re-throw so the dialog stays open
         }
       },
     });

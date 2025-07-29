@@ -15,7 +15,7 @@ interface ConfirmationDialogProps {
   description: string;
   confirmText?: string;
   cancelText?: string;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   variant?: 'destructive' | 'default';
 }
 
@@ -29,9 +29,15 @@ export function ConfirmationDialog({
   onConfirm,
   variant = 'destructive'
 }: ConfirmationDialogProps) {
-  const handleConfirm = () => {
-    onConfirm();
-    onOpenChange(false);
+  const handleConfirm = async () => {
+    try {
+      await onConfirm();
+      // Only close the dialog if onConfirm doesn't throw an error
+      onOpenChange(false);
+    } catch (error) {
+      // Keep the dialog open if there's an error
+      console.error('Error in confirmation dialog:', error);
+    }
   };
 
   return (
