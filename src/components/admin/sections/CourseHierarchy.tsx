@@ -190,6 +190,7 @@ export default function CourseHierarchy({
           setError(null);
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Failed to delete course');
+          throw err; // Re-throw so the dialog stays open
         }
       },
     });
@@ -206,6 +207,7 @@ export default function CourseHierarchy({
           setError(null);
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Failed to delete offering');
+          throw err; // Re-throw so the dialog stays open
         }
       },
     });
@@ -222,6 +224,7 @@ export default function CourseHierarchy({
           setError(null);
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Failed to delete meeting');
+          throw err; // Re-throw so the dialog stays open
         }
       },
     });
