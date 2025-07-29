@@ -43,10 +43,10 @@ export const courseOfferings = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     courseId: uuid("course_id")
-      .references(() => courses.id)
+      .references(() => courses.id, { onDelete: "cascade" })
       .notNull(),
     termId: uuid("term_id")
-      .references(() => terms.id)
+      .references(() => terms.id, { onDelete: "cascade" })
       .notNull(),
     section: varchar("section", { length: 4 }).notNull(),
     seats: integer("seats").default(0).notNull(),
@@ -90,6 +90,6 @@ export const termSchedulers = pgTable(
 export const instructors = pgTable("instructors", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id).notNull(),
-  courseOfferingId: uuid("course_offering_id").references(() => courseOfferings.id).notNull(),
+  courseOfferingId: uuid("course_offering_id").references(() => courseOfferings.id, { onDelete: "cascade" }).notNull(),
   name: varchar("name", { length: 128 }).notNull(),
 });
