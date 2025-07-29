@@ -566,82 +566,145 @@ export default function ViewApplicationPage() {
                              </div>
                              <h3 className="text-xl font-bold text-gray-800">Weekly Availability</h3>
                            </div>
-        <div>
-                             <label className="block text-sm font-medium text-gray-500 mb-4">Weekly Schedule</label>
-                             {(() => {
-                               console.log('🔍 View Application - selectedApplication.data:', selectedApplication.data);
-                               console.log('🔍 View Application - weeklyAvailability:', selectedApplication.data.weeklyAvailability);
-                               console.log('🔍 View Application - availability keys:', Object.keys(selectedApplication.data.weeklyAvailability?.availability || {}));
-                               console.log('🔍 View Application - availability values:', Object.values(selectedApplication.data.weeklyAvailability?.availability || {}));
-                               return null;
-                             })()}
-                             {Object.keys(selectedApplication.data.weeklyAvailability.availability).length > 0 ? (
-                               <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm`}>
-                                 <div className="grid grid-cols-7 gap-4">
-                                   {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => {
-                                     // Handle stored available ranges format
-                                     const dayRanges = Object.values(selectedApplication.data.weeklyAvailability.availability).filter(
-                                       (range: any) => {
-                                         if (range && range.selected && range.startTime && range.endTime) {
-                                           const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-                                           const rangeDayName = dayNames[range.dayOfWeek] || 'unknown';
-                                           return rangeDayName === day;
-                                         }
-                                         return false;
-                                       }
-                                     );
+                           <div>
+                             <div className="flex items-center justify-between mb-4">
+                               <label className="block text-sm font-medium text-gray-500">Weekly Schedule</label>
+                               {(() => {
+                                 const availabilityBlocks = selectedApplication.data.availabilityBlocks || [];
+                                 if (availabilityBlocks.length === 0) return null;
+                                 
+                                 const availabilityByDay = {};
+                                 availabilityBlocks.forEach((block: any) => {
+                                   if (!availabilityByDay[block.dayOfWeek]) {
+                                     availabilityByDay[block.dayOfWeek] = [];
+                                   }
+                                   availabilityByDay[block.dayOfWeek].push(block);
+                                 });
+                                 
+                                 const totalHours = availabilityBlocks.reduce((total: number, block: any) => {
+                                   const [startHour, startMin] = block.startTime.split(':').map(Number);
+                                   const [endHour, endMin] = block.endTime.split(':').map(Number);
+                                   const startMinutes = startHour * 60 + startMin;
+                                   const endMinutes = endHour * 60 + endMin;
+                                   return total + (endMinutes - startMinutes) / 60;
+                                 }, 0);
+                                 
+                                 const availableDays = Object.keys(availabilityByDay).length;
+                                 const avgHoursPerDay = availableDays > 0 ? (totalHours / availableDays).toFixed(1) : 0;
+                                 
+                                 return (
+                                   <div className={`px-3 py-1 rounded-full ${colorScheme.successBg} ${colorScheme.successColor} font-semibold text-sm`}>
+                                     {availableDays} days • {avgHoursPerDay}h/day
+                                   </div>
+                                 );
+                               })()}
+                             </div>
+                             <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm`}>
+                               {(() => {
+                                 // Get the availability blocks from the database data
+                                 const availabilityBlocks = selectedApplication.data.availabilityBlocks || [];
+                                 
+                                 if (availabilityBlocks.length === 0) {
+                                   return (
+                                     <div className="text-center py-8">
+                                       <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center`}>
+                                         <XCircle className={`w-8 h-8 text-red-600`} />
+                                       </div>
+                                       <h4 className="text-lg font-semibold text-gray-800 mb-2">No Availability Data</h4>
+                                       <p className="text-gray-600">No weekly availability information has been recorded.</p>
+                                     </div>
+                                   );
+                                 }
+                                 
+                                 const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                                 const dayShortNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                                 
+                                 // Group availability blocks by day
+                                 const availabilityByDay = {};
+                                 availabilityBlocks.forEach((block: any) => {
+                                   if (!availabilityByDay[block.dayOfWeek]) {
+                                     availabilityByDay[block.dayOfWeek] = [];
+                                   }
+                                   availabilityByDay[block.dayOfWeek].push(block);
+                                 });
+                                 
+                                 // Format time for display
+                                 const formatTime = (timeString: string) => {
+                                   const [hours, minutes] = timeString.split(':');
+                                   const hour = parseInt(hours);
+                                   const ampm = hour >= 12 ? 'PM' : 'AM';
+                                   const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+                                   return `${displayHour}:${minutes} ${ampm}`;
+                                 };
+                                 
+                                 return (
+                                   <div className="space-y-6">
                                      
-                                     return (
-                                       <div key={day} className="text-center">
-                                         <div className={`font-semibold text-sm text-gray-800 mb-3 capitalize ${colorScheme.accentColor}`}>
-                                           {day.charAt(0).toUpperCase() + day.slice(1)}
-                                         </div>
-                                         <div className="space-y-2">
-                                           {dayRanges.length > 0 ? (
-                                             dayRanges.map((range: any, idx: number) => (
-                                               <div key={idx} className={`text-xs p-2 rounded-lg ${colorScheme.successBg} ${colorScheme.successColor} font-medium border border-green-200`}>
-                                                 <div className="font-semibold">
-                                                   {range.startTime.split(':').slice(0, 2).join(':')}
-                                                 </div>
-                                                 <div className="text-xs opacity-75">
-                                                   to {range.endTime.split(':').slice(0, 2).join(':')}
-                                                 </div>
-                                               </div>
-                                             ))
-                                           ) : (
-                                             <div className={`text-xs p-2 rounded-lg bg-red-100 text-red-700 font-medium border border-red-200`}>
-                                               <div className="font-semibold">Unavailable</div>
-                                               <div className="text-xs opacity-75">All day</div>
+                                     {/* Weekly Calendar Grid */}
+                                     <div className="grid grid-cols-7 gap-3">
+                                       {dayShortNames.map((dayName, dayIndex) => {
+                                         const dayBlocks = availabilityByDay[dayIndex] || [];
+                                         const isAvailable = dayBlocks.length > 0;
+                                         
+                                         return (
+                                           <div key={dayIndex} className="text-center">
+                                             {/* Day Header */}
+                                             <div className={`font-semibold text-sm mb-2 p-2 rounded-lg ${
+                                               isAvailable 
+                                                 ? `${colorScheme.accentBg} ${colorScheme.accentColor}` 
+                                                 : 'bg-gray-100 text-gray-500'
+                                             }`}>
+                                               {dayName}
                                              </div>
-                                           )}
+                                             
+                                             {/* Time Slots */}
+                                             <div className="space-y-1">
+                                               {isAvailable ? (
+                                                 dayBlocks.map((block: any, blockIndex: number) => (
+                                                   <div key={blockIndex} className={`p-2 rounded-lg text-xs font-medium border-2 ${colorScheme.successBg} ${colorScheme.successColor} border-green-300`}>
+                                                     <div className="font-bold">
+                                                       {formatTime(block.startTime)}
+                                                     </div>
+                                                     <div className="text-xs opacity-75">
+                                                       to {formatTime(block.endTime)}
+                                                     </div>
+                                                   </div>
+                                                 ))
+                                               ) : (
+                                                 <div className="p-2 rounded-lg text-xs font-medium bg-red-50 text-red-700 border-2 border-red-200">
+                                                   <div className="font-bold">Unavailable</div>
+                                                   <div className="text-xs opacity-75">All day</div>
+                                                 </div>
+                                               )}
+                                             </div>
+                                           </div>
+                                         );
+                                       })}
+                                     </div>
+                                     
+                                     {/* Legend and Summary */}
+                                     <div className="pt-4 border-t border-gray-200">
+                                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                         <div className="flex items-center space-x-6 text-sm">
+                                           <div className="flex items-center space-x-2">
+                                             <div className={`w-3 h-3 rounded-full ${colorScheme.successBg} border-2 border-green-300`}></div>
+                                             <span className="text-gray-600">Available</span>
+                                           </div>
+
+                                           <div className="flex items-center space-x-2">
+                                             <div className="w-3 h-3 rounded-full bg-red-50 border-2 border-red-200"></div>
+                                             <span className="text-gray-600">Unavailable</span>
+                                           </div>
+                                         </div>
+                                         <div className="text-sm text-gray-600">
+                                           <span className="font-medium">{availabilityBlocks.length}</span> time blocks across <span className="font-medium">{Object.keys(availabilityByDay).length}</span> days
                                          </div>
                                        </div>
-                                     );
-                                   })}
-                                 </div>
-                                 
-                                 <div className="mt-6 pt-4 border-t border-gray-200">
-                                   <div className="flex items-center justify-center space-x-6 text-sm">
-                                     <div className="flex items-center space-x-2">
-                                       <div className={`w-3 h-3 rounded-full ${colorScheme.successBg} border ${colorScheme.successColor}`}></div>
-                                       <span className="text-gray-600">Available</span>
-                                     </div>
-                                     <div className="flex items-center space-x-2">
-                                       <div className="w-3 h-3 rounded-full bg-red-100 border border-red-200"></div>
-                                       <span className="text-gray-600">Unavailable</span>
                                      </div>
                                    </div>
-                                 </div>
-                               </div>
-                             ) : (
-                               <div className={`p-6 border-2 ${colorScheme.cardBorder} rounded-xl bg-white shadow-sm text-center`}>
-                                 <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center`}>
-                                   <XCircle className={`w-8 h-8 text-red-600`} />
-                                 </div>
-                                 <h4 className="text-lg font-semibold text-gray-800 mb-2">Fully Unavailable</h4>
-                                 <p className="text-gray-600">No available time slots - you're unavailable all week!</p>
-                               </div>
-                             )}
+                                 );
+                               })()}
+                             </div>
                            </div>
                          </div>
                       </div>

@@ -202,6 +202,7 @@ export async function GET(req: Request) {
           weeklyAvailability: {
             availability: availability
           },
+          availabilityBlocks: availabilityData, // Add raw availability blocks data
           status: appData?.status || 'draft',
           submittedAt: appData?.submittedAt?.toISOString(),
           applicationId: taApp.id,
