@@ -37,7 +37,7 @@ export async function logAuditEvent({
     
     // Extract beforeState and afterState from details if they exist
     const beforeState = typeof details === 'object' && details !== null ? (details as any).beforeState : null;
-    const afterState = typeof details === 'object' && details !== null ? (details as any).afterState : null;
+    const afterState = typeof details === 'object' && details !== null ? details : null;
     
     // Use a try-catch specifically for the database insert
     try {

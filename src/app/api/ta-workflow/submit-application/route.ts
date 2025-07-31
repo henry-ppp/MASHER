@@ -248,12 +248,11 @@ export async function POST(req: Request) {
       "UPDATE", // Use UPDATE action to match the requirement
       "Ta_Application", // Use Ta_Application as target to match the requirement
       {
-        ...applicationSummary,
-        clientInfo,
-        operation: existingAppData ? 'UPDATE_EXISTING' : 'CREATE_NEW',
         beforeState: existingAppData ? 'draft' : 'nonexistent',
         afterState: 'submitted',
-        applicantName: `${formData.basicInfo?.firstName || ''} ${formData.basicInfo?.lastName || ''}`.trim() || 'Unknown Applicant'
+        applicantName: `${formData.basicInfo?.firstName || ''} ${formData.basicInfo?.lastName || ''}`.trim() || 'Unknown Applicant',
+        preferredTerms: formData.domainPreferences?.preferredTerms || [],
+        studentNumber: formData.basicInfo?.studentNumber || ''
       }
     );
     

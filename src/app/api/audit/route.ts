@@ -16,8 +16,6 @@ export async function GET(req: NextRequest) {
     const startDate = url.searchParams.get('startDate');
     const endDate = url.searchParams.get('endDate');
     
-    console.log('Audit API - Query params:', { action, role, startDate, endDate });
-    
     // Build query conditions
     const conditions = [];
     
@@ -51,8 +49,6 @@ export async function GET(req: NextRequest) {
       }
     }
     
-    console.log('Audit API - Conditions:', conditions);
-    
     // Execute query using Drizzle ORM
     let result;
     if (conditions.length > 0) {
@@ -63,7 +59,7 @@ export async function GET(req: NextRequest) {
     
     // Process the logs to handle JSON details
     const logs = result.map(log => {
-      // Construct details object from available fields
+      // Construct clean details object
       const details: any = {
         beforeState: log.beforeState,
         afterState: log.afterState,
@@ -74,9 +70,23 @@ export async function GET(req: NextRequest) {
         timestamp: log.timestamp
       };
       
-      // Add applicant name if it exists in afterState
-      if (log.afterState && typeof log.afterState === 'object' && log.afterState.applicantName) {
-        details.Application = log.afterState.applicantName;
+      // Extract only essential information from afterState
+      if (log.afterState && typeof log.afterState === 'object') {
+        // Get the actual application data from additionalDetails
+        const appData = log.afterState.additionalDetails || log.afterState;
+        
+        // Add only essential information
+        if (appData.applicantName) {
+          details.Applicant = appData.applicantName;
+        }
+        
+        if (appData.preferredTerms && Array.isArray(appData.preferredTerms) && appData.preferredTerms.length > 0) {
+          details.Term = appData.preferredTerms[0];
+        }
+        
+        if (appData.studentNumber) {
+          details.StudentNumber = appData.studentNumber;
+        }
       }
       
       return {
