@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import BasicInfoPage from '@/app/ta-application/basic-info/page';
 
 // Mock next/navigation to avoid context errors
@@ -54,8 +54,10 @@ describe('TA Application Basic Info Page', () => {
     });
   });
 
-  it('renders the Basic Info page', () => {
-    render(<BasicInfoPage />);
+  it('renders the Basic Info page', async () => {
+    await act(async () => {
+      render(<BasicInfoPage />);
+    });
     // Check for the unique heading
     expect(screen.getByRole('heading', { name: /ta application - basic information/i, level: 1 })).toBeInTheDocument();
   });
