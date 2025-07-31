@@ -99,20 +99,31 @@ describe('UserManagement', () => {
       username: 'testuser2',
       legalFirst: 'Test',
       legalLast: 'User2',
-      preferredName: null,
-      phone: null,
-      isVerified: false,
+      preferredName: 'Testy2',
+      phone: '1234567891',
+      isVerified: true,
       isDeleted: false,
-      roles: ['instructor'],
+      roles: ['admin'],
     },
   ];
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockLocalStorage.getItem.mockReturnValue('mock-token');
+    // Mock user data in localStorage
+    mockLocalStorage.getItem.mockImplementation((key) => {
+      if (key === 'user') {
+        return JSON.stringify({ id: 'test-user-id', roles: ['admin'] });
+      }
+      if (key === 'token') {
+        return 'mock-token';
+      }
+      return null;
+    });
+    
+    // Mock successful API response
     mockFetch.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve(mockUsers),
+      json: async () => mockUsers,
     });
   });
 

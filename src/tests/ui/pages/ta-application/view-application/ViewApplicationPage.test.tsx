@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import ViewApplicationPage from '@/app/ta-application/view-application/page';
 
 // Mock next/navigation to avoid context errors
@@ -43,15 +43,17 @@ describe('TA Application View Application Page', () => {
       return null;
     });
     // Mock successful API response
-    (global.fetch as any).mockResolvedValueOnce({
+    (global.fetch as any).mockResolvedValue({
       ok: true,
       json: async () => ({ applications: [] }),
     });
   });
 
-  it('renders the View Application page', () => {
+  it('renders the View Application page', async () => {
     render(<ViewApplicationPage />);
-    // Check for a unique heading or label
-    expect(screen.getByText(/my applications/i)).toBeInTheDocument();
+    // Wait for the component to load and render the main content
+    await waitFor(() => {
+      expect(screen.getByText(/my applications/i)).toBeInTheDocument();
+    });
   });
 }); 

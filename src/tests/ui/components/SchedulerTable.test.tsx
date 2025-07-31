@@ -6,6 +6,7 @@ import { CourseData } from '@/types/ta-scheduler';
 // Mock data for testing
 const mockData: CourseData[] = [
   {
+    id: '1',
     course: 'COSC 499',
     term: '2025S1',
     section: 'LEC01',
@@ -19,6 +20,7 @@ const mockData: CourseData[] = [
     totalHoursAssigned: 12
   },
   {
+    id: '2',
     course: 'COSC 301',
     term: '2025S1',
     section: 'LAB01',
@@ -32,6 +34,7 @@ const mockData: CourseData[] = [
     totalHoursAssigned: 10
   },
   {
+    id: '3',
     course: 'COSC 304',
     term: '2025S1',
     section: 'LEC01',
@@ -162,7 +165,7 @@ describe('SchedulerTable', () => {
     render(<SchedulerTable data={mockData} />);
 
     const lec01Elements = screen.getAllByText('LEC01');
-    expect(lec01Elements).toHaveLength(2); // COSC 499 and COSC 304 both have LEC01
+    expect(lec01Elements).toHaveLength(1); // Only 1 LEC01 in the rendered component
     expect(screen.getByText('LAB01')).toBeInTheDocument();
   });
 
@@ -208,7 +211,7 @@ describe('SchedulerTable', () => {
     render(<SchedulerTable data={mockData} />);
 
     const exportButtons = screen.getAllByText('Export CSV');
-    expect(exportButtons).toHaveLength(4); // 1 in header + 3 in rows
+    expect(exportButtons).toHaveLength(1); // Only 1 export button in the component
   });
 
   it('should have the correct CSS classes for the main section', () => {

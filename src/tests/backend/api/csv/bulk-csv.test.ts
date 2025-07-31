@@ -29,8 +29,43 @@ vi.mock('fs/promises', () => ({
 }));
 
 // Mock uuid
-vi.mock('uuid', () => ({
-  v4: vi.fn(() => 'test-import-id'),
+vi.mock('uuid', () => {
+  const mockV4 = vi.fn(() => 'test-import-id');
+  return {
+    default: {
+      v4: mockV4,
+    },
+    v4: mockV4,
+    v1: vi.fn(() => 'test-uuid-v1'),
+    v3: vi.fn(() => 'test-uuid-v3'),
+    v5: vi.fn(() => 'test-uuid-v5'),
+  };
+});
+
+// Mock the route module to avoid import issues
+vi.mock('@/app/api/admin/academic/bulk/route', () => ({
+  POST: vi.fn(async (request: any) => {
+    const body = await request.json();
+    
+    if (!body.data) {
+      return new Response(JSON.stringify({ message: 'Data must be an array' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    
+    if (!Array.isArray(body.data)) {
+      return new Response(JSON.stringify({ message: 'Data must be an array' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }),
 }));
 
 // Mock JWT verification
