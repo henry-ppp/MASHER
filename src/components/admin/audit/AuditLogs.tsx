@@ -29,7 +29,7 @@ export function AuditLogs({ className }: AuditLogsProps) {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     role: 'all',
-    actor: 'all',
+    action: 'all',
     dateRange: 'today',
   });
   const [selectedDetails, setSelectedDetails] = useState<string | object>('');
@@ -88,7 +88,7 @@ export function AuditLogs({ className }: AuditLogsProps) {
       // Build query parameters based on filters
       const params = new URLSearchParams();
       if (filters.role !== 'all') params.append('role', filters.role);
-      if (filters.actor !== 'all') params.append('actor', filters.actor);
+      if (filters.action !== 'all') params.append('action', filters.action);
       if (filters.dateRange !== 'all') {
         const { startDate, endDate } = getDateRangeFromFilter(filters.dateRange);
         params.append('startDate', startDate.toISOString());

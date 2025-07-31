@@ -9,10 +9,10 @@ import {
 interface AuditFiltersProps {
   filters: {
     role: string;
-    actor: string;
+    action: string;
     dateRange: string;
   };
-  onFiltersChange: (filters: { role: string; actor: string; dateRange: string }) => void;
+  onFiltersChange: (filters: { role: string; action: string; dateRange: string }) => void;
   className?: string;
 }
 
@@ -32,7 +32,6 @@ export function AuditFilters({ filters, onFiltersChange, className }: AuditFilte
           <SelectContent>
             <SelectItem value="all">All roles</SelectItem>
             <SelectItem value="admin">Admin</SelectItem>
-            <SelectItem value="ta coordinator">TA Coordinator</SelectItem>
             <SelectItem value="instructor">Instructor</SelectItem>
             <SelectItem value="ta scheduler">TA Scheduler</SelectItem>
             <SelectItem value="student">Student</SelectItem>
@@ -42,18 +41,22 @@ export function AuditFilters({ filters, onFiltersChange, className }: AuditFilte
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">ACTOR</label>
-        <Select value={filters.actor} onValueChange={(value) => handleFilterChange('actor', value)}>
+        <label className="block text-sm font-medium text-gray-700 mb-2">ACTION</label>
+        <Select value={filters.action} onValueChange={(value) => handleFilterChange('action', value)}>
           <SelectTrigger>
-            <SelectValue placeholder="All actors" />
+            <SelectValue placeholder="All actions" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All actors</SelectItem>
-            <SelectItem value="admin@ubc.ca">admin@ubc.ca</SelectItem>
-            <SelectItem value="coordinator@ubc.ca">coordinator@ubc.ca</SelectItem>
-            <SelectItem value="instructor@ubc.ca">instructor@ubc.ca</SelectItem>
-            <SelectItem value="scheduler@ubc.ca">scheduler@ubc.ca</SelectItem>
-            <SelectItem value="anonymous@upload">anonymous@upload</SelectItem>
+            <SelectItem value="all">All actions</SelectItem>
+            <SelectItem value="LOGIN_SUCCESS">Login Success</SelectItem>
+            <SelectItem value="OTP_SENT">OTP Sent</SelectItem>
+            <SelectItem value="REGISTER_USER">Register User</SelectItem>
+            <SelectItem value="CREATE">Create</SelectItem>
+            <SelectItem value="UPDATE">Update</SelectItem>
+            <SelectItem value="DELETE">Delete</SelectItem>
+            <SelectItem value="VIEW">View</SelectItem>
+            <SelectItem value="ASSIGN">Assign</SelectItem>
+            <SelectItem value="UPLOAD">Upload</SelectItem>
           </SelectContent>
         </Select>
       </div>

@@ -11,18 +11,18 @@ export async function GET(req: NextRequest) {
     
     // Get query parameters for filtering
     const url = new URL(req.url);
-    const actor = url.searchParams.get('actor');
+    const action = url.searchParams.get('action');
     const role = url.searchParams.get('role');
     const startDate = url.searchParams.get('startDate');
     const endDate = url.searchParams.get('endDate');
     
-    console.log('Audit API - Query params:', { actor, role, startDate, endDate });
+    console.log('Audit API - Query params:', { action, role, startDate, endDate });
     
     // Build query conditions
     const conditions = [];
     
-    if (actor && actor !== 'all') {
-      conditions.push(eq(auditLogs.actor, actor));
+    if (action && action !== 'all') {
+      conditions.push(eq(auditLogs.action, action));
     }
     
     if (role && role !== 'all') {
