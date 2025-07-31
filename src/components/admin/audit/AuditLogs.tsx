@@ -57,7 +57,7 @@ export function AuditLogs({ className }: AuditLogsProps) {
   const [filters, setFilters] = useState({
     role: 'all',
     actor: 'all',
-    dateRange: 'all',
+    dateRange: 'today',
   });
   const [selectedDetails, setSelectedDetails] = useState<string | object>('');
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
@@ -361,11 +361,11 @@ export function AuditLogs({ className }: AuditLogsProps) {
                   <SelectValue placeholder="All time" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All time</SelectItem>
                   <SelectItem value="today">Today</SelectItem>
                   <SelectItem value="thisWeek">This week</SelectItem>
                   <SelectItem value="thisMonth">This month</SelectItem>
                   <SelectItem value="thisYear">This year</SelectItem>
+                  <SelectItem value="all">All time</SelectItem>
                 </SelectContent>
               </Select>
             </div>
