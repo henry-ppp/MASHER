@@ -63,20 +63,26 @@ export async function GET(req: NextRequest) {
     
     // Process the logs to handle JSON details
     const logs = result.map(log => {
-      // Try to parse details as JSON if it looks like JSON
-      if (log.details && typeof log.details === 'string' && 
-          (log.details.startsWith('{') || log.details.startsWith('['))) {
-        try {
-          return {
-            ...log,
-            details: JSON.parse(log.details)
-          };
-        } catch (e) {
-          // If parsing fails, return the original string
-          return log;
-        }
+      // Construct details object from available fields
+      const details: any = {
+        beforeState: log.beforeState,
+        afterState: log.afterState,
+        action: log.action,
+        actor: log.actor,
+        role: log.role,
+        target: log.target,
+        timestamp: log.timestamp
+      };
+      
+      // Add applicant name if it exists in afterState
+      if (log.afterState && typeof log.afterState === 'object' && log.afterState.applicantName) {
+        details.Application = log.afterState.applicantName;
       }
-      return log;
+      
+      return {
+        ...log,
+        details
+      };
     });
     
     // Return the logs

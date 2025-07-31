@@ -35,6 +35,10 @@ export async function logAuditEvent({
     // 2. Database storage for UI relationships using Drizzle
     const detailsStr = typeof details === 'object' ? JSON.stringify(details) : details;
     
+    // Extract beforeState and afterState from details if they exist
+    const beforeState = typeof details === 'object' && details !== null ? (details as any).beforeState : null;
+    const afterState = typeof details === 'object' && details !== null ? (details as any).afterState : null;
+    
     // Use a try-catch specifically for the database insert
     try {
       await db.insert(auditLogs).values({
@@ -43,6 +47,8 @@ export async function logAuditEvent({
         role,
         action,
         target,
+        beforeState,
+        afterState,
         timestamp: new Date()
       });
       
