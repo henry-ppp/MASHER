@@ -1,75 +1,66 @@
-# TA Application Audit Logging Implementation
+# Audit Logging Implementation - PR 3.0
 
 ## Overview
+This PR implements a scalable audit logging architecture with both general and target-specific audit APIs. The implementation provides comprehensive audit tracking for TA application submissions while establishing a reusable foundation for future audit requirements.
 
-Audit logging for TA application submissions tracks all successful and failed submissions in the MASHER system, providing administrators with a complete audit trail with clear state transitions and detailed application information.
+## Architecture
+- **Base Audit Service**: Shared core functionality for all audit operations
+- **General Audit API**: Handles cross-target queries and basic audit information
+- **Target-Specific APIs**: Provide detailed, business-specific audit information
+- **Reusable Components**: Common audit logic shared across all audit endpoints
 
-## Implementation
+## Audit Events
+- **TA Application Submission**: Logs successful and failed application submissions
+- **State Tracking**: Tracks before/after states (draft → submitted, nonexistent → submitted)
+- **User Context**: Captures actor email, role, and client information
+- **Error Handling**: Logs failed submissions with error details
 
-### Audit Events
+## State Tracking
+- **Before State**: "draft" (for updates) or "nonexistent" (for new applications)
+- **After State**: "submitted" (for successful submissions)
+- **Target**: "Ta_Application" (consistent with system naming)
 
-- **Successful**: `UPDATE` action on `Ta_Application` target - logs application submission with state transition
-- **Failed**: `TA_APPLICATION_SUBMISSION_FAILED` - logs error message, user ID, form data keys
+## User Context Extraction
+- **Actor**: User's email address (e.g., "student1@ubc.ca")
+- **Role**: User's role (e.g., "student")
+- **Client Info**: IP address, user agent, timestamp
 
-### State Tracking
-
-- **Before State**: `"draft"` (for updates) or `"nonexistent"` (for new applications)
-- **After State**: `"submitted"` (for successful submissions)
-
-### User Context Extraction
-
-1. Uses user's email as actor identifier
-2. Falls back to userId/email from form data
-3. Defaults to 'unknown@ubc.ca' with 'student' role
-
-### Database Integration
-
-Uses existing `audit_logs` table with actor (email), action, target, beforeState, afterState, timestamp, and role fields.
-
-### Error Handling
-
-- Non-intrusive: audit failures don't affect main operations
-- Graceful degradation with fallback user context
-- Console logging for failed audit attempts
+## Database Integration
+- Uses existing `auditLogs` table with `jsonb` fields for flexible data storage
+- Stores full application details in `afterState` field
+- Maintains backward compatibility with existing audit structure
 
 ## Code Structure
+- **Base Service**: `src/lib/audit-service.ts` - Core audit functionality
+- **TA Processor**: `src/lib/audit-processors/ta-application-processor.ts` - TA-specific processing
+- **General API**: `src/app/api/audit/route.ts` - Cross-target audit queries
+- **TA-Specific API**: `src/app/api/audit/ta-applications/route.ts` - TA application audit details
+- **API Route**: `src/app/api/ta-workflow/submit-application/route.ts` - TA application submission
+- **Audit Wrapper**: `src/utils/withAuditLog.ts` - Audit logging utilities
+- **Audit Service**: `src/lib/audit.ts` - Core audit logging
+- **Display Component**: `src/components/admin/audit/AuditLogsTable.tsx` - Audit display
 
-```typescript
-const auditResult = await withSimpleAuditLog(
-  async () => {
-    // Main application submission logic
-    return { success: true, applicationId: taApplication.id };
-  },
-  user,
-  "UPDATE",
-  "Ta_Application",
-  {
-    ...applicationSummary,
-    beforeState: existingAppData ? "draft" : "nonexistent",
-    afterState: "submitted",
-    applicantName: `${firstName} ${lastName}`,
-  }
-);
-```
+## API Endpoints
+- **General Audit**: `/api/audit` - Core audit information for all targets
+- **TA Applications**: `/api/audit/ta-applications` - Detailed TA application audit information
 
 ## Display Format
+The audit logs display includes:
+- **Core Fields**: timestamp, email, role, action (UPDATE), target (Ta_Application)
+- **State Information**: beforeState (draft/nonexistent), afterState (submitted)
+- **Application Details**: Applicant name, applied term, student number
+- **Full Details Modal**: Complete application information with applicant name in title
 
-Audit log entries show:
+## Scalability Benefits
+- **DRY Principle**: Core audit logic shared across all APIs
+- **Single Responsibility**: Each API has a clear, focused purpose
+- **Maintainability**: Changes to core logic affect all audit endpoints
+- **Flexibility**: Each target can customize its data processing
+- **Backward Compatibility**: General API maintains existing functionality
 
-- **Actor**: User's email (e.g., `student1@ubc.ca`)
-- **Action**: `UPDATE`
-- **Target**: `Ta_Application`
-- **Before State**: `draft` or `nonexistent`
-- **After State**: `submitted`
-- **Details**: Include applicant's full name as "Application: Frank Herbert"
-
-## Security & Performance
-
-- Data sanitization removes sensitive information
-- Admin-only access to audit logs
-- Asynchronous logging doesn't block operations
-- Audit logs retained indefinitely for compliance
-
-## Display
-
-Admin audit logs page (`/admin/audit-logs`) shows actor (email), action, target, timestamp, and details with filtering by date, user, action type, and target entity. Details modal displays comprehensive application information including applicant name.
+## Testing
+- Verified audit logging for successful submissions
+- Confirmed proper state tracking and user context extraction
+- Tested error handling and failed submission logging
+- Validated display format in admin audit table
+- Tested both general and target-specific audit APIs

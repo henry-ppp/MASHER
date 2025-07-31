@@ -1,65 +1,50 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/db';
-import { auditLogs } from '@/db/schema/audit';
-import { eq, and, gte, lte, desc } from 'drizzle-orm';
+import { NextRequest, NextResponse } from "next/server";
+import { AuditService, AuditLogFilters, AuditLogOptions } from "@/lib/audit-service";
 
-export async function GET(req: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    // Check if user is authenticated and has admin role
-    // In a real implementation, this would use proper auth middleware
-    // For now, we'll assume the user is authenticated and has admin role
+    const { searchParams } = new URL(request.url);
     
-    // Get query parameters for filtering
-    const url = new URL(req.url);
-    const action = url.searchParams.get('action');
-    const role = url.searchParams.get('role');
-    const startDate = url.searchParams.get('startDate');
-    const endDate = url.searchParams.get('endDate');
+    // Parse query parameters
+    const startDate = searchParams.get('startDate') || undefined;
+    const endDate = searchParams.get('endDate') || undefined;
+    const actor = searchParams.get('actor') || undefined;
+    const role = searchParams.get('role') || undefined;
+    const action = searchParams.get('action') || undefined;
+    const target = searchParams.get('target') || undefined;
+    const tableName = searchParams.get('tableName') || undefined;
+    const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 50;
+    const offset = searchParams.get('offset') ? parseInt(searchParams.get('offset')!) : 0;
+    const orderBy = (searchParams.get('orderBy') as 'asc' | 'desc') || 'desc';
+    const orderByField = (searchParams.get('orderByField') as 'timestamp' | 'actor' | 'action' | 'target') || 'timestamp';
+
+    // Build filters
+    const filters: AuditLogFilters = {
+      startDate,
+      endDate,
+      actor,
+      role,
+      action,
+      target,
+      tableName
+    };
+
+    // Build options
+    const options: AuditLogOptions = {
+      limit,
+      offset,
+      orderBy,
+      orderByField
+    };
+
+    // Fetch audit logs using the base service
+    const rawLogs = await AuditService.fetchAuditLogs(filters, options);
     
-    // Build query conditions
-    const conditions = [];
+    // Process basic audit logs
+    const basicLogs = AuditService.processBasicLogs(rawLogs);
     
-    if (action && action !== 'all') {
-      conditions.push(eq(auditLogs.action, action));
-    }
-    
-    if (role && role !== 'all') {
-      conditions.push(eq(auditLogs.role, role));
-    }
-    
-    if (startDate) {
-      try {
-        const startDateTime = new Date(startDate);
-        if (!isNaN(startDateTime.getTime())) {
-          conditions.push(gte(auditLogs.timestamp, startDateTime));
-        }
-      } catch (error) {
-        console.warn('Invalid startDate:', startDate);
-      }
-    }
-    
-    if (endDate) {
-      try {
-        const endDateTime = new Date(endDate);
-        if (!isNaN(endDateTime.getTime())) {
-          conditions.push(lte(auditLogs.timestamp, endDateTime));
-        }
-      } catch (error) {
-        console.warn('Invalid endDate:', endDate);
-      }
-    }
-    
-    // Execute query using Drizzle ORM
-    let result;
-    if (conditions.length > 0) {
-      result = await db.select().from(auditLogs).where(and(...conditions)).orderBy(desc(auditLogs.timestamp));
-    } else {
-      result = await db.select().from(auditLogs).orderBy(desc(auditLogs.timestamp));
-    }
-    
-    // Process the logs to handle JSON details
-    const logs = result.map(log => {
-      // Construct clean details object
+    // Process logs to extract basic details (minimal processing for general API)
+    const processedLogs = basicLogs.map(log => {
       const details: any = {
         beforeState: log.beforeState,
         afterState: log.afterState,
@@ -69,38 +54,40 @@ export async function GET(req: NextRequest) {
         target: log.target,
         timestamp: log.timestamp
       };
-      
-      // Extract only essential information from afterState
+
+      // Extract only essential information from afterState for general view
       if (log.afterState && typeof log.afterState === 'object') {
-        // Get the actual application data from additionalDetails
         const appData = log.afterState.additionalDetails || log.afterState;
-        
-        // Add only essential information
         if (appData.applicantName) {
           details.Applicant = appData.applicantName;
         }
-        
         if (appData.preferredTerms && Array.isArray(appData.preferredTerms) && appData.preferredTerms.length > 0) {
           details.Term = appData.preferredTerms[0];
         }
-        
         if (appData.studentNumber) {
           details.StudentNumber = appData.studentNumber;
         }
       }
-      
+
       return {
         ...log,
         details
       };
     });
     
-    // Return the logs
-    return NextResponse.json({ logs });
+    // Get total count for pagination
+    const totalCount = await AuditService.getTotalCount(filters);
     
+    // Format response
+    const response = AuditService.formatResponse(processedLogs, totalCount);
+
+    return NextResponse.json(response);
   } catch (error) {
     console.error('Error fetching audit logs:', error);
-    return NextResponse.json({ error: 'Failed to fetch audit logs' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch audit logs' },
+      { status: 500 }
+    );
   }
 }
 
