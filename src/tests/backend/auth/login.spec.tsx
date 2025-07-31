@@ -24,8 +24,8 @@ describe('Login', () => {
   it('should render login form correctly', () => {
     render(<LoginPage />);
     
-    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/UBC Email or Username/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Password/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument();
   });
 
@@ -39,10 +39,10 @@ describe('Login', () => {
     render(<LoginPage />);
 
     // Fill in the form
-    fireEvent.change(screen.getByLabelText(/email/i), {
+    fireEvent.change(screen.getByLabelText(/UBC Email or Username/i), {
       target: { value: 'test@ubc.ca' }
     });
-    fireEvent.change(screen.getByLabelText(/password/i), {
+    fireEvent.change(screen.getByLabelText(/Password/i), {
       target: { value: 'password123' }
     });
 
@@ -54,7 +54,7 @@ describe('Login', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: 'test@ubc.ca',
+          emailOrUsername: 'test@ubc.ca',
           password: 'password123',
           rememberMe: false
         })
@@ -72,10 +72,10 @@ describe('Login', () => {
     render(<LoginPage />);
 
     // Fill in the form
-    fireEvent.change(screen.getByLabelText(/email/i), {
+    fireEvent.change(screen.getByLabelText(/UBC Email or Username/i), {
       target: { value: 'test@ubc.ca' }
     });
-    fireEvent.change(screen.getByLabelText(/password/i), {
+    fireEvent.change(screen.getByLabelText(/Password/i), {
       target: { value: 'wrongpassword' }
     });
 
