@@ -8,10 +8,50 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/ta-application/view-application',
 }));
 
+// Mock localStorage and sessionStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+const sessionStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
+Object.defineProperty(window, 'sessionStorage', {
+  value: sessionStorageMock,
+});
+
+// Mock fetch
+global.fetch = vi.fn();
+
 describe('TA Application View Application Page', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Mock user data in localStorage
+    localStorageMock.getItem.mockImplementation((key) => {
+      if (key === 'user') {
+        return JSON.stringify({ id: 'test-user-id', roles: ['student'] });
+      }
+      return null;
+    });
+    // Mock successful API response
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ applications: [] }),
+    });
+  });
+
   it('renders the View Application page', () => {
     render(<ViewApplicationPage />);
     // Check for a unique heading or label
-    expect(screen.getByText(/view application/i)).toBeInTheDocument();
+    expect(screen.getByText(/my applications/i)).toBeInTheDocument();
   });
 }); 

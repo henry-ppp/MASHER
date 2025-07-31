@@ -9,10 +9,54 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => ({ get: () => null }),
 }));
 
+// Mock localStorage and sessionStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+const sessionStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
+Object.defineProperty(window, 'sessionStorage', {
+  value: sessionStorageMock,
+});
+
+// Mock fetch
+global.fetch = vi.fn();
+
 describe('TA Application Basic Info Page', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Mock user data in localStorage
+    localStorageMock.getItem.mockImplementation((key) => {
+      if (key === 'user') {
+        return JSON.stringify({ id: 'test-user-id', roles: ['student'] });
+      }
+      return null;
+    });
+    // Mock successful API response for profile
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ 
+        legalFirst: 'John',
+        legalLast: 'Doe',
+        ubcEmail: 'john.doe@ubc.ca'
+      }),
+    });
+  });
+
   it('renders the Basic Info page', () => {
     render(<BasicInfoPage />);
     // Check for the unique heading
-    expect(screen.getByRole('heading', { name: /basic information/i, level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /ta application - basic information/i, level: 1 })).toBeInTheDocument();
   });
 }); 

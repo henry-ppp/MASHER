@@ -34,6 +34,18 @@ Object.defineProperty(window, 'sessionStorage', {
 global.fetch = vi.fn();
 
 // Mock components
+vi.mock('@/components/Header', () => ({
+  default: () => <div data-testid="header">Header</div>,
+}));
+
+vi.mock('@/components/NotificationsButton', () => ({
+  NotificationsButton: () => <div data-testid="notifications-button">Notifications</div>,
+}));
+
+vi.mock('@/components/ProfileButton', () => ({
+  default: () => <div data-testid="profile-button">Profile</div>,
+}));
+
 vi.mock('@/components/scheduler/ta-assigning/Header', () => ({
   default: () => <div data-testid="header">Header</div>,
 }));
