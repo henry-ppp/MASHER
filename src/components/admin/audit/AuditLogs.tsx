@@ -19,6 +19,18 @@ import {
 import { Search, Filter, Download, Eye } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { AuditDetailsModal } from './AuditDetailsModal';
+import { 
+  startOfDay, 
+  endOfDay, 
+  startOfWeek, 
+  endOfWeek, 
+  startOfMonth, 
+  endOfMonth, 
+  startOfYear, 
+  endOfYear,
+  format,
+  parseISO
+} from 'date-fns';
 
 interface AuditLog {
   id: number;
@@ -45,12 +57,58 @@ export function AuditLogs({ className }: AuditLogsProps) {
   const [filters, setFilters] = useState({
     role: 'all',
     actor: 'all',
-    date: 'all',
+    dateRange: 'all',
   });
   const [selectedDetails, setSelectedDetails] = useState<string | object>('');
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const { toast } = useToast();
+
+  // Helper function to get date range based on filter selection
+  const getDateRangeFromFilter = (dateRange: string) => {
+    const now = new Date();
+    console.log('Current date:', now.toISOString());
+    
+    // Helper function to create a safe date
+    const createSafeDate = (year: number, month: number, day: number, hour = 0, minute = 0, second = 0, ms = 0): Date => {
+      const date = new Date(year, month, day, hour, minute, second, ms);
+      return isNaN(date.getTime()) ? new Date() : date;
+    };
+    
+    let startDate: Date;
+    let endDate: Date;
+    
+    switch (dateRange) {
+      case 'today':
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000 - 1);
+        break;
+      case 'thisWeek':
+        const dayOfWeek = now.getDay();
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+        endDate = new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000 - 1);
+        break;
+      case 'thisMonth':
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+        break;
+      case 'thisYear':
+        startDate = new Date(now.getFullYear(), 0, 1);
+        endDate = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
+        break;
+      default:
+        startDate = new Date(0);
+        endDate = now;
+        break;
+    }
+    
+    console.log(`Date range for ${dateRange}:`, {
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString()
+    });
+    
+    return { startDate, endDate };
+  };
 
   useEffect(() => {
     fetchAuditLogs();
@@ -64,11 +122,11 @@ export function AuditLogs({ className }: AuditLogsProps) {
       const params = new URLSearchParams();
       if (filters.role !== 'all') params.append('role', filters.role);
       if (filters.actor !== 'all') params.append('actor', filters.actor);
-      if (filters.date !== 'all') {
-        const [year, month, day] = filters.date.split('-');
-        params.append('startDate', filters.date);
-        params.append('endDate', filters.date);
-      }
+             if (filters.dateRange !== 'all') {
+         const { startDate, endDate } = getDateRangeFromFilter(filters.dateRange);
+         params.append('startDate', startDate.toISOString());
+         params.append('endDate', endDate.toISOString());
+       }
       
       // Fetch audit logs from API
       const response = await fetch(`/api/audit?${params.toString()}`);
@@ -134,10 +192,13 @@ export function AuditLogs({ className }: AuditLogsProps) {
   };
 
   const formatTimestamp = (timestamp: string | Date): string => {
-    if (typeof timestamp === 'string') {
-      return new Date(timestamp).toLocaleString();
+    try {
+      const date = typeof timestamp === 'string' ? parseISO(timestamp) : timestamp;
+      return format(date, 'MMM dd, yyyy HH:mm:ss');
+    } catch (error) {
+      console.error('Error formatting timestamp:', error);
+      return 'Invalid date';
     }
-    return timestamp.toLocaleString();
   };
 
   // Helper function to format action and target strings (replace underscores with spaces)
@@ -239,7 +300,7 @@ export function AuditLogs({ className }: AuditLogsProps) {
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.setAttribute('href', url);
-                link.setAttribute('download', `audit-logs-${new Date().toISOString().split('T')[0]}.csv`);
+                                 link.setAttribute('download', `audit-logs-${format(new Date(), 'yyyy-MM-dd')}.csv`);
                 link.style.visibility = 'hidden';
                 document.body.appendChild(link);
                 link.click();
@@ -294,16 +355,17 @@ export function AuditLogs({ className }: AuditLogsProps) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">DATE</label>
-              <Select value={filters.date} onValueChange={(value) => setFilters(prev => ({ ...prev, date: value }))}>
+              <label className="block text-sm font-medium text-gray-700 mb-2">TIME RANGE</label>
+              <Select value={filters.dateRange} onValueChange={(value) => setFilters(prev => ({ ...prev, dateRange: value }))}>
                 <SelectTrigger>
-                  <SelectValue placeholder="All dates" />
+                  <SelectValue placeholder="All time" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All dates</SelectItem>
-                  <SelectItem value="2024-07-20">2024-07-20</SelectItem>
-                  <SelectItem value="2024-07-21">2024-07-21</SelectItem>
-                  <SelectItem value="2024-07-22">2024-07-22</SelectItem>
+                  <SelectItem value="all">All time</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                  <SelectItem value="thisWeek">This week</SelectItem>
+                  <SelectItem value="thisMonth">This month</SelectItem>
+                  <SelectItem value="thisYear">This year</SelectItem>
                 </SelectContent>
               </Select>
             </div>

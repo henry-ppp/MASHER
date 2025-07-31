@@ -16,6 +16,8 @@ export async function GET(req: NextRequest) {
     const startDate = url.searchParams.get('startDate');
     const endDate = url.searchParams.get('endDate');
     
+    console.log('Audit API - Query params:', { actor, role, startDate, endDate });
+    
     // Build query conditions
     const conditions = [];
     
@@ -28,17 +30,36 @@ export async function GET(req: NextRequest) {
     }
     
     if (startDate) {
-      conditions.push(gte(auditLogs.timestamp, new Date(`${startDate}T00:00:00Z`)));
+      try {
+        const startDateTime = new Date(startDate);
+        if (!isNaN(startDateTime.getTime())) {
+          conditions.push(gte(auditLogs.timestamp, startDateTime));
+        }
+      } catch (error) {
+        console.warn('Invalid startDate:', startDate);
+      }
     }
     
     if (endDate) {
-      conditions.push(lte(auditLogs.timestamp, new Date(`${endDate}T23:59:59Z`)));
+      try {
+        const endDateTime = new Date(endDate);
+        if (!isNaN(endDateTime.getTime())) {
+          conditions.push(lte(auditLogs.timestamp, endDateTime));
+        }
+      } catch (error) {
+        console.warn('Invalid endDate:', endDate);
+      }
     }
     
+    console.log('Audit API - Conditions:', conditions);
+    
     // Execute query using Drizzle ORM
-    const result = conditions.length > 0 
-      ? await db.select().from(auditLogs).where(and(...conditions)).orderBy(desc(auditLogs.timestamp))
-      : await db.select().from(auditLogs).orderBy(desc(auditLogs.timestamp));
+    let result;
+    if (conditions.length > 0) {
+      result = await db.select().from(auditLogs).where(and(...conditions)).orderBy(desc(auditLogs.timestamp));
+    } else {
+      result = await db.select().from(auditLogs).orderBy(desc(auditLogs.timestamp));
+    }
     
     // Process the logs to handle JSON details
     const logs = result.map(log => {
