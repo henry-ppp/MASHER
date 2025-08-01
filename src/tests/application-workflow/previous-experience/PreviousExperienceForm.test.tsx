@@ -15,8 +15,8 @@ describe("PreviousExperienceForm", () => {
 
   it("renders all section headers", () => {
     render(<PreviousExperienceForm data={mockData} onChange={mockOnChange} />);
-    expect(screen.getByText(/Previous TA Experience/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Summary of Previous TA Work/i)).toBeInTheDocument();
+    expect(screen.getByText(/Previous Experience/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Summary/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Skills/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Qualifications/i)).toBeInTheDocument();
   });
@@ -24,8 +24,8 @@ describe("PreviousExperienceForm", () => {
   it("renders the form with all sections", () => {
     render(<PreviousExperienceForm />);
     
-    expect(screen.getByText("Previous TA Experience")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Summary of Previous TA Work/i)).toBeInTheDocument();
+    expect(screen.getByText("Previous Experience")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Summary/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Skills/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Qualifications/i)).toBeInTheDocument();
   });

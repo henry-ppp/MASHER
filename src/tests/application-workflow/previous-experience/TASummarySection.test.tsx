@@ -6,7 +6,7 @@ import TASummarySection from "../../../components/ta-application-workflow/previo
 describe("TASummarySection", () => {
   it("renders the TA summary textarea", () => {
     render(<TASummarySection />);
-    expect(screen.getByLabelText(/Summary of Previous TA Work/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Summary/i)).toBeInTheDocument();
   });
 
   it("displays the provided taSummary value", () => {
@@ -31,7 +31,7 @@ describe("TASummarySection", () => {
     
     render(<TASummarySection data={mockData} onChange={mockOnChange} />);
     
-    const textarea = screen.getByLabelText(/Summary of Previous TA Work/i);
+    const textarea = screen.getByLabelText(/Summary/i);
     fireEvent.change(textarea, { target: { value: "New TA experience summary" } });
     
     expect(mockOnChange).toHaveBeenCalledWith({
@@ -42,14 +42,14 @@ describe("TASummarySection", () => {
 
   it("shows error if summary exceeds 250 characters", () => {
     render(<TASummarySection data={{ taSummary: "", skills: [], qualifications: [], relevantCourses: [] }} />);
-    const textarea = screen.getByLabelText(/Summary of Previous TA Work/i);
+    const textarea = screen.getByLabelText(/Summary/i);
     fireEvent.change(textarea, { target: { value: "a".repeat(251) } });
     expect(screen.getByText(/must be at most 250 characters/i)).toBeInTheDocument();
   });
 
   it("shows error if summary contains invalid characters", async () => {
     render(<TASummarySection data={{ taSummary: "", skills: [], qualifications: [], relevantCourses: [] }} />);
-    const textarea = screen.getByLabelText(/Summary of Previous TA Work/i);
+    const textarea = screen.getByLabelText(/Summary/i);
     fireEvent.change(textarea, { target: { value: "Value with #invalid" } });
     expect(await screen.findByTestId("summary-error", {}, { timeout: 5000 })).toHaveTextContent(/contains invalid characters/i);
   });
@@ -57,7 +57,7 @@ describe("TASummarySection", () => {
   it("sanitizes HTML tags from summary", () => {
     const mockOnChange = vi.fn();
     render(<TASummarySection data={{ taSummary: "", skills: [], qualifications: [], relevantCourses: [] }} onChange={mockOnChange} />);
-    const textarea = screen.getByLabelText(/Summary of Previous TA Work/i);
+    const textarea = screen.getByLabelText(/Summary/i);
     fireEvent.change(textarea, { target: { value: "Summary <b>bold</b>" } });
     expect(mockOnChange).toHaveBeenCalledWith(expect.objectContaining({ taSummary: "Summary bold" }));
   });
