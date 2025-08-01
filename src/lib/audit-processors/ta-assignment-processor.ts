@@ -40,44 +40,21 @@ export class TAAssignmentProcessor {
         }
         
         // Extract course information
-        if (assignmentData.courseCode) {
-          assignmentLog.courseCode = assignmentData.courseCode;
-        }
-        
-        if (assignmentData.courseNumber) {
-          assignmentLog.courseNumber = assignmentData.courseNumber;
-        }
-        
-        if (assignmentData.courseTitle) {
-          assignmentLog.courseTitle = assignmentData.courseTitle;
-        }
-        
-        if (assignmentData.section) {
-          assignmentLog.section = assignmentData.section;
-        }
+        assignmentLog.courseCode = assignmentData.courseCode;
+        assignmentLog.courseNumber = assignmentData.courseNumber;
+        assignmentLog.courseTitle = assignmentData.courseTitle;
+        assignmentLog.section = assignmentData.section;
         
         // Extract instructor information
-        if (assignmentData.instructorName) {
-          assignmentLog.instructorName = assignmentData.instructorName;
-        }
-        
-        if (assignmentData.instructorId) {
-          assignmentLog.instructorId = assignmentData.instructorId;
-        }
+        assignmentLog.instructorName = assignmentData.instructorName;
+        assignmentLog.instructorId = assignmentData.instructorId;
         
         // Extract term information
-        if (assignmentData.termCode) {
-          assignmentLog.termCode = assignmentData.termCode;
-        }
-        
-        if (assignmentData.termName) {
-          assignmentLog.termName = assignmentData.termName;
-        }
+        assignmentLog.termCode = assignmentData.termCode;
+        assignmentLog.termName = assignmentData.termName;
         
         // Extract assignment details
-        if (assignmentData.offeringId) {
-          assignmentLog.offeringId = assignmentData.offeringId;
-        }
+        assignmentLog.offeringId = assignmentData.offeringId;
         
         if (assignmentData.allocationId) {
           assignmentLog.allocationId = assignmentData.allocationId;

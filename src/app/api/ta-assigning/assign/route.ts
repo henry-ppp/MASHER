@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
       {
         beforeState: 'unassigned',
         afterState: 'assigned',
-        taName: taUser ? `${taUser.legalFirst || ''} ${taUser.legalLast || ''}`.trim() : 'Unknown TA',
+                                taName: taUser ? `${taUser.legalFirst || ''} ${taUser.legalLast || ''}`.trim() : 'Unknown TA',
         taUserId: taId,
         courseCode: courseInfo?.subject || '',
         courseNumber: courseInfo?.number || '',
