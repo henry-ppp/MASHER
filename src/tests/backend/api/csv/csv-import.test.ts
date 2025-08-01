@@ -56,17 +56,8 @@ describe('CSV Upload API', () => {
         term: '2025W1',
       } as any);
 
-      // Mock document insert
-      vi.mocked(db.insert).mockImplementation(() => {
-        return {
-          values: vi.fn().mockReturnValue({
-            returning: vi.fn().mockResolvedValue([{ id: 'doc-1' }])
-          })
-        } as any;
-      });
-
       const formData = new FormData();
-      const file = new File(['name,email\nJohn,john@test.com'], 'test.csv', { type: 'text/csv' });
+      const file = new File(['test,csv,content'], 'test.csv', { type: 'text/csv' });
       formData.append('file', file);
 
       const request = new NextRequest('http://localhost/api/csv/course-1/upload', {
@@ -74,7 +65,7 @@ describe('CSV Upload API', () => {
         body: formData,
       });
 
-      const response = await POST(request);
+      const response = await POST(request, { params: { courseId: 'course-1' } });
       expect(response.status).toBe(200);
     }, 15000); // Increase timeout to 15 seconds
 
@@ -169,9 +160,12 @@ describe('CSV Upload API', () => {
         body: formData,
       });
 
-      const response = await POST(request);
+      const response = await POST(request, { params: { courseId: 'course-1' } });
+      const data = await response.json();
+
       expect(response.status).toBe(400);
-    }, 15000); // Increase timeout to 15 seconds
+      expect(data.error).toBe('Only CSV files are allowed');
+    });
 
     it('should return error if file size exceeds 10MB', async () => {
       const { POST } = await import('@/app/api/csv/[courseId]/upload/route');
@@ -185,9 +179,9 @@ describe('CSV Upload API', () => {
         term: '2025W1',
       } as any);
 
-      // Create a large file (simulate 11MB)
-      const largeContent = 'x'.repeat(11 * 1024 * 1024);
       const formData = new FormData();
+      // Create a large file (11MB)
+      const largeContent = 'x'.repeat(11 * 1024 * 1024);
       const file = new File([largeContent], 'large.csv', { type: 'text/csv' });
       formData.append('file', file);
 
@@ -196,9 +190,12 @@ describe('CSV Upload API', () => {
         body: formData,
       });
 
-      const response = await POST(request);
+      const response = await POST(request, { params: { courseId: 'course-1' } });
+      const data = await response.json();
+
       expect(response.status).toBe(400);
-    }, 15000); // Increase timeout to 15 seconds
+      expect(data.error).toBe('File size must be less than 10MB');
+    });
 
     it('should handle file system errors gracefully', async () => {
       const { POST } = await import('@/app/api/csv/[courseId]/upload/route');
@@ -212,12 +209,12 @@ describe('CSV Upload API', () => {
         term: '2025W1',
       } as any);
 
-      // Mock file system error
-      const { writeFile } = await import('fs/promises');
-      vi.mocked(writeFile).mockRejectedValue(new Error('File system error'));
+      // Mock fs.promises.writeFile to throw an error
+      const originalWriteFile = await import('fs/promises');
+      vi.mocked(originalWriteFile.writeFile).mockRejectedValue(new Error('Disk full'));
 
       const formData = new FormData();
-      const file = new File(['name,email\nJohn,john@test.com'], 'test.csv', { type: 'text/csv' });
+      const file = new File(['test,csv,content'], 'test.csv', { type: 'text/csv' });
       formData.append('file', file);
 
       const request = new NextRequest('http://localhost/api/csv/course-1/upload', {
@@ -225,9 +222,12 @@ describe('CSV Upload API', () => {
         body: formData,
       });
 
-      const response = await POST(request);
+      const response = await POST(request, { params: { courseId: 'course-1' } });
+      const data = await response.json();
+
       expect(response.status).toBe(500);
-    }, 15000); // Increase timeout to 15 seconds
+      expect(data.error).toBe('Failed to upload file');
+    });
   });
 
   describe('Security and Validation', () => {
