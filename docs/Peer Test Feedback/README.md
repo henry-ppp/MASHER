@@ -50,7 +50,7 @@
 ---
 
 ### **💡 Extra notes**
-
+- UI was frequently remarked to be the best part of the system. 
 * The feedback on system usability shows that most users acknowledge a moderate learning curve. With 41.7% responding as *Neutral* and 30.6% selecting *Somewhat Agree*, it's clear that while the system is not overwhelmingly difficult to learn, it does require some initial orientation—especially for more complex roles like Admin or TA Scheduler. Only a small portion of users strongly agreed or disagreed, suggesting the learning curve isn't extreme, but smoothing out onboarding or adding in-app guidance could improve ease of use for first-time users.  
   ![Forms response chart. Question title: There a learning curve to using this system. Number of responses: 36 responses.][image6]
 
