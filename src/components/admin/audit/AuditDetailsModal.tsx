@@ -12,6 +12,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Copy, X } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { cn } from "@/lib/utils";
+import { getFieldLabel } from './audit-field-labels';
 
 // Custom DialogContent without close button
 const DialogContentWithoutClose = React.forwardRef<
@@ -60,9 +61,11 @@ export function AuditDetailsModal({
       })()
     : details;
 
+  
+
   // Flatten nested objects for display
-  const flattenObject = (obj: any, prefix = ''): Array<{ key: string; value: string }> => {
-    const result: Array<{ key: string; value: string }> = [];
+  const flattenObject = (obj: any, prefix = ''): Array<{ key: string; value: string; label: string }> => {
+    const result: Array<{ key: string; value: string; label: string }> = [];
     
     for (const key in obj) {
       if (obj.hasOwnProperty(key)) {
@@ -70,11 +73,11 @@ export function AuditDetailsModal({
         const value = obj[key];
         
         if (value === null || value === undefined) {
-          result.push({ key: fullKey, value: 'null' });
+          result.push({ key: fullKey, value: 'null', label: getFieldLabel(fullKey) });
         } else if (typeof value === 'object') {
           result.push(...flattenObject(value, fullKey));
         } else {
-          result.push({ key: fullKey, value: String(value) });
+          result.push({ key: fullKey, value: String(value), label: getFieldLabel(fullKey) });
         }
       }
     }
@@ -142,8 +145,8 @@ export function AuditDetailsModal({
               <tbody>
                 {flattenedDetails.map((item, index) => (
                   <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="py-2 px-3 font-mono text-sm text-gray-600">
-                      {item.key}
+                    <td className="py-2 px-3 font-medium text-sm text-gray-700">
+                      {item.label}
                     </td>
                     <td className="py-2 px-3 text-sm text-gray-800 break-all">
                       {item.value}
