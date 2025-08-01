@@ -111,6 +111,10 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   // Additional state fields that might appear in additionalDetails
   'afterState.additionalDetails.afterState': 'After State',
   'afterState.additionalDetails.beforeState': 'Before State',
+  
+  // Instructor removal specific fields
+  'afterState.additionalDetails.removedInstructorName': 'Removed Instructor',
+  'afterState.additionalDetails.removedInstructorEmail': 'Removed Instructor Email',
 };
 
 /**
