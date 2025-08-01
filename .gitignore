@@ -1,2 +1,6 @@
 node_modules/
 .env
+.env.test
+src/package-lock.json
+src/.next/
+src/uploads/docs/course-data/
