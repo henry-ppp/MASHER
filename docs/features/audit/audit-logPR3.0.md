@@ -2,7 +2,7 @@
 
 ## Overview
 
-This PR implements a scalable audit logging architecture with both general and target-specific audit APIs. The implementation provides comprehensive audit tracking for TA application submissions while establishing a reusable foundation for future audit requirements.
+This PR implements a scalable audit logging architecture with both general and target-specific audit APIs. The implementation provides comprehensive audit tracking for TA application submissions, course management, and course offering management while establishing a reusable foundation for future audit requirements.
 
 ## Architecture
 
@@ -17,6 +17,8 @@ This PR implements a scalable audit logging architecture with both general and t
 - **TA Assignment**: Logs successful and failed TA assignments to course sections
 - **Instructor Assignment**: Logs successful and failed instructor assignments to course offerings
 - **Instructor Removal**: Logs successful and failed instructor removals from course offerings
+- **Course Management**: Logs course creation, updates, and deletion operations
+- **Course Offering Management**: Logs course offering creation, updates, and deletion operations
 - **State Tracking**: Tracks before/after states (draft → submitted, nonexistent → submitted, unassigned → assigned, assigned → removed)
 - **User Context**: Captures actor email, role, and client information
 - **Error Handling**: Logs failed submissions, assignments, and removals with error details
@@ -39,11 +41,19 @@ This PR implements a scalable audit logging architecture with both general and t
   - Before State: "assigned"
   - After State: "removed" (for successful removals)
   - Target: "Instructor_Assignment"
+- **Course Operations**:
+  - Before State: Previous course data (for updates) or null (for creation)
+  - After State: New course data (for creation/updates) or null (for deletion)
+  - Target: "courses"
+- **Course Offering Operations**:
+  - Before State: Previous offering data (for updates) or null (for creation)
+  - After State: New offering data (for creation/updates) or null (for deletion)
+  - Target: "course_offerings"
 
 ## User Context Extraction
 
 - **Actor**: User's email address (e.g., "student1@ubc.ca")
-- **Role**: User's role (e.g., "student")
+- **Role**: User's role (e.g., "student", "admin", "ta_scheduler")
 - **Client Info**: IP address, user agent, timestamp
 
 ## Database Integration
@@ -66,9 +76,16 @@ This PR implements a scalable audit logging architecture with both general and t
 - **TA Assignment Route**: `src/app/api/ta-assigning/assign/route.ts` - TA assignment creation
 - **Instructor Assignment Route**: `src/app/api/admin/instructors/route.ts` - Instructor assignment creation
 - **Instructor Removal Route**: `src/app/api/admin/instructors/[id]/route.ts` - Instructor assignment removal
+- **Course Management Routes**:
+  - `src/app/api/admin/courses/route.ts` - Course creation
+  - `src/app/api/admin/courses/[id]/route.ts` - Course updates and deletion
+- **Course Offering Management Routes**:
+  - `src/app/api/admin/offerings/route.ts` - Course offering creation, updates, and deletion
+  - `src/app/api/admin/offerings/[id]/route.ts` - Individual course offering operations
 - **Audit Wrapper**: `src/utils/withAuditLog.ts` - Audit logging utilities
 - **Audit Service**: `src/lib/audit.ts` - Core audit logging
 - **Display Component**: `src/components/admin/audit/AuditLogsTable.tsx` - Audit display
+- **Field Labels**: `src/components/admin/audit/audit-field-labels.ts` - User-friendly field labels
 
 ## API Endpoints
 
@@ -77,16 +94,43 @@ This PR implements a scalable audit logging architecture with both general and t
 - **TA Assignments**: `/api/audit/ta-assignments` - Detailed TA assignment audit information
 - **Instructor Assignments**: `/api/audit/instructor-assignments` - Detailed instructor assignment audit information
 
+## Academic Management Audit Coverage
+
+### Course Management
+
+- **CREATE**: Logs new course creation with subject, number, title, description, and course code
+- **UPDATE**: Logs course modifications with before/after state comparison
+- **DELETE**: Logs course deletion with before state for recovery purposes
+- **Target**: "courses"
+- **Audit Details**: Course subject, number, title, description, course code (subject + number), course ID
+
+### Course Offering Management
+
+- **CREATE**: Logs new course offering creation with course, term, section, seats, status, dates, and syllabus URL
+- **UPDATE**: Logs offering modifications with before/after state comparison
+- **DELETE**: Logs offering deletion with before state for recovery purposes
+- **Target**: "course_offerings"
+- **Audit Details**: Course ID, term ID, section, seats, status, start/end dates, syllabus URL, offering ID
+
+### Audit Strategy
+
+- **Read Operations**: No audit logging for GET requests to reduce noise and improve performance
+- **Write Operations**: Comprehensive audit logging for all CREATE, UPDATE, and DELETE operations
+- **State Preservation**: Before/after states captured for all modifications to enable change tracking
+- **User Attribution**: All operations attributed to the authenticated user with role information
+
 ## Display Format
 
 The audit logs display includes:
 
-- **Core Fields**: timestamp, email, role, action (UPDATE/CREATE/DELETE), target (Ta_Application/Ta_Assignment/Instructor_Assignment)
-- **State Information**: beforeState (draft/nonexistent/unassigned/assigned), afterState (submitted/assigned/removed)
+- **Core Fields**: timestamp, email, role, action (UPDATE/CREATE/DELETE), target (Ta_Application/Ta_Assignment/Instructor_Assignment/courses/course_offerings)
+- **State Information**: beforeState (draft/nonexistent/unassigned/assigned/previous_data), afterState (submitted/assigned/removed/new_data)
 - **Application Details**: Applicant name, applied term, student number
 - **Assignment Details**: TA name, course and section, instructor, term, duty, hours
 - **Instructor Details**: Instructor name, course and section, term
-- **Full Details Modal**: Complete application/assignment information with relevant details
+- **Course Details**: Subject, number, title, description, course code
+- **Offering Details**: Course ID, term ID, section, seats, status, dates, syllabus URL
+- **Full Details Modal**: Complete application/assignment/course/offering information with relevant details
 
 ## Scalability Benefits
 
@@ -95,6 +139,7 @@ The audit logs display includes:
 - **Maintainability**: Changes to core logic affect all audit endpoints
 - **Flexibility**: Each target can customize its data processing
 - **Backward Compatibility**: General API maintains existing functionality
+- **Performance Optimization**: Read operations excluded from audit logging to reduce overhead
 
 ## Testing
 
@@ -102,8 +147,11 @@ The audit logs display includes:
 - Verified audit logging for successful TA assignments
 - Verified audit logging for successful instructor assignments
 - Verified audit logging for successful instructor removals
+- Verified audit logging for course creation, updates, and deletion
+- Verified audit logging for course offering creation, updates, and deletion
 - Confirmed proper state tracking and user context extraction
 - Tested error handling and failed submission/assignment/removal logging
 - Validated display format in admin audit table
 - Tested both general and target-specific audit APIs
+- Confirmed read operations do not generate audit logs
 - Comprehensive test suite for all audit processors

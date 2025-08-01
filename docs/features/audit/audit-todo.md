@@ -65,13 +65,13 @@
 
 **Priority: CRITICAL** - Explicitly mentioned in FR8.3 requirements (assignments)
 
-- [ ] `assign/route.ts` - Track TA assignments
+- [x] `assign/route.ts` - Track TA assignments
 
   - Action: "TA_ASSIGNMENT_CREATE" / "TA_ASSIGNMENT_UPDATE" / "TA_ASSIGNMENT_REMOVE"
   - Target: "ta_assignment"
   - Details: Assignment criteria, workload distribution, course context
 
-- [ ] `[courseId]/route.ts` - Track course-specific assignments
+- [x] `[courseId]/route.ts` - Track course-specific assignments
   - Action: "TA_COURSE_ASSIGNMENT_VIEW" / "TA_COURSE_ASSIGNMENT_MODIFY"
   - Target: "ta_course_assignment"
   - Details: Course-specific assignment changes, TA workload
@@ -80,13 +80,13 @@
 
 **Priority: HIGH** - Core application functionality
 
-- [ ] `check-submitted-application/route.ts`
+- [x] `check-submitted-application/route.ts`
 
   - Action: "TA_APPLICATION_CHECK"
   - Target: "ta_application"
   - Details: Application status, reviewer
 
-- [ ] `submit-application/route.ts`
+- [x] `submit-application/route.ts`
   - Action: "TA_APPLICATION_SUBMIT"
   - Target: "ta_application"
   - Details: Application data, submission timestamp
