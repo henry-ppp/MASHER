@@ -81,18 +81,6 @@ export async function GET(request: NextRequest) {
 
     const dbWrites = dbWritesResult[0]?.count || 0;
 
-    // Get failed logins count
-    const failedLoginsResult = await db
-      .select({ count: count() })
-      .from(auditLogs)
-      .where(
-        whereClause 
-          ? and(whereClause, eq(auditLogs.action, 'LOGIN_FAILED'))
-          : eq(auditLogs.action, 'LOGIN_FAILED')
-      );
-
-    const failedLogins = failedLoginsResult[0]?.count || 0;
-
     // Get active users count (unique actors)
     const activeUsersResult = await db
       .select({ count: count() })
@@ -101,6 +89,29 @@ export async function GET(request: NextRequest) {
       .groupBy(auditLogs.actor);
 
     const activeUsers = activeUsersResult.length || 0;
+
+    // Get peak usage hour
+    let peakUsage = { hour: null, count: 0 };
+    
+    if (totalCount > 0) {
+      const peakUsageResult = await db
+        .select({
+          hour: sql<number>`EXTRACT(HOUR FROM ${auditLogs.timestamp} AT TIME ZONE 'UTC' AT TIME ZONE 'America/Vancouver')`,
+          count: count()
+        })
+        .from(auditLogs)
+        .where(whereClause)
+        .groupBy(sql`EXTRACT(HOUR FROM ${auditLogs.timestamp} AT TIME ZONE 'UTC' AT TIME ZONE 'America/Vancouver')`)
+        .orderBy(desc(count()))
+        .limit(1);
+
+      if (peakUsageResult.length > 0) {
+        peakUsage = {
+          hour: peakUsageResult[0].hour,
+          count: peakUsageResult[0].count
+        };
+      }
+    }
 
     // Get action breakdown
     const actionBreakdownResult = await db
@@ -135,8 +146,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       totalCount,
       dbWrites,
-      failedLogins,
       activeUsers,
+      peakUsage,
       actionBreakdown,
       roleBreakdown
     });

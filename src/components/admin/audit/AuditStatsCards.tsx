@@ -3,8 +3,11 @@ interface AuditStatsCardsProps {
   stats?: {
     totalCount: number;
     dbWrites: number;
-    failedLogins: number;
     activeUsers: number;
+    peakUsage: {
+      hour: number | null;
+      count: number;
+    };
     actionBreakdown: Record<string, number>;
     roleBreakdown: Record<string, number>;
   };
@@ -16,13 +19,22 @@ export function AuditStatsCards({ className, stats, loading = false }: AuditStat
   const defaultStats = {
     totalCount: 0,
     dbWrites: 0,
-    failedLogins: 0,
     activeUsers: 0,
+    peakUsage: { hour: null, count: 0 },
     actionBreakdown: {},
     roleBreakdown: {}
   };
 
   const summaryMetrics = stats || defaultStats;
+
+  // Helper function to format hour for display
+  const formatHour = (hour: number | null) => {
+    if (hour === null) return 'N/A';
+    if (hour === 0) return '12 AM';
+    if (hour < 12) return `${hour} AM`;
+    if (hour === 12) return '12 PM';
+    return `${hour - 12} PM`;
+  };
 
   if (loading) {
     return (
@@ -75,12 +87,15 @@ export function AuditStatsCards({ className, stats, loading = false }: AuditStat
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-gray-600">Failed Logins</p>
-            <p className="text-2xl font-bold text-gray-900">{summaryMetrics.failedLogins}</p>
+            <p className="text-sm font-medium text-gray-600">Peak Usage Hour</p>
+            <p className="text-2xl font-bold text-gray-900">{formatHour(summaryMetrics.peakUsage.hour)}</p>
+            {summaryMetrics.peakUsage.hour !== null && (
+              <p className="text-sm text-gray-500">{summaryMetrics.peakUsage.count} audits</p>
+            )}
           </div>
-          <div className="h-8 w-8 bg-red-100 rounded-lg flex items-center justify-center">
-            <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          <div className="h-8 w-8 bg-orange-100 rounded-lg flex items-center justify-center">
+            <svg className="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
         </div>

@@ -22,8 +22,11 @@ interface AuditLog {
 interface AuditStats {
   totalCount: number;
   dbWrites: number;
-  failedLogins: number;
   activeUsers: number;
+  peakUsage: {
+    hour: number | null;
+    count: number;
+  };
   actionBreakdown: Record<string, number>;
   roleBreakdown: Record<string, number>;
 }
