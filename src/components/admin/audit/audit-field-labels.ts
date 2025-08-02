@@ -112,6 +112,15 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   'afterState.afterState.endDate': 'Term End Date',
   'afterState.afterState.applicationDeadline': 'Application Deadline',
   
+  // Term nested fields (for term audit logs with nested term structure)
+  'afterState.afterState.term.id': 'Term ID',
+  'afterState.afterState.term.code': 'Term Code',
+  'afterState.afterState.term.name': 'Term Name',
+  'afterState.afterState.term.startDate': 'Term Start Date',
+  'afterState.afterState.term.endDate': 'Term End Date',
+  'afterState.afterState.term.applicationDeadline': 'Term Application Deadline',
+  'afterState.afterState.success': 'Success',
+  
   // Error fields
   'beforeState.error': 'Error',
   'afterState.beforeState.error': 'Error',
@@ -126,6 +135,10 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   'afterState.createData.requiredSkills.2': 'Required Skill',
   'afterState.createData.requiredSkills.3': 'Required Skill',
   'afterState.createData.requiredSkills.4': 'Required Skill',
+  
+  // Application Deadline specific fields
+  'afterState.additionalDetails.applicationDeadline': 'Application Deadline',
+  'beforeState.applicationDeadline': 'Previous Application Deadline',
   
   // AfterState beforeState fields (for UPDATE operations)
   'afterState.beforeState.id': 'Previous ID',
