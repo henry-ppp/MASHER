@@ -104,6 +104,29 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   'afterState.afterState.0.updatedAt': 'Updated At',
   'afterState.afterState.0.syllabusUrl': 'Syllabus URL',
   
+  // Term specific fields (for term audit logs)
+  'afterState.afterState.id': 'Term ID',
+  'afterState.afterState.code': 'Term Code',
+  'afterState.afterState.name': 'Term Name',
+  'afterState.afterState.startDate': 'Term Start Date',
+  'afterState.afterState.endDate': 'Term End Date',
+  'afterState.afterState.applicationDeadline': 'Application Deadline',
+  
+  // Error fields
+  'beforeState.error': 'Error',
+  'afterState.beforeState.error': 'Error',
+  
+  // TA Request specific fields
+  'afterState.createData.offeringId': 'Offering ID',
+  'afterState.createData.totalHours': 'Total Hours',
+  'afterState.createData.numberOfTAs': 'Number of TAs',
+  'afterState.createData.requiredSkills': 'Required Skills',
+  'afterState.createData.requiredSkills.0': 'Required Skill',
+  'afterState.createData.requiredSkills.1': 'Required Skill',
+  'afterState.createData.requiredSkills.2': 'Required Skill',
+  'afterState.createData.requiredSkills.3': 'Required Skill',
+  'afterState.createData.requiredSkills.4': 'Required Skill',
+  
   // AfterState beforeState fields (for UPDATE operations)
   'afterState.beforeState.id': 'Previous ID',
   'afterState.beforeState.title': 'Previous Course Title',
