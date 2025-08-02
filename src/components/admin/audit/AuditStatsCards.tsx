@@ -1,13 +1,46 @@
 interface AuditStatsCardsProps {
   className?: string;
+  stats?: {
+    totalCount: number;
+    dbWrites: number;
+    failedLogins: number;
+    activeUsers: number;
+    actionBreakdown: Record<string, number>;
+    roleBreakdown: Record<string, number>;
+  };
+  loading?: boolean;
 }
 
-export function AuditStatsCards({ className }: AuditStatsCardsProps) {
-  const summaryMetrics = {
-    activeUsers: 122,
-    dbWrites: 845,
-    failedLogins: 23,
+export function AuditStatsCards({ className, stats, loading = false }: AuditStatsCardsProps) {
+  // Default values if stats are not provided
+  const defaultStats = {
+    totalCount: 0,
+    dbWrites: 0,
+    failedLogins: 0,
+    activeUsers: 0,
+    actionBreakdown: {},
+    roleBreakdown: {}
   };
+
+  const summaryMetrics = stats || defaultStats;
+
+  if (loading) {
+    return (
+      <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 ${className}`}>
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="h-4 bg-gray-200 rounded w-20 mb-2 animate-pulse"></div>
+                <div className="h-8 bg-gray-200 rounded w-16 animate-pulse"></div>
+              </div>
+              <div className="h-8 w-8 bg-gray-200 rounded-lg animate-pulse"></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 ${className}`}>

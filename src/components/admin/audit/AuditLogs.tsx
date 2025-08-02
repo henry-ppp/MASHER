@@ -19,6 +19,15 @@ interface AuditLog {
   afterState?: any;
 }
 
+interface AuditStats {
+  totalCount: number;
+  dbWrites: number;
+  failedLogins: number;
+  activeUsers: number;
+  actionBreakdown: Record<string, number>;
+  roleBreakdown: Record<string, number>;
+}
+
 interface AuditLogsProps {
   className?: string;
 }
@@ -26,7 +35,9 @@ interface AuditLogsProps {
 export function AuditLogs({ className }: AuditLogsProps) {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [filteredLogs, setFilteredLogs] = useState<AuditLog[]>([]);
+  const [stats, setStats] = useState<AuditStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [filters, setFilters] = useState({
     role: 'all',
     action: 'all',
@@ -77,10 +88,6 @@ export function AuditLogs({ className }: AuditLogsProps) {
     return { startDate, endDate };
   };
 
-  useEffect(() => {
-    fetchAuditLogs();
-  }, []);
-  
   const fetchAuditLogs = async () => {
     try {
       setLoading(true);
@@ -118,9 +125,51 @@ export function AuditLogs({ className }: AuditLogsProps) {
     }
   };
 
+  const fetchAuditStats = async () => {
+    try {
+      setStatsLoading(true);
+      
+      // Build query parameters based on filters
+      const params = new URLSearchParams();
+      if (filters.role !== 'all') params.append('role', filters.role);
+      if (filters.action !== 'all') params.append('action', filters.action);
+      if (filters.dateRange !== 'all') {
+        const { startDate, endDate } = getDateRangeFromFilter(filters.dateRange);
+        params.append('startDate', startDate.toISOString());
+        params.append('endDate', endDate.toISOString());
+      }
+      
+      // Fetch audit statistics from API
+      const response = await fetch(`/api/audit/stats?${params.toString()}`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch audit statistics');
+      }
+      
+      const data = await response.json();
+      console.log('Audit stats data:', data); // Debug log
+      setStats(data);
+      setStatsLoading(false);
+    } catch (error) {
+      console.error('Error fetching audit statistics:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch audit statistics. Please try again.',
+        variant: 'destructive',
+      });
+      setStatsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAuditLogs();
+    fetchAuditStats();
+  }, []);
+  
   useEffect(() => {
     // When filters change, fetch new data from API
     fetchAuditLogs();
+    fetchAuditStats();
   }, [filters]);
 
   const handleViewDetails = (details: string | object) => {
@@ -138,7 +187,7 @@ export function AuditLogs({ className }: AuditLogsProps) {
 
   return (
     <div className={className}>
-      <AuditStatsCards />
+      <AuditStatsCards stats={stats} loading={statsLoading} />
       
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <div className="p-6 border-b border-gray-200">
