@@ -2,8 +2,8 @@ import { AuditService } from '../../../../lib/audit-service';
 import { TAApplicationProcessor } from '../../../../lib/audit-processors/ta-application-processor';
 import { TAAssignmentProcessor } from '../../../../lib/audit-processors/ta-assignment-processor';
 import { InstructorAssignmentProcessor } from '../../../../lib/audit-processors/instructor-assignment-processor';
-import { CourseProcessor } from '../../../../lib/audit-processors/course-processor';
-import { CourseOfferingProcessor } from '../../../../lib/audit-processors/course-offering-processor';
+import { CourseProcessor } from '@/lib/audit-processors/course-processor';
+import { CourseOfferingProcessor } from '@/lib/audit-processors/course-offering-processor';
 
 describe('Audit Architecture', () => {
   describe('AuditService', () => {
