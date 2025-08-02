@@ -200,6 +200,58 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   // Instructor removal specific fields
   'afterState.additionalDetails.removedInstructorName': 'Removed Instructor',
   'afterState.additionalDetails.removedInstructorEmail': 'Removed Instructor Email',
+  
+  // User management specific fields
+  'afterState.additionalDetails.userId': 'User ID',
+  'afterState.additionalDetails.userEmail': 'User Email',
+  'afterState.additionalDetails.userName': 'Username',
+  'afterState.additionalDetails.userFirstName': 'User First Name',
+  'afterState.additionalDetails.userLastName': 'User Last Name',
+  'afterState.additionalDetails.newUserEmail': 'New User Email',
+  'afterState.additionalDetails.newUsername': 'New Username',
+  'afterState.additionalDetails.newUserFirstName': 'New User First Name',
+  'afterState.additionalDetails.newUserLastName': 'New User Last Name',
+  'afterState.additionalDetails.assignedRoles': 'Assigned Roles',
+  'afterState.additionalDetails.assignedRoles.0': 'Assigned Role',
+  'afterState.additionalDetails.assignedRoles.1': 'Assigned Role',
+  'afterState.additionalDetails.assignedRoles.2': 'Assigned Role',
+  'afterState.additionalDetails.createdBy': 'Created By',
+  'afterState.additionalDetails.updatedBy': 'Updated By',
+  'afterState.additionalDetails.deactivatedBy': 'Deactivated By',
+  'afterState.additionalDetails.reactivatedBy': 'Reactivated By',
+  'afterState.additionalDetails.deactivationReason': 'Deactivation Reason',
+  'afterState.additionalDetails.reactivationReason': 'Reactivation Reason',
+  'afterState.additionalDetails.attemptedUserEmail': 'Attempted User Email',
+  'afterState.additionalDetails.attemptedUsername': 'Attempted Username',
+  'afterState.additionalDetails.attemptedRoles': 'Attempted Roles',
+  'afterState.additionalDetails.attemptedRoles.0': 'Attempted Role',
+  'afterState.additionalDetails.attemptedRoles.1': 'Attempted Role',
+  'afterState.additionalDetails.attemptedRoles.2': 'Attempted Role',
+  
+  // User management beforeState/afterState fields (for updates)
+  'afterState.beforeState.email': 'Previous Email',
+  'afterState.beforeState.username': 'Previous Username',
+  'afterState.beforeState.firstName': 'Previous First Name',
+  'afterState.beforeState.lastName': 'Previous Last Name',
+  'afterState.beforeState.preferredName': 'Previous Preferred Name',
+  'afterState.beforeState.phone': 'Previous Phone',
+  'afterState.beforeState.roles': 'Previous Roles',
+  'afterState.beforeState.roles.0': 'Previous Role',
+  'afterState.beforeState.roles.1': 'Previous Role',
+  'afterState.beforeState.roles.2': 'Previous Role',
+  'afterState.afterState.email': 'New Email',
+  'afterState.afterState.username': 'New Username',
+  'afterState.afterState.firstName': 'New First Name',
+  'afterState.afterState.lastName': 'New Last Name',
+  'afterState.afterState.preferredName': 'New Preferred Name',
+  'afterState.afterState.phone': 'New Phone',
+  'afterState.afterState.roles': 'New Roles',
+  'afterState.afterState.roles.0': 'New Role',
+  'afterState.afterState.roles.1': 'New Role',
+  'afterState.afterState.roles.2': 'New Role',
+  
+  // Additional user management fields
+  'afterState.additionalDetails.newUserId': 'New User ID',
 };
 
 /**

@@ -19,9 +19,10 @@ This PR implements a scalable audit logging architecture with both general and t
 - **Instructor Removal**: Logs successful and failed instructor removals from course offerings
 - **Course Management**: Logs course creation, updates, and deletion operations
 - **Course Offering Management**: Logs course offering creation, updates, and deletion operations
+- **User Management**: Logs user creation, updates, deactivation, and reactivation operations
 - **State Tracking**: Tracks before/after states (draft → submitted, nonexistent → submitted, unassigned → assigned, assigned → removed)
 - **User Context**: Captures actor email, role, and client information
-- **Error Handling**: Logs failed submissions, assignments, and removals with error details
+- **Error Handling**: Logs failed submissions, assignments, removals, and user management operations with error details
 
 ## State Tracking
 
@@ -49,6 +50,10 @@ This PR implements a scalable audit logging architecture with both general and t
   - Before State: Previous offering data (for updates) or null (for creation)
   - After State: New offering data (for creation/updates) or null (for deletion)
   - Target: "course_offerings"
+- **User Management Operations**:
+  - Before State: Previous user data (for updates) or null (for creation)
+  - After State: New user data (for creation/updates) or null (for deactivation)
+  - Target: "user_management"
 
 ## User Context Extraction
 
@@ -72,6 +77,7 @@ This PR implements a scalable audit logging architecture with both general and t
 - **TA Application API**: `src/app/api/audit/ta-applications/route.ts` - TA application audit details
 - **TA Assignment API**: `src/app/api/audit/ta-assignments/route.ts` - TA assignment audit details
 - **Instructor Assignment API**: `src/app/api/audit/instructor-assignments/route.ts` - Instructor assignment audit details
+- **User Management API**: `src/app/api/audit/user-management/route.ts` - User management audit details
 - **TA Application Route**: `src/app/api/ta-workflow/submit-application/route.ts` - TA application submission
 - **TA Assignment Route**: `src/app/api/ta-assigning/assign/route.ts` - TA assignment creation
 - **Instructor Assignment Route**: `src/app/api/admin/instructors/route.ts` - Instructor assignment creation
@@ -82,6 +88,8 @@ This PR implements a scalable audit logging architecture with both general and t
 - **Course Offering Management Routes**:
   - `src/app/api/admin/offerings/route.ts` - Course offering creation, updates, and deletion
   - `src/app/api/admin/offerings/[id]/route.ts` - Individual course offering operations
+- **User Management Routes**:
+  - `src/app/api/admin/users/route.ts` - User creation, updates, deactivation, and reactivation
 - **Audit Wrapper**: `src/utils/withAuditLog.ts` - Audit logging utilities
 - **Audit Service**: `src/lib/audit.ts` - Core audit logging
 - **Display Component**: `src/components/admin/audit/AuditLogsTable.tsx` - Audit display
@@ -93,6 +101,7 @@ This PR implements a scalable audit logging architecture with both general and t
 - **TA Applications**: `/api/audit/ta-applications` - Detailed TA application audit information
 - **TA Assignments**: `/api/audit/ta-assignments` - Detailed TA assignment audit information
 - **Instructor Assignments**: `/api/audit/instructor-assignments` - Detailed instructor assignment audit information
+- **User Management**: `/api/audit/user-management` - Detailed user management audit information
 
 ## Academic Management Audit Coverage
 
@@ -107,6 +116,15 @@ This PR implements a scalable audit logging architecture with both general and t
 ### Course Offering Management
 
 - **CREATE**: Logs new course offering creation with course, term, section, seats, status, dates, and syllabus URL
+
+### User Management
+
+- **CREATE**: Logs new user creation with email, username, name, and assigned roles
+- **UPDATE**: Logs user modifications with before/after state comparison including role changes
+- **DEACTIVATE**: Logs user deactivation (soft delete) with user details and deactivation reason
+- **REACTIVATE**: Logs user reactivation with user details and reactivation reason
+- **Target**: "user_management"
+- **Audit Details**: User email, username, first/last name, roles, creation/update/deactivation/reactivation details
 - **UPDATE**: Logs offering modifications with before/after state comparison
 - **DELETE**: Logs offering deletion with before state for recovery purposes
 - **Target**: "course_offerings"
