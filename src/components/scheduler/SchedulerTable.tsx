@@ -17,15 +17,40 @@ interface SchedulerTableProps {
 function getStatusBadge(status: string) {
     switch (status) {
         case "Assigned":
-            return <span>Assigned ✅</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    Assigned
+                </span>
+            );
         case "Partially Assigned":
-            return <span>Partially Assigned 🟡</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200">
+                    <div className="w-2 h-2 bg-orange-500 rounded-full mr-2"></div>
+                    Partially Assigned
+                </span>
+            );
         case "Unassigned":
-            return <span>Unassigned ⏳</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                    <div className="w-2 h-2 bg-gray-500 rounded-full mr-2"></div>
+                    Unassigned
+                </span>
+            );
         case "Conflicts":
-            return <span>Conflicts ❌</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">
+                    <div className="w-2 h-2 bg-red-500 rounded-full mr-2"></div>
+                    Conflicts
+                </span>
+            );
         default:
-            return <span>{status}</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                    {status}
+                </span>
+            );
     }
 }
 
@@ -340,14 +365,14 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
             <div className="p-6 flex justify-between items-center">
                 <h2 className="text-xl font-semibold">Found: {data.length}</h2>
                 <div className="flex gap-4">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50"
+                    <button className="flex items-center justify-center gap-2 px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700 min-w-[120px]"
                         onClick={handleExportAllCSV}
                     >
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
                     </button>
                     <button 
-                        className="px-4 py-2 border border-green-600 rounded-lg bg-green-600 text-white hover:bg-green-700"
+                        className="flex items-center justify-center px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700 min-w-[120px]"
                         onClick={handleBulkImport}
                     >
                         Bulk Import
@@ -364,7 +389,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                             <th className="p-4">TAs with heavy load</th>
                             <th className="p-4">Avg. sections per TA</th>
                             <th className="p-4">Course status</th>
-                            <th className="p-4"></th>
+                            <th className="p-4">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -373,7 +398,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                 <td className="p-4 font-medium">
                                     {onCourseClick ? (
                                         <button
-                                            className="text-blue-600 hover:underline bg-transparent border-none p-0 m-0 cursor-pointer"
+                                            className="text-orange-600 hover:underline bg-transparent border-none p-0 m-0 cursor-pointer"
                                             onClick={() => onCourseClick(row)}
                                             type="button"
                                         >
@@ -381,14 +406,14 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                         </button>
                                     ) : (
                                         <Link href={`/ta-assigning/${encodeURIComponent(row.id)}`} passHref legacyBehavior>
-                                            <a className="text-blue-600 hover:underline">{row.course}</a>
+                                            <a className="text-orange-600 hover:underline">{row.course}</a>
                                         </Link>
                                     )}
                                 </td>
                                 <td className="p-4">{row.term}</td>
                                 <td className="p-4">
                                     <Tooltip content={`${row.totalHoursRequested || 0} hours requested, ${row.totalHoursAssigned || 0} hours assigned`}>
-                                        <span className="font-medium">
+                                        <span className="font-medium cursor-help">
                                             {row.tasRequested} / {row.tasAssigned}
                                         </span>
                                     </Tooltip>
@@ -419,21 +444,6 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                     >
                                         Docs
                                     </Docs>
-                                    {onCourseClick ? (
-                                        <button
-                                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                                            onClick={() => onCourseClick(row)}
-                                            type="button"
-                                        >
-                                            View
-                                        </button>
-                                    ) : (
-                                        <Link href={`/ta-assigning/${encodeURIComponent(row.id)}`} passHref legacyBehavior>
-                                            <a className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-                                                View
-                                            </a>
-                                        </Link>
-                                    )}
                                 </td>
                             </tr>
                         ))}
