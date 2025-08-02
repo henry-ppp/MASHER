@@ -17,8 +17,8 @@ This document describes the implementation of audit logging for the TA Request A
 
 ### 2. TA Requests API (`src/app/api/instructor/ta-requests/route.ts`)
 
-- **Modified**: Added audit logging to GET and POST endpoints
-- **GET endpoint**: Uses `withReadAuditLog` wrapper for fetching instructor's TA requests
+- **Modified**: Added audit logging to POST endpoint only
+- **GET endpoint**: No audit logging (common read operation)
 - **POST endpoint**: Uses `withCreateAuditLog` wrapper for creating new TA requests
 - **Features**:
   - Tracks all request creation operations
@@ -55,13 +55,7 @@ This document describes the implementation of audit logging for the TA Request A
 
 ## Audit Events Tracked
 
-### 1. READ Operations
-
-- **Event**: `READ` on `Ta_Request`
-- **Details**: Instructor fetching their TA requests
-- **Logged Data**: User context, action type, target
-
-### 2. CREATE Operations
+### 1. CREATE Operations
 
 - **Event**: `CREATE` on `Ta_Request`
 - **Details**: Creating new TA request
@@ -70,7 +64,7 @@ This document describes the implementation of audit logging for the TA Request A
   - Additional requirements and preferences
   - User context and timestamp
 
-### 3. UPDATE Operations
+### 2. UPDATE Operations
 
 - **Event**: `UPDATE` on `Ta_Request`
 - **Details**: Updating existing TA request
@@ -79,7 +73,7 @@ This document describes the implementation of audit logging for the TA Request A
   - Changed fields (status, numberOfTAs, totalHours, requiredSkills)
   - Status transition validation
 
-### 4. DELETE Operations
+### 3. DELETE Operations
 
 - **Event**: `DELETE` on `Ta_Request`
 - **Details**: Soft-deleting TA request

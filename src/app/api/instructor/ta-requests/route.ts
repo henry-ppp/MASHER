@@ -3,7 +3,7 @@ import { db } from '@/db';
 import { taRequests, courseOfferings, courses, terms, instructors } from '@/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
-import { withReadAuditLog, withCreateAuditLog, UserContext } from '@/utils/withAuditLog';
+import { withCreateAuditLog, UserContext } from '@/utils/withAuditLog';
 
 export async function GET(request: NextRequest) {
   try {
@@ -20,54 +20,28 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Access denied. Instructor role required.' }, { status: 403 });
     }
 
-    // Create user context for audit logging
-    const userContext: UserContext = {
-      id: payload.userId,
-      email: payload.email || 'unknown@example.com',
-      roles: payload.roles,
-      preferredName: payload.preferredName,
-      legalFirstName: payload.legalFirstName
-    };
+    // Get instructor's TA requests
+    const instructorRequests = await db
+      .select({
+        id: taRequests.id,
+        offeringId: taRequests.offeringId,
+        status: taRequests.status,
+        numberOfTAs: taRequests.numberOfTAs,
+        totalHours: taRequests.totalHours,
+        requiredSkills: taRequests.requiredSkills,
+        requestedAt: taRequests.requestedAt,
+        updatedAt: taRequests.updatedAt,
+      })
+      .from(taRequests)
+      .where(
+        and(
+          eq(taRequests.requestedBy, payload.userId),
+          eq(taRequests.isDeleted, false)
+        )
+      )
+      .orderBy(desc(taRequests.requestedAt));
 
-    // Wrap the operation with audit logging
-    const result = await withReadAuditLog(
-      async () => {
-        // Get instructor's TA requests
-        const instructorRequests = await db
-          .select({
-            id: taRequests.id,
-            offeringId: taRequests.offeringId,
-            status: taRequests.status,
-            numberOfTAs: taRequests.numberOfTAs,
-            totalHours: taRequests.totalHours,
-            requiredSkills: taRequests.requiredSkills,
-            requestedAt: taRequests.requestedAt,
-            updatedAt: taRequests.updatedAt,
-          })
-          .from(taRequests)
-          .where(
-            and(
-              eq(taRequests.requestedBy, payload.userId),
-              eq(taRequests.isDeleted, false)
-            )
-          )
-          .orderBy(desc(taRequests.requestedAt));
-
-        return instructorRequests;
-      },
-      userContext,
-      'Ta_Request',
-      { instructorId: payload.userId, action: 'fetch_requests' }
-    );
-
-    if (!result.success) {
-      return NextResponse.json(
-        { error: result.error || 'Internal server error' },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json(result.data);
+    return NextResponse.json(instructorRequests);
   } catch (error) {
     console.error('Error fetching instructor TA requests:', error);
     return NextResponse.json(
@@ -139,9 +113,7 @@ export async function POST(request: NextRequest) {
     const userContext: UserContext = {
       id: payload.userId,
       email: payload.email || 'unknown@example.com',
-      roles: payload.roles,
-      preferredName: payload.preferredName,
-      legalFirstName: payload.legalFirstName
+      roles: payload.roles
     };
 
     // Wrap the operation with audit logging
