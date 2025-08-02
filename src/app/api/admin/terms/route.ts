@@ -3,6 +3,7 @@ import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db';
 import { terms } from '@/db/schema/academic';
 import { eq } from 'drizzle-orm';
+import { withUpdateAuditLog, withDeleteAuditLog, UserContext } from '@/utils/withAuditLog';
 
 function getTokenFromHeader(request: Request) {
   const authHeader = request.headers.get('authorization');
@@ -81,35 +82,78 @@ export async function PUT(request: Request) {
     if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (!id) {
       return new NextResponse('Term ID is required', { status: 400 });
     }
+
     const body = await request.json();
     const { code, name, startDate, endDate } = body;
     if (!code || !name || !startDate || !endDate) {
       return new NextResponse('Missing required fields', { status: 400 });
     }
-    const updatedTerm = await db.update(terms)
-      .set({
+
+    // Create user context for audit logging
+    const userContext: UserContext = {
+      id: payload.userId,
+      email: payload.email || 'unknown@example.com',
+      roles: payload.roles
+    };
+
+    // Wrap the operation with audit logging
+    const result = await withUpdateAuditLog(
+      async () => {
+        const updatedTerm = await db.update(terms)
+          .set({
+            code,
+            name,
+            startDate: new Date(startDate),
+            endDate: new Date(endDate),
+          })
+          .where(eq(terms.id, id))
+          .returning();
+
+        if (!updatedTerm.length) {
+          throw new Error('Term not found');
+        }
+
+        // Convert dates to ISO strings
+        const formattedTerm = {
+          ...updatedTerm[0],
+          startDate: updatedTerm[0].startDate.toISOString(),
+          endDate: updatedTerm[0].endDate.toISOString(),
+        };
+
+        return formattedTerm;
+      },
+      userContext,
+      'Term',
+      {
         code,
         name,
-        startDate: new Date(startDate),
-        endDate: new Date(endDate),
-      })
-      .where(eq(terms.id, id))
-      .returning();
-    if (!updatedTerm.length) {
-      return new NextResponse('Term not found', { status: 404 });
+        startDate,
+        endDate
+      },
+      // Before state - get the existing term
+      async () => {
+        const existingTerm = await db.select().from(terms).where(eq(terms.id, id));
+        return existingTerm[0] || null;
+      }
+    );
+
+    if (!result.success) {
+      const errorMessage = result.error || 'Internal server error';
+      
+      if (errorMessage.includes('Term not found')) {
+        return new NextResponse('Term not found', { status: 404 });
+      }
+      
+      return new NextResponse(errorMessage, { status: 500 });
     }
-    // Convert dates to ISO strings
-    const formattedTerm = {
-      ...updatedTerm[0],
-      startDate: updatedTerm[0].startDate.toISOString(),
-      endDate: updatedTerm[0].endDate.toISOString(),
-    };
-    return NextResponse.json(formattedTerm);
+
+    return NextResponse.json(result.data);
   } catch (error) {
     console.error('Error updating term:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
@@ -126,24 +170,60 @@ export async function DELETE(request: Request) {
     if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (!id) {
       return new NextResponse('Term ID is required', { status: 400 });
     }
-    const deletedTerm = await db.delete(terms)
-      .where(eq(terms.id, id))
-      .returning();
-    if (!deletedTerm.length) {
-      return new NextResponse('Term not found', { status: 404 });
-    }
-    // Convert dates to ISO strings
-    const formattedTerm = {
-      ...deletedTerm[0],
-      startDate: deletedTerm[0].startDate.toISOString(),
-      endDate: deletedTerm[0].endDate.toISOString(),
+
+    // Create user context for audit logging
+    const userContext: UserContext = {
+      id: payload.userId,
+      email: payload.email || 'unknown@example.com',
+      roles: payload.roles
     };
-    return NextResponse.json(formattedTerm);
+
+    // Wrap the operation with audit logging
+    const result = await withDeleteAuditLog(
+      async () => {
+        const deletedTerm = await db.delete(terms)
+          .where(eq(terms.id, id))
+          .returning();
+
+        if (!deletedTerm.length) {
+          throw new Error('Term not found');
+        }
+
+        // Convert dates to ISO strings
+        const formattedTerm = {
+          ...deletedTerm[0],
+          startDate: deletedTerm[0].startDate.toISOString(),
+          endDate: deletedTerm[0].endDate.toISOString(),
+        };
+
+        return formattedTerm;
+      },
+      userContext,
+      'Term',
+      // Before state - get the existing term
+      async () => {
+        const existingTerm = await db.select().from(terms).where(eq(terms.id, id));
+        return existingTerm[0] || null;
+      }
+    );
+
+    if (!result.success) {
+      const errorMessage = result.error || 'Internal server error';
+      
+      if (errorMessage.includes('Term not found')) {
+        return new NextResponse('Term not found', { status: 404 });
+      }
+      
+      return new NextResponse(errorMessage, { status: 500 });
+    }
+
+    return NextResponse.json(result.data);
   } catch (error) {
     console.error('Error deleting term:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
