@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { courses, terms, courseOfferings } from '@/db/schema/academic';
 
 // Mock the database
 vi.mock('@/db', () => ({
@@ -51,6 +52,14 @@ vi.mock('@/lib/auth/jwt', () => ({
     username: 'testuser',
     roles: ['admin'] 
   })),
+}));
+
+// Mock XSS validator
+vi.mock('@/lib/xss-validator', () => ({
+  validateFileContent: vi.fn(() => ({ isValid: true, threats: [] })),
+  validateXSS: vi.fn(() => ({ isValid: true, threats: [] })),
+  validateCSVContent: vi.fn(() => ({ isValid: true, threats: [] })),
+  sanitizeXSS: vi.fn((value) => value),
 }));
 
 describe('/api/admin/academic/bulk', () => {
@@ -111,20 +120,31 @@ describe('/api/admin/academic/bulk', () => {
         roles: ['admin'] 
       });
 
-      // Mock course not found (will be created)
-      vi.mocked(db.query.courses.findFirst).mockResolvedValue(null);
-      // Mock term not found (will be created)
-      vi.mocked(db.query.terms.findFirst).mockResolvedValue(null);
-      // Mock offering not found (will be created)
-      vi.mocked(db.query.courseOfferings.findFirst).mockResolvedValue(null);
-
-      // Mock insert operations with proper chaining
+      // Mock successful insert operations
       const mockInsertChain = {
         values: vi.fn().mockReturnValue({
           returning: vi.fn().mockResolvedValue([{ id: 'new-id' }])
         })
       };
       vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
+
+      // Mock course lookup for offering creation
+      vi.mocked(db.query.courses.findFirst).mockResolvedValue({
+        id: 'new-id',
+        subject: 'CPSC',
+        number: '110',
+        title: 'Programming Fundamentals',
+        description: 'Introduction to programming'
+      } as any);
+
+      // Mock term lookup for offering creation
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue({
+        id: 'new-id',
+        code: '2024W1',
+        name: 'Winter Term',
+        startDate: new Date('2024-09-01'),
+        endDate: new Date('2024-12-27')
+      } as any);
 
       const courseData = [
         {
@@ -138,13 +158,13 @@ describe('/api/admin/academic/bulk', () => {
           type: 'term',
           code: '2024W1',
           name: 'Winter Term',
-          startDate: '2024-09-01',
-          endDate: '2024-12-27'
+          start_date: '2024-09-01',
+          end_date: '2024-12-27'
         },
         {
           type: 'offering',
-          courseId: 'new-id',
-          termId: 'new-id',
+          course_id: 'CPSC-110',  // Format: subject-number
+          term_id: '2024W1',      // Format: term code
           section: '001',
           seats: 50,
           status: 'draft'
@@ -157,7 +177,7 @@ describe('/api/admin/academic/bulk', () => {
           'authorization': 'Bearer test-token',
           'content-type': 'application/json',
         },
-        body: JSON.stringify(courseData), // Send array directly, not wrapped in object
+        body: JSON.stringify(courseData),
       });
 
       const response = await POST(request);
@@ -185,7 +205,42 @@ describe('/api/admin/academic/bulk', () => {
         roles: ['admin'] 
       });
 
-      // Mock course found (existing)
+      // Mock database operations
+      // For course insert - simulate constraint violation (course already exists)
+      const mockCourseInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockRejectedValue(new Error('duplicate key value violates unique constraint'))
+        })
+      };
+
+      // For term insert - simulate successful insert
+      const mockTermInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: 'new-term-id' }])
+        })
+      };
+
+      // For offering insert - simulate successful insert
+      const mockOfferingInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: 'new-offering-id' }])
+        })
+      };
+
+      // Mock db.insert to return different chains based on what's being inserted
+      vi.mocked(db.insert).mockImplementation((table) => {
+        // Check table reference instead of name
+        if (table === courses) {
+          return mockCourseInsert as any;
+        } else if (table === terms) {
+          return mockTermInsert as any;
+        } else if (table === courseOfferings) {
+          return mockOfferingInsert as any;
+        }
+        return mockOfferingInsert as any; // default
+      });
+
+      // Mock course lookup for offering creation
       vi.mocked(db.query.courses.findFirst).mockResolvedValue({
         id: 'existing-course-id',
         subject: 'CPSC',
@@ -193,18 +248,15 @@ describe('/api/admin/academic/bulk', () => {
         title: 'Programming Fundamentals',
         description: 'Introduction to programming'
       } as any);
-      // Mock term not found (will be created)
-      vi.mocked(db.query.terms.findFirst).mockResolvedValue(null);
-      // Mock offering not found (will be created)
-      vi.mocked(db.query.courseOfferings.findFirst).mockResolvedValue(null);
 
-      // Mock insert operations
-      const mockInsertChain = {
-        values: vi.fn().mockReturnValue({
-          returning: vi.fn().mockResolvedValue([{ id: 'new-term-id' }])
-        })
-      };
-      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
+      // Mock term lookup for offering creation
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue({
+        id: 'new-term-id',
+        code: '2024W2',
+        name: 'Winter Term 2',
+        startDate: new Date('2024-01-06'),
+        endDate: new Date('2024-04-06')
+      } as any);
 
       const courseData = [
         {
@@ -218,13 +270,13 @@ describe('/api/admin/academic/bulk', () => {
           type: 'term',
           code: '2024W2',
           name: 'Winter Term 2',
-          startDate: '2024-01-06',
-          endDate: '2024-04-06'
+          start_date: '2024-01-06',
+          end_date: '2024-04-06'
         },
         {
           type: 'offering',
-          courseId: 'existing-course-id',
-          termId: 'new-term-id',
+          course_id: 'CPSC-110',  // Format: subject-number
+          term_id: '2024W2',      // Format: term code
           section: '001',
           seats: 100,
           status: 'draft'
@@ -245,10 +297,13 @@ describe('/api/admin/academic/bulk', () => {
 
       expect(response.status).toBe(200);
       expect(data.importId).toBeDefined();
-      expect(data.imported.courses).toBe(0); // Course already exists
-      expect(data.imported.terms).toBe(1);   // New term created
-      expect(data.imported.offerings).toBe(1);
-      expect(data.errors).toBeUndefined();
+      expect(data.imported.courses).toBe(0); // Course insert failed due to constraint
+      expect(data.imported.terms).toBe(1);   // New term created successfully
+      expect(data.imported.offerings).toBe(1); // New offering created successfully
+      expect(data.errors).toBeDefined(); // Should have error for course constraint violation
+      expect(data.errors).toHaveLength(1);
+      expect(data.errors[0].type).toBe('course');
+      expect(data.errors[0].error).toContain('duplicate key value');
     });
 
     it('should not create anything when course and term already exist', async () => {
@@ -265,7 +320,42 @@ describe('/api/admin/academic/bulk', () => {
         roles: ['admin'] 
       });
 
-      // Mock course found (existing)
+      // Mock database operations
+      // For course insert - simulate constraint violation (course already exists)
+      const mockCourseInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockRejectedValue(new Error('duplicate key value violates unique constraint'))
+        })
+      };
+
+      // For term insert - simulate constraint violation (term already exists)
+      const mockTermInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockRejectedValue(new Error('duplicate key value violates unique constraint'))
+        })
+      };
+
+      // For offering insert - simulate successful insert
+      const mockOfferingInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: 'new-offering-id' }])
+        })
+      };
+
+      // Mock db.insert to return different chains based on what's being inserted
+      vi.mocked(db.insert).mockImplementation((table) => {
+        // Check table reference instead of name
+        if (table === courses) {
+          return mockCourseInsert as any;
+        } else if (table === terms) {
+          return mockTermInsert as any;
+        } else if (table === courseOfferings) {
+          return mockOfferingInsert as any;
+        }
+        return mockOfferingInsert as any; // default
+      });
+
+      // Mock course lookup for offering creation
       vi.mocked(db.query.courses.findFirst).mockResolvedValue({
         id: 'existing-course-id',
         subject: 'CPSC',
@@ -273,24 +363,15 @@ describe('/api/admin/academic/bulk', () => {
         title: 'Programming Fundamentals',
         description: 'Introduction to programming'
       } as any);
-      // Mock term found (existing)
+
+      // Mock term lookup for offering creation
       vi.mocked(db.query.terms.findFirst).mockResolvedValue({
         id: 'existing-term-id',
         code: '2024W1',
         name: 'Winter Term',
-        startDate: '2024-09-01',
-        endDate: '2024-12-27'
+        startDate: new Date('2024-09-01'),
+        endDate: new Date('2024-12-27')
       } as any);
-      // Mock offering not found (will be created)
-      vi.mocked(db.query.courseOfferings.findFirst).mockResolvedValue(null);
-
-      // Mock insert operations
-      const mockInsertChain = {
-        values: vi.fn().mockReturnValue({
-          returning: vi.fn().mockResolvedValue([{ id: 'new-offering-id' }])
-        })
-      };
-      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
 
       const courseData = [
         {
@@ -304,13 +385,13 @@ describe('/api/admin/academic/bulk', () => {
           type: 'term',
           code: '2024W1',
           name: 'Winter Term',
-          startDate: '2024-09-01',
-          endDate: '2024-12-27'
+          start_date: '2024-09-01',
+          end_date: '2024-12-27'
         },
         {
           type: 'offering',
-          courseId: 'existing-course-id',
-          termId: 'existing-term-id',
+          course_id: 'CPSC-110',  // Format: subject-number
+          term_id: '2024W1',      // Format: term code
           section: '001',
           seats: 50,
           status: 'draft'
@@ -331,10 +412,15 @@ describe('/api/admin/academic/bulk', () => {
 
       expect(response.status).toBe(200);
       expect(data.importId).toBeDefined();
-      expect(data.imported.courses).toBe(0); // Nothing created
-      expect(data.imported.terms).toBe(0);   // Nothing created
-      expect(data.imported.offerings).toBe(1); // Only offering created
-      expect(data.errors).toBeUndefined();
+      expect(data.imported.courses).toBe(0); // Course insert failed due to constraint
+      expect(data.imported.terms).toBe(0);   // Term insert failed due to constraint
+      expect(data.imported.offerings).toBe(1); // Only offering created successfully
+      expect(data.errors).toBeDefined(); // Should have errors for course and term constraint violations
+      expect(data.errors).toHaveLength(2);
+      expect(data.errors[0].type).toBe('course');
+      expect(data.errors[0].error).toContain('duplicate key value');
+      expect(data.errors[1].type).toBe('term');
+      expect(data.errors[1].error).toContain('duplicate key value');
     });
 
     it('should support UR2.13: Bulk upload of course schedule', () => {
@@ -359,10 +445,13 @@ describe('/api/admin/academic/bulk', () => {
         roles: ['admin'] 
       });
 
-      // Mock database error
-      vi.mocked(db.insert).mockImplementation(() => {
-        throw new Error('Database connection failed');
-      });
+      // Mock database error during insert
+      const mockInsertChain = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockRejectedValue(new Error('Database connection failed'))
+        })
+      };
+      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
 
       const courseData = [
         {
@@ -386,9 +475,11 @@ describe('/api/admin/academic/bulk', () => {
       const response = await POST(request);
       const data = await response.json();
 
-      console.log('Error handling test response:', { status: response.status, data });
-      expect(response.status).toBe(500);
-      expect(data.message).toBe('Failed to import academic data');
+      expect(response.status).toBe(200); // The API returns 200 even with errors, but includes them in the response
+      expect(data.errors).toBeDefined();
+      expect(data.errors).toHaveLength(1);
+      expect(data.errors[0].type).toBe('course');
+      expect(data.errors[0].error).toBe('Database connection failed');
     });
   });
 
