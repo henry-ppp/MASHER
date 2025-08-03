@@ -199,18 +199,12 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
           sectionMeetings={meetings}
           onClose={() => setShowAssignModal(false)}
           onViewTADetail={(taId) => router.push(`/tas/${taId}`)}
-          onAssign={(payload) => {
-            // Simple POST to backend; replace with real endpoint as needed
-            fetch('/api/calendar/courses/duties', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ ...payload, offeringId }),
-            })
-              .then(() => setShowAssignModal(false))
-              .catch((err) => {
-                console.error('Failed to assign TA', err);
-                alert('Failed to assign TA');
-              });
+          onAssign={(assignments) => {
+            // TA assignment is already handled by the /api/ta-assigning/assign endpoint
+            // No need to call the duties API again
+            setShowAssignModal(false);
+            // Optionally refresh the assigned TAs list
+            // This could be done by refetching the duties or updating local state
           }}
         />
       )}

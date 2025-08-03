@@ -108,21 +108,7 @@ export function isTAAvailableForPeriod(
   blocks: AvailabilityBlock[],
   dayOfWeek?: number
 ): boolean {
-  console.log('🔍 [DEBUG] isTAAvailableForPeriod called with:', {
-    requiredStart,
-    requiredEnd,
-    blocksCount: blocks?.length,
-    blocks,
-    dayOfWeek
-  });
-
   if (!requiredStart || !requiredEnd || !blocks || blocks.length === 0) {
-    console.log('❌ [DEBUG] Early return - missing data:', {
-      hasRequiredStart: !!requiredStart,
-      hasRequiredEnd: !!requiredEnd,
-      hasBlocks: !!blocks,
-      blocksLength: blocks?.length
-    });
     return false;
   }
 
@@ -155,42 +141,18 @@ export function isTAAvailableForPeriod(
     end = new Date(baseDate);
     end.setHours(hours, minutes, seconds || 0, 0);
   }
-  
-  console.log('🔍 [DEBUG] Parsed dates:', {
-    start: !isNaN(start.getTime()) ? start.toISOString() : 'Invalid Date',
-    end: !isNaN(end.getTime()) ? end.toISOString() : 'Invalid Date',
-    startValid: !isNaN(start.getTime()),
-    endValid: !isNaN(end.getTime())
-  });
 
   if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-    console.log('❌ [DEBUG] Invalid dates detected');
     return false;
   }
 
   // Use provided dayOfWeek or calculate from start date
   const targetDayOfWeek = dayOfWeek !== undefined ? dayOfWeek : start.getDay();
-  console.log('🔍 [DEBUG] Day of week:', targetDayOfWeek, '(', getDayName(targetDayOfWeek), ')');
-  console.log('🔍 [DEBUG] Available blocks by day:', {
-    monday: blocks.filter(b => b.dayOfWeek === 1).length,
-    tuesday: blocks.filter(b => b.dayOfWeek === 2).length,
-    wednesday: blocks.filter(b => b.dayOfWeek === 3).length,
-    thursday: blocks.filter(b => b.dayOfWeek === 4).length,
-    friday: blocks.filter(b => b.dayOfWeek === 5).length,
-    saturday: blocks.filter(b => b.dayOfWeek === 6).length,
-    sunday: blocks.filter(b => b.dayOfWeek === 0).length
-  });
 
   // Find all blocks for the required day
   const dayBlocks = blocks.filter(b => b.dayOfWeek === targetDayOfWeek);
-  console.log('🔍 [DEBUG] Blocks for this day:', {
-    totalBlocks: blocks.length,
-    dayBlocksCount: dayBlocks.length,
-    dayBlocks: dayBlocks.map(b => ({ startTime: b.startTime, endTime: b.endTime }))
-  });
 
   if (dayBlocks.length === 0) {
-    console.log('❌ [DEBUG] No blocks found for day', targetDayOfWeek);
     return false;
   }
 
@@ -229,8 +191,6 @@ export function isTAAvailableForPeriod(
     continuousRanges.push(currentRange);
   }
 
-  console.log('🔍 [DEBUG] Combined continuous ranges:', continuousRanges);
-
   // Check if any continuous range covers the required period
   const requiredStartTimeString = requiredStart instanceof Date ? 
     `${requiredStart.getHours().toString().padStart(2, '0')}:${requiredStart.getMinutes().toString().padStart(2, '0')}:${requiredStart.getSeconds().toString().padStart(2, '0')}` : 
@@ -243,34 +203,14 @@ export function isTAAvailableForPeriod(
   const requiredEndMinutes = convertTimeToMinutes(requiredEndTimeString);
 
   for (const range of continuousRanges) {
-    console.log('🔍 [DEBUG] Checking continuous range:', range);
-    
     const rangeStartMinutes = convertTimeToMinutes(range.startTime);
     const rangeEndMinutes = convertTimeToMinutes(range.endTime);
 
-    console.log('🔍 [DEBUG] Range comparison in minutes:', {
-      requiredStart: requiredStart,
-      requiredEnd: requiredEnd,
-      requiredStartTimeString,
-      requiredEndTimeString,
-      rangeStart: range.startTime,
-      rangeEnd: range.endTime,
-      requiredStartMinutes,
-      requiredEndMinutes,
-      rangeStartMinutes,
-      rangeEndMinutes,
-      rangeStartBeforeRequired: rangeStartMinutes <= requiredStartMinutes,
-      rangeEndAfterRequired: rangeEndMinutes >= requiredEndMinutes,
-      coversPeriod: rangeStartMinutes <= requiredStartMinutes && rangeEndMinutes >= requiredEndMinutes
-    });
-
     // If range covers the required period
     if (rangeStartMinutes <= requiredStartMinutes && rangeEndMinutes >= requiredEndMinutes) {
-      console.log('✅ [DEBUG] Found matching continuous range!');
       return true;
     }
   }
 
-  console.log('❌ [DEBUG] No continuous ranges cover the required period');
   return false;
 } 
