@@ -16,27 +16,43 @@ vi.mock('@/db', () => ({
 // Mock fs/promises
 vi.mock('fs/promises', () => ({
   default: {
-    writeFile: vi.fn(),
-    mkdir: vi.fn(),
-    unlink: vi.fn(),
+    writeFile: vi.fn().mockResolvedValue(undefined),
+    mkdir: vi.fn().mockResolvedValue(undefined),
+    unlink: vi.fn().mockResolvedValue(undefined),
   },
-  writeFile: vi.fn(),
-  mkdir: vi.fn(),
-  unlink: vi.fn(),
+  writeFile: vi.fn().mockResolvedValue(undefined),
+  mkdir: vi.fn().mockResolvedValue(undefined),
+  unlink: vi.fn().mockResolvedValue(undefined),
 }));
 
 // Mock path
-vi.mock('path', () => ({
-  join: vi.fn((...args) => args.join('/')),
-}));
+vi.mock('path', () => {
+  const join = vi.fn((...args) => args.join('/'));
+  return {
+    default: { join },
+    join,
+  };
+});
 
-// Mock XSS validator
+// Mock XSS validator with simplified responses
 vi.mock('@/lib/xss-validator', () => ({
   validateFileContent: vi.fn(() => ({ isValid: true, threats: [] })),
   validateXSS: vi.fn(() => ({ isValid: true, threats: [] })),
   validateCSVContent: vi.fn(() => ({ isValid: true, threats: [] })),
   sanitizeXSS: vi.fn((value) => value),
 }));
+
+// Mock NextRequest to avoid hanging on formData()
+const createMockRequest = (courseId: string, file?: File) => {
+  const mockFormData = new FormData();
+  if (file) {
+    mockFormData.append('file', file);
+  }
+  
+  return {
+    formData: vi.fn().mockResolvedValue(mockFormData),
+  } as unknown as NextRequest;
+};
 
 describe('CSV Upload API', () => {
   beforeEach(() => {
@@ -56,30 +72,32 @@ describe('CSV Upload API', () => {
         term: '2025W1',
       } as any);
 
-      const formData = new FormData();
-      const file = new File(['test,csv,content'], 'test.csv', { type: 'text/csv' });
-      formData.append('file', file);
+      // Mock documents insert
+      const mockInsertChain = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ 
+            id: 'doc-1',
+            fileName: 'test_1234567890.csv',
+            fileSize: 15,
+            uploadedAt: new Date()
+          }])
+        })
+      };
+      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
 
-      const request = new NextRequest('http://localhost/api/csv/course-1/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const file = new File(['test,csv,content'], 'test.csv', { type: 'text/csv' });
+      const request = createMockRequest('course-1', file);
 
       const response = await POST(request, { params: { courseId: 'course-1' } });
+      
       expect(response.status).toBe(200);
-    }, 15000); // Increase timeout to 15 seconds
+    });
 
     it('should return error if course ID is missing', async () => {
       const { POST } = await import('@/app/api/csv/[courseId]/upload/route');
 
-      const formData = new FormData();
-      const csvBlob = new Blob(['test'], { type: 'text/csv' });
-      formData.append('file', csvBlob, 'test.csv');
-
-      const request = new NextRequest('http://localhost:3000/api/csv//upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const file = new File(['test'], 'test.csv', { type: 'text/csv' });
+      const request = createMockRequest('', file);
 
       const response = await POST(request, { params: { courseId: '' } });
       const data = await response.json();
@@ -95,14 +113,8 @@ describe('CSV Upload API', () => {
       // Mock course not found
       vi.mocked(db.query.courses.findFirst).mockResolvedValue(null);
 
-      const formData = new FormData();
-      const csvBlob = new Blob(['test'], { type: 'text/csv' });
-      formData.append('file', csvBlob, 'test.csv');
-
-      const request = new NextRequest('http://localhost:3000/api/csv/non-existent-course/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const file = new File(['test'], 'test.csv', { type: 'text/csv' });
+      const request = createMockRequest('non-existent-course', file);
 
       const response = await POST(request, { params: { courseId: 'non-existent-course' } });
       const data = await response.json();
@@ -124,13 +136,7 @@ describe('CSV Upload API', () => {
         description: 'Programming Fundamentals'
       } as any);
 
-      const formData = new FormData();
-      // No file appended
-
-      const request = new NextRequest('http://localhost:3000/api/csv/course-1/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const request = createMockRequest('course-1'); // No file
 
       const response = await POST(request, { params: { courseId: 'course-1' } });
       const data = await response.json();
@@ -151,14 +157,8 @@ describe('CSV Upload API', () => {
         term: '2025W1',
       } as any);
 
-      const formData = new FormData();
       const file = new File(['This is not CSV content'], 'test.txt', { type: 'text/plain' });
-      formData.append('file', file);
-
-      const request = new NextRequest('http://localhost/api/csv/course-1/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const request = createMockRequest('course-1', file);
 
       const response = await POST(request, { params: { courseId: 'course-1' } });
       const data = await response.json();
@@ -179,16 +179,10 @@ describe('CSV Upload API', () => {
         term: '2025W1',
       } as any);
 
-      const formData = new FormData();
       // Create a large file (11MB)
       const largeContent = 'x'.repeat(11 * 1024 * 1024);
       const file = new File([largeContent], 'large.csv', { type: 'text/csv' });
-      formData.append('file', file);
-
-      const request = new NextRequest('http://localhost/api/csv/course-1/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const request = createMockRequest('course-1', file);
 
       const response = await POST(request, { params: { courseId: 'course-1' } });
       const data = await response.json();
@@ -213,20 +207,43 @@ describe('CSV Upload API', () => {
       const originalWriteFile = await import('fs/promises');
       vi.mocked(originalWriteFile.writeFile).mockRejectedValue(new Error('Disk full'));
 
-      const formData = new FormData();
       const file = new File(['test,csv,content'], 'test.csv', { type: 'text/csv' });
-      formData.append('file', file);
-
-      const request = new NextRequest('http://localhost/api/csv/course-1/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const request = createMockRequest('course-1', file);
 
       const response = await POST(request, { params: { courseId: 'course-1' } });
       const data = await response.json();
 
       expect(response.status).toBe(500);
       expect(data.error).toBe('Failed to upload file');
+    });
+
+    it('should handle XSS validation failures', async () => {
+      const { POST } = await import('@/app/api/csv/[courseId]/upload/route');
+      const { db } = await import('@/db');
+      const { validateXSS } = await import('@/lib/xss-validator');
+
+      // Mock course found
+      vi.mocked(db.query.courses.findFirst).mockResolvedValue({
+        id: 'course-1',
+        title: 'Test Course',
+        code: 'TEST101',
+        term: '2025W1',
+      } as any);
+
+      // Mock XSS validation to fail
+      vi.mocked(validateXSS).mockReturnValue({
+        isValid: false,
+        threats: ['Detected script tag'],
+      });
+
+      const file = new File(['test,csv,content'], 'test.csv', { type: 'text/csv' });
+      const request = createMockRequest('course-1', file);
+
+      const response = await POST(request, { params: { courseId: 'course-1' } });
+      const data = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(data.error).toBe('Invalid filename detected');
     });
   });
 
