@@ -219,8 +219,10 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     
     if (isCellInSection(day, hour)) {
       return `${dayName} ${timeRange} - Section Meeting Time`;
+    } else if (!grid[day][hour]) {
+      return `${dayName} ${timeRange} - TA Available`;
     } else {
-      return `${dayName} ${timeRange}`;
+      return `${dayName} ${timeRange} - TA Unavailable`;
     }
   }
 
@@ -256,7 +258,7 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
       >
         <div className="flex items-center gap-1 mb-2 text-xs font-semibold text-gray-700">
           <Calendar className="w-3 h-3" />
-          Section Meeting Times
+          Section Times & TA Availability
         </div>
         
         {loading ? (
@@ -283,13 +285,17 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                   {/* Day Cells */}
                   {grid.map((unavailable, dayIdx) => {
                     const inSection = isCellInSection(dayIdx, hour);
+                    const isAvailable = !unavailable[hour];
                     let cellClass = 'w-4 h-3 rounded-sm border relative transition-colors hover:opacity-80 ';
                     
                     if (inSection) {
                       // Section meeting time: Blue
                       cellClass += 'bg-blue-500 border-blue-600 shadow-sm';
+                    } else if (isAvailable) {
+                      // TA available: Green
+                      cellClass += 'bg-green-200 border-green-300';
                     } else {
-                      // Not section time: Gray
+                      // TA unavailable: Gray
                       cellClass += 'bg-gray-200 border-gray-300';
                     }
                     
@@ -312,6 +318,14 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
             <div className="flex items-center gap-1">
               <div className="w-2 h-2 bg-blue-500 border border-blue-600 rounded-sm"></div>
               <span>Section Meeting Time</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-green-200 border border-green-300 rounded-sm"></div>
+              <span>TA Available</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-gray-200 border border-gray-300 rounded-sm"></div>
+              <span>TA Unavailable</span>
             </div>
           </div>
         </div>
