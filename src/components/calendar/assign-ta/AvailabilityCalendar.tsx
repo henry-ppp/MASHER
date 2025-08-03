@@ -216,10 +216,16 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   function getCellTooltip(day: number, hour: number): string {
     const dayName = dayNames[day];
     const timeRange = `${hour}:00 - ${hour + 1}:00`;
+    const inSection = isCellInSection(day, hour);
+    const isAvailable = !grid[day][hour];
     
-    if (isCellInSection(day, hour)) {
-      return `${dayName} ${timeRange} - Section Meeting Time`;
-    } else if (!grid[day][hour]) {
+    if (inSection) {
+      if (isAvailable) {
+        return `${dayName} ${timeRange} - Section Meeting Time (TA Available)`;
+      } else {
+        return `${dayName} ${timeRange} - ⚠️ CONFLICT: Section Meeting Time (TA Unavailable)`;
+      }
+    } else if (isAvailable) {
       return `${dayName} ${timeRange} - TA Available`;
     } else {
       return `${dayName} ${timeRange} - TA Unavailable`;
@@ -254,7 +260,7 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div ref={calendarRef} className={`bg-white border rounded-lg shadow-lg p-2 w-[200px] ${!isAvailableForPeriod ? 'border-red-400' : 'border-gray-200'}`}
+      <div ref={calendarRef} className={`bg-white border rounded-lg shadow-lg p-2 w-[200px] ${!isAvailableForPeriod ? 'border-red-400' : 'border-gray-300'}`}
       >
         <div className="flex items-center gap-1 mb-2 text-xs font-semibold text-gray-700">
           <Calendar className="w-3 h-3" />
@@ -286,17 +292,24 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                   {grid.map((unavailable, dayIdx) => {
                     const inSection = isCellInSection(dayIdx, hour);
                     const isAvailable = !unavailable[hour];
-                    let cellClass = 'w-4 h-3 rounded-sm border relative transition-colors hover:opacity-80 ';
+                    let cellClass = 'w-4 h-3 rounded-sm border-2 relative transition-colors hover:opacity-80 ';
                     
                     if (inSection) {
-                      // Section meeting time: Blue
-                      cellClass += 'bg-blue-500 border-blue-600 shadow-sm';
-                    } else if (isAvailable) {
-                      // TA available: Green
-                      cellClass += 'bg-green-200 border-green-300';
+                      if (isAvailable) {
+                        // Section meeting time + TA available: Green background, green border
+                        cellClass += 'bg-green-500 border-green-400 shadow-sm';
+                      } else {
+                        // Section meeting time + TA unavailable: Red background, red border (conflict!)
+                        cellClass += 'bg-red-500 border-red-600 shadow-sm';
+                      }
                     } else {
-                      // TA unavailable: Gray
-                      cellClass += 'bg-gray-200 border-gray-300';
+                      if (isAvailable) {
+                        // TA available: Light green background, green border
+                        cellClass += 'bg-green-100 border-green-400';
+                      } else {
+                        // TA unavailable: Light gray background, grey border
+                        cellClass += 'bg-gray-100 border-gray-300';
+                      }
                     }
                     
                     return (
@@ -313,19 +326,19 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
           </div>
         )}
         {/* Legend */}
-        <div className="mt-2 pt-1 border-t border-gray-100">
-          <div className="flex flex-wrap gap-1 text-[8px] text-gray-600 items-center">
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-blue-500 border border-blue-600 rounded-sm"></div>
-              <span>Section Meeting Time</span>
+        <div className="mt-1 pt-1 border-t border-gray-50">
+          <div className="flex flex-wrap gap-1 text-[5px] text-gray-300 items-center justify-center">
+            <div className="flex items-center gap-0.5">
+              <div className="w-1 h-1 bg-green-500 rounded-sm"></div>
+              <span>Available</span>
             </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-green-200 border border-green-300 rounded-sm"></div>
-              <span>TA Available</span>
+            <div className="flex items-center gap-0.5">
+              <div className="w-1 h-1 bg-red-500 rounded-sm"></div>
+              <span>Conflict</span>
             </div>
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-gray-200 border border-gray-300 rounded-sm"></div>
-              <span>TA Unavailable</span>
+            <div className="flex items-center gap-0.5">
+              <div className="w-1 h-1 bg-gray-100 border border-gray-300 rounded-sm"></div>
+              <span>Unavailable</span>
             </div>
           </div>
         </div>
