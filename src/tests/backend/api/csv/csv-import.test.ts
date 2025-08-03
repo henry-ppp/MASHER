@@ -1,6 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
+// Helper function to create mock files with arrayBuffer method
+const createMockFile = (content: string, filename: string, type: string) => {
+  const file = new File([content], filename, { type });
+  Object.defineProperty(file, 'arrayBuffer', {
+    value: async () => new ArrayBuffer(content.length),
+    writable: true
+  });
+  return file;
+};
+
 // Mock the database
 vi.mock('@/db', () => ({
   db: {
@@ -85,7 +95,7 @@ describe('CSV Upload API', () => {
       };
       vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
 
-      const file = new File(['test,csv,content'], 'test.csv', { type: 'text/csv' });
+      const file = createMockFile('test,csv,content', 'test.csv', 'text/csv');
       const request = createMockRequest('course-1', file);
 
       const response = await POST(request, { params: { courseId: 'course-1' } });
@@ -96,7 +106,7 @@ describe('CSV Upload API', () => {
     it('should return error if course ID is missing', async () => {
       const { POST } = await import('@/app/api/csv/[courseId]/upload/route');
 
-      const file = new File(['test'], 'test.csv', { type: 'text/csv' });
+      const file = createMockFile('test', 'test.csv', 'text/csv');
       const request = createMockRequest('', file);
 
       const response = await POST(request, { params: { courseId: '' } });
@@ -113,7 +123,7 @@ describe('CSV Upload API', () => {
       // Mock course not found
       vi.mocked(db.query.courses.findFirst).mockResolvedValue(null);
 
-      const file = new File(['test'], 'test.csv', { type: 'text/csv' });
+      const file = createMockFile('test', 'test.csv', 'text/csv');
       const request = createMockRequest('non-existent-course', file);
 
       const response = await POST(request, { params: { courseId: 'non-existent-course' } });
@@ -157,7 +167,7 @@ describe('CSV Upload API', () => {
         term: '2025W1',
       } as any);
 
-      const file = new File(['This is not CSV content'], 'test.txt', { type: 'text/plain' });
+      const file = createMockFile('This is not CSV content', 'test.txt', 'text/plain');
       const request = createMockRequest('course-1', file);
 
       const response = await POST(request, { params: { courseId: 'course-1' } });
@@ -181,7 +191,7 @@ describe('CSV Upload API', () => {
 
       // Create a large file (11MB)
       const largeContent = 'x'.repeat(11 * 1024 * 1024);
-      const file = new File([largeContent], 'large.csv', { type: 'text/csv' });
+      const file = createMockFile(largeContent, 'large.csv', 'text/csv');
       const request = createMockRequest('course-1', file);
 
       const response = await POST(request, { params: { courseId: 'course-1' } });
