@@ -49,6 +49,8 @@ const TACard: React.FC<TACardProps> = ({
             : 'border-gray-200 bg-gray-100 text-gray-400 opacity-60'
       }`}
       onClick={() => isAvailableForPeriod && onSelect(ta.id)}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
       title={isAvailableForPeriod ? undefined : 'TA is not available for the required time'}
     >
       <div className="flex justify-between items-start">
@@ -82,12 +84,6 @@ const TACard: React.FC<TACardProps> = ({
         <div className="flex items-center gap-1">
           <button
             className="calendar-button p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
-            onMouseEnter={handleEnter}
-            onMouseLeave={handleLeave}
-            onClick={e => {
-              e.stopPropagation();
-              setShowAvailability(!showAvailability);
-            }}
             title="View availability"
             // Always allow hover/click for calendar
             disabled={false}

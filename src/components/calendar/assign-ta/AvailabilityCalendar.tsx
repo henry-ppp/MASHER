@@ -104,31 +104,31 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   useEffect(() => {
     if (isVisible) {
       const updatePosition = () => {
-        const button = document.querySelector(`[data-ta-id="${taId}"] .calendar-button`);
-        const calendarHeight = calendarRef.current?.offsetHeight || 320; // fallback height
-        const calendarWidth = 200; // calendar width from CSS
-        if (button) {
-          const rect = button.getBoundingClientRect();
-          let top = rect.top - 20;
-          let left = rect.right + 8;
-          const margin = 8;
+        // Find the modal content container using data attribute
+        const modal = document.querySelector('[data-modal-content="true"]');
+        console.log('🔍 [DEBUG] Modal element found:', modal);
+        if (modal) {
+          const modalRect = modal.getBoundingClientRect();
+          const calendarHeight = calendarRef.current?.offsetHeight || 320; // fallback height
+          const calendarWidth = 200; // calendar width from CSS
+          const margin = 16;
           
-          // Prevent overflow below the screen
-          if (top + calendarHeight + margin > window.innerHeight) {
-            top = window.innerHeight - calendarHeight - margin;
-            if (top < margin) top = margin; // prevent negative
-          }
+          // Position at right bottom corner of modal content
+          const left = modalRect.right - calendarWidth - margin;
+          const top = modalRect.bottom - calendarHeight - margin;
           
-          // Prevent overflow to the right of the screen
-          if (left + calendarWidth + margin > window.innerWidth) {
-            left = rect.left - calendarWidth - margin;
-            if (left < margin) left = margin; // prevent negative
-          }
+          console.log('🔍 [DEBUG] Positioning:', {
+            modalRect: { right: modalRect.right, bottom: modalRect.bottom },
+            calendarSize: { width: calendarWidth, height: calendarHeight },
+            position: { left, top }
+          });
           
           setPosition({
             x: left,
             y: top
           });
+        } else {
+          console.log('❌ [DEBUG] Modal element not found');
         }
       };
       
@@ -251,7 +251,7 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
 
   const calendar = (
     <div
-      className="fixed z-[120]"
+      className="fixed z-[70]"
       style={{ 
         pointerEvents: 'auto', 
         left: `${position.x}px`, 

@@ -215,6 +215,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
       <div
         className="bg-white rounded-xl shadow-2xl w-11/12 max-w-5xl h-[85vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
+        data-modal-content="true"
       >
         {modalMode === 'assign' ? (
           <>
