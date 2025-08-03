@@ -77,16 +77,9 @@ export const useAssignTA = (
       const termCode = sectionMeetings[0]?.termCode;
       const termName = sectionMeetings[0]?.termName;
       
-      console.log('🔍 [DEBUG] Term information from section meetings:', {
-        termCode,
-        termName,
-        sectionMeetings: sectionMeetings.map(m => ({ termCode: m.termCode, termName: m.termName }))
-      });
-      
       // Add term filter if available
       if (termCode) {
         query.append('termCode', termCode);
-        console.log('🔍 [DEBUG] Added termCode filter:', termCode);
       }
       
       // Use the first duty's meeting time if it has flexible time
@@ -100,16 +93,6 @@ export const useAssignTA = (
       const firstMeetingWithTime = sectionMeetingsWithTime[0];
       const startTime = flexibleDuty?.meetingStart || firstMeetingWithTime?.startTime;
       const endTime = flexibleDuty?.meetingEnd || firstMeetingWithTime?.endTime;
-      
-      console.log('🔍 [DEBUG] Time requirements for availability check:', {
-        duties,
-        flexibleDuty,
-        currentSection,
-        sectionMeetingsWithTime,
-        firstMeetingWithTime,
-        startTime,
-        endTime
-      });
       
       // Only add meeting time parameters if they are valid dates
       if (startTime) {
@@ -132,7 +115,6 @@ export const useAssignTA = (
       if (filters.search) query.append('search', filters.search);
       
       const token = localStorage.getItem('token');
-      console.log('🔍 [DEBUG] Fetching available TAs with query:', query.toString());
       
       const res = await fetch(`/api/ta-assigning/available?${query.toString()}`, {
         headers: {
@@ -141,12 +123,6 @@ export const useAssignTA = (
         },
       });
       const data = await res.json();
-      
-      console.log('🔍 [DEBUG] Available TAs API response:', {
-        status: res.status,
-        dataLength: Array.isArray(data) ? data.length : 'not array',
-        data: data
-      });
       
       if (Array.isArray(data)) {
         setTaList(data);

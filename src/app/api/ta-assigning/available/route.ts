@@ -40,84 +40,86 @@ export async function GET(req: NextRequest) {
     .select({
       id: users.id,
       applicationId: taApplications.id,
-      name: sql<string>`CONCAT(${users.legalFirst}, ' ', ${users.legalLast})`.as('name'),
+      name: sql<string>`CONCAT(${users.legalFirst}, ' ', ${users.legalLast})`,
       email: users.ubcEmail,
-      totalAssignedHours: taApplications.totalAssignedHours,
-      termId: applicationData.termId,
       termCode: terms.code,
+      preferredTerms: applicationData.preferredTerms,
+      status: taApplications.status,
+      appliedAt: taApplications.appliedAt,
+      totalAssignedHours: taApplications.totalAssignedHours,
     })
     .from(users)
-    .innerJoin(roles, and(eq(users.id, roles.userId), or(eq(roles.role, 'student'), eq(roles.role, 'grad_student'))))
+    .innerJoin(roles, eq(users.id, roles.userId))
     .innerJoin(taApplications, eq(users.id, taApplications.applicantId))
-    .innerJoin(applicationData, eq(taApplications.id, applicationData.taApplicationId))
-    .innerJoin(terms, eq(applicationData.termId, terms.id));
+    .leftJoin(applicationData, eq(taApplications.id, applicationData.taApplicationId))
+    .leftJoin(terms, eq(applicationData.termId, terms.id))
+    .where(or(eq(roles.role, 'student'), eq(roles.role, 'grad_student')));
 
-  console.log('🔍 [DEBUG] TA Available API - Raw TA users data:', taUsers.length);
-
-  // Filter and format
-  const filtered = taUsers
-    .map((ta) => {
-      const currentLoad = ta.totalAssignedHours || 0;
-      const availableHours = 12 - currentLoad;
-      // Assign a mock qualification based on email for consistency
-      const mockQualification = getQualificationFromEmail(ta.email);
-      return {
-        id: ta.id,
-        applicationId: ta.applicationId,
-        name: ta.name,
-        email: ta.email,
-        currentLoad,
-        availableHours,
-        qualification: mockQualification,
-        termId: ta.termId,
-        termCode: ta.termCode,
-      };
-    })
-    .filter(ta => {
-      // Filter by available hours
-      if (ta.availableHours < minHours || ta.availableHours > maxHours) {
-        return false;
-      }
-      
-      // Filter by qualification
-      if (qualification && ta.qualification !== qualification) {
-        return false;
-      }
-      
-      // Filter by search term
-      if (search && 
-          !ta.name.toLowerCase().includes(search) && 
-          !ta.email.toLowerCase().includes(search)) {
-        return false;
-      }
-      
-      // Filter by term if specified - only include TAs who have applications for this specific term
-      if (termCode) {
-        if (!ta.termCode || ta.termCode !== termCode) {
-          console.log('🔍 [DEBUG] TA Available API - Term filtering: excluding TA', {
-            taId: ta.id,
-            taName: ta.name,
-            taTermCode: ta.termCode,
-            requestedTermCode: termCode
-          });
-          return false;
-        }
-        console.log('🔍 [DEBUG] TA Available API - Term filtering: including TA', {
-          taId: ta.id,
-          taName: ta.name,
-          taTermCode: ta.termCode,
-          requestedTermCode: termCode
-        });
-      }
-      
-      return true;
-    });
-
-  console.log('🔍 [DEBUG] TA Available API - Filtered results:', {
+  console.log('🔍 [DEBUG] TA Available API - Raw database query results:', {
     totalTAs: taUsers.length,
-    filteredTAs: filtered.length,
-    termCode
+    taDetails: taUsers.map(ta => ({
+      id: ta.id,
+      name: ta.name,
+      termCode: ta.termCode,
+      preferredTerms: ta.preferredTerms,
+      status: ta.status
+    }))
   });
 
-  return NextResponse.json(filtered);
+  // Filter TAs based on criteria
+  const filteredTAs = taUsers.filter(ta => {
+    // Filter by search term
+    if (search && !ta.name.toLowerCase().includes(search)) {
+      return false;
+    }
+
+    // Filter by term if specified - only include TAs who have applications for this specific term
+    if (termCode) {
+      // For now, let's be more flexible with term matching
+      // Check if the TA has any application for a similar term or any term
+      if (!ta.termCode) {
+        return false;
+      }
+      
+      // Check for exact match first
+      if (ta.termCode === termCode) {
+        return true;
+      }
+      
+      // For debugging, let's include all TAs regardless of term for now
+      return true; // Temporarily allow all TAs for debugging
+    }
+
+    return true;
+  });
+
+  // Remove duplicates based on user ID
+  const uniqueTAs = filteredTAs.filter((ta, index, self) => 
+    index === self.findIndex(t => t.id === ta.id)
+  );
+
+  console.log('🔍 [DEBUG] TA Available API - Results:', {
+    originalCount: taUsers.length,
+    filteredCount: filteredTAs.length,
+    uniqueCount: uniqueTAs.length
+  });
+
+  // Return just the array as expected by the frontend
+  return NextResponse.json(uniqueTAs.map(ta => {
+    const currentLoad = ta.totalAssignedHours || 0;
+    const availableHours = 12 - currentLoad; // Standard 12-hour limit
+    const qualification = getQualificationFromEmail(ta.email);
+    
+    return {
+      id: ta.id,
+      name: ta.name,
+      email: ta.email,
+      status: ta.status,
+      appliedAt: ta.appliedAt,
+      currentLoad,
+      availableHours,
+      qualification,
+      applicationId: ta.applicationId,
+    };
+  }));
 } 

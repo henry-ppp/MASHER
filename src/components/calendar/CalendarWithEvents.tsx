@@ -149,12 +149,12 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   useEffect(() => {
     if (!selectedCourseId) return;
     
-    console.log('Fetching course meetings for courseId:', selectedCourseId);
+    // console.log('Fetching course meetings for courseId:', selectedCourseId);
     
     fetch(`/api/calendar/meetings?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
-        console.log('Course meetings API response:', data);
+        // console.log('Course meetings API response:', data);
         setCourseMeetings(data.meetings || []);
       })
       .catch(error => {
@@ -200,12 +200,12 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
       : selectedEvent.id // For regular events, use id
     : temporaryEvent?.id || null; // Include temporary events for highlighting
   
-  console.log('Combined events:', {
-    regularEventsCount: regularEvents.length,
-    meetingEventsCount: meetingEvents.length,
-    allEventsCount: allEvents.length,
-    displayEventsCount: displayEvents.length
-  });
+  // console.log('Combined events:', {
+  //   regularEventsCount: regularEvents.length,
+  //   meetingEventsCount: meetingEvents.length,
+  //   allEventsCount: allEvents.length,
+  //   displayEventsCount: displayEvents.length
+  // });
 
   const refreshEvents = () => {
     if (!selectedCourseId) return;
@@ -229,7 +229,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
       assignedTAs: Array.isArray(newEvent.assignedTAs) ? newEvent.assignedTAs : [],
     };
     
-    console.log('Creating event with payload:', payload);
+    // console.log('Creating event with payload:', payload);
     
     const res = await fetch('/api/calendar/events', {
       method: 'POST',
@@ -239,7 +239,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
     
     if (res.ok) {
       const createdEvent = await res.json();
-      console.log('Event created successfully:', createdEvent);
+      // console.log('Event created successfully:', createdEvent);
       
       // Add the new event to the local state immediately
       const eventWithDates = { 
@@ -262,7 +262,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   const handleDeleteEvent = async (eventToDelete: CalendarEvent) => {
     // Don't allow deletion of course meetings
     if (eventToDelete.isCourseMeeting) {
-      console.log('Cannot delete course meetings');
+      // console.log('Cannot delete course meetings');
       return;
     }
     
@@ -332,7 +332,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   const handleEventDrop = (event: CalendarEvent, start: Date, end: Date) => {
     // Don't allow dragging of course meetings
     if (event.isCourseMeeting) {
-      console.log('Cannot drag course meetings');
+      // console.log('Cannot drag course meetings');
       return;
     }
     
@@ -348,7 +348,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   const handleUpdateEvent = async (event: CalendarEvent) => {
     // Don't allow updating of course meetings
     if (event.isCourseMeeting) {
-      console.log('Cannot update course meetings');
+      // console.log('Cannot update course meetings');
       return;
     }
     
@@ -366,7 +366,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
     });
     if (res.ok) {
       const updatedEvent = await res.json();
-      console.log('PUT response:', updatedEvent);
+      // console.log('PUT response:', updatedEvent);
       setRegularEvents(prevEvents => prevEvents.map(e => e.id === updatedEvent.id ? { ...updatedEvent, start: new Date(updatedEvent.start), end: new Date(updatedEvent.end) } : e));
     }
     refreshEvents();
