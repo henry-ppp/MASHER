@@ -7,6 +7,7 @@ export class NotificationScheduler {
    * Start daily notification checks (runs every 24 hours)
    */
   startDailyChecks(): void {
+    // For testing, run every 5 minutes instead of 24 hours
     const intervalId = setInterval(async () => {
       console.log('🕐 Running daily notification checks...');
       try {
@@ -15,16 +16,17 @@ export class NotificationScheduler {
       } catch (error) {
         console.error('❌ Error in daily notification checks:', error);
       }
-    }, 24 * 60 * 60 * 1000); // 24 hours
+    }, 5 * 60 * 1000); // 5 minutes for testing (change to 24 * 60 * 60 * 1000 for production)
 
     this.intervals.set('daily', intervalId);
-    console.log('📅 Daily notification scheduler started');
+    console.log('📅 Daily notification scheduler started (runs every 5 minutes for testing)');
   }
 
   /**
    * Start hourly notification checks (runs every hour)
    */
   startHourlyChecks(): void {
+    // For testing, run every 2 minutes instead of 1 hour
     const intervalId = setInterval(async () => {
       console.log('🕐 Running hourly notification checks...');
       try {
@@ -35,16 +37,17 @@ export class NotificationScheduler {
       } catch (error) {
         console.error('❌ Error in hourly notification checks:', error);
       }
-    }, 60 * 60 * 1000); // 1 hour
+    }, 2 * 60 * 1000); // 2 minutes for testing (change to 60 * 60 * 1000 for production)
 
     this.intervals.set('hourly', intervalId);
-    console.log('📅 Hourly notification scheduler started');
+    console.log('📅 Hourly notification scheduler started (runs every 2 minutes for testing)');
   }
 
   /**
    * Start weekly notification checks (runs every 7 days)
    */
   startWeeklyChecks(): void {
+    // For testing, run every 1 minute instead of 7 days
     const intervalId = setInterval(async () => {
       console.log('🕐 Running weekly notification checks...');
       try {
@@ -53,10 +56,10 @@ export class NotificationScheduler {
       } catch (error) {
         console.error('❌ Error in weekly notification checks:', error);
       }
-    }, 7 * 24 * 60 * 60 * 1000); // 7 days
+    }, 1 * 60 * 1000); // 1 minute for testing (change to 7 * 24 * 60 * 60 * 1000 for production)
 
     this.intervals.set('weekly', intervalId);
-    console.log('📅 Weekly notification scheduler started');
+    console.log('📅 Weekly notification scheduler started (runs every 1 minute for testing)');
   }
 
   /**
@@ -98,9 +101,9 @@ export class NotificationScheduler {
    */
   getStatus(): { [key: string]: boolean } {
     const status: { [key: string]: boolean } = {};
-    this.intervals.forEach((_, type) => {
-      status[type] = true;
-    });
+    status.daily = this.intervals.has('daily');
+    status.hourly = this.intervals.has('hourly');
+    status.weekly = this.intervals.has('weekly');
     return status;
   }
 }

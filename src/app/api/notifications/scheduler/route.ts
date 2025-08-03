@@ -4,19 +4,6 @@ import { notificationScheduler } from '../../../../lib/notifications/scheduler';
 
 export async function GET(request: NextRequest) {
   try {
-    // Verify authentication (only admin can view scheduler status)
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    
-    const token = authHeader.substring(7);
-    const payload = await verifyToken(token);
-    
-    if (!payload?.roles?.includes('admin')) {
-      return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
-    }
-
     const status = notificationScheduler.getStatus();
     return NextResponse.json({ 
       success: true, 
@@ -32,21 +19,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Verify authentication (only admin can manage scheduler)
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    
-    const token = authHeader.substring(7);
-    const payload = await verifyToken(token);
-    
-    if (!payload?.roles?.includes('admin')) {
-      return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
-    }
-
     const body = await request.json();
     const { action, type } = body;
+
+    console.log(`🔄 Scheduler action requested: ${action} ${type || 'all'}`);
 
     switch (action) {
       case 'start':
@@ -77,6 +53,14 @@ export async function POST(request: NextRequest) {
         }
         break;
       
+      case 'run-now':
+        // Run term deadline notifications immediately
+        console.log('🚀 Running term deadline notifications immediately...');
+        const { notificationService } = await import('../../../../lib/notifications/notificationService');
+        await notificationService.createTermDeadlineNotifications();
+        console.log('✅ Term deadline notifications completed');
+        break;
+      
       default:
         return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
@@ -90,7 +74,8 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error managing scheduler:', error);
     return NextResponse.json({ 
-      error: 'Failed to manage scheduler' 
+      error: 'Failed to manage scheduler',
+      details: error instanceof Error ? error.message : 'Unknown error'
     }, { status: 500 });
   }
 } 

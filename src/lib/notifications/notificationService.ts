@@ -338,11 +338,10 @@ export class NotificationService {
       body = `The ${termName} (${termCode}) term starts in ${daysUntilTerm} days (${startDate.toLocaleDateString()}). Please prepare your TA requests.`;
     }
 
-    await this.createNotification({
+    await this.createDualNotification({
       recipientId: instructorUserId,
       title,
       body,
-      channel: 'email',
       metadata: {
         type: 'term_deadline',
         termCode,
@@ -599,6 +598,239 @@ export class NotificationService {
         .set({ isRead: true })
         .where(eq(notifications.recipientId, userId));
     }
+  }
+
+  /**
+   * Create term deadline notifications for instructors
+   * This method checks upcoming terms and sends reminders to instructors
+   */
+  async createTermDeadlineNotifications(): Promise<void> {
+    console.log('📅 Creating term deadline notifications...');
+    
+    try {
+      const now = new Date();
+      const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      
+      // Get all terms that start within the next 30 days
+      const upcomingTerms = await db
+        .select()
+        .from(terms)
+        .where(
+          and(
+            // Term starts within next 30 days
+            terms.startDate >= now,
+            terms.startDate <= thirtyDaysFromNow
+          )
+        );
+
+      console.log(`📅 Found ${upcomingTerms.length} upcoming terms`);
+
+      // Get ALL instructors (not just those assigned to courses)
+      const allInstructorIds = await this.getUsersByRole('instructor');
+      console.log(`👨‍🏫 Found ${allInstructorIds.length} total instructors in the system`);
+
+      for (const term of upcomingTerms) {
+        const daysUntilStart = Math.ceil((term.startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        const daysUntilEnd = Math.ceil((term.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+
+        console.log(`📅 Processing term ${term.code}: ${daysUntilStart} days until start, ${daysUntilEnd} days until end`);
+
+        // Send start date reminders to ALL instructors
+        if (daysUntilStart <= 30 && daysUntilStart > 14) {
+          // 30-15 days before term starts
+          console.log(`🔔 Sending 30-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermDeadline(
+              instructorId,
+              term.code,
+              term.name,
+              term.startDate,
+              daysUntilStart
+            );
+          }
+        } else if (daysUntilStart <= 14 && daysUntilStart > 7) {
+          // 14-8 days before term starts
+          console.log(`🔔 Sending 14-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermDeadline(
+              instructorId,
+              term.code,
+              term.name,
+              term.startDate,
+              daysUntilStart
+            );
+          }
+        } else if (daysUntilStart <= 7 && daysUntilStart > 2) {
+          // 7-3 days before term starts
+          console.log(`🔔 Sending 7-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermDeadline(
+              instructorId,
+              term.code,
+              term.name,
+              term.startDate,
+              daysUntilStart
+            );
+          }
+        } else if (daysUntilStart <= 2 && daysUntilStart > 1) {
+          // 2 days before term starts
+          console.log(`🔔 Sending 2-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermDeadline(
+              instructorId,
+              term.code,
+              term.name,
+              term.startDate,
+              daysUntilStart
+            );
+          }
+        } else if (daysUntilStart === 1) {
+          // 1 day before term starts
+          console.log(`🔔 Sending 1-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermDeadline(
+              instructorId,
+              term.code,
+              term.name,
+              term.startDate,
+              daysUntilStart
+            );
+          }
+        }
+
+        // Send end date reminders to ALL instructors
+        if (daysUntilEnd === 30) {
+          // 30 days before term ends
+          console.log(`🔔 Sending 30-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermEndReminder(
+              instructorId,
+              term.code,
+              term.name,
+              term.endDate,
+              daysUntilEnd
+            );
+          }
+        } else if (daysUntilEnd === 14) {
+          // 14 days before term ends
+          console.log(`🔔 Sending 14-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermEndReminder(
+              instructorId,
+              term.code,
+              term.name,
+              term.endDate,
+              daysUntilEnd
+            );
+          }
+        } else if (daysUntilEnd === 7) {
+          // 7 days before term ends
+          console.log(`🔔 Sending 7-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermEndReminder(
+              instructorId,
+              term.code,
+              term.name,
+              term.endDate,
+              daysUntilEnd
+            );
+          }
+        } else if (daysUntilEnd === 2) {
+          // 2 days before term ends
+          console.log(`🔔 Sending 2-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermEndReminder(
+              instructorId,
+              term.code,
+              term.name,
+              term.endDate,
+              daysUntilEnd
+            );
+          }
+        } else if (daysUntilEnd === 1) {
+          // 1 day before term ends
+          console.log(`🔔 Sending 1-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
+          for (const instructorId of allInstructorIds) {
+            await this.notifyTermEndReminder(
+              instructorId,
+              term.code,
+              term.name,
+              term.endDate,
+              daysUntilEnd
+            );
+          }
+        }
+      }
+
+      console.log('✅ Term deadline notifications completed');
+    } catch (error) {
+      console.error('❌ Error creating term deadline notifications:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Notify instructor about term end
+   */
+  async notifyTermEndReminder(
+    instructorUserId: string,
+    termCode: string,
+    termName: string,
+    endDate: Date,
+    daysUntilEnd: number
+  ): Promise<void> {
+    const title = `${termCode} Term Ending Soon`;
+    const body = `The ${termName} (${termCode}) term ends in ${daysUntilEnd} days (${endDate.toLocaleDateString()}). Please ensure all TA evaluations and final reports are completed.`;
+
+    await this.createDualNotification({
+      recipientId: instructorUserId,
+      title,
+      body,
+      metadata: {
+        type: 'term_end_reminder',
+        termCode,
+        termName,
+        endDate: endDate.toISOString(),
+        daysUntilEnd,
+      },
+    });
+  }
+
+  /**
+   * Run all notification checks (for daily scheduler)
+   */
+  async runAllNotificationChecks(): Promise<void> {
+    console.log('🔄 Running all notification checks...');
+    
+    try {
+      // Create term deadline notifications
+      await this.createTermDeadlineNotifications();
+      
+      // Add other notification checks here as needed
+      // await this.createStatusChangeNotifications();
+      // await this.createAllocationNotifications();
+      
+      console.log('✅ All notification checks completed');
+    } catch (error) {
+      console.error('❌ Error in notification checks:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Create status change notifications (placeholder for hourly scheduler)
+   */
+  async createStatusChangeNotifications(): Promise<void> {
+    // This method can be implemented for other status change notifications
+    console.log('📊 Creating status change notifications...');
+  }
+
+  /**
+   * Create allocation notifications (placeholder for hourly scheduler)
+   */
+  async createAllocationNotifications(): Promise<void> {
+    // This method can be implemented for allocation-related notifications
+    console.log('📊 Creating allocation notifications...');
   }
 }
 
