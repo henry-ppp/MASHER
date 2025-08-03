@@ -10,7 +10,6 @@ import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalend
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
 import TAAllocationEditor from "@/components/scheduler/ta-assigning/TAAllocationEditor";
 import ProfileButton from "@/components/ProfileButton";
-import { NotificationsButton } from "@/components/NotificationsButton";
 import { useRouter } from "next/navigation";
 import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
 import { ChevronLeft, Calendar as CalendarIcon, BookOpen, Users, Clock, ChevronDown, ChevronUp } from "lucide-react";
@@ -87,7 +86,7 @@ export default function TASchedulingPage() {
     try {
       setLoadingTerms(true);
       setError(null);
-      
+
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
 
       if (!token) {
@@ -113,7 +112,7 @@ export default function TASchedulingPage() {
       setRecentTerms(data.recentTerms || []);
       setPastTerms(data.pastTerms || []);
       setCurrentTerm(data.currentTerm);
-      
+
       // Debug information
       console.log('Terms API Response:', {
         showAllTerms,
@@ -124,7 +123,7 @@ export default function TASchedulingPage() {
         pastTermsCount: data.pastTerms?.length,
         totalTermsCount: (data.recentTerms?.length || 0) + (data.pastTerms?.length || 0)
       });
-      
+
       // NO AUTO-SELECTION - let user choose what they want
       setLoadingTerms(false);
     } catch (err: any) {
@@ -137,7 +136,7 @@ export default function TASchedulingPage() {
     try {
       setLoadingTerms(true);
       setError(null);
-      
+
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
 
       if (!token) {
@@ -163,7 +162,7 @@ export default function TASchedulingPage() {
       setRecentTerms(data.recentTerms || []);
       setPastTerms(data.pastTerms || []);
       setCurrentTerm(data.currentTerm);
-      
+
       // Debug information
       console.log('Terms API Response:', {
         showAllTerms: showAll,
@@ -174,7 +173,7 @@ export default function TASchedulingPage() {
         pastTermsCount: data.pastTerms?.length,
         totalTermsCount: (data.recentTerms?.length || 0) + (data.pastTerms?.length || 0)
       });
-      
+
       // NO AUTO-SELECTION - let user choose what they want
       setLoadingTerms(false);
     } catch (err: any) {
@@ -187,9 +186,9 @@ export default function TASchedulingPage() {
     try {
       setLoadingCourses(true);
       setError(null);
-      
+
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      
+
       if (!token) {
         setError('Authentication required');
         setLoadingCourses(false);
@@ -280,7 +279,7 @@ export default function TASchedulingPage() {
 
       alert(`Successfully assigned ${applicant.name} to ${selectedCourse?.code}!`);
       setShowAssignTAModal(false);
-      
+
       if (selectedCourse) {
         fetchCourseDetails(selectedCourse.id);
         fetchAvailableApplicants(selectedCourse.id);
@@ -390,7 +389,7 @@ export default function TASchedulingPage() {
   // Breadcrumb component
   const Breadcrumb = () => {
     const breadcrumbs = [];
-    
+
     if (currentView === 'terms') {
       breadcrumbs.push({ name: 'Terms', active: true });
     } else if (currentView === 'courses') {
@@ -492,11 +491,10 @@ export default function TASchedulingPage() {
           </div>
           <div className="flex items-center space-x-4">
             {/* Assign TA button removed */}
-            <NotificationsButton />
             <ProfileButton />
           </div>
         </header>
-        
+
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
@@ -509,13 +507,13 @@ export default function TASchedulingPage() {
                   <div className="text-center py-12">
                     <CalendarIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                     <p className="text-gray-600 mb-4">No terms available for TA assigning</p>
-                    <Button 
+                    <Button
                       onClick={() => {
                         const newShowAllTerms = !showAllTerms;
                         setShowAllTerms(newShowAllTerms);
                         setSelectedTerm(null);
                         setTimeout(() => fetchTermsWithParam(newShowAllTerms), 100);
-                      }} 
+                      }}
                       className="bg-orange-600 hover:bg-orange-700"
                     >
                       Show All Terms
@@ -531,13 +529,11 @@ export default function TASchedulingPage() {
                           {recentTerms.map((term) => (
                             <div
                               key={term.id}
-                              className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${
-                                currentTerm?.id === term.id ? 'border-green-500 bg-green-50' : ''
-                              } ${
-                                term.offeringCount === 0 
-                                  ? 'opacity-50 cursor-not-allowed' 
+                              className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${currentTerm?.id === term.id ? 'border-green-500 bg-green-50' : ''
+                                } ${term.offeringCount === 0
+                                  ? 'opacity-50 cursor-not-allowed'
                                   : 'hover:shadow-lg cursor-pointer'
-                              }`}
+                                }`}
                               onClick={() => term.offeringCount > 0 && handleTermSelect(term)}
                             >
                               <div className="flex items-center justify-between mb-2">
@@ -615,11 +611,10 @@ export default function TASchedulingPage() {
                             {pastTerms.map((term) => (
                               <div
                                 key={term.id}
-                                className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${
-                                  term.offeringCount === 0 
-                                    ? 'opacity-50 cursor-not-allowed' 
+                                className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${term.offeringCount === 0
+                                    ? 'opacity-50 cursor-not-allowed'
                                     : 'hover:shadow-lg cursor-pointer'
-                                }`}
+                                  }`}
                                 onClick={() => term.offeringCount > 0 && handleTermSelect(term)}
                               >
                                 <div className="flex items-center justify-between mb-2">
@@ -666,11 +661,10 @@ export default function TASchedulingPage() {
                     {courses.map((course) => (
                       <div
                         key={course.id}
-                        className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${
-                          course.hasInstructor 
-                            ? 'hover:shadow-lg cursor-pointer' 
+                        className={`bg-white rounded-lg shadow-md p-6 border border-gray-200 transition-all ${course.hasInstructor
+                            ? 'hover:shadow-lg cursor-pointer'
                             : 'opacity-60 cursor-not-allowed'
-                        }`}
+                          }`}
                         onClick={() => {
                           if (!course.hasInstructor) {
                             setShowNoInstructorModal(true);
@@ -684,15 +678,14 @@ export default function TASchedulingPage() {
                           {course.code}
                         </h3>
                         <p className="text-gray-600 text-sm mb-4">{course.title}</p>
-                        
+
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between">
                             <span className="text-gray-500">Status:</span>
-                            <span className={`font-medium ${
-                              course.status === 'Fully Assigned' ? 'text-green-600' :
-                              course.status === 'Partially Assigned' ? 'text-yellow-600' :
-                              course.status === 'Pending' ? 'text-orange-600' : 'text-gray-600'
-                            }`}>
+                            <span className={`font-medium ${course.status === 'Fully Assigned' ? 'text-green-600' :
+                                course.status === 'Partially Assigned' ? 'text-yellow-600' :
+                                  course.status === 'Pending' ? 'text-orange-600' : 'text-gray-600'
+                              }`}>
                               {course.status}
                             </span>
                           </div>
@@ -707,7 +700,7 @@ export default function TASchedulingPage() {
                             </span>
                           </div>
                         </div>
-                        
+
                         <div className="mt-4 pt-4 border-t border-gray-200">
                           <p className="text-xs text-gray-500">
                             {course.totalOfferings} offering{course.totalOfferings !== 1 ? 's' : ''}
@@ -903,7 +896,7 @@ export default function TASchedulingPage() {
                 </p>
               </div>
               <p className="text-gray-600 mb-4">
-                This course does not have an instructor assigned to all its offerings. 
+                This course does not have an instructor assigned to all its offerings.
                 You need to assign an instructor first before you can assign TAs to this course.
               </p>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">

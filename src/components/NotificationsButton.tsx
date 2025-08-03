@@ -155,7 +155,7 @@ export function NotificationsButton() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-96 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[600px] overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
@@ -179,7 +179,7 @@ export function NotificationsButton() {
           </div>
 
           {/* Notifications List */}
-          <div className="max-h-80 overflow-y-auto">
+          <div className="max-h-[500px] overflow-y-auto">
             {isLoading ? (
               <div className="p-4 text-center text-gray-500">
                 Loading notifications...
@@ -206,7 +206,7 @@ export function NotificationsButton() {
                             {formatDate(notification.createdAt)}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+                        <p className="text-sm text-gray-600 mt-1 leading-relaxed">
                           {notification.body}
                         </p>
                         <div className="flex items-center justify-between mt-2">
