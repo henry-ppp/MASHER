@@ -14,6 +14,8 @@ interface TACardProps {
   requiredStart?: Date | string | null;
   requiredEnd?: Date | string | null;
   sectionMeetings?: any[]; // Add section meetings prop
+  mode?: 'real' | 'loading' | 'mock'; // Add calendar mode prop
+  debug?: boolean; // Add debug prop
 }
 
 const TACard: React.FC<TACardProps> = ({
@@ -24,7 +26,9 @@ const TACard: React.FC<TACardProps> = ({
   isAvailableForPeriod = true,
   requiredStart,
   requiredEnd,
-  sectionMeetings = []
+  sectionMeetings = [],
+  mode,
+  debug
 }) => {
   const [showAvailability, setShowAvailability] = useState(false);
   const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -115,6 +119,8 @@ const TACard: React.FC<TACardProps> = ({
         requiredEnd={requiredEnd}
         isAvailableForPeriod={isAvailableForPeriod}
         sectionMeetings={sectionMeetings}
+        mode={mode}
+        debug={debug}
       />
     </div>
   );
