@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar } from 'lucide-react';
 
@@ -100,6 +100,21 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     });
   }
 
+  const fetchAvailability = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(`/api/ta-assigning/availability/${taId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setAvailability(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch availability:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [taId]);
+
   useEffect(() => {
     if (isVisible && taId) {
       fetchAvailability();
@@ -153,22 +168,7 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         window.removeEventListener('resize', updatePosition);
       };
     }
-  }, [isVisible, taId, debug]);
-
-  const fetchAvailability = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`/api/ta-assigning/availability/${taId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setAvailability(data);
-      }
-    } catch (error) {
-      console.error('Failed to fetch availability:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [isVisible, taId]);
 
   // Build a 7x24 grid: true if unavailable
   const grid: boolean[][] = Array(7).fill(null).map(() => Array(24).fill(true));

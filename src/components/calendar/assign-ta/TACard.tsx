@@ -93,7 +93,7 @@ const TACard: React.FC<TACardProps> = ({
             disabled={false}
             aria-disabled={false}
           >
-            <Calendar className="w-3 h-3" />
+            {/* <Calendar className="w-3 h-3" /> */}
           </button>
           <button
             onClick={e => {
