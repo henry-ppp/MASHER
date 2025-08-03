@@ -194,6 +194,45 @@ export class NotificationService {
   }
 
   /**
+   * TA REMOVAL NOTIFICATION - When TA Scheduler removes a TA from a course
+   * ONLY NOTIFY THE TA - Instructors don't need removal notifications
+   */
+  async notifyTARemoval(
+    taUserId: string,
+    courseCode: string,
+    courseNumber: string,
+    offeringSection: string
+  ): Promise<void> {
+    console.log('🎯 Creating TA removal notification:', {
+      taUserId,
+      courseCode,
+      courseNumber,
+      offeringSection
+    });
+    
+    const courseName = `${courseCode} ${courseNumber}`;
+    
+    try {
+      // Send both in-app and email notifications to the TA
+      await this.createDualNotification({
+        recipientId: taUserId,
+        title: 'TA Assignment Removed',
+        body: `Your TA assignment for ${courseName} (Section ${offeringSection}) has been removed. If you have any questions, please contact the TA Scheduler.`,
+        metadata: {
+          type: 'ta_removal',
+          courseName,
+          section: offeringSection,
+        },
+      });
+      
+      console.log('✅ TA removal notification created successfully for user:', taUserId);
+    } catch (error) {
+      console.error('❌ Failed to create TA removal notification:', error);
+      throw error;
+    }
+  }
+
+  /**
    * ALLOCATION CHANGE NOTIFICATION - When TA allocation is modified
    * SEND BOTH IN-APP AND EMAIL NOTIFICATIONS TO THE TA
    */

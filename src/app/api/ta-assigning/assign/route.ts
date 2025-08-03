@@ -158,6 +158,11 @@ export async function POST(request: NextRequest) {
     });
 
     // Trigger notifications for TA assignment (ONLY notify the TA)
+    console.log('🔔 About to create TA assignment notification...');
+    console.log('🔔 Course data:', course);
+    console.log('🔔 TA ID:', taId);
+    console.log('🔔 Notification service available:', !!notificationService);
+    
     if (course) {
       try {
         console.log('🔔 Creating notification for TA assignment:', {
@@ -171,6 +176,7 @@ export async function POST(request: NextRequest) {
         // Calculate total hours from all assignments
         const totalHours = assignments.reduce((sum, assignment) => sum + assignment.hoursPerWeek, 0);
         
+        console.log('🔔 Calling notificationService.notifyTAAssignment...');
         await notificationService.notifyTAAssignment(
           taId, // TA user ID
           course.subject, // Course code (e.g., "COSC")
@@ -190,6 +196,7 @@ export async function POST(request: NextRequest) {
       }
     } else {
       console.warn('⚠️ No course found for notification');
+      console.warn('⚠️ Course query result:', course);
     }
 
     return NextResponse.json({

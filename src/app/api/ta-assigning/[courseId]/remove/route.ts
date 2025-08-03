@@ -101,6 +101,11 @@ export async function DELETE(
 
     const acceptedAllocations = currentAllocations.filter(a => a.allocationStatus === 'accepted');
     const currentAcceptedCount = acceptedAllocations.length;
+
+    // Get course information for notifications
+    const course = await db.query.courses.findFirst({
+      where: eq(schema.courses.id, offering.courseId),
+    });
     
     // ACTUALLY DELETE the allocation record
     await db
@@ -108,6 +113,42 @@ export async function DELETE(
       .where(eq(schema.taAllocations.id, allocationData.allocationId));
 
     console.log('✅ Deleted allocation with ID:', allocationData.allocationId);
+
+    // Trigger notifications for TA removal (ONLY notify the TA)
+    console.log('🔔 About to create TA removal notification...');
+    console.log('🔔 Course data:', course);
+    console.log('🔔 Applicant ID:', applicantId);
+    
+    if (course) {
+      try {
+        console.log('🔔 Creating notification for TA removal:', {
+          taUserId: applicantId,
+          courseCode: course.subject,
+          courseNumber: course.number,
+          section: offering.section
+        });
+        
+        console.log('🔔 Calling notificationService.notifyTARemoval...');
+        await notificationService.notifyTARemoval(
+          applicantId, // TA user ID
+          course.subject, // Course code (e.g., "COSC")
+          course.number, // Course number (e.g., "101")
+          offering.section
+        );
+        
+        console.log('✅ TA removal notification created successfully');
+      } catch (error) {
+        console.error('❌ Failed to send removal notification:', error);
+        console.error('Error details:', {
+          message: error instanceof Error ? error.message : 'Unknown error',
+          stack: error instanceof Error ? error.stack : undefined
+        });
+        // Don't fail the removal if notification fails
+      }
+    } else {
+      console.warn('⚠️ No course found for removal notification');
+      console.warn('⚠️ Course query result:', course);
+    }
 
     // Update the application status to pending
     await db
