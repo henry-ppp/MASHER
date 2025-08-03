@@ -254,6 +254,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                     duties={duties}
                     dayOfWeek={dayOfWeek}
                     sectionDays={sectionDays}
+                    sectionMeetings={sectionMeetings}
                   />
                 </div>
               </div>

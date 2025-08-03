@@ -18,6 +18,7 @@ interface TASelectionPanelProps {
   duties: Duty[]; // <-- add duties prop
   dayOfWeek?: number; // Add day of week for availability checking
   sectionDays?: number[]; // Add all section days for comprehensive availability checking
+  sectionMeetings?: any[]; // Add section meetings prop
 }
 
 const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
@@ -31,14 +32,33 @@ const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
   onFiltersChange,
   duties,
   dayOfWeek,
-  sectionDays
+  sectionDays,
+  sectionMeetings = []
 }) => {
   // Determine if any duty has a time requirement
   const hasTimeRequirement = duties.some(duty => duty.useSectionTime);
+  
   // Use the first duty with a time requirement for requiredStart/End
   const timeDuty = duties.find(duty => duty.useSectionTime);
-  const requiredStart = timeDuty ? timeDuty.meetingStart : null;
-  const requiredEnd = timeDuty ? timeDuty.meetingEnd : null;
+  
+  // Convert meeting times to proper format for availability checking
+  let requiredStart: Date | string | null = null;
+  let requiredEnd: Date | string | null = null;
+  
+  if (timeDuty && timeDuty.meetingStart && timeDuty.meetingEnd) {
+    // Convert to proper format - if they're Date objects, convert to time strings
+    if (timeDuty.meetingStart instanceof Date) {
+      requiredStart = timeDuty.meetingStart.toTimeString().split(' ')[0]; // "HH:MM:SS"
+    } else {
+      requiredStart = timeDuty.meetingStart;
+    }
+    
+    if (timeDuty.meetingEnd instanceof Date) {
+      requiredEnd = timeDuty.meetingEnd.toTimeString().split(' ')[0]; // "HH:MM:SS"
+    } else {
+      requiredEnd = timeDuty.meetingEnd;
+    }
+  }
 
   const selectedTAData = taList.find(ta => ta.id === selectedTA);
 
@@ -76,6 +96,7 @@ const TASelectionPanel: React.FC<TASelectionPanelProps> = ({
             requiredEnd={requiredEnd}
             dayOfWeek={dayOfWeek}
             sectionDays={sectionDays}
+            sectionMeetings={sectionMeetings}
           />
         </div>
 
