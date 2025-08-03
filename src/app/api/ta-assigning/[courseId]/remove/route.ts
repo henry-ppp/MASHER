@@ -27,6 +27,8 @@ export async function DELETE(
     const applicantId = searchParams.get('applicantId');
     const offeringId = searchParams.get('offeringId');
 
+    console.log('🔍 Remove API called with:', { courseId, applicantId, offeringId });
+
     if (!applicantId || !offeringId) {
       return NextResponse.json(
         { error: 'Missing required parameters: applicantId, offeringId' },
@@ -61,29 +63,33 @@ export async function DELETE(
       );
     }
 
-    // Find the course-specific application and allocation for this applicant and course
-    const courseApplicationAndAllocation = await db
+    // Find the allocation for this applicant and request
+    const allocation = await db
       .select({
-        application: schema.taApplications,
-        allocation: schema.taAllocations,
+        allocationId: schema.taAllocations.id,
+        applicationId: schema.taAllocations.applicationId,
+        status: schema.taAllocations.status,
+        assignedHours: schema.taAllocations.assignedHours,
       })
       .from(schema.taAllocations)
       .innerJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
-      .where(
-        and(
-          eq(schema.taApplications.applicantId, applicantId),
-          eq(schema.taAllocations.requestId, taRequest.id)
-        )
-      );
+      .where(and(
+        eq(schema.taAllocations.requestId, taRequest.id),
+        eq(schema.taApplications.applicantId, applicantId)
+      ))
+      .limit(1);
 
-    if (courseApplicationAndAllocation.length === 0) {
+    console.log('🔍 Found allocation:', allocation);
+
+    if (allocation.length === 0) {
+      console.log('❌ No allocation found for applicantId:', applicantId, 'and requestId:', taRequest.id);
       return NextResponse.json(
         { error: 'TA assignment not found for this course' },
         { status: 404 }
       );
     }
 
-    const { application: courseApplication, allocation } = courseApplicationAndAllocation[0];
+    const allocationData = allocation[0];
 
     // Get current allocation count BEFORE updating
     const currentAllocations = await db
@@ -96,23 +102,22 @@ export async function DELETE(
     const acceptedAllocations = currentAllocations.filter(a => a.allocationStatus === 'accepted');
     const currentAcceptedCount = acceptedAllocations.length;
     
-    // Find and update the allocation status instead of deleting
-    if (allocation) {
-      await db
-        .update(schema.taAllocations)
-        .set({ status: 'pending' }) // Mark as unassigned
-        .where(eq(schema.taAllocations.id, allocation.id));
-    }
+    // ACTUALLY DELETE the allocation record
+    await db
+      .delete(schema.taAllocations)
+      .where(eq(schema.taAllocations.id, allocationData.allocationId));
 
-    // Update the course-specific application status instead of deleting
+    console.log('✅ Deleted allocation with ID:', allocationData.allocationId);
+
+    // Update the application status to pending
     await db
       .update(schema.taApplications)
-      .set({ status: 'pending' }) // Mark as unassigned
-      .where(eq(schema.taApplications.id, courseApplication.id));
+      .set({ status: 'pending' })
+      .where(eq(schema.taApplications.id, allocationData.applicationId));
 
     // Update the TA request to decrement numberOfTAs
     let newRequestStatus = taRequest.status;
-    const newAcceptedCount = allocation ? currentAcceptedCount - 1 : currentAcceptedCount;
+    const newAcceptedCount = currentAcceptedCount - 1;
     
     if (newAcceptedCount === 0) {
       newRequestStatus = 'submitted';
@@ -124,39 +129,13 @@ export async function DELETE(
       .update(schema.taRequests)
       .set({
         numberOfTAs: Math.max(0, taRequest.numberOfTAs - 1),
-        totalHours: Math.max(0, taRequest.totalHours - (allocation?.assignedHours || 0)),
+        totalHours: Math.max(0, taRequest.totalHours - (allocationData?.assignedHours || 0)),
         status: newRequestStatus,
         updatedAt: new Date(),
       })
       .where(eq(schema.taRequests.id, taRequest.id));
 
-    // Get course and TA information for notifications
-    const course = await db.query.courses.findFirst({
-      where: eq(schema.courses.id, courseId),
-    });
-
-    const taUser = await db.query.users.findFirst({
-      where: eq(schema.users.id, applicantId),
-    });
-
-    // Trigger notification for TA removal
-    if (course && taUser && allocation) {
-      try {
-        await notificationService.notifyAllocationChange(
-          taUser.id, // TA user ID
-          course.subject, // Course code
-          course.number, // Course number
-          allocation.assignedHours, // Old hours
-          0, // New hours (removed = 0)
-          offering.section, // Section
-          'removed' // Change type
-        );
-        console.log('✅ TA removal notification sent');
-      } catch (error) {
-        console.error('Failed to send TA removal notification:', error);
-        // Don't fail the removal if notification fails
-      }
-    }
+    console.log('✅ Updated TA request status to:', newRequestStatus);
 
     return NextResponse.json({
       message: 'TA removed successfully',

@@ -1,6 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2, Plus, Search } from 'lucide-react';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { courses } from '@/db/schema/academic';
 import type { InferModel } from 'drizzle-orm';
 import { Input } from '@/components/ui/input';
@@ -17,6 +18,23 @@ interface CourseTableProps {
 
 export default function CourseTable({ courses, onAdd, onEdit, onDelete }: CourseTableProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [confirmationDialog, setConfirmationDialog] = useState({
+    open: false,
+    title: '',
+    description: '',
+    onConfirm: () => {},
+  });
+
+  const handleDelete = (courseId: string) => {
+    setConfirmationDialog({
+      open: true,
+      title: 'Delete Course',
+      description: 'Are you sure you want to delete this course? This action cannot be undone.',
+      onConfirm: () => {
+        onDelete(courseId);
+      },
+    });
+  };
 
   const filteredCourses = courses.filter((course) => {
     const searchLower = searchQuery.toLowerCase();
@@ -79,7 +97,7 @@ export default function CourseTable({ courses, onAdd, onEdit, onDelete }: Course
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => onDelete(course.id)}
+                      onClick={() => handleDelete(course.id)}
                       className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -91,6 +109,18 @@ export default function CourseTable({ courses, onAdd, onEdit, onDelete }: Course
           </TableBody>
         </Table>
       </div>
+
+      {/* Confirmation Dialog */}
+      <ConfirmationDialog
+        open={confirmationDialog.open}
+        onOpenChange={(open) => setConfirmationDialog(prev => ({ ...prev, open }))}
+        title={confirmationDialog.title}
+        description={confirmationDialog.description}
+        onConfirm={confirmationDialog.onConfirm}
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="destructive"
+      />
     </div>
   );
 } 

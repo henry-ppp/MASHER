@@ -47,14 +47,14 @@ interface UserProfile {
 }
 
 // Subtle Background Animation Component
-const SubtleBackground = () => (
+const SubtleBackground = ({ roleColors }: { roleColors: any }) => (
   <div className="absolute inset-0 overflow-hidden pointer-events-none">
-    <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className={`absolute inset-0 bg-gradient-to-br ${roleColors.bg}`}>
       <div className="absolute inset-0 opacity-30">
         {[...Array(15)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute h-px bg-gradient-to-r from-transparent via-blue-200 to-transparent"
+            className={`absolute h-px bg-gradient-to-r from-transparent via-${roleColors.accent}-200 to-transparent`}
             style={{
               top: `${i * 7}%`,
               left: '0',
@@ -77,7 +77,7 @@ const SubtleBackground = () => (
     {[...Array(30)].map((_, i) => (
       <motion.div
         key={i}
-        className="absolute w-0.5 h-0.5 bg-blue-300 rounded-full"
+        className={`absolute w-0.5 h-0.5 bg-${roleColors.accent}-300 rounded-full`}
         style={{
           left: `${Math.random() * 100}%`,
           top: `${Math.random() * 100}%`,
@@ -98,16 +98,16 @@ const SubtleBackground = () => (
 );
 
 // Elegant Card Component
-const ElegantCard = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+const ElegantCard = ({ children, className = "", roleColors }: { children: React.ReactNode; className?: string; roleColors: any }) => (
   <motion.div
     className={`relative overflow-hidden rounded-xl bg-white/80 backdrop-blur-sm border border-white/60 shadow-lg hover:shadow-xl transition-all duration-300 ${className}`}
     whileHover={{ 
       scale: 1.01,
-      boxShadow: "0 20px 40px -12px rgba(59, 130, 246, 0.15)"
+      boxShadow: `0 20px 40px -12px rgba(59, 130, 246, 0.15)`
     }}
     transition={{ duration: 0.3 }}
   >
-    <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-transparent to-indigo-50/50 opacity-0 hover:opacity-100 transition-opacity duration-500" />
+    <div className={`absolute inset-0 bg-gradient-to-br ${roleColors.card} opacity-0 hover:opacity-100 transition-opacity duration-500`} />
     <div className="relative z-10">
       {children}
     </div>
@@ -120,13 +120,15 @@ const PasswordChangeSection = ({
   formData, 
   handleInputChange, 
   showPassword, 
-  setShowPassword 
+  setShowPassword,
+  roleColors
 }: {
   isEditing: boolean;
   formData: any;
   handleInputChange: (field: string, value: string) => void;
   showPassword: boolean;
   setShowPassword: (show: boolean) => void;
+  roleColors: any;
 }) => {
   if (!isEditing) return null;
 
@@ -136,10 +138,10 @@ const PasswordChangeSection = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 0.8 }}
     >
-      <ElegantCard className="p-6">
+      <ElegantCard className="p-6" roleColors={roleColors}>
         <CardHeader>
           <CardTitle className="text-gray-800 flex items-center">
-            <Settings className="w-5 h-5 mr-2 text-blue-600" />
+            <Settings className={`w-5 h-5 mr-2 ${roleColors.icon}`} />
             Change Password
           </CardTitle>
         </CardHeader>
@@ -151,7 +153,7 @@ const PasswordChangeSection = ({
                 type={showPassword ? "text" : "password"}
                 value={formData.currentPassword}
                 onChange={(e) => handleInputChange('currentPassword', e.target.value)}
-                className="bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 pr-10 focus:border-blue-300 focus:ring-blue-200"
+                className={`bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 pr-10 focus:border-${roleColors.accent}-300 focus:ring-${roleColors.accent}-200`}
                 placeholder="Enter current password"
               />
               <Button
@@ -172,7 +174,7 @@ const PasswordChangeSection = ({
               type="password"
               value={formData.newPassword}
               onChange={(e) => handleInputChange('newPassword', e.target.value)}
-              className="bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:border-blue-300 focus:ring-blue-200"
+              className={`bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:border-${roleColors.accent}-300 focus:ring-${roleColors.accent}-200`}
               placeholder="Enter new password"
             />
           </div>
@@ -183,7 +185,7 @@ const PasswordChangeSection = ({
               type="password"
               value={formData.confirmPassword}
               onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-              className="bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:border-blue-300 focus:ring-blue-200"
+              className={`bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:border-${roleColors.accent}-300 focus:ring-${roleColors.accent}-200`}
               placeholder="Confirm new password"
             />
           </div>
@@ -211,6 +213,85 @@ export default function ProfilePage() {
     newPassword: '',
     confirmPassword: '',
   });
+
+  // Role-based
+  const getRoleColors = (roles: string[]) => {
+    if (roles.includes('super_admin')) {
+      return {
+        primary: 'from-purple-500 to-violet-600',
+        secondary: 'from-purple-400 to-violet-500',
+        accent: 'purple',
+        hover: 'hover:from-purple-600 hover:to-violet-700',
+        bg: 'from-purple-50 via-violet-50 to-purple-50',
+        card: 'from-purple-500/10 to-violet-500/10',
+        border: 'border-purple-200',
+        text: 'text-purple-600',
+        icon: 'text-purple-600'
+      };
+    } else if (roles.includes('admin')) {
+      return {
+        primary: 'from-pink-500 to-rose-600',
+        secondary: 'from-pink-400 to-rose-500',
+        accent: 'pink',
+        hover: 'hover:from-pink-600 hover:to-rose-700',
+        bg: 'from-pink-50 via-rose-50 to-pink-50',
+        card: 'from-pink-500/10 to-rose-500/10',
+        border: 'border-pink-200',
+        text: 'text-pink-600',
+        icon: 'text-pink-600'
+      };
+    } else if (roles.includes('instructor')) {
+      return {
+        primary: 'from-blue-500 to-cyan-600',
+        secondary: 'from-blue-400 to-cyan-500',
+        accent: 'blue',
+        hover: 'hover:from-blue-600 hover:to-cyan-700',
+        bg: 'from-blue-50 via-cyan-50 to-blue-50',
+        card: 'from-blue-500/10 to-cyan-500/10',
+        border: 'border-blue-200',
+        text: 'text-blue-600',
+        icon: 'text-blue-600'
+      };
+    } else if (roles.includes('ta_scheduler')) {
+      return {
+        primary: 'from-orange-500 to-amber-600',
+        secondary: 'from-orange-400 to-amber-500',
+        accent: 'orange',
+        hover: 'hover:from-orange-600 hover:to-amber-700',
+        bg: 'from-orange-50 via-amber-50 to-orange-50',
+        card: 'from-orange-500/10 to-amber-500/10',
+        border: 'border-orange-200',
+        text: 'text-orange-600',
+        icon: 'text-orange-600'
+      };
+    } else if (roles.includes('grad_student')) {
+      return {
+        primary: 'from-emerald-500 to-teal-600',
+        secondary: 'from-emerald-400 to-teal-500',
+        accent: 'emerald',
+        hover: 'hover:from-emerald-600 hover:to-teal-700',
+        bg: 'from-emerald-50 via-teal-50 to-emerald-50',
+        card: 'from-emerald-500/10 to-teal-500/10',
+        border: 'border-emerald-200',
+        text: 'text-emerald-600',
+        icon: 'text-emerald-600'
+      };
+    } else {
+      return {
+        primary: 'from-cyan-500 to-blue-600',
+        secondary: 'from-cyan-400 to-blue-500',
+        accent: 'cyan',
+        hover: 'hover:from-cyan-600 hover:to-blue-700',
+        bg: 'from-cyan-50 via-blue-50 to-cyan-50',
+        card: 'from-cyan-500/10 to-blue-500/10',
+        border: 'border-cyan-200',
+        text: 'text-cyan-600',
+        icon: 'text-cyan-600'
+      };
+    }
+  };
+
+  const roleColors = user ? getRoleColors(user.roles) : getRoleColors([]);
 
   useEffect(() => {
     const fetchUserProfile = async () => {
@@ -332,11 +413,27 @@ export default function ProfilePage() {
 
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
+      case 'super_admin': return 'bg-gradient-to-r from-purple-500 to-violet-500';
       case 'admin': return 'bg-gradient-to-r from-pink-500 to-rose-500';
       case 'instructor': return 'bg-gradient-to-r from-blue-500 to-cyan-500';
+      case 'ta_scheduler': return 'bg-gradient-to-r from-orange-500 to-amber-500';
+      case 'grad_student': return 'bg-gradient-to-r from-emerald-500 to-teal-500';
       case 'ta': return 'bg-gradient-to-r from-green-500 to-emerald-500';
-      case 'student': return 'bg-gradient-to-r from-purple-500 to-indigo-500';
+      case 'student': return 'bg-gradient-to-r from-cyan-500 to-blue-500';
       default: return 'bg-gradient-to-r from-gray-500 to-slate-500';
+    }
+  };
+
+  const getRoleDisplayName = (role: string) => {
+    switch (role) {
+      case 'super_admin': return 'Head Admin';
+      case 'admin': return 'Admin';
+      case 'instructor': return 'Instructor';
+      case 'ta_scheduler': return 'Scheduler';
+      case 'grad_student': return 'Graduate Student';
+      case 'ta': return 'TA';
+      case 'student': return 'Student';
+      default: return role.charAt(0).toUpperCase() + role.slice(1).replace('_', ' ');
     }
   };
 
@@ -360,7 +457,7 @@ export default function ProfilePage() {
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
         <div className="absolute inset-0">
-          <SubtleBackground />
+          <SubtleBackground roleColors={roleColors} />
         </div>
         
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
@@ -369,7 +466,7 @@ export default function ProfilePage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            <h1 className={`text-2xl font-bold bg-gradient-to-r ${roleColors.primary} bg-clip-text text-transparent`}>
               Profile Settings
             </h1>
             <p className="text-gray-600">Manage your account information</p>
@@ -385,14 +482,14 @@ export default function ProfilePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
             >
-              <ElegantCard className="p-8">
+              <ElegantCard className="p-8" roleColors={roleColors}>
                 <div className="flex items-center space-x-8">
                   {/* Avatar Section */}
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     className="relative"
                   >
-                    <div className="w-28 h-28 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 p-1">
+                    <div className={`w-28 h-28 rounded-full bg-gradient-to-br ${roleColors.primary} p-1`}>
                       <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
                         {avatarPreview ? (
                           <img 
@@ -416,7 +513,7 @@ export default function ProfilePage() {
                       <motion.label
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        className="absolute -bottom-2 -right-2 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-600 transition-colors shadow-lg"
+                        className={`absolute -bottom-2 -right-2 w-8 h-8 bg-gradient-to-r ${roleColors.primary} rounded-full flex items-center justify-center cursor-pointer ${roleColors.hover} transition-colors shadow-lg`}
                       >
                         <Camera className="w-4 h-4 text-white" />
                         <input
@@ -456,7 +553,7 @@ export default function ProfilePage() {
                           transition={{ delay: index * 0.1 }}
                         >
                           <Badge className={`${getRoleBadgeColor(role)} text-white border-0 text-xs`}>
-                            {role.toUpperCase()}
+                            {getRoleDisplayName(role)}
                           </Badge>
                         </motion.div>
                       ))}
@@ -472,7 +569,7 @@ export default function ProfilePage() {
                       >
                         <Button
                           onClick={() => setIsEditing(true)}
-                          className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white border-0 shadow-md"
+                          className={`bg-gradient-to-r ${roleColors.primary} ${roleColors.hover} text-white border-0 shadow-md`}
                         >
                           <Edit3 className="w-4 h-4 mr-2" />
                           Edit Profile
@@ -514,10 +611,10 @@ export default function ProfilePage() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
               >
-                <ElegantCard className="p-6">
+                <ElegantCard className="p-6" roleColors={roleColors}>
                   <CardHeader>
                     <CardTitle className="text-gray-800 flex items-center">
-                      <User className="w-5 h-5 mr-2 text-blue-600" />
+                      <User className={`w-5 h-5 mr-2 ${roleColors.icon}`} />
                       Personal Information
                     </CardTitle>
                   </CardHeader>
@@ -535,7 +632,7 @@ export default function ProfilePage() {
                         <Input
                           value={formData.preferredName}
                           onChange={(e) => handleInputChange('preferredName', e.target.value)}
-                          className="bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:border-blue-300 focus:ring-blue-200"
+                          className={`bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:border-${roleColors.accent}-300 focus:ring-${roleColors.accent}-200`}
                           placeholder="Enter preferred name"
                         />
                       ) : (
@@ -548,7 +645,7 @@ export default function ProfilePage() {
                     <div>
                       <Label className="text-gray-600">Email</Label>
                       <p className="text-gray-800 font-medium flex items-center">
-                        <Mail className="w-4 h-4 mr-2 text-blue-500" />
+                        <Mail className={`w-4 h-4 mr-2 ${roleColors.icon}`} />
                         {user?.ubcEmail}
                       </p>
                     </div>
@@ -559,12 +656,12 @@ export default function ProfilePage() {
                         <Input
                           value={formData.phone}
                           onChange={(e) => handleInputChange('phone', e.target.value)}
-                          className="bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:border-blue-300 focus:ring-blue-200"
+                          className={`bg-white/50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:border-${roleColors.accent}-300 focus:ring-${roleColors.accent}-200`}
                           placeholder="Enter phone number"
                         />
                       ) : (
                         <p className="text-gray-800 font-medium flex items-center">
-                          <Phone className="w-4 h-4 mr-2 text-blue-500" />
+                          <Phone className={`w-4 h-4 mr-2 ${roleColors.icon}`} />
                           {user?.phone || 'Not provided'}
                         </p>
                       )}
@@ -579,10 +676,10 @@ export default function ProfilePage() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
               >
-                <ElegantCard className="p-6">
+                <ElegantCard className="p-6" roleColors={roleColors}>
                   <CardHeader>
                     <CardTitle className="text-gray-800 flex items-center">
-                      <Shield className="w-5 h-5 mr-2 text-blue-600" />
+                      <Shield className={`w-5 h-5 mr-2 ${roleColors.icon}`} />
                       Account Information
                     </CardTitle>
                   </CardHeader>
@@ -612,7 +709,7 @@ export default function ProfilePage() {
                     <div>
                       <Label className="text-gray-600">Member Since</Label>
                       <p className="text-gray-800 font-medium flex items-center">
-                        <Calendar className="w-4 h-4 mr-2 text-blue-500" />
+                        <Calendar className={`w-4 h-4 mr-2 ${roleColors.icon}`} />
                         {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Unknown'}
                       </p>
                     </div>
@@ -633,40 +730,8 @@ export default function ProfilePage() {
               handleInputChange={handleInputChange}
               showPassword={showPassword}
               setShowPassword={setShowPassword}
+              roleColors={roleColors}
             />
-
-            {/* Stats Cards - Hide for admin users */}
-            {!user?.roles?.includes('admin') && (
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-                className="grid grid-cols-1 md:grid-cols-4 gap-4"
-              >
-                {[
-                  { icon: GraduationCap, label: 'Courses Taught', value: '12', color: 'from-blue-500 to-cyan-500' },
-                  { icon: Award, label: 'Awards', value: '5', color: 'from-yellow-500 to-orange-500' },
-                  { icon: Star, label: 'Rating', value: '4.8', color: 'from-purple-500 to-pink-500' },
-                  { icon: Zap, label: 'Experience', value: '3y', color: 'from-green-500 to-emerald-500' },
-                ].map((stat, index) => (
-                  <motion.div
-                    key={stat.label}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.5 + index * 0.1 }}
-                    whileHover={{ scale: 1.02 }}
-                  >
-                    <ElegantCard className="p-4 text-center">
-                      <div className={`w-10 h-10 rounded-full bg-gradient-to-r ${stat.color} mx-auto mb-3 flex items-center justify-center`}>
-                        <stat.icon className="w-5 h-5 text-white" />
-                      </div>
-                      <h3 className="text-xl font-bold text-gray-800 mb-1">{stat.value}</h3>
-                      <p className="text-gray-600 text-sm">{stat.label}</p>
-                    </ElegantCard>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
           </div>
         </main>
       </div>

@@ -14,11 +14,18 @@ export async function GET(request: NextRequest) {
     const token = authHeader.substring(7);
     const payload = verifyToken(token);
     
-    if (!payload || !payload.roles.includes('ta_scheduler')) {
-      return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
+    if (!payload || (!payload.roles.includes('ta_scheduler') && !payload.roles.includes('instructor'))) {
+      return NextResponse.json({ error: 'Access denied. TA Scheduler or Instructor role required.' }, { status: 403 });
     }
 
-    // Fetch all courses with their offerings, instructors, and TA requests
+    const { searchParams } = new URL(request.url);
+    const termId = searchParams.get('termId');
+
+    // If user is ta_scheduler, show all courses. If user is instructor, show only their assigned courses
+    const isInstructor = payload.roles.includes('instructor');
+    const isTAScheduler = payload.roles.includes('ta_scheduler');
+
+    // Fetch courses where the current user is assigned as an instructor
     const coursesWithData = await db
       .select({
         courseId: schema.courses.id,
@@ -28,7 +35,10 @@ export async function GET(request: NextRequest) {
         offeringId: schema.courseOfferings.id,
         section: schema.courseOfferings.section,
         termCode: schema.terms.code,
+        termName: schema.terms.name,
+        termId: schema.terms.id,
         instructorName: schema.instructors.name,
+        instructorId: schema.instructors.userId,
         taRequestId: schema.taRequests.id,
         taRequestStatus: schema.taRequests.status,
         numberOfTAs: schema.taRequests.numberOfTAs,
@@ -48,13 +58,17 @@ export async function GET(request: NextRequest) {
       .innerJoin(schema.terms, eq(schema.courseOfferings.termId, schema.terms.id))
       .leftJoin(schema.instructors, eq(schema.courseOfferings.id, schema.instructors.courseOfferingId))
       .leftJoin(schema.taRequests, eq(schema.courseOfferings.id, schema.taRequests.offeringId))
-      .leftJoin(schema.taApplications, eq(schema.taRequests.id, schema.taApplications.requestId))
-      .leftJoin(schema.taAllocations, eq(schema.taApplications.id, schema.taAllocations.applicationId))
+      .leftJoin(schema.taAllocations, eq(schema.taRequests.id, schema.taAllocations.requestId))
+      .leftJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
       .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
       .where(
         and(
           eq(schema.courseOfferings.status, 'open'),
-          eq(schema.courseOfferings.isDeleted, false)
+          eq(schema.courseOfferings.isDeleted, false),
+          // Add term filter if provided
+          termId ? eq(schema.terms.id, termId) : undefined,
+          // Only filter by instructor if user is an instructor (not a TA scheduler)
+          isInstructor ? eq(schema.instructors.userId, payload.userId) : undefined
         )
       )
       .orderBy(desc(schema.courses.subject), schema.courses.number);
@@ -87,7 +101,10 @@ export async function GET(request: NextRequest) {
           id: row.offeringId,
           section: row.section,
           term: row.termCode,
+          termName: row.termName,
+          termId: row.termId,
           instructor: row.instructorName || 'Unassigned',
+          hasInstructor: !!row.instructorId,
           taRequestStatus: row.taRequestStatus || 'none',
           numberOfTAs: row.numberOfTAs || 0,
           totalHours: row.totalHours || 0,
@@ -107,22 +124,37 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Convert to array and add assignment status
-    const courses = Array.from(courseMap.values()).map(course => ({
-      ...course,
-      status: course.totalTAsRequested === 0 ? 'No Request' :
-              course.totalTAsAssigned === 0 ? 'Pending' :
-              course.totalTAsAssigned < course.totalTAsRequested ? 'Partially Assigned' : 'Fully Assigned',
-    }));
+    // Calculate course status and availability
+    const coursesWithStatus = Array.from(courseMap.values()).map(course => {
+      const hasInstructor = course.offerings.some((offering: any) => offering.hasInstructor);
+      const totalOfferings = course.offerings.length;
+      const offeringsWithInstructor = course.offerings.filter((offering: any) => offering.hasInstructor).length;
+      
+      let status = 'Pending';
+      if (course.totalTAsAssigned >= course.totalTAsRequested && course.totalTAsRequested > 0) {
+        status = 'Fully Assigned';
+      } else if (course.totalTAsAssigned > 0) {
+        status = 'Partially Assigned';
+      }
+      
+      return {
+        ...course,
+        status,
+        hasInstructor,
+        totalOfferings,
+        offeringsWithInstructor,
+        isAvailableForTA: hasInstructor && course.totalTAsRequested > 0
+      };
+    });
 
     return NextResponse.json({
-      courses,
+      courses: coursesWithStatus,
       summary: {
-        totalCourses: courses.length,
-        coursesWithRequests: courses.filter(c => c.totalTAsRequested > 0).length,
-        coursesFullyAssigned: courses.filter(c => c.status === 'Fully Assigned').length,
-        coursesPartiallyAssigned: courses.filter(c => c.status === 'Partially Assigned').length,
-        coursesPending: courses.filter(c => c.status === 'Pending').length,
+        totalCourses: coursesWithStatus.length,
+        coursesWithRequests: coursesWithStatus.filter(c => c.totalTAsRequested > 0).length,
+        coursesFullyAssigned: coursesWithStatus.filter(c => c.status === 'Fully Assigned').length,
+        coursesPartiallyAssigned: coursesWithStatus.filter(c => c.status === 'Partially Assigned').length,
+        coursesPending: coursesWithStatus.filter(c => c.status === 'Pending').length,
       }
     });
   } catch (error) {

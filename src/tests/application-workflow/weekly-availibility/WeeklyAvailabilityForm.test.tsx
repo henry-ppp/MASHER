@@ -27,13 +27,13 @@ describe("WeeklyAvailabilityForm", () => {
     render(<WeeklyAvailabilityForm />);
     
     // Check for some key time slots using getAllByText to handle multiple instances
-    const nineAMSlots = screen.getAllByText("9:00 AM - 10:00 AM");
+    const nineAMSlots = screen.getAllByText("9:00 AM");
     expect(nineAMSlots.length).toBeGreaterThan(0);
     
-    const onePMSlots = screen.getAllByText("1:00 PM - 2:00 PM");
+    const onePMSlots = screen.getAllByText("1:00 PM");
     expect(onePMSlots.length).toBeGreaterThan(0);
     
-    const fourPMSlots = screen.getAllByText("4:00 PM - 5:00 PM");
+    const fourPMSlots = screen.getAllByText("4:00 PM");
     expect(fourPMSlots.length).toBeGreaterThan(0);
   });
 
@@ -102,12 +102,12 @@ describe("WeeklyAvailabilityForm", () => {
   it("displays correct number of time slots per day", () => {
     render(<WeeklyAvailabilityForm />);
     
-    // Each day should have 8 time slots (9am-5pm, hourly)
+    // Each day should have time slots from 8am-8pm in 30-minute intervals
     const mondayCheckboxes = screen.getAllByText("Monday");
     expect(mondayCheckboxes.length).toBeGreaterThan(0);
     
     // Check that we have the expected time slots
-    const timeSlots = screen.getAllByText(/9:00 AM|10:00 AM|11:00 AM|12:00 PM|1:00 PM|2:00 PM|3:00 PM|4:00 PM/);
+    const timeSlots = screen.getAllByText(/8:00 AM|9:00 AM|10:00 AM|11:00 AM|12:00 PM|1:00 PM|2:00 PM|3:00 PM|4:00 PM|5:00 PM|6:00 PM|7:00 PM|8:00 PM/);
     expect(timeSlots.length).toBeGreaterThan(0);
   });
 
@@ -125,21 +125,21 @@ describe("WeeklyAvailabilityForm", () => {
     // Create initial data with the correct structure (array of TimeSlot objects)
     const initialData = {
       availability: [
-        { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
-        { id: "monday-10am", day: "Monday", time: "10:00 AM - 11:00 AM", selected: false },
+        { id: "monday-9-0", day: "Monday", time: "09:00 - 09:30", selected: true },
+        { id: "monday-9-30", day: "Monday", time: "09:30 - 10:00", selected: false },
         // Add more slots as needed for the test
       ]
     };
     
     render(<WeeklyAvailabilityForm data={initialData} />);
     
-    // Find the checkbox for "Monday 9:00 AM - 10:00 AM"
-    const mondayNineAM = screen.getByRole("checkbox", { name: "Monday 9:00 AM - 10:00 AM" });
+    // Find the checkbox for "Monday 9:00 AM - 9:30 AM"
+    const mondayNineAM = screen.getByRole("checkbox", { name: "Monday 09:00 - 09:30" });
     expect(mondayNineAM).toBeChecked();
 
-    // Optionally, check that "Monday 10:00 AM - 11:00 AM" is not checked
-    const mondayTenAM = screen.getByRole("checkbox", { name: "Monday 10:00 AM - 11:00 AM" });
-    expect(mondayTenAM).not.toBeChecked();
+    // Optionally, check that "Monday 9:30 AM - 10:00 AM" is not checked
+    const mondayNineThirtyAM = screen.getByRole("checkbox", { name: "Monday 09:30 - 10:00" });
+    expect(mondayNineThirtyAM).not.toBeChecked();
   });
 
   it("renders with proper styling classes", () => {
@@ -161,7 +161,7 @@ describe("WeeklyAvailabilityForm", () => {
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes.length).toBeGreaterThan(0);
     expect(screen.getByText("Monday")).toBeInTheDocument();
-    expect(screen.getAllByText("9:00 AM - 10:00 AM").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("8:00 AM").length).toBeGreaterThan(0);
   });
 
   it("renders default time slots if availability is an empty object", () => {
@@ -171,7 +171,7 @@ describe("WeeklyAvailabilityForm", () => {
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes.length).toBeGreaterThan(0);
     expect(screen.getByText("Monday")).toBeInTheDocument();
-    expect(screen.getAllByText("9:00 AM - 10:00 AM").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("8:00 AM").length).toBeGreaterThan(0);
   });
 });
 
@@ -179,8 +179,8 @@ describe("validateWeeklyAvailability (backend validation)", () => {
   it("returns error if duplicate slot IDs are present", () => {
     const data = {
       availability: {
-        "monday-9am": { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
-        "monday-9am-dup": { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
+        "monday-9-0": { id: "monday-9-0", day: "Monday", time: "09:00 - 09:30", selected: true },
+        "monday-9-0-dup": { id: "monday-9-0", day: "Monday", time: "09:00 - 09:30", selected: true },
       }
     };
     const result = validateWeeklyAvailability(data);
@@ -191,7 +191,7 @@ describe("validateWeeklyAvailability (backend validation)", () => {
   it("returns error if invalid slot IDs are present", () => {
     const data = {
       availability: {
-        "invalid-slot": { id: "invalid-slot", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
+        "invalid-slot": { id: "invalid-slot", day: "Monday", time: "09:00 - 09:30", selected: true },
       }
     };
     const result = validateWeeklyAvailability(data);
@@ -202,8 +202,8 @@ describe("validateWeeklyAvailability (backend validation)", () => {
   it("passes for valid, unique slot IDs", () => {
     const data = {
       availability: {
-        "monday-9am": { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true },
-        "monday-10am": { id: "monday-10am", day: "Monday", time: "10:00 AM - 11:00 AM", selected: true },
+        "monday-9-0": { id: "monday-9-0", day: "Monday", time: "09:00 - 09:30", selected: true },
+        "monday-9-30": { id: "monday-9-30", day: "Monday", time: "09:30 - 10:00", selected: true },
       }
     };
     const result = validateWeeklyAvailability(data);

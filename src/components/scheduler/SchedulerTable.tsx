@@ -3,27 +3,54 @@ import { ArrowDown, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { CourseData } from "@/types/ta-scheduler";
 import { useCallback } from "react";
-import ExportCSVButton from './ExportCSVButton';
+import Docs from '../csv/docs';
+import { useBulkUploadNotification } from '@/components/csv/BulkUploadNotification';
 
 interface SchedulerTableProps {
   data: CourseData[];
   isLoading?: boolean;
   error?: string | null;
   onCourseClick?: (course: CourseData) => void;
+  onRefresh?: () => void;
 }
 
 function getStatusBadge(status: string) {
     switch (status) {
         case "Assigned":
-            return <span>Assigned ✅</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    Assigned
+                </span>
+            );
         case "Partially Assigned":
-            return <span>Partially Assigned 🟡</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200">
+                    <div className="w-2 h-2 bg-orange-500 rounded-full mr-2"></div>
+                    Partially Assigned
+                </span>
+            );
         case "Unassigned":
-            return <span>Unassigned ⏳</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                    <div className="w-2 h-2 bg-gray-500 rounded-full mr-2"></div>
+                    Unassigned
+                </span>
+            );
         case "Conflicts":
-            return <span>Conflicts ❌</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">
+                    <div className="w-2 h-2 bg-red-500 rounded-full mr-2"></div>
+                    Conflicts
+                </span>
+            );
         default:
-            return <span>{status}</span>;
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                    {status}
+                </span>
+            );
     }
 }
 
@@ -39,7 +66,257 @@ const Tooltip = ({ children, content }: { children: React.ReactNode; content: st
   );
 };
 
-export default function SchedulerTable({ data, isLoading = false, error = null, onCourseClick }: SchedulerTableProps) {
+export default function SchedulerTable({ data, isLoading = false, error = null, onCourseClick, onRefresh }: SchedulerTableProps) {
+    const { showNotification } = useBulkUploadNotification();
+
+    // CSV export handler for a single course
+    const handleExportCSV = useCallback(async (courseId: string) => {
+        try {
+            const res = await fetch(`/api/csv/export?courseId=${courseId}`);
+            if (!res.ok) throw new Error("Failed to export CSV");
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `course_${courseId}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            alert("Failed to export CSV");
+        }
+    }, []);
+
+    // CSV export handler for all courses
+    const handleExportAllCSV = useCallback(async () => {
+        try {
+            const res = await fetch(`/api/csv/export/all`);
+            if (!res.ok) throw new Error("Failed to export all courses CSV");
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `all_courses.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            alert("Failed to export all courses CSV");
+        }
+    }, []);
+
+    // Bulk import handler
+    const handleBulkImport = useCallback(async () => {
+        try {
+            // Create a file input element
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.csv';
+            fileInput.multiple = true;
+            
+            fileInput.onchange = async (event) => {
+                const files = (event.target as HTMLInputElement).files;
+                if (!files || files.length === 0) return;
+
+                try {
+                    // Validate that all files are CSV
+                    const csvFiles = Array.from(files).filter(file => file.name.toLowerCase().endsWith('.csv'));
+                    if (csvFiles.length !== files.length) {
+                        alert('Please select only CSV files for bulk import');
+                        return;
+                    }
+
+                    if (csvFiles.length === 0) {
+                        alert('Please select at least one CSV file');
+                        return;
+                    }
+
+                    // Process each CSV file
+                    const results = {
+                        processed: 0,
+                        coursesCreated: 0,
+                        termsCreated: 0,
+                        offeringsCreated: 0,
+                        errors: [] as string[]
+                    };
+
+                    for (const file of csvFiles) {
+                        try {
+                            // Parse CSV content
+                            const text = await file.text();
+                            const lines = text.split('\n').filter(line => line.trim());
+                            
+                            if (lines.length < 2) {
+                                results.errors.push(`Invalid CSV format in ${file.name}: must have at least a header and one data row`);
+                                continue;
+                            }
+
+                            // Parse CSV header
+                            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+                            
+                            // Expected headers based on the actual CSV format (separate description and code columns)
+                            const expectedHeaders = [
+                                'type', 'subject', 'number', 'title', 'description', 'code', 'name',
+                                'start_date', 'end_date', 'section', 'seats', 'status',
+                                'syllabus_url', 'day_of_week', 'start_time', 'end_time'
+                            ];
+
+                            // Validate headers
+                            const missingHeaders = expectedHeaders.filter(h => !headers.includes(h));
+                            if (missingHeaders.length > 0) {
+                                results.errors.push(`CSV ${file.name} is missing required headers: ${missingHeaders.join(', ')}`);
+                                continue;
+                            }
+
+                            // Parse data rows and convert to bulk import format
+                            const bulkData = [];
+                            
+                            for (let i = 1; i < lines.length; i++) {
+                                const values = lines[i].split(',').map(v => v.trim().replace(/"/g, ''));
+                                if (values.length !== headers.length) continue;
+
+                                const row = {};
+                                headers.forEach((header, index) => {
+                                    row[header] = values[index];
+                                });
+
+                                // Skip if not a course type
+                                if (row['type'] !== 'course') continue;
+
+                                // Create course record (only once per unique course)
+                                const courseExists = bulkData.some(item => 
+                                    item.type === 'course' && 
+                                    item.subject === row['subject'] && 
+                                    item.number === row['number']
+                                );
+
+                                if (!courseExists) {
+                                    bulkData.push({
+                                        type: 'course',
+                                        subject: row['subject'],
+                                        number: row['number'],
+                                        title: row['title'],
+                                        description: `${row['subject']} ${row['number']} - ${row['title']}`
+                                    });
+                                }
+
+                                // Create term record (only once per unique term)
+                                const termExists = bulkData.some(item => 
+                                    item.type === 'term' && 
+                                    item.code === row['code']
+                                );
+
+                                if (!termExists) {
+                                    bulkData.push({
+                                        type: 'term',
+                                        code: row['code'],
+                                        name: row['name'],
+                                        start_date: row['start_date'],
+                                        end_date: row['end_date']
+                                    });
+                                }
+
+                                // Create offering record
+                                bulkData.push({
+                                    type: 'offering',
+                                    course_id: `${row['subject']}-${row['number']}`,
+                                    term_id: row['code'],
+                                    section: row['section'],
+                                    seats: parseInt(row['seats']) || 0,
+                                    status: row['status'] || 'draft',
+                                    start_date: row['start_date'],
+                                    end_date: row['end_date'],
+                                    syllabus_url: row['syllabus_url'] || null
+                                });
+                            }
+
+                            if (bulkData.length === 0) {
+                                results.errors.push(`No valid data found in ${file.name}`);
+                                continue;
+                            }
+
+                            // Get authentication token
+                            const token = localStorage.getItem('token');
+                            if (!token) {
+                                throw new Error('Authentication required. Please log in again.');
+                            }
+
+                            // Send to existing bulk import API
+                            const res = await fetch('/api/admin/academic/bulk', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${token}`,
+                                },
+                                body: JSON.stringify(bulkData)
+                            });
+
+                            if (!res.ok) {
+                                const errorData = await res.json();
+                                throw new Error(errorData.message || 'Failed to import data');
+                            }
+
+                            const result = await res.json();
+                            const totalCreated = (result.imported?.courses || 0) + (result.imported?.terms || 0) + (result.imported?.offerings || 0);
+                            
+                            if (totalCreated > 0) {
+                                results.processed++;
+                                results.coursesCreated += result.imported?.courses || 0;
+                                results.termsCreated += result.imported?.terms || 0;
+                                results.offeringsCreated += result.imported?.offerings || 0;
+                            } else {
+                                // Nothing was created (existing course/term combination)
+                                results.errors.push(`No new data created for ${file.name} - course and term combination already exists`);
+                            }
+                            
+                        } catch (err) {
+                            results.errors.push(`Error processing ${file.name}: ${err instanceof Error ? err.message : 'Unknown error'}`);
+                        }
+                    }
+
+                    // Show toast notifications
+                    showNotification({
+                        processed: results.processed,
+                        coursesCreated: results.coursesCreated,
+                        termsCreated: results.termsCreated,
+                        offeringsCreated: results.offeringsCreated,
+                        errors: results.errors
+                    });
+
+                    // Refresh component to show updated data
+                    setTimeout(() => {
+                        if (onRefresh) {
+                            onRefresh();
+                        }
+                    }, 3000); // 3 second delay to allow users to see the toast
+                    
+                } catch (err) {
+                    console.error('Import failed:', err);
+                    showNotification({
+                        processed: 0,
+                        coursesCreated: 0,
+                        termsCreated: 0,
+                        offeringsCreated: 0,
+                        errors: [`Failed to import: ${err instanceof Error ? err.message : 'Unknown error'}`]
+                    });
+                }
+            };
+
+            fileInput.click();
+        } catch (err) {
+            console.error('Bulk import failed:', err);
+            showNotification({
+                processed: 0,
+                coursesCreated: 0,
+                termsCreated: 0,
+                offeringsCreated: 0,
+                errors: [`Failed to start bulk import: ${err instanceof Error ? err.message : 'Unknown error'}`]
+            });
+        }
+    }, []);
+
     if (isLoading) {
         return (
             <section className="bg-white rounded-lg border border-gray-200">
@@ -83,57 +360,22 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
         );
     }
 
-    // CSV export handler for a single course
-    const handleExportCSV = useCallback(async (courseId: string) => {
-        try {
-            const res = await fetch(`/api/export-csv?courseId=${courseId}`);
-            if (!res.ok) throw new Error("Failed to export CSV");
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `course_${courseId}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.URL.revokeObjectURL(url);
-        } catch (err) {
-            alert("Failed to export CSV");
-        }
-    }, []);
-
-    // CSV export handler for all courses
-    const handleExportAllCSV = useCallback(async () => {
-        try {
-            const res = await fetch(`/api/export-csv/all`);
-            if (!res.ok) throw new Error("Failed to export all courses CSV");
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `all_courses.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.URL.revokeObjectURL(url);
-        } catch (err) {
-            alert("Failed to export all courses CSV");
-        }
-    }, []);
-
     return (
         <section className="bg-white rounded-lg border border-gray-200">
             <div className="p-6 flex justify-between items-center">
                 <h2 className="text-xl font-semibold">Found: {data.length}</h2>
                 <div className="flex gap-4">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 hover:bg-gray-50"
+                    <button className="flex items-center justify-center gap-2 px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700 min-w-[120px]"
                         onClick={handleExportAllCSV}
                     >
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
                     </button>
-                    <button className="px-4 py-2 border border-orange-500 rounded-lg bg-orange-500 text-white hover:bg-orange-600">
-                        Send Reminders
+                    <button 
+                        className="flex items-center justify-center px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700 min-w-[120px]"
+                        onClick={handleBulkImport}
+                    >
+                        Bulk Import
                     </button>
                 </div>
             </div>
@@ -147,7 +389,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                             <th className="p-4">TAs with heavy load</th>
                             <th className="p-4">Avg. sections per TA</th>
                             <th className="p-4">Course status</th>
-                            <th className="p-4"></th>
+                            <th className="p-4">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -156,7 +398,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                 <td className="p-4 font-medium">
                                     {onCourseClick ? (
                                         <button
-                                            className="text-blue-600 hover:underline bg-transparent border-none p-0 m-0 cursor-pointer"
+                                            className="text-orange-600 hover:underline bg-transparent border-none p-0 m-0 cursor-pointer"
                                             onClick={() => onCourseClick(row)}
                                             type="button"
                                         >
@@ -164,14 +406,14 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                         </button>
                                     ) : (
                                         <Link href={`/ta-assigning/${encodeURIComponent(row.id)}`} passHref legacyBehavior>
-                                            <a className="text-blue-600 hover:underline">{row.course}</a>
+                                            <a className="text-orange-600 hover:underline">{row.course}</a>
                                         </Link>
                                     )}
                                 </td>
                                 <td className="p-4">{row.term}</td>
                                 <td className="p-4">
                                     <Tooltip content={`${row.totalHoursRequested || 0} hours requested, ${row.totalHoursAssigned || 0} hours assigned`}>
-                                        <span className="font-medium">
+                                        <span className="font-medium cursor-help">
                                             {row.tasRequested} / {row.tasAssigned}
                                         </span>
                                     </Tooltip>
@@ -196,26 +438,12 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                     {getStatusBadge(row.courseStatus)}
                                 </td>
                                 <td className="p-4 text-right flex gap-2">
-                                    <ExportCSVButton 
+                                    <Docs 
                                         courseId={row.id}
+                                        courseCode={row.course}
                                     >
-                                        Export CSV
-                                    </ExportCSVButton>
-                                    {onCourseClick ? (
-                                        <button
-                                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                                            onClick={() => onCourseClick(row)}
-                                            type="button"
-                                        >
-                                            View
-                                        </button>
-                                    ) : (
-                                        <Link href={`/ta-assigning/${encodeURIComponent(row.id)}`} passHref legacyBehavior>
-                                            <a className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-                                                View
-                                            </a>
-                                        </Link>
-                                    )}
+                                        Docs
+                                    </Docs>
                                 </td>
                             </tr>
                         ))}

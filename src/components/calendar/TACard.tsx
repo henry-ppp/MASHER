@@ -23,7 +23,7 @@ const TACard: React.FC<TACardProps> = ({ ta, onDragStart }) => {
       }}
       title={ta.name + (ta.assignedHours ? ` - ${ta.assignedHours}h` : '')}
     >
-      <div className="font-semibold text-lg text-blue-900 mb-1">{ta.name}</div>
+      <div className="font-semibold text-sm text-blue-900 mb-1">{ta.name}</div>
       {ta.section && (
         <div className="flex text-sm text-gray-700 mb-0.5">
           <span className="font-semibold w-20">Section:</span>

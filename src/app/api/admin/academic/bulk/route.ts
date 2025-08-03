@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { eq, and, inArray } from 'drizzle-orm';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
+import { validateXSS } from '@/lib/xss-validator';
 
 type NewCourse = typeof courses.$inferInsert;
 type NewTerm = typeof terms.$inferInsert;
@@ -43,6 +44,26 @@ export async function POST(request: Request) {
       );
     }
 
+    // Validate all data for XSS threats
+    const validationErrors: string[] = [];
+    for (let i = 0; i < data.length; i++) {
+      const record = data[i];
+      const recordValidation = validateXSS(record);
+      if (!recordValidation.isValid) {
+        validationErrors.push(`Record ${i + 1}: ${recordValidation.threats.join(', ')}`);
+      }
+    }
+
+    if (validationErrors.length > 0) {
+      return NextResponse.json(
+        { 
+          message: 'Security threats detected in import data',
+          details: validationErrors
+        },
+        { status: 400 }
+      );
+    }
+
     const importId = uuidv4();
     const courseIds: string[] = [];
     const termIds: string[] = [];
@@ -55,6 +76,27 @@ export async function POST(request: Request) {
       try {
         switch (record.type) {
           case 'course': {
+            // Validate individual fields for XSS
+            const subjectValidation = validateXSS(record.subject);
+            const numberValidation = validateXSS(record.number);
+            const titleValidation = validateXSS(record.title);
+            const descriptionValidation = validateXSS(record.description);
+
+            if (!subjectValidation.isValid || !numberValidation.isValid || 
+                !titleValidation.isValid || !descriptionValidation.isValid) {
+              const threats = [
+                ...subjectValidation.threats.map(t => `subject: ${t}`),
+                ...numberValidation.threats.map(t => `number: ${t}`),
+                ...titleValidation.threats.map(t => `title: ${t}`),
+                ...descriptionValidation.threats.map(t => `description: ${t}`)
+              ];
+              errors.push({
+                type: 'course',
+                error: `XSS threats detected: ${threats.join(', ')}`
+              });
+              continue;
+            }
+
             const newCourse: NewCourse = {
               subject: record.subject,
               number: record.number,
@@ -69,6 +111,22 @@ export async function POST(request: Request) {
             break;
           }
           case 'term': {
+            // Validate individual fields for XSS
+            const codeValidation = validateXSS(record.code);
+            const nameValidation = validateXSS(record.name);
+
+            if (!codeValidation.isValid || !nameValidation.isValid) {
+              const threats = [
+                ...codeValidation.threats.map(t => `code: ${t}`),
+                ...nameValidation.threats.map(t => `name: ${t}`)
+              ];
+              errors.push({
+                type: 'term',
+                error: `XSS threats detected: ${threats.join(', ')}`
+              });
+              continue;
+            }
+
             const newTerm: NewTerm = {
               code: record.code,
               name: record.name,

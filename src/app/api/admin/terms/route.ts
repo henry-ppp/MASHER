@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
+    if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const termsData = await db.select().from(terms);
@@ -28,6 +28,7 @@ export async function GET(request: Request) {
       ...term,
       startDate: term.startDate.toISOString(),
       endDate: term.endDate.toISOString(),
+      applicationDeadline: term.applicationDeadline?.toISOString() || null,
     }));
     return NextResponse.json(formattedTerms);
   } catch (error) {
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
+    if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const body = await request.json();
@@ -77,7 +78,7 @@ export async function PUT(request: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
+    if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const { searchParams } = new URL(request.url);
@@ -122,7 +123,7 @@ export async function DELETE(request: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const payload = verifyToken(token);
-    if (!payload.roles?.includes('admin')) {
+    if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
     const { searchParams } = new URL(request.url);

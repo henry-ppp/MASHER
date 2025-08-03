@@ -1,4 +1,4 @@
-import { BasicInfo, AcademicProfile, DomainPreferences, PreviousExperience, WeeklyAvailability } from './useTAApplicationStore';
+import { BasicInfo, AcademicProfile, DomainPreferences, PreviousExperience, WeeklyAvailability } from './useTAApplicationLocal';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -16,10 +16,8 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
   const phone = sanitizeInput(data.phone || "");
   const studentNumber = sanitizeInput(data.studentNumber || "");
 
-  // First Name
-  if (!firstName.trim()) {
-    errors.push("First name is required");
-  } else {
+  // Auto-filled fields validation (these come from user profile, so we just validate format)
+  if (firstName.trim()) {
     if (!isValidName(firstName)) {
       errors.push("First name must be letters only (max 20 characters)");
     }
@@ -28,10 +26,7 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
     }
   }
 
-  // Last Name
-  if (!lastName.trim()) {
-    errors.push("Last name is required");
-  } else {
+  if (lastName.trim()) {
     if (!isValidName(lastName)) {
       errors.push("Last name must be letters only (max 20 characters)");
     }
@@ -40,10 +35,7 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
     }
   }
 
-  // Email
-  if (!email.trim()) {
-    errors.push("Email address is required");
-  } else {
+  if (email.trim()) {
     if (!isValidUBCEmail(email)) {
       errors.push("Email must be a valid UBC email (ends with @ubc.ca)");
     }
@@ -52,16 +44,12 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
     }
   }
 
-  // Phone
-  if (!phone.trim()) {
-    errors.push("Phone number is required");
-  } else {
-    if (!isValidPhone(phone)) {
-      errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, or dashes");
-    }
+  // Phone (optional, auto-filled)
+  if (phone.trim() && !isValidPhone(phone)) {
+    errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, dashes, or plus sign");
   }
 
-  // Student Number
+  // Student Number (only required field that user can edit)
   if (!studentNumber.trim()) {
     errors.push("Student number is required");
   } else {
@@ -89,9 +77,7 @@ export const validateAcademicProfile = (data: AcademicProfile): ValidationResult
   const major = sanitizeInput(data.major || "");
   const gpa = sanitizeInput(data.gpa || "");
 
-  if (!programLevel) {
-    errors.push("Program level is required");
-  }
+  // Program level is auto-set based on user role, so no validation needed
 
   if (!yearStanding) {
     errors.push("Year standing is required");
@@ -118,13 +104,10 @@ export const validateAcademicProfile = (data: AcademicProfile): ValidationResult
 export const validateDomainPreferences = (data: DomainPreferences): ValidationResult => {
   const errors: string[] = [];
 
-  if (!data.domains || data.domains.length === 0) {
-    errors.push("Please select at least one domain preference");
-  }
-
-  // Check for duplicate domains
-  if (data.domains && new Set(data.domains).size !== data.domains.length) {
-    errors.push("You cannot select the same domain more than once.");
+  // Course preferences are optional - no validation required
+  // Check for duplicate domains only if domains are selected
+  if (data.domains && data.domains.length > 0 && new Set(data.domains).size !== data.domains.length) {
+    errors.push("You cannot select the same course more than once.");
   }
 
   if (!data.preferredTerms || data.preferredTerms.length === 0) {
@@ -145,16 +128,39 @@ export const validatePreviousExperience = (data: PreviousExperience): Validation
 
   if (!data.taSummary?.trim()) {
     errors.push("TA experience summary is required");
-  } else if (data.taSummary.length < 50) {
-    errors.push("TA experience summary must be at least 50 characters (minimum 50 characters required)");
+  } else if (data.taSummary.length < 20) {
+    errors.push("TA experience summary must be at least 20 characters");
+  } else if (data.taSummary.length > 250) {
+    errors.push("TA experience summary must be at most 250 characters");
   }
 
-  if (!data.skills || data.skills.length === 0) {
-    errors.push("Please add at least one skill");
+  // Skills and qualifications are optional - only validate if they exist
+  if (data.skills && data.skills.length > 0) {
+    // Validate each skill
+    for (const skill of data.skills) {
+      if (skill.length > 50) {
+        errors.push("Each skill must be at most 50 characters");
+        break;
+      }
+      if (!/^[a-zA-Z\s\-()]+$/.test(skill)) {
+        errors.push("Skills can only contain letters, spaces, hyphens, and parentheses (use commas to separate multiple skills)");
+        break;
+      }
+    }
   }
 
-  if (!data.qualifications || data.qualifications.length === 0) {
-    errors.push("Please add at least one qualification");
+  if (data.qualifications && data.qualifications.length > 0) {
+    // Validate each qualification
+    for (const qualification of data.qualifications) {
+      if (qualification.length > 80) {
+        errors.push("Each qualification must be at most 80 characters");
+        break;
+      }
+      if (!/^[a-zA-Z\s\-()]+$/.test(qualification)) {
+        errors.push("Qualifications can only contain letters, spaces, hyphens, and parentheses (use commas to separate multiple qualifications)");
+        break;
+      }
+    }
   }
 
   return {
@@ -167,22 +173,18 @@ export const validatePreviousExperience = (data: PreviousExperience): Validation
 export const validateWeeklyAvailability = (data: WeeklyAvailability): ValidationResult => {
   const errors: string[] = [];
 
-  const validSlotIds = new Set([
-    // Monday
-    "monday-9am","monday-10am","monday-11am","monday-12pm","monday-1pm","monday-2pm","monday-3pm","monday-4pm",
-    // Tuesday
-    "tuesday-9am","tuesday-10am","tuesday-11am","tuesday-12pm","tuesday-1pm","tuesday-2pm","tuesday-3pm","tuesday-4pm",
-    // Wednesday
-    "wednesday-9am","wednesday-10am","wednesday-11am","wednesday-12pm","wednesday-1pm","wednesday-2pm","wednesday-3pm","wednesday-4pm",
-    // Thursday
-    "thursday-9am","thursday-10am","thursday-11am","thursday-12pm","thursday-1pm","thursday-2pm","thursday-3pm","thursday-4pm",
-    // Friday
-    "friday-9am","friday-10am","friday-11am","friday-12pm","friday-1pm","friday-2pm","friday-3pm","friday-4pm",
-    // Saturday
-    "saturday-9am","saturday-10am","saturday-11am","saturday-12pm","saturday-1pm","saturday-2pm","saturday-3pm","saturday-4pm",
-    // Sunday
-    "sunday-9am","sunday-10am","sunday-11am","sunday-12pm","sunday-1pm","sunday-2pm","sunday-3pm","sunday-4pm"
-  ]);
+  // Generate valid slot IDs for 30-minute intervals from 8 AM to 8 PM
+  const validSlotIds = new Set<string>();
+  const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+  
+  for (let hour = 8; hour <= 20; hour++) {
+    for (let minute = 0; minute < 60; minute += 30) {
+      for (const day of days) {
+        const slotId = `${day}-${hour}-${minute}`;
+        validSlotIds.add(slotId);
+      }
+    }
+  }
 
   const selectedSlots = Object.values(data.availability || {}).filter(slot => slot.selected);
   const slotIds = selectedSlots.map(slot => slot.id);
@@ -214,8 +216,8 @@ const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email);
 };
 
-// Helper: check allowed phone characters (digits, spaces, parentheses, dashes)
-const allowedPhoneRegex = /^[0-9 ()-]+$/;
+// Helper: check allowed phone characters (digits, spaces, parentheses, dashes, plus sign)
+const allowedPhoneRegex = /^[0-9 ()+\-]+$/;
 
 // Helper: check if phone is valid (allowed chars, digit count)
 const isValidPhone = (phone: string): boolean => {

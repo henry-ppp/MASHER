@@ -24,18 +24,19 @@ const DutyCard: React.FC<DutyCardProps> = ({
   handleDeleteDuty,
 }) => {
   const [isDeleting, setIsDeleting] = React.useState(false);
+  const [confirmingDelete, setConfirmingDelete] = React.useState(false);
 
   const handleDelete = async () => {
-    if (window.confirm('Are you sure you want to delete this duty assignment?')) {
-      setIsDeleting(true);
-      try {
-        await handleDeleteDuty(item.id);
-      } catch (error) {
-        console.error('Failed to delete duty:', error);
-        alert('Failed to delete duty. Please try again.');
-      } finally {
-        setIsDeleting(false);
-      }
+    console.log('Deleting duty:', item);
+    setIsDeleting(true);
+    try {
+      await handleDeleteDuty(item.id);
+    } catch (error) {
+      console.error('Failed to delete duty:', error);
+      alert('Failed to delete duty. Please try again.');
+    } finally {
+      setIsDeleting(false);
+      setConfirmingDelete(false);
     }
   };
 
@@ -47,7 +48,7 @@ const DutyCard: React.FC<DutyCardProps> = ({
           <input
             type="text"
             className="border rounded px-2 py-1 w-full min-w-0"
-            value={item.dutyName}
+            value={item.dutyName ?? ''}
             disabled={editingDutyId !== item.id}
             onChange={e => {
               if (editingDutyId === item.id) {
@@ -98,7 +99,7 @@ const DutyCard: React.FC<DutyCardProps> = ({
             <input
               type="number"
               className="border rounded px-2 py-1 w-full min-w-0"
-              value={item.assignedHours}
+              value={item.assignedHours ?? ''}
               min={0}
               disabled={editingDutyId !== item.id}
               onChange={e => {
@@ -114,7 +115,7 @@ const DutyCard: React.FC<DutyCardProps> = ({
               type="button"
               className="p-1 rounded hover:bg-gray-200 disabled:opacity-50"
               title="Delete"
-              onClick={handleDelete}
+              onClick={() => setConfirmingDelete(true)}
               disabled={isDeleting}
             >
               <Trash2Icon className="w-5 h-5 text-red-500" />
@@ -127,6 +128,31 @@ const DutyCard: React.FC<DutyCardProps> = ({
           </div>
         </div>
       </div>
+      {confirmingDelete && (
+        <div className="absolute inset-0 bg-white/60 backdrop-blur-sm flex items-center justify-center z-20">
+          <div className="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center gap-4 max-w-[220px]">
+            <span className="text-lg font-semibold text-red-600 text-center">Delete this duty?</span>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                className="px-4 py-1.5 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-60"
+                onClick={handleDelete}
+                disabled={isDeleting}
+              >
+                Yes
+              </button>
+              <button
+                type="button"
+                className="px-4 py-1.5 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 disabled:opacity-60"
+                onClick={() => setConfirmingDelete(false)}
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

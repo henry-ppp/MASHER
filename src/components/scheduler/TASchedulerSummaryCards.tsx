@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default function TASchedulerSummaryCards() {
+export default function TASchedulerSummaryCards({ term, filters = {} }: { term?: string, filters?: any }) {
     const [summary, setSummary] = useState([
         { label: "Total TAs Assigned", value: 0 },
         { label: "Avg. Assign-per Student", value: "0" },
@@ -13,14 +13,28 @@ export default function TASchedulerSummaryCards() {
 
     useEffect(() => {
         async function fetchSummary() {
+            // Only fetch if term is not required
             try {
                 const token = localStorage.getItem("token");
                 if (!token) {
                     console.error("No token found");
                     return;
                 }
-
-                const res = await fetch("/api/ta-scheduler/summary", {
+                // Build query string from filters
+                const params = new URLSearchParams();
+                if (term) params.append('term', term);
+                if (filters.status) {
+                  params.append('status_assigned', String(filters.status.assigned));
+                  params.append('status_partiallyAssigned', String(filters.status.partiallyAssigned));
+                  params.append('status_unassigned', String(filters.status.unassigned));
+                  params.append('status_conflicts', String(filters.status.conflicts));
+                }
+                if (filters.conflict !== undefined) {
+                  params.append('conflict', String(filters.conflict));
+                }
+                // Add more filters as needed
+                const url = `/api/ta-scheduler/summary?${params.toString()}`;
+                const res = await fetch(url, {
                     headers: {
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`,
@@ -55,7 +69,7 @@ export default function TASchedulerSummaryCards() {
         }
 
         fetchSummary();
-    }, []);
+    }, [term, JSON.stringify(filters)]);
 
     return (
         <section
@@ -70,7 +84,7 @@ export default function TASchedulerSummaryCards() {
                     aria-label={item.label}
                 >
                     <CardContent className="flex flex-col items-center justify-center py-8">
-                        <div className="text-4xl font-extrabold text-blue-700">
+                        <div className="text-4xl font-extrabold text-orange-600">
                             {item.value}
                         </div>
                         <div className="text-base text-gray-600 mt-2 text-center font-medium">

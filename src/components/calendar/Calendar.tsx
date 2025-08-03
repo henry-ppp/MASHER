@@ -13,7 +13,6 @@ import { format, parse, startOfWeek, getDay } from 'date-fns';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import TAList from './TAList';
-// import '../styles/calendar.css';
 
 const locales = {
   'en-US': require('date-fns/locale/en-US'),
@@ -44,7 +43,7 @@ const CustomEvent = ({ event, onTADrop }: { event: CalendarEvent, onTADrop?: (ev
   const [isDragOver, setIsDragOver] = useState(false);
   return (
     <div
-      className={`w-full h-full rounded transition-colors ${isDragOver ? 'bg-blue-100 border border-blue-400' : ''}`}
+      className={`w-full h-full rounded transition-colors overflow-visible ${isDragOver ? 'bg-blue-100 border border-blue-400' : ''}`}
       onDragOver={e => {
         e.preventDefault();
         setIsDragOver(true);
@@ -58,7 +57,7 @@ const CustomEvent = ({ event, onTADrop }: { event: CalendarEvent, onTADrop?: (ev
         }
       }}
     >
-      <span className="block w-full h-full truncate px-1">
+      <span className="block w-full h-full px-1 whitespace-pre-line break-words">
         {event.title}
       </span>
     </div>
@@ -110,7 +109,7 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
       
       {/* Month/Year label - Centered */}
       <div className="flex justify-center items-center order-2 sm:order-none">
-        <div className="text-lg font-semibold text-gray-800 truncate px-2">
+        <div className="text-sm font-semibold text-gray-800 truncate px-2">
           {toolbar.label}
         </div>
       </div>
@@ -129,9 +128,9 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
             Day
           </button>
           <button
-            onClick={() => toolbar.onView('week')}
+            onClick={() => toolbar.onView('work_week')}
             className={`px-3 sm:px-4 py-2 text-sm font-medium rounded-xl cursor-pointer transition-all ${
-              toolbar.view === 'week' 
+              toolbar.view === 'work_week' 
                 ? 'bg-white text-blue-600 shadow-sm' 
                 : 'text-gray-700 hover:text-gray-900'
             }`}
@@ -165,7 +164,8 @@ export default function Calendar({
   courseId,
   onDateRangeChange,
   selectedEventId,
-  date: controlledDate
+  date: controlledDate,
+  collapsed = false
 }: { 
   events?: CalendarEvent[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -178,8 +178,9 @@ export default function Calendar({
   onDateRangeChange?: (start: Date, end: Date) => void;
   selectedEventId?: string | null;
   date?: Date;
+  collapsed?: boolean;
 }) {
-  const [view, setView] = useState<View>('month');
+  const [view, setView] = useState<View>('work_week');
   const [date, setDate] = useState<Date>(controlledDate || new Date());
   const [isClearingSelection, setIsClearingSelection] = useState(false);
 
@@ -230,6 +231,7 @@ export default function Calendar({
         end.setHours(23, 59, 59, 999);
         break;
       case 'week':
+    case 'work_week':
         const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 }); // Monday
         start = new Date(weekStart);
         end = new Date(weekStart);
@@ -388,14 +390,24 @@ export default function Calendar({
   // Set min and max time for calendar grid
   const minTime = new Date(1970, 0, 1, 6, 0, 0); // 6:00 AM
 
+  // Use 24-hour time for gutters and event ranges
+  const formats = {
+    timeGutterFormat: (date: Date, _culture: any, localizer: any) => localizer.format(date, 'HH:mm', _culture),
+    agendaTimeFormat: (date: Date, _culture: any, localizer: any) => localizer.format(date, 'HH:mm', _culture),
+    eventTimeRangeFormat: ({ start, end }: { start: Date; end: Date }, _culture: any, localizer: any) =>
+      `${localizer.format(start, 'HH:mm', _culture)} – ${localizer.format(end, 'HH:mm', _culture)}`,
+  };
+
   return (
-    <div className="w-full flex flex-col h-[600px] min-h-[80vh]">
-      <div className="flex-1 min-h-0" onClick={handleBackgroundClick}>
+    <div className={collapsed ? 'w-0 min-w-0 max-w-0 transition-all duration-500 overflow-hidden relative' : 'w-full flex flex-col h-[600px] min-h-[80vh] transition-all duration-500 relative'}>
+      {/* Only render calendar content if not collapsed */}
+      <div className={collapsed ? 'hidden' : 'flex-1 min-h-0'} onClick={handleBackgroundClick}>
         <BigCalendar
           localizer={localizer}
           events={eventsWithDeleteHandler}
           startAccessor="start"
           endAccessor="end"
+          views={['day','work_week','month']}
           view={view}
           onView={setView}
           date={date}
@@ -411,16 +423,15 @@ export default function Calendar({
             toolbar: CustomToolbar,
             event: (props) => <CustomEvent {...props} onTADrop={onTADrop} />,
           }}
+          formats={formats}
           eventPropGetter={eventPropGetter}
-          // Enable drag and drop features
           popup={true}
-          // Default event duration (1 hour)
           step={60}
           timeslots={1}
           min={minTime}
         />
       </div>
-      <TAList courseId={courseId} />
+      {/* {!collapsed && <TAList courseId={courseId} />} */}
     </div>
   );
 }
