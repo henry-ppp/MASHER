@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AuditService, AuditLogFilters } from "@/lib/audit-service";
+import { SessionService } from "@/lib/session-service";
 import { db } from "@/db/index";
 import { auditLogs } from "@/db/schema/audit";
 import { desc, asc, eq, and, gte, lte, inArray, like, count, sql } from "drizzle-orm";
@@ -81,14 +82,20 @@ export async function GET(request: NextRequest) {
 
     const dbWrites = dbWritesResult[0]?.count || 0;
 
-    // Get active users count (unique actors)
-    const activeUsersResult = await db
-      .select({ count: count() })
-      .from(auditLogs)
-      .where(whereClause)
-      .groupBy(auditLogs.actor);
-
-    const activeUsers = activeUsersResult.length || 0;
+    // Get active users count using JWT-based session tracking
+    let activeUsers = 0;
+    
+    if (startDate && endDate) {
+      // If time range is specified, use range-based calculation
+      activeUsers = await SessionService.getActiveUsersCountInRange(
+        new Date(startDate),
+        new Date(endDate)
+      );
+    } else {
+      // Default to 30-minute window for active users
+      const timeWindowMinutes = 30;
+      activeUsers = await SessionService.getActiveUsersCountWithJWTValidation(timeWindowMinutes);
+    }
 
     // Get peak usage hour
     let peakUsage = { hour: null, count: 0 };
