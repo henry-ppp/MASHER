@@ -40,21 +40,37 @@ export class NotificationService {
    * Create a notification for a specific user
    */
   public async createNotification(data: NotificationData): Promise<void> {
-    // Create in-app notification
-    await db.insert(notifications).values({
+    console.log('📝 Creating notification:', {
       recipientId: data.recipientId,
       title: data.title,
-      body: data.body,
-      channel: data.channel,
-      isRead: false,
+      channel: data.channel
     });
+    
+    try {
+      // Create in-app notification
+      const [newNotification] = await db.insert(notifications).values({
+        recipientId: data.recipientId,
+        title: data.title,
+        body: data.body,
+        channel: data.channel,
+        isRead: false,
+      }).returning();
+      
+      console.log('✅ Notification created in database:', newNotification.id);
 
-    // Send email notification if channel includes email
-    if (data.channel === 'email' || data.channel === 'in_app') {
-      const userEmail = await this.getUserEmail(data.recipientId);
-      if (userEmail) {
-        await this.sendEmailNotification(userEmail, data.title, data.body);
+      // Send email notification if channel includes email
+      if (data.channel === 'email' || data.channel === 'in_app') {
+        const userEmail = await this.getUserEmail(data.recipientId);
+        if (userEmail) {
+          await this.sendEmailNotification(userEmail, data.title, data.body);
+          console.log('📧 Email notification sent to:', userEmail);
+        } else {
+          console.warn('⚠️ No email found for user:', data.recipientId);
+        }
       }
+    } catch (error) {
+      console.error('❌ Error creating notification:', error);
+      throw error;
     }
   }
 
@@ -146,20 +162,35 @@ export class NotificationService {
     assignedHours: number,
     offeringSection: string
   ): Promise<void> {
+    console.log('🎯 Creating TA assignment notification:', {
+      taUserId,
+      courseCode,
+      courseNumber,
+      assignedHours,
+      offeringSection
+    });
+    
     const courseName = `${courseCode} ${courseNumber}`;
     
-    // Send both in-app and email notifications to the TA
-    await this.createDualNotification({
-      recipientId: taUserId,
-      title: 'TA Assignment Confirmed',
-      body: `You have been assigned as a TA for ${courseName} (Section ${offeringSection}) with ${assignedHours} hours. Please review your assignment details and confirm your availability.`,
-      metadata: {
-        type: 'ta_assignment',
-        courseName,
-        section: offeringSection,
-        hours: assignedHours,
-      },
-    });
+    try {
+      // Send both in-app and email notifications to the TA
+      await this.createDualNotification({
+        recipientId: taUserId,
+        title: 'TA Assignment Confirmed',
+        body: `You have been assigned as a TA for ${courseName} (Section ${offeringSection}) with ${assignedHours} hours. Please review your assignment details and confirm your availability.`,
+        metadata: {
+          type: 'ta_assignment',
+          courseName,
+          section: offeringSection,
+          hours: assignedHours,
+        },
+      });
+      
+      console.log('✅ TA assignment notification created successfully for user:', taUserId);
+    } catch (error) {
+      console.error('❌ Failed to create TA assignment notification:', error);
+      throw error;
+    }
   }
 
   /**

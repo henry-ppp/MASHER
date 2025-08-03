@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/db';
 import { eq, and } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
+import { notificationService } from '@/lib/notifications/notificationService';
 
 export async function POST(request: NextRequest) {
   try {
@@ -149,6 +150,46 @@ export async function POST(request: NextRequest) {
           updatedAt: new Date(),
         })
         .where(eq(schema.taRequests.id, taRequest.id));
+    }
+
+    // Get course information for notifications
+    const course = await db.query.courses.findFirst({
+      where: eq(schema.courses.id, offering.courseId),
+    });
+
+    // Trigger notifications for TA assignment (ONLY notify the TA)
+    if (course) {
+      try {
+        console.log('🔔 Creating notification for TA assignment:', {
+          taUserId: taId,
+          courseCode: course.subject,
+          courseNumber: course.number,
+          totalHours: assignments.reduce((sum, a) => sum + a.hoursPerWeek, 0),
+          section: offering.section
+        });
+        
+        // Calculate total hours from all assignments
+        const totalHours = assignments.reduce((sum, assignment) => sum + assignment.hoursPerWeek, 0);
+        
+        await notificationService.notifyTAAssignment(
+          taId, // TA user ID
+          course.subject, // Course code (e.g., "COSC")
+          course.number, // Course number (e.g., "101")
+          totalHours,
+          offering.section
+        );
+        
+        console.log('✅ TA assignment notification created successfully');
+      } catch (error) {
+        console.error('❌ Failed to send notification:', error);
+        console.error('Error details:', {
+          message: error instanceof Error ? error.message : 'Unknown error',
+          stack: error instanceof Error ? error.stack : undefined
+        });
+        // Don't fail the assignment if notification fails
+      }
+    } else {
+      console.warn('⚠️ No course found for notification');
     }
 
     return NextResponse.json({

@@ -24,10 +24,12 @@ export function NotificationsButton() {
         const token = localStorage.getItem("token");
 
         if (!token) {
+          console.log("🔍 No token found, skipping notification fetch");
           setIsLoading(false);
           return;
         }
 
+        console.log("🔍 Fetching notifications...");
         const response = await fetch("/api/notifications", {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -37,16 +39,26 @@ export function NotificationsButton() {
 
         if (response.ok) {
           const data = await response.json();
+          console.log("📊 Notifications API response:", {
+            notificationsCount: data.notifications?.length || 0,
+            notifications: data.notifications
+          });
+
           setNotifications(data.notifications || []);
           // Check if there are any unread notifications
           const hasUnreadNotifications = Array.isArray(data.notifications) &&
             data.notifications.some((notification: Notification) => !notification.isRead);
           setHasUnread(hasUnreadNotifications);
+
+          console.log("🔔 Notification state updated:", {
+            totalNotifications: data.notifications?.length || 0,
+            hasUnread: hasUnreadNotifications
+          });
         } else {
-          console.error("Failed to fetch notifications:", response.status, response.statusText);
+          console.error("❌ Failed to fetch notifications:", response.status, response.statusText);
         }
       } catch (error) {
-        console.error("Failed to fetch notifications:", error);
+        console.error("❌ Failed to fetch notifications:", error);
       } finally {
         setIsLoading(false);
       }

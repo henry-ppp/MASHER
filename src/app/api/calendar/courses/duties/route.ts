@@ -6,6 +6,7 @@ import { channel } from 'diagnostics_channel';
 import {notificationService} from '@/lib/notifications/notificationService';
 import { notifyDutyAssigned, notifyDutyRemoved, notifyDutyUpdated } from "@/lib/notifications/taDutyNotification";
 
+
 // GET: List all duties for an offeringId
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -102,18 +103,23 @@ export async function POST(req: NextRequest) {
 
   const recipientId = application[0].applicantId;
   // TODO: Fetch the recipient's email from the database if not already available
-  const email = "imtiaznasif@gmail.com"; // Replace with actual lookup
-
-  try {
-    await notifyDutyAssigned({
-      recipientId,
-      dutyName,
-      assignedHours,
-      email,
-    });
-  } catch (error) {
+  try{
+  const [notification] = await db.insert(notifications).values({
+      channel: 'email',
+      recipientId: recipientId,
+      title: 'New Duty Assigned',
+      body: `You have been assigned a new duty: ${dutyName} with ${assignedHours} hours.`,
+      isRead: false,
+      createdAt: new Date(),
+    }).returning();
+  }
+  catch (error) {
+    console.error('Error creating notification:', error);
     return NextResponse.json({ error: 'Failed to create notification' }, { status: 500 });
   }
+
+  console.log('Notification created: Sending Email');
+  await notificationService.sendEmailNotification("imtiaznasif@gmail.com", "New Duty Assigned", `You have been assigned a new duty: ${dutyName} with ${assignedHours} hours.`);
 
   // to there
 

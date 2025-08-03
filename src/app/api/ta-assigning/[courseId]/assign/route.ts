@@ -266,6 +266,14 @@ export async function POST(
     // Trigger notifications for TA assignment (ONLY notify the TA)
     if (course) {
       try {
+        console.log('🔔 Creating notification for TA assignment:', {
+          taUserId: applicantId,
+          courseCode: course.subject,
+          courseNumber: course.number,
+          hours: assignedHours,
+          section: offering.section
+        });
+        
         await notificationService.notifyTAAssignment(
           applicantId, // TA user ID
           course.subject, // Course code (e.g., "COSC")
@@ -273,10 +281,18 @@ export async function POST(
           assignedHours,
           offering.section
         );
+        
+        console.log('✅ TA assignment notification created successfully');
       } catch (error) {
-        console.error('Failed to send notification:', error);
+        console.error('❌ Failed to send notification:', error);
+        console.error('Error details:', {
+          message: error instanceof Error ? error.message : 'Unknown error',
+          stack: error instanceof Error ? error.stack : undefined
+        });
         // Don't fail the assignment if notification fails
       }
+    } else {
+      console.warn('⚠️ No course found for notification');
     }
 
     return NextResponse.json({
