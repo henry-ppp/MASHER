@@ -327,17 +327,17 @@ const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         )}
         {/* Legend */}
         <div className="mt-1 pt-1 border-t border-gray-50">
-          <div className="flex flex-wrap gap-1 text-[5px] text-gray-300 items-center justify-center">
+          <div className="flex flex-wrap gap-1 text-[7px] text-gray-400 items-center justify-center">
             <div className="flex items-center gap-0.5">
-              <div className="w-1 h-1 bg-green-500 rounded-sm"></div>
+              <div className="w-1.5 h-1.5 bg-green-500 rounded-sm"></div>
               <span>Available</span>
             </div>
             <div className="flex items-center gap-0.5">
-              <div className="w-1 h-1 bg-red-500 rounded-sm"></div>
+              <div className="w-1.5 h-1.5 bg-red-500 rounded-sm"></div>
               <span>Conflict</span>
             </div>
             <div className="flex items-center gap-0.5">
-              <div className="w-1 h-1 bg-gray-100 border border-gray-300 rounded-sm"></div>
+              <div className="w-1.5 h-1.5 bg-gray-100 border border-gray-300 rounded-sm"></div>
               <span>Unavailable</span>
             </div>
           </div>
