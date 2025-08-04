@@ -455,42 +455,39 @@ export default function TASchedulingPage() {
         {/* Header */}
         <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-              {currentView === 'terms' && 'Select Term'}
-              {currentView === 'courses' && 'Select Course'}
-              {currentView === 'calendar' && `${selectedCourse?.code} Calendar`}
-            </h1>
-            <p className="text-gray-600">
-              {currentView === 'terms' && 'Select a term to assign TAs to courses'}
-              {currentView === 'courses' && `Select a course in ${selectedTerm?.name} to assign TAs to its sections`}
-              {currentView === 'calendar' && `Calendar view for ${selectedCourse?.code} - ${selectedCourse?.title}`}
-            </p>
-            {/* Breadcrumb info in header */}
+            {currentView === 'terms' && (
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                Select Term
+              </h1>
+            )}
             {currentView === 'courses' && (
-              <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
-                <button onClick={handleBackToTerms} className="hover:text-orange-600 transition-colors">
+              <div className="flex items-center space-x-2">
+                <button onClick={handleBackToTerms} className="text-orange-600 hover:text-orange-700 transition-colors">
                   Terms
                 </button>
-                <ChevronLeft className="w-4 h-4" />
-                <span className="text-gray-900 font-medium">{selectedTerm?.name}</span>
+                <ChevronLeft className="w-4 h-4 text-gray-400" />
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                  {selectedTerm?.name}
+                </h1>
               </div>
             )}
             {currentView === 'calendar' && (
-              <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
-                <button onClick={handleBackToTerms} className="hover:text-orange-600 transition-colors">
+              <div className="flex items-center space-x-2">
+                <button onClick={handleBackToTerms} className="text-orange-600 hover:text-orange-700 transition-colors">
                   Terms
                 </button>
-                <ChevronLeft className="w-4 h-4" />
-                <button onClick={handleBackToCourses} className="hover:text-orange-600 transition-colors">
+                <ChevronLeft className="w-4 h-4 text-gray-400" />
+                <button onClick={handleBackToCourses} className="text-orange-600 hover:text-orange-700 transition-colors">
                   {selectedTerm?.name}
                 </button>
-                <ChevronLeft className="w-4 h-4" />
-                <span className="text-gray-900 font-medium">{selectedCourse?.code}</span>
+                <ChevronLeft className="w-4 h-4 text-gray-400" />
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                  {selectedCourse?.code}
+                </h1>
               </div>
             )}
           </div>
           <div className="flex items-center space-x-4">
-            {/* Assign TA button removed */}
             <NotificationsButton />
             <ProfileButton />
           </div>
