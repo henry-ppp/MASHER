@@ -48,11 +48,6 @@ export function convertMeetingsToEvents(
   startDate: Date,
   endDate: Date
 ): CalendarEvent[] {
-  console.log('Converting meetings to events:', {
-    meetingsCount: meetings.length,
-    startDate: startDate.toISOString(),
-    endDate: endDate.toISOString()
-  });
   
   const events: CalendarEvent[] = [];
   
@@ -103,7 +98,7 @@ export function convertMeetingsToEvents(
         };
         
         events.push(event);
-        console.log('Created meeting event:', event.title, 'on', currentDate.toDateString());
+        // console.log('Created meeting event:', event.title, 'on', currentDate.toDateString());
       }
     }
     
@@ -111,7 +106,7 @@ export function convertMeetingsToEvents(
     currentDate.setDate(currentDate.getDate() + 1);
   }
   
-  console.log('Total meeting events created:', events.length);
+  // console.log('Total meeting events created:', events.length);
   return events;
 }
 

@@ -32,26 +32,26 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   React.useEffect(() => {
     if (isOpen && sectionMeetings[0]?.offeringId) {
       setCourseIdLoading(true);
-      console.log('🔍 Fetching courseId for offeringId:', sectionMeetings[0].offeringId);
-      console.log('🔍 sectionMeetings:', sectionMeetings);
+      // console.log('🔍 Fetching courseId for offeringId:', sectionMeetings[0].offeringId);
+      // console.log('🔍 sectionMeetings:', sectionMeetings);
       
       // Fetch courseId from the offering
       fetch(`/api/calendar/offerings/${sectionMeetings[0].offeringId}`)
         .then(res => {
-          console.log('🔍 API response status:', res.status);
+          // console.log('🔍 API response status:', res.status);
           return res.json();
         })
         .then(data => {
-          console.log('🔍 API response data:', data);
+          // console.log('🔍 API response data:', data);
           if (data.courseId) {
             setCourseId(data.courseId);
-            console.log('✅ Set courseId to:', data.courseId);
+            // console.log('✅ Set courseId to:', data.courseId);
           } else {
-            console.log('❌ No courseId in response');
+            // console.log('❌ No courseId in response');
             // Fallback: try to extract courseId from the offeringId itself
             const offeringId = sectionMeetings[0].offeringId;
             setCourseId(offeringId);
-            console.log('🔄 Using offeringId as fallback courseId:', offeringId);
+            // console.log('🔄 Using offeringId as fallback courseId:', offeringId);
           }
           setCourseIdLoading(false);
         })
@@ -62,12 +62,12 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
           if (offeringId) {
             // This is a fallback - in a real implementation, you'd want to get the actual courseId
             setCourseId(offeringId);
-            console.log('🔄 Using offeringId as fallback courseId:', offeringId);
+            // console.log('🔄 Using offeringId as fallback courseId:', offeringId);
           }
           setCourseIdLoading(false);
         });
     } else {
-      console.log('❌ No offeringId found in sectionMeetings:', sectionMeetings);
+      // console.log('❌ No offeringId found in sectionMeetings:', sectionMeetings);
       // Set a default courseId if none is available
       setCourseId('default-course-id');
       setCourseIdLoading(false);
@@ -215,6 +215,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
       <div
         className="bg-white rounded-xl shadow-2xl w-11/12 max-w-5xl h-[85vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
+        data-modal-content="true"
       >
         {modalMode === 'assign' ? (
           <>
@@ -254,6 +255,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
                     duties={duties}
                     dayOfWeek={dayOfWeek}
                     sectionDays={sectionDays}
+                    sectionMeetings={sectionMeetings}
                   />
                 </div>
               </div>
