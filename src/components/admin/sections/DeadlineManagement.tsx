@@ -343,10 +343,18 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
         defaultExpanded={true} 
         expanded={isExpanded}
         onChange={(event, expanded) => setIsExpanded(expanded)}
-        sx={{ boxShadow: 'none', border: 'none', backgroundColor: 'transparent', marginLeft: '-16px' }}
+        sx={{ 
+          boxShadow: 'none', 
+          border: 'none', 
+          backgroundColor: isExpanded ? 'transparent' : 'rgba(0,0,0,0.02)', 
+          marginLeft: '-16px',
+          borderRadius: isExpanded ? '0' : '8px',
+          overflow: 'hidden'
+        }}
+        className={!isExpanded ? roleColors.bg : ''}
       >
         <AccordionSummary
-          expandIcon={<ArrowDropDownIcon sx={{ color: roleColors.text.replace('text-', '').includes('purple') ? '#7c3aed' : roleColors.text.replace('text-', '').includes('pink') ? '#ec4899' : roleColors.text.replace('text-', '').includes('orange') ? '#f97316' : '#3b82f6' }} />}
+          expandIcon={<ArrowDropDownIcon sx={{ color: '#1f2937' }} />}
           aria-controls="deadline-content"
           id="deadline-header"
           sx={{
@@ -362,21 +370,24 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
             }
           }}
         >
-          <div className={`h-10 w-1 ${userRoles.includes('ta_scheduler') ? 'bg-gradient-to-b from-orange-600 to-orange-700' : 'bg-gradient-to-b from-pink-600 to-purple-600'} rounded-full`}></div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-4">
-              <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: 'black' }}>
-                Application Deadlines
-              </Typography>
-              <span className="text-gray-400">|</span>
-              <Typography component="div" sx={{ fontSize: '0.875rem', color: '#6b7280', opacity: 0.8 }}>
-                Manage TA application deadlines for academic terms
-              </Typography>
+          {isExpanded && <div className={roleColors.bg + " absolute inset-0 rounded-t-lg"}></div>}
+          <div className="relative z-10 flex items-start">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-4">
+                <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: '#1f2937' }}>
+                  Application Deadlines
+                </Typography>
+                <span className="text-gray-400">|</span>
+                <Typography component="div" sx={{ fontSize: '0.875rem', color: '#6b7280' }}>
+                  Manage TA application deadlines for academic terms
+                </Typography>
+              </div>
             </div>
           </div>
         </AccordionSummary>
         
-        <AccordionDetails sx={{ padding: '0', backgroundColor: 'transparent' }}>
+        <AccordionDetails sx={{ padding: '0', backgroundColor: 'white' }}>
+          <div className="space-y-6 p-6 rounded-b-lg">
           {/* Search Section */}
           <div className="flex justify-between items-center mb-6 mt-6">
             <div className="flex-1 mr-4">
@@ -516,6 +527,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
               </Button>
             </div>
           )}
+          </div>
         </AccordionDetails>
       </Accordion>
 

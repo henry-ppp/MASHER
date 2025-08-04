@@ -72,11 +72,8 @@ export default function UpdateHeader({ heading, subheading }: UpdateHeaderProps)
   const theme = getRoleTheme();
 
   return (
-    <header className="sticky top-0 z-10 pl-2 pr-6 py-4 flex justify-between items-center">
-      <div className={`bg-gradient-to-r ${theme.bg} backdrop-blur-xl border border-white/20 rounded-3xl px-4 py-4 flex justify-between items-center w-full shadow-2xl ${theme.glow}`}
-           style={{
-             boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)'
-           }}>
+    <header className="sticky top-0 z-10 flex justify-between items-center">
+      <div className={`bg-gradient-to-r ${theme.bg} backdrop-blur-xl border-b border-white/20 px-4 py-4 flex justify-between items-center w-full ${theme.glow} rounded-bl-lg`}>
         <div className="flex items-center space-x-4">
           {/* Role-based accent line */}
           <div className="w-1 h-12 rounded-full bg-white/30"></div>

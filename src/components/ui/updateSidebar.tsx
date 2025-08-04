@@ -265,10 +265,10 @@ export default function AnalyticsSidebar() {
 
       
     <aside
-        className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} rounded-3xl m-4`}
+        className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
         style={{
           height: 'calc(100vh - 2rem)',
-          top: '0.5rem',
+          top: '0',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)'
         }}
       >

@@ -213,22 +213,30 @@ export default function InstructorAssignment() {
     if (userRoles.includes('super_admin')) {
       return {
         buttonOutline: 'border-purple-600 text-purple-600 hover:bg-purple-50',
-        icon: 'text-purple-600'
+        icon: 'text-purple-600',
+        headerBg: 'bg-purple-500/20',
+        headerText: 'text-gray-900'
       };
     } else if (userRoles.includes('admin')) {
       return {
         buttonOutline: 'border-pink-600 text-pink-600 hover:bg-pink-50',
-        icon: 'text-pink-600'
+        icon: 'text-pink-600',
+        headerBg: 'bg-pink-500/20',
+        headerText: 'text-gray-900'
       };
     } else if (userRoles.includes('ta_scheduler')) {
       return {
         buttonOutline: 'border-orange-600 text-orange-600 hover:bg-orange-50',
-        icon: 'text-orange-600'
+        icon: 'text-orange-600',
+        headerBg: 'bg-orange-500/20',
+        headerText: 'text-gray-900'
       };
     } else {
       return {
         buttonOutline: 'border-blue-600 text-blue-600 hover:bg-blue-50',
-        icon: 'text-blue-600'
+        icon: 'text-blue-600',
+        headerBg: 'bg-blue-500/20',
+        headerText: 'text-gray-900'
       };
     }
   };
@@ -378,7 +386,7 @@ export default function InstructorAssignment() {
     );
   }
 
-    const roleColors = getRoleBasedColors();
+  const roleColors = getRoleBasedColors();
 
   return (
     <div>
@@ -386,10 +394,18 @@ export default function InstructorAssignment() {
         defaultExpanded={true} 
         expanded={isExpanded}
         onChange={(event, expanded) => setIsExpanded(expanded)}
-        sx={{ boxShadow: 'none', border: 'none', backgroundColor: 'transparent', marginLeft: '-16px' }}
+        sx={{ 
+          boxShadow: 'none', 
+          border: 'none', 
+          backgroundColor: isExpanded ? 'transparent' : 'rgba(0,0,0,0.02)', 
+          marginLeft: '-16px',
+          borderRadius: isExpanded ? '0' : '8px',
+          overflow: 'hidden'
+        }}
+        className={!isExpanded ? roleColors.headerBg : ''}
       >
         <AccordionSummary
-          expandIcon={<ArrowDropDownIcon sx={{ color: roleColors.icon.replace('text-', '').includes('purple') ? '#7c3aed' : roleColors.icon.replace('text-', '').includes('pink') ? '#ec4899' : roleColors.icon.replace('text-', '').includes('orange') ? '#f97316' : '#3b82f6' }} />}
+          expandIcon={<ArrowDropDownIcon sx={{ color: '#1f2937' }} />}
           aria-controls="instructor-content"
           id="instructor-header"
           sx={{
@@ -405,22 +421,24 @@ export default function InstructorAssignment() {
             }
           }}
         >
-          <div className={`h-10 w-1 ${userRoles.includes('ta_scheduler') ? 'bg-gradient-to-b from-orange-600 to-orange-700' : 'bg-gradient-to-b from-pink-600 to-purple-600'} rounded-full`}></div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-4">
-              <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: 'black' }}>
-                Instructor Assignments
-              </Typography>
-              <span className="text-gray-400">|</span>
-              <Typography component="div" sx={{ fontSize: '0.875rem', color: '#6b7280', opacity: 0.8 }}>
-                Manage instructor assignments for course offerings
-              </Typography>
+          {isExpanded && <div className={roleColors.headerBg + " absolute inset-0 rounded-t-lg"}></div>}
+          <div className="relative z-10 flex items-start">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-4">
+                <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: '#1f2937' }}>
+                  Instructor Assignments
+                </Typography>
+                <span className="text-gray-400">|</span>
+                <Typography component="div" sx={{ fontSize: '0.875rem', color: '#6b7280' }}>
+                  Manage instructor assignments for course offerings
+                </Typography>
+              </div>
             </div>
           </div>
         </AccordionSummary>
         
-        <AccordionDetails sx={{ padding: '0', backgroundColor: 'transparent' }}>
-          <div className="space-y-6">
+        <AccordionDetails sx={{ padding: '0', backgroundColor: 'white' }}>
+          <div className="space-y-6 p-6 rounded-b-lg">
             {/* Header with Search and Count */}
             <div className="flex items-center justify-between">
               <div className="flex-1 mr-4">
