@@ -1,6 +1,6 @@
 "use client";
 import { useParams } from 'next/navigation';
-import Sidebar from "@/components/ui/sidebar";
+import Sidebar from "@/components/ui/updateSidebar";
 import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";

@@ -5,7 +5,7 @@ import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 import { SessionManagement } from '@/components/admin/sections/SessionManagement';
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
 import { DeadlineManagement } from '@/components/admin/sections/DeadlineManagement';
-import Sidebar from '@/components/ui/sidebar';
+import Sidebar from '@/components/ui/updateSidebar';
 import ProfileButton from '@/components/ProfileButton';
 
 export default function ManageCoursesInstructorsPage() {

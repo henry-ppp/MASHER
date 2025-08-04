@@ -1,7 +1,7 @@
 "use client";
 
 import Header from "@/components/scheduler/ta-assigning/Header";
-import Sidebar from "@/components/ui/sidebar";
+import Sidebar from "@/components/ui/updateSidebar";
 import Calendar from "@/components/scheduler/ta-assigning/Calendar";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import Sidebar from '@/components/ui/sidebar';
+import Sidebar from '@/components/ui/updateSidebar';
 import ProfileIcon from '@/components/ProfileButton';
 import { 
   Calculator, 

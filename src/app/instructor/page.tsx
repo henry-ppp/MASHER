@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import Sidebar from '@/components/ui/sidebar';
+import Sidebar from '@/components/ui/updateSidebar';
 import ProfileButton from '@/components/ProfileButton';
 import TARequestForm from '@/components/instructor/TARequestForm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

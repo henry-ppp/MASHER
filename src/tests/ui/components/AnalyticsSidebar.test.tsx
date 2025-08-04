@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import AnalyticsSidebar from '@/components/ui/sidebar';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
 
 // Mock Next.js Link component
 vi.mock('next/link', () => ({

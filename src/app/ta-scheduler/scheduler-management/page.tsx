@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import AnalyticsSidebar from '@/components/ui/sidebar';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
 import Header from '@/components/Header';
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 

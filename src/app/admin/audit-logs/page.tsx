@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AuditLogs } from '@/components/admin/audit/AuditLogs';
-import Sidebar from '@/components/ui/sidebar';
+import Sidebar from '@/components/ui/updateSidebar';
 import ProfileButton from '@/components/ProfileButton';
 
 export default function AuditLogsPage() {

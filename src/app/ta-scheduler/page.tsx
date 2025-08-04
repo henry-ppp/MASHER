@@ -3,7 +3,7 @@ import Header from '@/components/Header';
 import TASchedulerSummaryCards from '@/components/scheduler/TASchedulerSummaryCards';
 import SchedulerFilters from '@/components/scheduler/SchedulerFilters';
 import SchedulerTable from '@/components/scheduler/SchedulerTable';
-import AnalyticsSidebar from '@/components/ui/sidebar';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Filters, CourseData } from '@/types/ta-scheduler';

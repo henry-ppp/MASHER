@@ -7,7 +7,7 @@ import { SessionManagement } from '@/components/admin/sections/SessionManagement
 import { DeadlineManagement } from '@/components/admin/sections/DeadlineManagement';
 import { ImportManagement } from '@/components/admin/sections/ImportManagement';
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
-import Sidebar from '@/components/ui/sidebar';
+import Sidebar from '@/components/ui/updateSidebar';
 import ProfileButton from '@/components/ProfileButton';
 
 export default function AdminPage() {

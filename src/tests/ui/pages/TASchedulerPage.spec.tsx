@@ -29,7 +29,7 @@ vi.mock('@/components/scheduler/SchedulerTable', () => ({
   default: () => <div data-testid="scheduler-table">SchedulerTable Component</div>,
 }));
 
-vi.mock('@/components/ui/sidebar', () => ({
+vi.mock('@/components/ui/updateSidebar', () => ({
   default: () => <div data-testid="analytics-sidebar">AnalyticsSidebar Component</div>,
 }));
 

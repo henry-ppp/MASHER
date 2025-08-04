@@ -38,7 +38,7 @@ vi.mock('@/components/scheduler/ta-assigning/Header', () => ({
   default: () => <div data-testid="header">Header</div>,
 }));
 
-vi.mock('@/components/ui/sidebar', () => ({
+vi.mock('@/components/ui/updateSidebar', () => ({
   default: () => <div data-testid="sidebar">Sidebar</div>,
 }));
 
