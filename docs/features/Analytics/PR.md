@@ -17,6 +17,7 @@ Additionally, the scheduler table needed to handle cases where:
 4. **Incorrect Average Calculation**: Average sections per TA was incorrectly calculated as hours divided by TAs instead of sections divided by TAs
 5. **Data Aggregation Logic Error**: The logic for tracking processed requests was flawed, causing TA requests to not be counted properly
 6. **Missing Workflow States**: The table didn't handle the complete instructor → TA request → TA assignment workflow
+7. **Deleted/Cancelled TA Requests Not Filtered**: The scheduler API was not filtering out deleted or cancelled TA requests, causing old data to persist when instructors deleted, cancelled, or recreated requests
 
 ## Changes Made
 
@@ -28,6 +29,7 @@ Additionally, the scheduler table needed to handle cases where:
 - **Improved Course Status Logic**: Properly determines Unassigned/Partially Assigned/Assigned/Conflicts
 - **Fixed Data Aggregation**: Added proper tracking of processed requests to avoid duplication
 - **Added Workflow State Tracking**: Now tracks instructor assignment and TA request status
+- **Fixed Deleted/Cancelled TA Request Handling**: Now properly filters out deleted and cancelled TA requests to prevent data persistence issues
 
 ### 2. Data Structure Improvements
 
@@ -144,6 +146,7 @@ From the debug logs, we confirmed:
   - Orange "View" button for other courses (navigates directly to course calendar)
 - **NEW**: Instructor assignment modal should automatically open with the correct course preselected
 - **NEW**: Scheduler table should refresh automatically after successful instructor assignment
+- **NEW**: When instructors delete or cancel TA requests, the scheduler should immediately show "Pending TA request" status and N/A values for metrics
 
 ## Technical Notes
 

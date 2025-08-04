@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
 import { db, schema } from '@/db';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, ne } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
 
 // Fetch all course data with TA requests and allocations
@@ -38,7 +38,11 @@ async function fetchCoursesWithData() {
       .innerJoin(schema.courseOfferings, eq(schema.courses.id, schema.courseOfferings.courseId))
       .innerJoin(schema.terms, eq(schema.courseOfferings.termId, schema.terms.id))
       .leftJoin(schema.instructors, eq(schema.courseOfferings.id, schema.instructors.courseOfferingId))
-      .leftJoin(schema.taRequests, eq(schema.courseOfferings.id, schema.taRequests.offeringId))
+      .leftJoin(schema.taRequests, and(
+        eq(schema.courseOfferings.id, schema.taRequests.offeringId),
+        eq(schema.taRequests.isDeleted, false),
+        ne(schema.taRequests.status, 'cancelled')
+      ))
       .leftJoin(schema.taAllocations, eq(schema.taRequests.id, schema.taAllocations.requestId))
       .leftJoin(schema.taApplications, eq(schema.taAllocations.applicationId, schema.taApplications.id))
       .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
