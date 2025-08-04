@@ -1,0 +1,140 @@
+# TA Scheduler API Fix - Pull Request
+
+## Issue Description
+
+The TA scheduler page (`/ta-scheduler`) and TA assigning page (`/ta-assigning`) were showing inconsistent data. The TA scheduler was displaying zero requested TAs and zero assigned TAs even when TAs had been assigned to courses.
+
+Additionally, the scheduler table needed to handle cases where:
+
+1. **Instructor not yet assigned to course** - No instructor record exists for the course offering
+2. **Instructor hasn't made TA request yet** - Instructor is assigned but no TA request exists
+
+## Root Cause Analysis
+
+1. **TA Requests Not Being Fetched**: The TA scheduler API was not properly fetching TA requests from the `taRequests` table
+2. **Query Structure Issues**: The complex join structure was causing data duplication and incorrect counting
+3. **Heavy Workload Calculation Missing**: The API was hardcoded to return 0 for heavy workload TAs
+4. **Incorrect Average Calculation**: Average sections per TA was incorrectly calculated as hours divided by TAs instead of sections divided by TAs
+5. **Data Aggregation Logic Error**: The logic for tracking processed requests was flawed, causing TA requests to not be counted properly
+6. **Missing Workflow States**: The table didn't handle the complete instructor → TA request → TA assignment workflow
+
+## Changes Made
+
+### 1. Rewrote TA Scheduler Data API (`/api/ta-scheduler/data`)
+
+- **Fixed TA Request Fetching**: Now properly fetches TA requests and avoids duplication
+- **Implemented Heavy Workload Calculation**: Uses the same logic as TA assigning API (3 criteria: >12 hours, ≥3 offerings, >1.5x avg sections)
+- **Fixed Average Sections per TA**: Now correctly calculates as sections divided by TAs
+- **Improved Course Status Logic**: Properly determines Unassigned/Partially Assigned/Assigned/Conflicts
+- **Fixed Data Aggregation**: Added proper tracking of processed requests to avoid duplication
+- **Added Workflow State Tracking**: Now tracks instructor assignment and TA request status
+
+### 2. Data Structure Improvements
+
+- Added tracking of unique TAs assigned to each course
+- Implemented proper deduplication for TA requests per offering
+- Enhanced conflict detection for declined allocations
+- Added `processedRequests` Set to track which TA requests have been counted
+- Added `instructorAssigned` and `hasTARequest` flags to track workflow states
+
+### 3. UI/UX Enhancements
+
+- **New Course Statuses**: Added "Instructor not assigned" and "Pending TA request" statuses
+- **N/A Display Logic**: Shows N/A with tooltips for metrics when instructor isn't assigned or hasn't made requests
+- **Enhanced Tooltips**: Provides clear explanations for why data is N/A
+- **Visual Status Indicators**: Different colored badges for each workflow state
+
+### 4. Type System Updates
+
+- Updated `CourseData` interface to include `instructorAssigned` and `hasTARequest` properties
+- Extended course status types to include new workflow states
+- Ensured type safety across the application
+
+## Root Cause Identified ✅
+
+**The issue was in the data aggregation logic**: The original code was trying to check if a request was already counted by looking at section data, but this approach was flawed because:
+
+1. The logic `course.sections.some((s: any) => s.offeringId === row.offeringId && s.tasRequested > 0)` was checking if any section had TAs requested, but this didn't properly track which specific TA requests had been processed
+2. Multiple rows could exist for the same TA request (due to multiple allocations), causing the check to fail
+3. The section data wasn't being updated with the correct request information
+
+## Fix Implemented ✅
+
+**Solution**: Added a `processedRequests` Set to track which TA request IDs have already been counted:
+
+```typescript
+// Before (flawed logic):
+const requestAlreadyCounted = course.sections.some(
+  (s: any) => s.offeringId === row.offeringId && s.tasRequested > 0
+);
+
+// After (correct logic):
+if (row.taRequestId && !course.processedRequests.has(row.taRequestId)) {
+  course.totalTasRequested += row.numberOfTAs || 0;
+  course.totalHoursRequested += row.totalHours || 0;
+  course.processedRequests.add(row.taRequestId);
+}
+```
+
+## Workflow State Handling ✅
+
+**New Logic**: Added proper handling of the complete workflow:
+
+```typescript
+// Determine course status based on workflow state
+if (!course.instructorAssigned) {
+  courseStatus = "Instructor not assigned";
+} else if (!course.hasTARequest) {
+  courseStatus = "Pending TA request";
+} else if (
+  course.totalTasAssigned >= course.totalTasRequested &&
+  course.totalTasRequested > 0
+) {
+  courseStatus = "Assigned";
+} else if (course.totalTasAssigned > 0) {
+  courseStatus = "Partially Assigned";
+} else {
+  courseStatus = "Unassigned";
+}
+```
+
+## Test Data Verification ✅
+
+From the debug logs, we confirmed:
+
+- **4 TA requests** are properly seeded in the database
+- **5 TA applications** exist
+- **4 TA allocations** exist with correct statuses
+- The raw query returns **6 rows** with proper data structure
+- Sample data shows correct values:
+  - CPSC 110: 3 TAs requested, 30 hours, 1 TA assigned (10 hours)
+  - CPSC 121: 2 TAs requested, 20 hours, 1 TA assigned (2 hours)
+  - CPSC 210: 1 TA requested, 10 hours, 1 TA assigned (6 hours, pending status)
+
+## Expected Behavior After Fix
+
+- TA scheduler should now show correct number of requested TAs and hours
+- Should match data shown on TA assigning page
+- Should display proper heavy workload calculations
+- Should show correct course statuses based on assignments
+- **NEW**: Should show N/A with tooltips for courses without instructors or TA requests
+- **NEW**: Should display appropriate status badges for workflow states
+
+## Technical Notes
+
+- The seeded TA requests are linked to course offerings using `existingOfferings[index % existingOfferings.length].id`
+- The complex join query includes: courses → courseOfferings → terms → instructors → taRequests → taAllocations → taApplications → users
+- Debug logging has been added to track each step of the data fetching process
+- The fix ensures each TA request is counted exactly once per course, regardless of how many allocations exist for that request
+- **NEW**: The workflow state tracking ensures proper display of N/A values and status indicators
+
+## Status: ✅ RESOLVED
+
+The TA scheduler API has been fixed and should now display the correct data. The table should show:
+
+- Proper TA request counts (not zeros)
+- Correct hours requested and assigned
+- Accurate heavy workload calculations
+- Proper course statuses
+- **NEW**: N/A values with tooltips for incomplete workflow states
+- **NEW**: Clear visual indicators for each workflow stage

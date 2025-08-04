@@ -37,6 +37,20 @@ function getStatusBadge(status: string) {
                     Unassigned
                 </span>
             );
+        case "Instructor not assigned":
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                    Instructor not assigned
+                </span>
+            );
+        case "Pending TA request":
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
+                    <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                    Pending TA request
+                </span>
+            );
         case "Conflicts":
             return (
                 <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">
@@ -412,14 +426,40 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                 </td>
                                 <td className="p-4">{row.term}</td>
                                 <td className="p-4">
-                                    <Tooltip content={`${row.totalHoursRequested || 0} hours requested, ${row.totalHoursAssigned || 0} hours assigned`}>
-                                        <span className="font-medium cursor-help">
-                                            {row.tasRequested} / {row.tasAssigned}
-                                        </span>
-                                    </Tooltip>
+                                    {!row.instructorAssigned ? (
+                                        <Tooltip content="Instructor not yet assigned to course">
+                                            <span className="font-medium cursor-help text-gray-500">
+                                                N/A
+                                            </span>
+                                        </Tooltip>
+                                    ) : !row.hasTARequest ? (
+                                        <Tooltip content="Instructor hasn't made TA request yet">
+                                            <span className="font-medium cursor-help text-gray-500">
+                                                N/A
+                                            </span>
+                                        </Tooltip>
+                                    ) : (
+                                        <Tooltip content={`${row.totalHoursRequested || 0} hours requested, ${row.totalHoursAssigned || 0} hours assigned`}>
+                                            <span className="font-medium cursor-help">
+                                                {row.tasRequested} / {row.tasAssigned}
+                                            </span>
+                                        </Tooltip>
+                                    )}
                                 </td>
                                 <td className="p-4">
-                                    {row.tasWithHeavyLoad > 0 ? (
+                                    {!row.instructorAssigned ? (
+                                        <Tooltip content="Instructor not yet assigned to course">
+                                            <span className="cursor-help text-gray-500">
+                                                N/A
+                                            </span>
+                                        </Tooltip>
+                                    ) : !row.hasTARequest ? (
+                                        <Tooltip content="Instructor hasn't made TA request yet">
+                                            <span className="cursor-help text-gray-500">
+                                                N/A
+                                            </span>
+                                        </Tooltip>
+                                    ) : row.tasWithHeavyLoad > 0 ? (
                                         <Tooltip content={`${row.tasWithHeavyLoad} out of ${row.tasAssigned} assigned TAs have heavy workloads`}>
                                             <span>
                                                 {row.tasWithHeavyLoad}
@@ -430,9 +470,23 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                     )}
                                 </td>
                                 <td className="p-4">
-                                    <span className="font-medium">
-                                        {row.avgSectionsPerTA.toFixed(1)}
-                                    </span>
+                                    {!row.instructorAssigned ? (
+                                        <Tooltip content="Instructor not yet assigned to course">
+                                            <span className="font-medium cursor-help text-gray-500">
+                                                N/A
+                                            </span>
+                                        </Tooltip>
+                                    ) : !row.hasTARequest ? (
+                                        <Tooltip content="Instructor hasn't made TA request yet">
+                                            <span className="font-medium cursor-help text-gray-500">
+                                                N/A
+                                            </span>
+                                        </Tooltip>
+                                    ) : (
+                                        <span className="font-medium">
+                                            {row.avgSectionsPerTA.toFixed(1)}
+                                        </span>
+                                    )}
                                 </td>
                                 <td className="p-4">
                                     {getStatusBadge(row.courseStatus)}
