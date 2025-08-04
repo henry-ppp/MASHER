@@ -4,6 +4,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import Typography from '@mui/material/Typography';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import {
   Table,
   TableBody,
@@ -48,6 +53,8 @@ export function UserManagement({ className }: UserManagementProps) {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [showDeactivated, setShowDeactivated] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [isListExpanded, setIsListExpanded] = useState(false);
   const [formData, setFormData] = useState({
     ubcEmail: '',
     username: '',
@@ -102,6 +109,72 @@ export function UserManagement({ className }: UserManagementProps) {
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     setCurrentUserRoles(user.roles || []);
   }, []);
+
+  // Get role-based color classes
+  const getRoleBasedColors = () => {
+    if (currentUserRoles.includes('super_admin')) {
+      return {
+        bg: 'bg-purple-50',
+        border: 'border-purple-200',
+        title: 'text-purple-900',
+        text: 'text-purple-700',
+        button: 'bg-purple-600 hover:bg-purple-700 text-white',
+        buttonOutline: 'border-purple-600 text-purple-600 hover:bg-purple-50',
+        header: 'text-purple-900',
+        tableHeader: 'bg-purple-50 text-purple-900',
+        tableRow: 'hover:bg-purple-50',
+        code: 'text-purple-600',
+        badge: 'bg-purple-100 text-purple-800',
+        gradient: 'from-purple-600 to-purple-700'
+      };
+    } else if (currentUserRoles.includes('admin')) {
+      return {
+        bg: 'bg-pink-50',
+        border: 'border-pink-200',
+        title: 'text-pink-900',
+        text: 'text-pink-700',
+        button: 'bg-pink-600 hover:bg-pink-700 text-white',
+        buttonOutline: 'border-pink-600 text-pink-600 hover:bg-pink-50',
+        header: 'text-pink-900',
+        tableHeader: 'bg-pink-50 text-pink-900',
+        tableRow: 'hover:bg-pink-50',
+        code: 'text-pink-600',
+        badge: 'bg-pink-100 text-pink-800',
+        gradient: 'from-pink-600 to-pink-700'
+      };
+    } else if (currentUserRoles.includes('ta_scheduler')) {
+      return {
+        bg: 'bg-orange-50',
+        border: 'border-orange-200',
+        title: 'text-orange-900',
+        text: 'text-orange-700',
+        button: 'bg-orange-600 hover:bg-orange-700 text-white',
+        buttonOutline: 'border-orange-600 text-orange-600 hover:bg-orange-50',
+        header: 'text-orange-900',
+        tableHeader: 'bg-orange-50 text-orange-900',
+        tableRow: 'hover:bg-orange-50',
+        code: 'text-orange-600',
+        badge: 'bg-orange-100 text-orange-800',
+        gradient: 'from-orange-600 to-orange-700'
+      };
+    } else {
+      // Default fallback
+      return {
+        bg: 'bg-blue-50',
+        border: 'border-blue-200',
+        title: 'text-blue-900',
+        text: 'text-blue-700',
+        button: 'bg-blue-600 hover:bg-blue-700 text-white',
+        buttonOutline: 'border-blue-600 text-blue-600 hover:bg-blue-50',
+        header: 'text-blue-900',
+        tableHeader: 'bg-blue-50 text-blue-900',
+        tableRow: 'hover:bg-blue-50',
+        code: 'text-blue-600',
+        badge: 'bg-blue-100 text-blue-800',
+        gradient: 'from-blue-600 to-blue-700'
+      };
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -262,9 +335,64 @@ export function UserManagement({ className }: UserManagementProps) {
     return matchesSearch && matchesDeactivationFilter;
   });
 
+  const roleColors = getRoleBasedColors();
+
+  // Limit displayed users based on collapse state
+  const displayUsers = isListExpanded ? filteredUsers : filteredUsers.slice(0, 6);
+  const hasMoreUsers = filteredUsers.length > 6;
+
   return (
     <div className={className}>
-      <div className="flex justify-between items-center mb-4">
+      <Accordion 
+        defaultExpanded={true} 
+        expanded={isExpanded}
+        onChange={(event, expanded) => setIsExpanded(expanded)}
+        sx={{ 
+          boxShadow: 'none', 
+          border: 'none', 
+          backgroundColor: isExpanded ? 'transparent' : 'rgba(0,0,0,0.02)', 
+          marginLeft: '-16px',
+          borderRadius: isExpanded ? '0' : '8px',
+          overflow: 'hidden'
+        }}
+        className={!isExpanded ? roleColors.bg : ''}
+      >
+        <AccordionSummary
+          expandIcon={<ArrowDropDownIcon sx={{ color: '#1f2937' }} />}
+          aria-controls="user-content"
+          id="user-header"
+          sx={{
+            backgroundColor: 'transparent',
+            borderRadius: '0',
+            padding: '8px 16px',
+            '&:hover': { backgroundColor: 'transparent' },
+            '& .MuiAccordionSummary-content': {
+              margin: '0',
+              alignItems: 'flex-start',
+              gap: '12px',
+              paddingLeft: '0'
+            }
+          }}
+        >
+          {isExpanded && <div className={roleColors.bg + " absolute inset-0 rounded-t-lg"}></div>}
+          <div className="relative z-10 flex items-start">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-4">
+                <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: '#1f2937' }}>
+                  User Management
+                </Typography>
+                <span className="text-gray-400">|</span>
+                <Typography component="div" sx={{ fontSize: '0.875rem', color: '#6b7280' }}>
+                  Manage user accounts and permissions
+                </Typography>
+              </div>
+            </div>
+          </div>
+        </AccordionSummary>
+        
+        <AccordionDetails sx={{ padding: '0', backgroundColor: 'white' }}>
+          <div className="space-y-6 p-6 rounded-b-lg">
+            <div className="flex justify-between items-center mb-4">
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
             <Button 
@@ -887,7 +1015,7 @@ export function UserManagement({ className }: UserManagementProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredUsers.map((user) => (
+            {displayUsers.map((user) => (
               <TableRow key={user.id}>
                 <TableCell>{user.ubcEmail}</TableCell>
                 <TableCell>{user.username}</TableCell>
@@ -978,6 +1106,18 @@ export function UserManagement({ className }: UserManagementProps) {
         </Table>
       </div>
 
+      {hasMoreUsers && (
+        <div className="flex justify-center mt-4">
+          <Button
+            variant="outline"
+            onClick={() => setIsListExpanded(!isListExpanded)}
+            className="text-gray-600 hover:bg-gray-100"
+          >
+            {isListExpanded ? 'Show Less' : 'Show More'}
+          </Button>
+        </div>
+      )}
+
 
       <div className="flex justify-between items-center">
         <br />
@@ -1021,6 +1161,9 @@ export function UserManagement({ className }: UserManagementProps) {
         cancelText="Cancel"
         variant="destructive"
       />
-    </div>
-  );
+            </div>
+          </AccordionDetails>
+        </Accordion>
+      </div>
+    );
 } 
