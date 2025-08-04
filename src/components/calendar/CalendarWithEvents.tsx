@@ -49,13 +49,14 @@ function getUserRoles(): string[] {
 
 interface CalendarWithEventsProps {
   courseId?: string;
+  termCode?: string; // Add termCode prop
 }
 
-export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId }) => {
+export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId, termCode }) => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(courseId || null);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
-  const [selectedTermCode, setSelectedTermCode] = useState<string | null>(null);
+  const [selectedTermCode, setSelectedTermCode] = useState<string | null>(termCode || null);
   const [regularEvents, setRegularEvents] = useState<CalendarEvent[]>([]);
   const [courseMeetings, setCourseMeetings] = useState<CourseMeeting[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | CourseMeeting[] | null>(null);
@@ -75,16 +76,9 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   const [selectionSource, setSelectionSource] = useState<'calendar' | 'sidebar' | null>(null);
   const [calendarCollapsed, setCalendarCollapsed] = useState(false);
 
-  // Debug calendar date changes
-  useEffect(() => {
-    console.log('🔍 [DEBUG] Calendar date changed:', calendarDate);
-  }, [calendarDate]);
-
   // Auto-navigate to second week of term on initial load if current date is not in any term
   useEffect(() => {
     if (courseMeetings.length === 0) return;
-    
-    console.log('🔍 [DEBUG] Checking initial calendar navigation for term dates');
     
     // Get the selected term from course meetings
     const selectedTermMeetings = courseMeetings.filter(meeting => {
@@ -94,7 +88,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
     });
     
     if (selectedTermMeetings.length === 0) {
-      console.log('🔍 [DEBUG] No meetings for selected term');
       return;
     }
     
@@ -103,25 +96,13 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
     const termEnd = new Date(firstMeeting.termEndDate);
     const currentDate = new Date();
     
-    console.log('🔍 [DEBUG] Selected term:', {
-      termCode: firstMeeting.termCode,
-      termName: firstMeeting.termName,
-      termStart,
-      termEnd,
-      currentDate,
-      isCurrentDateInTerm: currentDate >= termStart && currentDate <= termEnd
-    });
-    
     // Check if current date is within the selected term
     if (currentDate >= termStart && currentDate <= termEnd) {
-      console.log('🔍 [DEBUG] Current date is within selected term, staying on today');
       return;
     }
     
     // If current date is before the term, navigate to second week
     if (currentDate < termStart) {
-      console.log('🔍 [DEBUG] Current date is before selected term, navigating to second week');
-      
       const meetingDay = firstMeeting.dayOfWeek;
       
       // Find the first occurrence of the meeting day
@@ -134,16 +115,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
       const secondWeekDate = new Date(firstOccurrence);
       secondWeekDate.setDate(secondWeekDate.getDate() + 7);
       
-      console.log('🔍 [DEBUG] Initial navigation to second week:', {
-        termStart,
-        firstOccurrence,
-        secondWeekDate,
-        meetingDay
-      });
-      
       setCalendarDate(secondWeekDate);
-    } else {
-      console.log('🔍 [DEBUG] Current date is after selected term, staying on today');
     }
   }, [courseMeetings, selectedTermCode]); // Run when courseMeetings or selectedTermCode changes
 
@@ -152,70 +124,33 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   // - If term is happening in current date range: stay on today
   // - If term is not happening in current date range: navigate to second week of term
   useEffect(() => {
-    console.log('🔍 [DEBUG] Navigation useEffect triggered:', {
-      selectedEvent: selectedEvent ? (Array.isArray(selectedEvent) ? 'Section' : 'Event') : 'None',
-      lastNavigatedSelection: lastNavigatedSelection ? 'Exists' : 'None',
-      selectionSource,
-      currentDateRange: { start: currentDateRange.start, end: currentDateRange.end }
-    });
-
     if (!selectedEvent) {
-      console.log('🔍 [DEBUG] No selected event - returning early');
       return;
     }
     
     // Only auto-navigate if the selection has changed and came from the sidebar
     if (selectedEvent === lastNavigatedSelection) {
-      console.log('🔍 [DEBUG] Selected event is same as last navigated - returning early');
       return;
     }
     
     if (selectionSource !== 'sidebar') {
-      console.log('🔍 [DEBUG] Selection source is not sidebar:', selectionSource);
       return;
     }
     
-    console.log('🔍 [DEBUG] Proceeding with navigation logic');
-    
     // Helper to check if a date range overlaps with the current calendar view
     const isRangeInView = (rangeStart: Date, rangeEnd: Date) => {
-      const result = (
+      return (
         rangeEnd >= currentDateRange.start &&
         rangeStart <= currentDateRange.end
       );
-      console.log('🔍 [DEBUG] isRangeInView check:', {
-        rangeStart,
-        rangeEnd,
-        currentRangeStart: currentDateRange.start,
-        currentRangeEnd: currentDateRange.end,
-        result
-      });
-      return result;
     };
 
     // Helper to check if a term is happening in the current date range
     const isTermInCurrentRange = (section: CourseMeeting[]) => {
-      if (!section || section.length === 0) {
-        console.log('🔍 [DEBUG] Section is empty or null');
-        return false;
-      }
-      
+      if (!section || section.length === 0) return false;
       const firstMeeting = section[0];
       const termStart = new Date(firstMeeting.termStartDate);
       const termEnd = new Date(firstMeeting.termEndDate);
-      
-      console.log('🔍 [DEBUG] Term dates:', {
-        termStart,
-        termEnd,
-        firstMeeting: {
-          courseTitle: firstMeeting.courseTitle,
-          offeringSection: firstMeeting.offeringSection,
-          termCode: firstMeeting.termCode,
-          termName: firstMeeting.termName
-        }
-      });
-      
-      // Check if the current date range overlaps with the term
       return isRangeInView(termStart, termEnd);
     };
 
@@ -223,32 +158,16 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
     if (Array.isArray(selectedEvent)) {
       // Section: check if term is happening in current range
       const isTermInRange = isTermInCurrentRange(selectedEvent);
-      console.log('🔍 [DEBUG] Term navigation:', {
-        section: selectedEvent[0]?.courseTitle,
-        isTermInRange,
-        currentRange: { start: currentDateRange.start, end: currentDateRange.end },
-        termRange: selectedEvent[0] ? {
-          start: new Date(selectedEvent[0].termStartDate),
-          end: new Date(selectedEvent[0].termEndDate)
-        } : null
-      });
       
       if (!isTermInRange) {
         // Term is not in current range - navigate to second week of term
         const firstMeeting = selectedEvent[0];
         if (!firstMeeting) {
-          console.log('🔍 [DEBUG] No first meeting found - returning early');
           return;
         }
         
         const termStart = new Date(firstMeeting.termStartDate);
         const meetingDay = firstMeeting.dayOfWeek;
-        
-        console.log('🔍 [DEBUG] Calculating navigation date for term:', {
-          termStart,
-          meetingDay,
-          currentCalendarDate: calendarDate
-        });
         
         // Find the first occurrence of the meeting day
         let firstOccurrence = new Date(termStart);
@@ -260,42 +179,21 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
         const secondWeekDate = new Date(firstOccurrence);
         secondWeekDate.setDate(secondWeekDate.getDate() + 7);
         
-        console.log('🔍 [DEBUG] Navigating to second week of term:', {
-          firstOccurrence,
-          secondWeekDate,
-          meetingDay,
-          willSetCalendarDate: true
-        });
-        
         setCalendarDate(secondWeekDate);
         navigated = true;
-      } else {
-        console.log('🔍 [DEBUG] Term is in current range - staying on today');
       }
       // If term is in current range, don't navigate (stay on today)
     } else {
       // Regular event: check if any part of the event is in view
-      console.log('🔍 [DEBUG] Regular event navigation:', {
-        eventTitle: selectedEvent.title,
-        eventStart: selectedEvent.start,
-        eventEnd: selectedEvent.end
-      });
-      
       if (!isRangeInView(selectedEvent.start, selectedEvent.end)) {
-        console.log('🔍 [DEBUG] Regular event not in view - navigating to event start');
         setCalendarDate(selectedEvent.start);
         navigated = true;
-      } else {
-        console.log('🔍 [DEBUG] Regular event is in view - staying on current date');
       }
     }
     
     if (navigated) {
-      console.log('🔍 [DEBUG] Navigation completed, updating state');
       setLastNavigatedSelection(selectedEvent);
       setSelectionSource(null); // Reset after navigation
-    } else {
-      console.log('🔍 [DEBUG] No navigation needed');
     }
   }, [selectedEvent, currentDateRange.start, currentDateRange.end, lastNavigatedSelection, selectionSource]);
 
@@ -309,6 +207,13 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
 
   // Fetch courses on mount
   useEffect(() => {
+    // If courseId is provided, don't fetch all courses - just use the provided courseId
+    if (courseId) {
+      setSelectedCourseId(courseId);
+      return;
+    }
+    
+    // Only fetch all courses if no courseId is provided (for standalone calendar use)
     fetch('/api/calendar/courses')
       .then(res => res.json())
       .then(data => {
@@ -319,11 +224,8 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
         );
         setCourses(uniqueCourses);
         
-        // If courseId is provided and exists in the fetched courses, select it
-        if (courseId && uniqueCourses.find(c => c.id === courseId)) {
-          setSelectedCourseId(courseId);
-        } else if (uniqueCourses.length > 0) {
-          // Otherwise, default to the first course
+        // Default to the first course only if no courseId was provided
+        if (uniqueCourses.length > 0) {
           setSelectedCourseId(uniqueCourses[0].id);
         }
       });
@@ -333,25 +235,23 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   useEffect(() => {
     if (!selectedCourseId) return;
     
-    // console.log('Fetching course meetings for courseId:', selectedCourseId);
-    
     fetch(`/api/calendar/meetings?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
-        // console.log('Course meetings API response:', data);
         const meetings = data.meetings || [];
         setCourseMeetings(meetings);
         
-        // Set default selected term to the first term found
+        // Set selected term code from prop if provided, otherwise use first term found
         if (meetings.length > 0 && !selectedTermCode) {
-          setSelectedTermCode(meetings[0].termCode);
+          const targetTermCode = termCode || meetings[0].termCode;
+          setSelectedTermCode(targetTermCode);
         }
       })
       .catch(error => {
         console.error('Error fetching course meetings:', error);
         setCourseMeetings([]);
       });
-  }, [selectedCourseId, selectedTermCode]);
+  }, [selectedCourseId, selectedTermCode, termCode]);
 
   // Fetch events for selected course
   useEffect(() => {
@@ -468,17 +368,8 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   };
 
   const handleEventClick = (event: CalendarEvent | CourseMeeting[] | null) => {
-    console.log('🔍 [DEBUG] handleEventClick called:', {
-      event: event ? (Array.isArray(event) ? 'Section' : 'Event') : 'None',
-      eventDetails: event ? (Array.isArray(event) ? 
-        { courseTitle: event[0]?.courseTitle, offeringSection: event[0]?.offeringSection } : 
-        { title: event.title, start: event.start, end: event.end }
-      ) : null
-    });
-    
     // If event is null, clear the selection
     if (!event) {
-      console.log('🔍 [DEBUG] Clearing selection');
       setSelectedEvent(null);
       setIsAddingFromSlot(false);
       setSlotDates(null);
@@ -488,10 +379,8 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
     
     // If it's a course meeting event from calendar, find all meetings for that offering
     if (!Array.isArray(event) && event.isCourseMeeting && event.offeringId) {
-      console.log('🔍 [DEBUG] Course meeting clicked, finding all meetings for offering:', event.offeringId);
       const offeringMeetings = courseMeetings.filter(meeting => meeting.offeringId === event.offeringId);
       if (offeringMeetings.length > 0) {
-        console.log('🔍 [DEBUG] Found meetings for offering:', offeringMeetings.length);
         setSelectedEvent(offeringMeetings);
         setIsAddingFromSlot(false);
         setSlotDates(null);
@@ -500,7 +389,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
       }
     }
     // For regular events or if no meetings found, just set the event
-    console.log('🔍 [DEBUG] Setting selected event');
     setSelectedEvent(event);
     setIsAddingFromSlot(false);
     setSlotDates(null);
@@ -509,12 +397,10 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
 
   // Wrapped event click handlers to set selection source
   const handleEventClickFromCalendar = (event: CalendarEvent | CourseMeeting[] | null) => {
-    console.log('🔍 [DEBUG] Event clicked from calendar:', event ? (Array.isArray(event) ? 'Section' : 'Event') : 'None');
     setSelectionSource('calendar');
     handleEventClick(event);
   };
   const handleEventClickFromSidebar = (event: CalendarEvent | CourseMeeting[] | null) => {
-    console.log('🔍 [DEBUG] Event clicked from sidebar:', event ? (Array.isArray(event) ? 'Section' : 'Event') : 'None');
     setSelectionSource('sidebar');
     handleEventClick(event);
   };

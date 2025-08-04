@@ -729,7 +729,7 @@ export default function TASchedulingPage() {
             {/* Calendar View */}
             {currentView === 'calendar' && selectedCourse && (
               <div>
-                <CalendarWithEvents courseId={selectedCourse.id} />
+                <CalendarWithEvents courseId={selectedCourse.id} termCode={selectedTerm?.code} />
               </div>
             )}
           </div>
