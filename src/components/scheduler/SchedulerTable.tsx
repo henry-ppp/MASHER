@@ -117,10 +117,6 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
         if (onRefresh) {
             onRefresh();
         }
-        toast({
-            title: "Success",
-            description: "Instructor assigned successfully. Please refresh to see updated status.",
-        });
     };
 
     // CSV export handler for a single course
@@ -542,7 +538,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                                 className="bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200"
                                             >
                                                 <User className="h-4 w-4 mr-1" />
-                                                Assign Instructor
+                                                Assign
                                             </Button>
                                         </Tooltip>
                                     ) : row.courseStatus === 'Pending TA request' ? (
@@ -594,7 +590,11 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                         </DialogTitle>
                     </DialogHeader>
                     <div className="mt-4">
-                        <InstructorAssignment />
+                        <InstructorAssignment 
+                            preselectedCourseId={selectedCourseForInstructor?.id}
+                            preselectedTermCode={selectedCourseForInstructor?.term}
+                            onInstructorAssigned={handleInstructorAssigned}
+                        />
                     </div>
                 </DialogContent>
             </Dialog>

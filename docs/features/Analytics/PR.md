@@ -44,7 +44,7 @@ Additionally, the scheduler table needed to handle cases where:
 - **Enhanced Tooltips**: Provides clear explanations for why data is N/A
 - **Visual Status Indicators**: Different colored badges for each workflow state
 - **Dynamic Action Buttons**: Context-aware action buttons based on course status:
-  - **Assign Instructor**: Blue button for courses without instructors (opens instructor assignment modal)
+  - **Assign**: Blue button for courses without instructors (opens instructor assignment modal with course preselected)
   - **Notify**: Yellow button for courses with pending TA requests (shows toast for future implementation)
   - **View**: Orange button for other courses (navigates to TA assigning page with automatic course selection)
 
@@ -60,6 +60,14 @@ Additionally, the scheduler table needed to handle cases where:
 - **Automatic Course Selection**: View button now navigates to `/ta-assigning?courseId=X&termCode=Y` and automatically selects the target course
 - **Seamless User Experience**: Users can now directly access specific courses from the scheduler table without manual navigation
 - **Clean URL Handling**: URL parameters are automatically cleared after navigation to maintain clean URLs
+
+### 6. Instructor Assignment Modal Enhancements
+
+- **Direct Modal Access**: "Assign" button now directly opens the inner "+ Assign instructor" modal
+- **Course Preselection**: The course offering dropdown is automatically preselected based on the clicked course
+- **Automatic Dialog Opening**: When a course is preselected, the assign dialog opens automatically
+- **Callback Integration**: Added callback support to refresh the scheduler table after successful assignment
+- **Button Text Update**: Changed button text from "Assign Instructor" to "Assign" for better alignment with other buttons
 
 ## Root Cause Identified ✅
 
@@ -131,9 +139,11 @@ From the debug logs, we confirmed:
 - **NEW**: Should show N/A with tooltips for courses without instructors or TA requests
 - **NEW**: Should display appropriate status badges for workflow states
 - **NEW**: Should show context-aware action buttons:
-  - Blue "Assign Instructor" button for courses without instructors
+  - Blue "Assign" button for courses without instructors (opens instructor assignment modal with course preselected)
   - Yellow "Notify" button for courses with pending TA requests
   - Orange "View" button for other courses (navigates directly to course calendar)
+- **NEW**: Instructor assignment modal should automatically open with the correct course preselected
+- **NEW**: Scheduler table should refresh automatically after successful instructor assignment
 
 ## Technical Notes
 

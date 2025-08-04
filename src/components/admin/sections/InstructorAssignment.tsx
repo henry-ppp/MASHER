@@ -84,7 +84,17 @@ interface InstructorAssignment {
   termName: string;
 }
 
-export default function InstructorAssignment() {
+interface InstructorAssignmentProps {
+  preselectedCourseId?: string;
+  preselectedTermCode?: string;
+  onInstructorAssigned?: () => void;
+}
+
+export default function InstructorAssignment({ 
+  preselectedCourseId, 
+  preselectedTermCode, 
+  onInstructorAssigned 
+}: InstructorAssignmentProps = {}) {
   const [assignments, setAssignments] = useState<InstructorAssignment[]>([]);
   const [availableInstructors, setAvailableInstructors] = useState<Instructor[]>([]);
   const [availableOfferings, setAvailableOfferings] = useState<CourseOffering[]>([]);
@@ -130,6 +140,18 @@ export default function InstructorAssignment() {
       setAssignments(assignmentsData);
       setAvailableInstructors(instructorsData);
       setAvailableOfferings(offeringsData);
+
+      // If we have preselected course and term, find the matching offering and open dialog
+      if (preselectedCourseId && preselectedTermCode) {
+        const matchingOffering = offeringsData.find((offering: CourseOffering) => 
+          offering.courseId === preselectedCourseId && offering.term.code === preselectedTermCode
+        );
+        
+        if (matchingOffering) {
+          setSelectedOffering(matchingOffering.id);
+          setShowAssignDialog(true);
+        }
+      }
     } catch (error) {
       console.error('Error fetching data:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -140,7 +162,7 @@ export default function InstructorAssignment() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [preselectedCourseId, preselectedTermCode]);
 
   const handleAssignInstructor = async () => {
     if (!selectedInstructor || !selectedOffering) {
@@ -184,6 +206,11 @@ export default function InstructorAssignment() {
       setSelectedInstructor('');
       setSelectedOffering('');
       await fetchData();
+      
+      // Call the callback if provided
+      if (onInstructorAssigned) {
+        onInstructorAssigned();
+      }
     } catch (error) {
       console.error('Error assigning instructor:', error);
       toast({
