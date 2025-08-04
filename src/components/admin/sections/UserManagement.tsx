@@ -53,7 +53,7 @@ export function UserManagement({ className }: UserManagementProps) {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [showDeactivated, setShowDeactivated] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [isListExpanded, setIsListExpanded] = useState(false);
   const [formData, setFormData] = useState({
     ubcEmail: '',
@@ -344,7 +344,6 @@ export function UserManagement({ className }: UserManagementProps) {
   return (
     <div className={className}>
       <Accordion 
-        defaultExpanded={true} 
         expanded={isExpanded}
         onChange={(event, expanded) => setIsExpanded(expanded)}
         sx={{ 

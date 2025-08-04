@@ -32,7 +32,7 @@ export function DeadlineManagement({ className }: DeadlineManagementProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTerm, setEditingTerm] = useState<Term | null>(null);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [isListExpanded, setIsListExpanded] = useState(false);
   const [formData, setFormData] = useState({
     deadline: '',

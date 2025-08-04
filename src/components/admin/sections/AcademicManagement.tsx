@@ -90,7 +90,7 @@ export default function AcademicManagement() {
   const [meetings, setMeetings] = useState<CourseMeetingWithRelations[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [meetingFormData, setMeetingFormData] = useState<Partial<CourseMeeting>>({
     offeringId: '',
@@ -647,7 +647,6 @@ export default function AcademicManagement() {
   return (
     <div>
       <Accordion 
-        defaultExpanded={true} 
         expanded={isExpanded}
         onChange={(event, expanded) => setIsExpanded(expanded)}
         sx={{ 

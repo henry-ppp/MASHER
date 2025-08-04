@@ -113,7 +113,7 @@ export default function InstructorAssignment() {
   const [searchQuery, setSearchQuery] = useState('');
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const { toast } = useToast();
 
   const fetchData = async () => {

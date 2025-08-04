@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 
 export function ImportManagement() {
   const [userRoles, setUserRoles] = useState<string[]>([]);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   // Get current user roles
   useEffect(() => {
