@@ -236,6 +236,13 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
     }
   }, [selectedEvent, lastNavigatedSelection]);
 
+  // Update selectedCourseId when courseId prop changes
+  useEffect(() => {
+    if (courseId) {
+      setSelectedCourseId(courseId);
+    }
+  }, [courseId]);
+
   // Fetch courses on mount
   useEffect(() => {
     // If courseId is provided, don't fetch all courses - just use the provided courseId

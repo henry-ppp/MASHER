@@ -25,7 +25,14 @@ const SchedulerFilters = ({
   // Fetch terms
   useEffect(() => {
     setLoadingTerms(true);
-    fetch('/api/ta-assigning/terms?showAll=true')
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    
+    fetch('/api/ta-assigning/terms?showAll=true', {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    })
       .then(res => res.json())
       .then(data => {
         const allTerms = [...(data.recentTerms || []), ...(data.pastTerms || [])];
@@ -43,11 +50,20 @@ const SchedulerFilters = ({
   useEffect(() => {
     if (!activeFilters.termId) {
       setCourses([]);
+      // Reset courseId when term changes
+      onFiltersChange({ ...activeFilters, courseId: '', taId: '' });
       return;
     }
 
     setLoadingCourses(true);
-    fetch(`/api/ta-assigning?termId=${activeFilters.termId}`)
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    
+    fetch(`/api/ta-assigning?termId=${activeFilters.termId}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    })
       .then(res => res.json())
       .then(data => {
         setCourses(data.courses || []);
@@ -58,17 +74,26 @@ const SchedulerFilters = ({
       .finally(() => {
         setLoadingCourses(false);
       });
-  }, [activeFilters.termId]);
+  }, [activeFilters.termId, onFiltersChange]);
 
   // Fetch TAs when course changes
   useEffect(() => {
     if (!activeFilters.courseId) {
       setTas([]);
+      // Reset taId when course changes
+      onFiltersChange({ ...activeFilters, taId: '' });
       return;
     }
 
     setLoadingTAs(true);
-    fetch(`/api/ta-assigning/${activeFilters.courseId}/applicants`)
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    
+    fetch(`/api/ta-assigning/${activeFilters.courseId}/applicants`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    })
       .then(res => res.json())
       .then(data => {
         setTas(data.applicants || []);
@@ -79,7 +104,7 @@ const SchedulerFilters = ({
       .finally(() => {
         setLoadingTAs(false);
       });
-  }, [activeFilters.courseId]);
+  }, [activeFilters.courseId, onFiltersChange]);
 
   const handleFilterChange = (key: string, value: string) => {
     const newFilters = { ...activeFilters, [key]: value };
@@ -236,6 +261,7 @@ export default function DashboardPage() {
             
             {/* Calendar */}
             <CalendarWithEvents 
+              courseId={activeFilters.courseId || undefined}
               activeFilters={activeFilters}
               onFiltersChange={setActiveFilters}
             />
