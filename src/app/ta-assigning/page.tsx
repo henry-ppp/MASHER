@@ -12,7 +12,14 @@ import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { useRouter, useSearchParams } from "next/navigation";
 import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
-import { ChevronLeft, Calendar as CalendarIcon, BookOpen, Users, Clock, ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronLeft, Calendar as CalendarIcon, BookOpen, Users, Clock, ChevronDown, ChevronUp, User } from "lucide-react";
+import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 // Define view states for better navigation
 type ViewState = 'terms' | 'courses' | 'calendar' | 'assign';
@@ -42,6 +49,8 @@ export default function TASchedulingPage() {
   // Modal states
   const [showAssignTAModal, setShowAssignTAModal] = useState(false);
   const [showNoInstructorModal, setShowNoInstructorModal] = useState(false);
+  const [showInstructorDialog, setShowInstructorDialog] = useState(false);
+  const [selectedCourseForInstructor, setSelectedCourseForInstructor] = useState<any>(null);
   const [clickedCourse, setClickedCourse] = useState<any>(null);
   const [selectedApplicant, setSelectedApplicant] = useState<any>(null);
   const [availableApplicants, setAvailableApplicants] = useState<any[]>([]);
@@ -380,6 +389,22 @@ export default function TASchedulingPage() {
     if (selectedCourse) {
       fetchAvailableApplicants(selectedCourse.id);
       setShowAssignTAModal(true);
+    }
+  };
+
+  // Handle instructor assignment button click
+  const handleAssignInstructor = (course: any) => {
+    setSelectedCourseForInstructor(course);
+    setShowInstructorDialog(true);
+  };
+
+  // Handle instructor assignment completion
+  const handleInstructorAssigned = () => {
+    setShowInstructorDialog(false);
+    setSelectedCourseForInstructor(null);
+    // Refresh the courses data to show updated instructor status
+    if (selectedTerm) {
+      fetchCourses();
     }
   };
 
@@ -767,9 +792,23 @@ export default function TASchedulingPage() {
                             )}
                           </p>
                           {!course.hasInstructor && (
-                            <p className="text-xs text-red-500 mt-1">
-                              No instructor assigned
-                            </p>
+                            <div className="flex items-center justify-between mt-2">
+                              <p className="text-xs text-red-500">
+                                No instructor assigned
+                              </p>
+                                                             <Button
+                                 variant="outline"
+                                 size="sm"
+                                 onClick={(e) => {
+                                   e.stopPropagation();
+                                   handleAssignInstructor(course);
+                                 }}
+                                 className="bg-blue-600 text-white border-blue-600 hover:bg-blue-700 text-xs"
+                               >
+                                 <User className="h-3 w-3 mr-1" />
+                                 Assign
+                               </Button>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -995,6 +1034,24 @@ export default function TASchedulingPage() {
           />
         </div>
       )}
+
+      {/* Instructor Assignment Dialog */}
+      <Dialog open={showInstructorDialog} onOpenChange={setShowInstructorDialog}>
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Assign Instructor to {selectedCourseForInstructor?.code}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4">
+                         <InstructorAssignment 
+               preselectedCourseId={selectedCourseForInstructor?.id}
+               preselectedTermCode={selectedTerm?.code}
+               onInstructorAssigned={handleInstructorAssigned}
+             />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 } 
