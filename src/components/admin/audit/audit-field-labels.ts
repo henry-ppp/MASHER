@@ -85,6 +85,18 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   'beforeState.updatedAt': 'Updated At',
   'beforeState.syllabusUrl': 'Syllabus URL',
   
+  // JWT Token Expiration specific fields
+  'beforeState.userId': 'User ID',
+  'beforeState.email': 'Email',
+  'beforeState.sessionId': 'Session ID',
+  'beforeState.loginTime': 'Login Time',
+  'beforeState.lastActivity': 'Last Activity',
+  'beforeState.rememberMe': 'Remember Me',
+  'beforeState.roles': 'User Roles',
+  'beforeState.clientInfo.userAgent': 'User Agent',
+  'beforeState.clientInfo.ip': 'IP Address',
+  'beforeState.clientInfo.timestamp': 'Client Timestamp',
+  
   // AfterState nested fields (for UPDATE operations)
   'afterState.afterState.0.id': 'ID',
   'afterState.afterState.0.title': 'Course Title',

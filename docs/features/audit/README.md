@@ -28,6 +28,149 @@ This PR implements a comprehensive audit logging system with dynamic stat cards 
 - **`/api/admin/offerings`** - Course offering CRUD operations
 - **`/api/admin/users`** - User management operations
 
+### JWT Authentication APIs (Enhanced with Audit)
+
+- **`/api/auth/login`** - User login with session tracking
+- **`/api/auth/logout`** - User logout with session termination
+- **JWT Token Verification** - Automatic expiration logging via `verifyTokenWithLogout()`
+
+## JWT Token Expiration Audit Implementation
+
+### Overview
+
+The system now automatically logs JWT token expiration events, which helps maintain accurate active user counts in the audit statistics. When a JWT token expires (either due to time limit or inactivity), the system logs a `JWT_TOKEN_EXPIRED` audit event that is treated as a logout event for active user calculations.
+
+### Implementation Details
+
+#### 1. Enhanced JWT Verification (`src/lib/auth/jwt.ts`)
+
+The `verifyTokenWithLogout()` function now uses the proper audit logging system:
+
+```typescript
+export async function verifyTokenWithLogout(
+  token: string
+): Promise<TokenPayload | null> {
+  try {
+    return verifyToken(token);
+  } catch (error) {
+    // Token is invalid/expired, log the expiration
+    try {
+      const decoded = jwt.decode(token) as TokenPayload;
+      if (decoded && decoded.userId) {
+        await logAuditEvent({
+          actor: decoded.userId,
+          role: decoded.roles?.[0] || "anonymous",
+          action: "JWT_TOKEN_EXPIRED",
+          target: `user:${decoded.userId}`,
+          details: {
+            beforeState: {
+              userId: decoded.userId,
+              email: decoded.email,
+              sessionId: decoded.sessionId,
+              loginTime: decoded.loginTime,
+              lastActivity: decoded.lastActivity,
+              rememberMe: decoded.rememberMe,
+              roles: decoded.roles,
+              clientInfo: {
+                userAgent: "JWT_VERIFICATION",
+                ip: "system",
+                timestamp: new Date().toISOString(),
+              },
+            },
+            afterState: null,
+            userId: decoded.userId,
+          },
+        });
+      }
+    } catch (logoutError) {
+      console.warn("Failed to log JWT token expiration:", logoutError);
+    }
+
+    throw new Error("Invalid token");
+  }
+}
+```
+
+#### 2. Session Service Integration (`src/lib/session-service.ts`)
+
+The session service now includes `JWT_TOKEN_EXPIRED` events when calculating active users:
+
+```typescript
+// All methods now include JWT_TOKEN_EXPIRED in logout events
+const logoutEvents = await db
+  .select({
+    actor: auditLogs.actor,
+    timestamp: auditLogs.timestamp,
+  })
+  .from(auditLogs)
+  .where(
+    inArray(auditLogs.action, [
+      "LOGOUT_SUCCESS",
+      "TAB_CLOSE",
+      "JWT_TOKEN_EXPIRED",
+    ])
+  )
+  .orderBy(desc(auditLogs.timestamp));
+```
+
+#### 3. UI Integration
+
+- **Audit Table**: `JWT_TOKEN_EXPIRED` events are displayed with a yellow background
+- **Field Labels**: JWT-specific fields are properly labeled in audit details
+- **Active Users Count**: Automatically decreases when JWT tokens expire
+
+### JWT Token Expiration Scenarios
+
+1. **Time-based Expiration**: Tokens expire after 24 hours (regular) or 30 days (remember me)
+2. **Inactivity Expiration**: Tokens expire due to user inactivity
+3. **Manual Token Verification**: When `verifyTokenWithLogout()` is called on expired tokens
+
+### Audit Event Details
+
+#### JWT_TOKEN_EXPIRED Action
+
+- **Action**: `JWT_TOKEN_EXPIRED`
+- **Target**: `user:{userId}`
+- **Before State**: Contains complete session information
+  - `userId`: User identifier
+  - `email`: User email address
+  - `sessionId`: Unique session identifier
+  - `loginTime`: Unix timestamp when user logged in
+  - `lastActivity`: Unix timestamp of last activity
+  - `rememberMe`: Whether this was a "remember me" session
+  - `roles`: User roles array
+  - `clientInfo`: System-generated client information
+- **After State**: `null` (session terminated)
+
+### Impact on Active Users Count
+
+When a JWT token expires:
+
+1. **Audit Event Logged**: `JWT_TOKEN_EXPIRED` event is recorded
+2. **Session Service Updated**: Event is included in logout calculations
+3. **Active Users Decreased**: User is no longer counted as active
+4. **Real-time Stats**: AuditStatsCards reflect the change immediately
+
+### Testing
+
+Comprehensive tests cover:
+
+- ✅ JWT token expiration audit logging
+- ✅ Different user roles and session types
+- ✅ Remember me vs regular sessions
+- ✅ Multiple role scenarios
+- ✅ Anonymous user handling
+- ✅ Integration with active users calculation
+
+**Test File**: `src/tests/backend/api/audit/auth-audit.test.ts`
+
+**Run Tests**:
+
+```bash
+cd src
+npm test tests/backend/api/audit/auth-audit.test.ts
+```
+
 ## Architecture Summary
 
 ### Core Components

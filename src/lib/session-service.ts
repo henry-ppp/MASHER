@@ -25,7 +25,7 @@ export class SessionService {
       .where(
         and(
           gte(auditLogs.timestamp, cutoffTime),
-          inArray(auditLogs.action, ['LOGIN_SUCCESS', 'LOGOUT_SUCCESS', 'TAB_CLOSE'])
+          inArray(auditLogs.action, ['LOGIN_SUCCESS', 'LOGOUT_SUCCESS', 'TAB_CLOSE', 'JWT_TOKEN_EXPIRED'])
         )
       )
       .groupBy(auditLogs.actor);
@@ -53,14 +53,14 @@ export class SessionService {
       .where(eq(auditLogs.action, 'LOGIN_SUCCESS'))
       .orderBy(desc(auditLogs.timestamp));
 
-    // Get all logout/tab close events (not just within the range) to track session state
+    // Get all logout/tab close/JWT expiration events (not just within the range) to track session state
     const logoutEvents = await db
       .select({
         actor: auditLogs.actor,
         timestamp: auditLogs.timestamp
       })
       .from(auditLogs)
-      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE']))
+      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE', 'JWT_TOKEN_EXPIRED']))
       .orderBy(desc(auditLogs.timestamp));
 
     // Group events by user to find their most recent login and logout
@@ -126,14 +126,14 @@ export class SessionService {
       .where(eq(auditLogs.action, 'LOGIN_SUCCESS'))
       .orderBy(desc(auditLogs.timestamp));
 
-    // Get all logout events for each user
+    // Get all logout/JWT expiration events for each user
     const logoutEvents = await db
       .select({
         actor: auditLogs.actor,
         timestamp: auditLogs.timestamp
       })
       .from(auditLogs)
-      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE']))
+      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE', 'JWT_TOKEN_EXPIRED']))
       .orderBy(desc(auditLogs.timestamp));
 
     // Group events by user
@@ -237,14 +237,14 @@ export class SessionService {
       .where(eq(auditLogs.action, 'LOGIN_SUCCESS'))
       .orderBy(desc(auditLogs.timestamp));
 
-    // Get all logout/tab close events
+    // Get all logout/tab close/JWT expiration events
     const logoutEvents = await db
       .select({
         actor: auditLogs.actor,
         timestamp: auditLogs.timestamp
       })
       .from(auditLogs)
-      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE']))
+      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE', 'JWT_TOKEN_EXPIRED']))
       .orderBy(desc(auditLogs.timestamp));
 
     // Group events by user to find their most recent login and logout

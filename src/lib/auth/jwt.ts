@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db/index';
 import { auditLogs } from '@/db/schema/audit';
+import { logAuditEvent } from '@/lib/audit';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
@@ -55,29 +56,36 @@ export async function verifyTokenWithLogout(token: string): Promise<TokenPayload
     try {
       const decoded = jwt.decode(token) as TokenPayload;
       if (decoded && decoded.userId) {
-        // Log automatic logout due to token expiration
-        await db.insert(auditLogs).values({
+        // Log JWT token expiration using the proper audit system
+        await logAuditEvent({
           actor: decoded.userId,
-          action: 'LOGOUT_SUCCESS',
-          target: 'user_session',
-          tableName: 'users',
           role: decoded.roles?.[0] || 'anonymous',
-          timestamp: new Date(),
-          beforeState: JSON.stringify({
-            userId: decoded.userId,
-            email: decoded.email,
-            sessionId: decoded.sessionId,
-            loginTime: decoded.loginTime,
-            lastActivity: decoded.lastActivity,
-            reason: 'JWT_TOKEN_EXPIRED'
-          }),
-          afterState: null
+          action: 'JWT_TOKEN_EXPIRED',
+          target: `user:${decoded.userId}`,
+          details: {
+            beforeState: {
+              userId: decoded.userId,
+              email: decoded.email,
+              sessionId: decoded.sessionId,
+              loginTime: decoded.loginTime,
+              lastActivity: decoded.lastActivity,
+              rememberMe: decoded.rememberMe,
+              roles: decoded.roles,
+              clientInfo: {
+                userAgent: 'JWT_VERIFICATION',
+                ip: 'system',
+                timestamp: new Date().toISOString()
+              }
+            },
+            afterState: null,
+            userId: decoded.userId
+          }
         });
         
-        console.log(`Automatic logout logged for user ${decoded.userId} due to JWT expiration`);
+        console.log(`JWT token expiration logged for user ${decoded.userId}`);
       }
     } catch (logoutError) {
-      console.warn('Failed to log automatic logout for expired token:', logoutError);
+      console.warn('Failed to log JWT token expiration:', logoutError);
     }
     
     throw new Error('Invalid token');
