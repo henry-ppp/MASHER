@@ -2,6 +2,7 @@ export class SessionTracker {
   private token: string | null = null;
   private beaconUrl: string = "/api/auth/logout/beacon";
   private eventListeners: Array<{ event: string; handler: EventListener }> = [];
+  private lastVisibleTime: number = Date.now();
 
   /**
    * Initialize session tracking with JWT token
@@ -10,6 +11,10 @@ export class SessionTracker {
   init(token: string): void {
     this.token = token;
     this.setupEventListeners();
+    
+    // Set a flag to indicate this page load is not a refresh
+    sessionStorage.setItem('session_tracker_initialized', 'true');
+    
     console.log('Session tracker initialized');
   }
 
@@ -55,7 +60,22 @@ export class SessionTracker {
       return;
     }
 
-    console.log('Tab close detected, sending beacon request');
+    // Check if this is a page refresh or actual tab close
+    const isPageRefresh = this.isPageRefresh();
+    
+    if (isPageRefresh) {
+      console.log('Page refresh detected, not logging tab close');
+      console.log('Refresh detection details:', {
+        sessionStorageFlag: sessionStorage.getItem('session_tracker_initialized'),
+        navigationType: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type,
+        referrer: document.referrer,
+        currentDomain: window.location.origin,
+        timeSinceLastVisible: Date.now() - (this.lastVisibleTime || 0)
+      });
+      return;
+    }
+
+    console.log('Actual tab close detected, sending beacon request');
 
     // Try to use sendBeacon first (most reliable for tab close)
     if (navigator.sendBeacon) {
@@ -76,6 +96,46 @@ export class SessionTracker {
   }
 
   /**
+   * Detect if the current event is a page refresh
+   * @returns True if this is a page refresh, false if it's a tab close
+   */
+  private isPageRefresh(): boolean {
+    // Method 1: Check if the session tracker was already initialized (indicates refresh)
+    const wasInitialized = sessionStorage.getItem('session_tracker_initialized');
+    if (wasInitialized === 'true') {
+      return true;
+    }
+
+    // Method 2: Check if the page is being reloaded (modern approach)
+    if (performance.getEntriesByType('navigation').length > 0) {
+      const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+      if (navigationEntry.type === 'reload') {
+        return true;
+      }
+    }
+
+    // Method 3: Check if the user is navigating within the same domain
+    const referrer = document.referrer;
+    const currentDomain = window.location.origin;
+    if (referrer && referrer.startsWith(currentDomain)) {
+      return true;
+    }
+
+    // Method 4: Check if the page was visible very recently (likely a refresh)
+    const now = Date.now();
+    const lastVisibleTime = this.lastVisibleTime || 0;
+    const timeSinceLastVisible = now - lastVisibleTime;
+    
+    // If the page was visible within the last 2 seconds, it's likely a refresh
+    if (timeSinceLastVisible < 2000) {
+      return true;
+    }
+
+    // If none of the above conditions are met, assume it's a tab close
+    return false;
+  }
+
+  /**
    * Handle visibility change (tab switching)
    */
   private handleVisibilityChange(): void {
@@ -84,7 +144,8 @@ export class SessionTracker {
       // Could implement additional tracking here if needed
     } else if (document.visibilityState === 'visible') {
       console.log('Page visible (tab focus)');
-      // Could implement activity tracking here
+      // Update the last visible time when page becomes visible
+      this.lastVisibleTime = Date.now();
     }
   }
 
@@ -139,6 +200,10 @@ export class SessionTracker {
 
     this.eventListeners = [];
     this.token = null;
+    
+    // Clear session storage flag
+    sessionStorage.removeItem('session_tracker_initialized');
+    
     console.log('Session tracker destroyed');
   }
 

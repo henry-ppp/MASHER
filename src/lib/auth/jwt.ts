@@ -1,5 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
+import { db } from '@/db/index';
+import { auditLogs } from '@/db/schema/audit';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
@@ -36,6 +38,48 @@ export function verifyToken(token: string): TokenPayload {
   try {
     return jwt.verify(token, JWT_SECRET) as TokenPayload;
   } catch (error) {
+    throw new Error('Invalid token');
+  }
+}
+
+/**
+ * Verifies a token and logs automatic logout if it's expired
+ * @param token The JWT token to verify
+ * @returns The token payload if valid, null if expired
+ */
+export async function verifyTokenWithLogout(token: string): Promise<TokenPayload | null> {
+  try {
+    return verifyToken(token);
+  } catch (error) {
+    // Token is invalid/expired, try to extract payload for logout logging
+    try {
+      const decoded = jwt.decode(token) as TokenPayload;
+      if (decoded && decoded.userId) {
+        // Log automatic logout due to token expiration
+        await db.insert(auditLogs).values({
+          actor: decoded.userId,
+          action: 'LOGOUT_SUCCESS',
+          target: 'user_session',
+          tableName: 'users',
+          role: decoded.roles?.[0] || 'anonymous',
+          timestamp: new Date(),
+          beforeState: JSON.stringify({
+            userId: decoded.userId,
+            email: decoded.email,
+            sessionId: decoded.sessionId,
+            loginTime: decoded.loginTime,
+            lastActivity: decoded.lastActivity,
+            reason: 'JWT_TOKEN_EXPIRED'
+          }),
+          afterState: null
+        });
+        
+        console.log(`Automatic logout logged for user ${decoded.userId} due to JWT expiration`);
+      }
+    } catch (logoutError) {
+      console.warn('Failed to log automatic logout for expired token:', logoutError);
+    }
+    
     throw new Error('Invalid token');
   }
 }

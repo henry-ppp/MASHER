@@ -49,6 +49,8 @@ export function AuditFilters({ filters, onFiltersChange, className }: AuditFilte
           <SelectContent>
             <SelectItem value="all">All actions</SelectItem>
             <SelectItem value="LOGIN_SUCCESS">Login Success</SelectItem>
+            <SelectItem value="LOGOUT_SUCCESS">Logout Success</SelectItem>
+            <SelectItem value="TAB_CLOSE">Tab Close</SelectItem>
             <SelectItem value="OTP_SENT">OTP Sent</SelectItem>
             <SelectItem value="REGISTER_USER">Register User</SelectItem>
             <SelectItem value="CREATE">Create</SelectItem>

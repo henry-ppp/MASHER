@@ -43,19 +43,67 @@ export class SessionService {
     startDate: Date,
     endDate: Date
   ): Promise<number> {
-    const result = await db
-      .select({ count: count() })
+    // Get all login events (not just within the range) to track session state
+    const loginEvents = await db
+      .select({
+        actor: auditLogs.actor,
+        timestamp: auditLogs.timestamp
+      })
       .from(auditLogs)
-      .where(
-        and(
-          gte(auditLogs.timestamp, startDate),
-          lte(auditLogs.timestamp, endDate),
-          inArray(auditLogs.action, ['LOGIN_SUCCESS', 'LOGOUT_SUCCESS', 'TAB_CLOSE'])
-        )
-      )
-      .groupBy(auditLogs.actor);
+      .where(eq(auditLogs.action, 'LOGIN_SUCCESS'))
+      .orderBy(desc(auditLogs.timestamp));
 
-    return result.length;
+    // Get all logout/tab close events (not just within the range) to track session state
+    const logoutEvents = await db
+      .select({
+        actor: auditLogs.actor,
+        timestamp: auditLogs.timestamp
+      })
+      .from(auditLogs)
+      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE']))
+      .orderBy(desc(auditLogs.timestamp));
+
+    // Group events by user to find their most recent login and logout
+    const userEvents = new Map<string, { lastLogin?: Date; lastLogout?: Date }>();
+
+    // Process login events
+    for (const event of loginEvents) {
+      if (!userEvents.has(event.actor)) {
+        userEvents.set(event.actor, {});
+      }
+      const userEvent = userEvents.get(event.actor)!;
+      if (!userEvent.lastLogin || event.timestamp > userEvent.lastLogin) {
+        userEvent.lastLogin = event.timestamp;
+      }
+    }
+
+    // Process logout events
+    for (const event of logoutEvents) {
+      if (!userEvents.has(event.actor)) {
+        userEvents.set(event.actor, {});
+      }
+      const userEvent = userEvents.get(event.actor)!;
+      if (!userEvent.lastLogout || event.timestamp > userEvent.lastLogout) {
+        userEvent.lastLogout = event.timestamp;
+      }
+    }
+
+    // Count active users within the specified range
+    let activeUsers = 0;
+    for (const [user, events] of userEvents) {
+      const { lastLogin, lastLogout } = events;
+      
+      // User is active if:
+      // 1. They have logged in within the specified range
+      // 2. Their last login is more recent than their last logout (or they never logged out)
+      if (lastLogin && lastLogin >= startDate && lastLogin <= endDate) {
+        if (!lastLogout || lastLogin > lastLogout) {
+          activeUsers++;
+        }
+      }
+    }
+
+    return activeUsers;
   }
 
   /**
@@ -68,39 +116,65 @@ export class SessionService {
   ): Promise<number> {
     const cutoffTime = new Date(Date.now() - timeWindowMinutes * 60 * 1000);
     
-    // Get users who logged in within the time window
-    const loginResult = await db
-      .select({ actor: auditLogs.actor })
+    // Get all login events for each user
+    const loginEvents = await db
+      .select({
+        actor: auditLogs.actor,
+        timestamp: auditLogs.timestamp
+      })
       .from(auditLogs)
-      .where(
-        and(
-          gte(auditLogs.timestamp, cutoffTime),
-          eq(auditLogs.action, 'LOGIN_SUCCESS')
-        )
-      )
-      .groupBy(auditLogs.actor);
+      .where(eq(auditLogs.action, 'LOGIN_SUCCESS'))
+      .orderBy(desc(auditLogs.timestamp));
 
-    const loggedInUsers = new Set(loginResult.map(r => r.actor));
-
-    // Get users who logged out within the time window
-    const logoutResult = await db
-      .select({ actor: auditLogs.actor })
+    // Get all logout events for each user
+    const logoutEvents = await db
+      .select({
+        actor: auditLogs.actor,
+        timestamp: auditLogs.timestamp
+      })
       .from(auditLogs)
-      .where(
-        and(
-          gte(auditLogs.timestamp, cutoffTime),
-          inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE'])
-        )
-      )
-      .groupBy(auditLogs.actor);
+      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE']))
+      .orderBy(desc(auditLogs.timestamp));
 
-    const loggedOutUsers = new Set(logoutResult.map(r => r.actor));
+    // Group events by user
+    const userLoginTimes = new Map<string, Date[]>();
+    const userLogoutTimes = new Map<string, Date[]>();
 
-    // Calculate active users: logged in users minus logged out users
+    // Collect all login times for each user
+    for (const event of loginEvents) {
+      if (!userLoginTimes.has(event.actor)) {
+        userLoginTimes.set(event.actor, []);
+      }
+      userLoginTimes.get(event.actor)!.push(event.timestamp);
+    }
+
+    // Collect all logout times for each user
+    for (const event of logoutEvents) {
+      if (!userLogoutTimes.has(event.actor)) {
+        userLogoutTimes.set(event.actor, []);
+      }
+      userLogoutTimes.get(event.actor)!.push(event.timestamp);
+    }
+
+    // Calculate active users
     let activeUsers = 0;
-    for (const user of loggedInUsers) {
-      if (!loggedOutUsers.has(user)) {
-        activeUsers++;
+    for (const [user, loginTimes] of userLoginTimes) {
+      const logoutTimes = userLogoutTimes.get(user) || [];
+      
+      // Sort times in descending order (most recent first)
+      const sortedLoginTimes = loginTimes.sort((a, b) => b.getTime() - a.getTime());
+      const sortedLogoutTimes = logoutTimes.sort((a, b) => b.getTime() - a.getTime());
+      
+      // Check if user's most recent login is within the time window
+      const mostRecentLogin = sortedLoginTimes[0];
+      if (mostRecentLogin >= cutoffTime) {
+        // Check if user logged out after their most recent login
+        const mostRecentLogout = sortedLogoutTimes[0];
+        
+        // User is active if they never logged out or their most recent login is after their most recent logout
+        if (!mostRecentLogout || mostRecentLogin > mostRecentLogout) {
+          activeUsers++;
+        }
       }
     }
 
@@ -153,53 +227,63 @@ export class SessionService {
   ): Promise<number> {
     const cutoffTime = new Date(Date.now() - timeWindowMinutes * 60 * 1000);
     
-    // Get recent login events
+    // Get all login events (not just recent ones) to track session state
     const loginEvents = await db
       .select({
         actor: auditLogs.actor,
-        timestamp: auditLogs.timestamp,
-        details: auditLogs.details
+        timestamp: auditLogs.timestamp
       })
       .from(auditLogs)
-      .where(
-        and(
-          gte(auditLogs.timestamp, cutoffTime),
-          eq(auditLogs.action, 'LOGIN_SUCCESS')
-        )
-      )
+      .where(eq(auditLogs.action, 'LOGIN_SUCCESS'))
       .orderBy(desc(auditLogs.timestamp));
 
-    // Get recent logout/tab close events
+    // Get all logout/tab close events
     const logoutEvents = await db
       .select({
         actor: auditLogs.actor,
         timestamp: auditLogs.timestamp
       })
       .from(auditLogs)
-      .where(
-        and(
-          gte(auditLogs.timestamp, cutoffTime),
-          inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE'])
-        )
-      )
+      .where(inArray(auditLogs.action, ['LOGOUT_SUCCESS', 'TAB_CLOSE']))
       .orderBy(desc(auditLogs.timestamp));
 
-    // Create a map of user logout times
-    const userLogoutTimes = new Map<string, Date>();
+    // Group events by user to find their most recent login and logout
+    const userEvents = new Map<string, { lastLogin?: Date; lastLogout?: Date }>();
+
+    // Process login events
+    for (const event of loginEvents) {
+      if (!userEvents.has(event.actor)) {
+        userEvents.set(event.actor, {});
+      }
+      const userEvent = userEvents.get(event.actor)!;
+      if (!userEvent.lastLogin || event.timestamp > userEvent.lastLogin) {
+        userEvent.lastLogin = event.timestamp;
+      }
+    }
+
+    // Process logout events
     for (const event of logoutEvents) {
-      if (!userLogoutTimes.has(event.actor)) {
-        userLogoutTimes.set(event.actor, event.timestamp);
+      if (!userEvents.has(event.actor)) {
+        userEvents.set(event.actor, {});
+      }
+      const userEvent = userEvents.get(event.actor)!;
+      if (!userEvent.lastLogout || event.timestamp > userEvent.lastLogout) {
+        userEvent.lastLogout = event.timestamp;
       }
     }
 
     // Count active users
     let activeUsers = 0;
-    for (const loginEvent of loginEvents) {
-      const logoutTime = userLogoutTimes.get(loginEvent.actor);
+    for (const [user, events] of userEvents) {
+      const { lastLogin, lastLogout } = events;
       
-      // If user hasn't logged out or logged out after login, consider them active
-      if (!logoutTime || logoutTime < loginEvent.timestamp) {
-        activeUsers++;
+      // User is active if:
+      // 1. They have logged in within the time window
+      // 2. Their last login is more recent than their last logout (or they never logged out)
+      if (lastLogin && lastLogin >= cutoffTime) {
+        if (!lastLogout || lastLogin > lastLogout) {
+          activeUsers++;
+        }
       }
     }
 
