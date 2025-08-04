@@ -64,6 +64,8 @@ npx drizzle-kit migrate
 | "Connection refused" | Restart db container, wait 10s, then migrate |
 | "Schema mismatch" | Clean db, sync files, migrate, seed |
 | "drizzle.config.json file does not exist" | `npx drizzle-kit migrate --config=src/db/drizzle.config.ts` (use direct file path)|
+| Cannot start service: Host version "0.25.6" does not match binary version "0.25.8" 1 error
+The service was stopped | Delete node_modules in src and then npm install in src directory |
 
 
 ## 📋 Quick Checklist
