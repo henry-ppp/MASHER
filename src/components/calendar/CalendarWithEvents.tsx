@@ -50,9 +50,24 @@ function getUserRoles(): string[] {
 interface CalendarWithEventsProps {
   courseId?: string;
   termCode?: string; // Add termCode prop
+  activeFilters?: {
+    termId: string;
+    courseId: string;
+    taId: string;
+  };
+  onFiltersChange?: (filters: {
+    termId: string;
+    courseId: string;
+    taId: string;
+  }) => void;
 }
 
-export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId, termCode }) => {
+export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ 
+  courseId, 
+  termCode,
+  activeFilters: externalFilters,
+  onFiltersChange
+}) => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(courseId || null);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
@@ -81,6 +96,16 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   const [loadingMeetings, setLoadingMeetings] = useState(false);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+
+  // Filter states - use external filters if provided, otherwise use internal state
+  const [internalFilters, setInternalFilters] = useState({
+    termId: '',
+    courseId: '',
+    taId: ''
+  });
+  
+  const activeFilters = externalFilters || internalFilters;
+  const setActiveFilters = onFiltersChange || setInternalFilters;
 
   // Auto-navigate to second week of term on initial load if current date is not in any term
   useEffect(() => {
@@ -251,7 +276,11 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
     if (!selectedCourseId) return;
     
     setLoadingMeetings(true);
-    fetch(`/api/calendar/meetings?courseId=${selectedCourseId}`)
+    const url = activeFilters.taId 
+      ? `/api/calendar/meetings?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
+      : `/api/calendar/meetings?courseId=${selectedCourseId}`;
+    
+    fetch(url)
       .then(res => res.json())
       .then(data => {
         const meetings = data.meetings || [];
@@ -270,13 +299,17 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
       .finally(() => {
         setLoadingMeetings(false);
       });
-  }, [selectedCourseId, selectedTermCode, termCode]);
+  }, [selectedCourseId, selectedTermCode, termCode, activeFilters.taId]);
 
   // Fetch events for selected course
   useEffect(() => {
     if (!selectedCourseId) return;
     setLoadingEvents(true);
-    fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
+    const url = activeFilters.taId 
+      ? `/api/calendar/events?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
+      : `/api/calendar/events?courseId=${selectedCourseId}`;
+    
+    fetch(url)
       .then(res => res.json())
       .then(data => {
         const events = (data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) }));
@@ -289,7 +322,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
       .finally(() => {
         setLoadingEvents(false);
       });
-  }, [selectedCourseId]);
+  }, [selectedCourseId, activeFilters.taId]);
 
   // Combine regular events and meeting events
   const meetingEvents = courseMeetings.length > 0 && currentDateRange
@@ -323,7 +356,11 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   const refreshEvents = () => {
     if (!selectedCourseId) return;
     
-    fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
+    const url = activeFilters.taId 
+      ? `/api/calendar/events?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
+      : `/api/calendar/events?courseId=${selectedCourseId}`;
+    
+    fetch(url)
       .then(res => res.json())
       .then(data => {
         setRegularEvents((data.events || data).map((e: any) => ({ ...e, start: new Date(e.start), end: new Date(e.end) })));
