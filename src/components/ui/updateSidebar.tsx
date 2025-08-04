@@ -212,7 +212,7 @@ export default function AnalyticsSidebar() {
         text: 'text-emerald-600',
         glow: 'shadow-emerald-500/30'
       };
-    } else {
+    } else if (userRoles.includes('student')) {
       return {
         bg: 'from-cyan-900 via-cyan-800 to-cyan-900',
         accent: 'cyan-600',
@@ -220,6 +220,15 @@ export default function AnalyticsSidebar() {
         active: 'bg-white/30 backdrop-blur-sm border border-white/30',
         text: 'text-cyan-600',
         glow: 'shadow-cyan-500/30'
+      };
+    } else {
+      return {
+        bg: 'from-slate-900 via-slate-800 to-slate-900',
+        accent: 'slate-600',
+        hover: 'hover:bg-white/20',
+        active: 'bg-white/30 backdrop-blur-sm border border-white/30',
+        text: 'text-slate-600',
+        glow: 'shadow-slate-500/30'
       };
     }
   };
@@ -838,7 +847,7 @@ export default function AnalyticsSidebar() {
               <span className="font-medium">Final Exam Availability</span>
             </Link>
           </>
-        ) : (
+        ) : userRoles.includes('student') ? (
           /* Regular user navigation - show Dashboard and TA Application */
           <>
             <Link 
@@ -873,6 +882,25 @@ export default function AnalyticsSidebar() {
               <span className="font-medium">TA Application</span>
             </Link>
           </>
+        ) : (
+          /* Default navigation for unknown roles - show only Profile */
+          <>
+            <Link 
+              href="/profile"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                pathname === '/profile' 
+                  ? `${theme.active} text-white shadow-lg` 
+                  : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+              }`}
+            >
+              <div className={`p-1.5 rounded-lg ${pathname === '/profile' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <span className="font-medium">Profile</span>
+            </Link>
+          </>
         )}
       </nav>
 
@@ -905,6 +933,6 @@ export default function AnalyticsSidebar() {
       </div>
       
     </aside>
-</>
+  </>
   );
 }
