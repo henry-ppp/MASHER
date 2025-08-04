@@ -1,6 +1,7 @@
 "use client";
 import { useParams } from 'next/navigation';
 import Sidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
@@ -67,18 +68,10 @@ export default function TAAssigningCoursePage() {
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
         <div className="flex-1 flex flex-col relative">
-          <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                Course Not Found
-              </h1>
-              <p className="text-gray-600">The requested course could not be found</p>
-            </div>
-            <div className="flex items-center space-x-4">
-              <NotificationsButton />
-              <ProfileButton />
-            </div>
-          </header>
+          <UpdateHeader 
+            heading="Course Not Found"
+            subheading="The requested course could not be found"
+          />
           <main className="flex-1 overflow-y-auto relative z-10">
             <div className="p-8">
               <div className="text-center">
@@ -96,7 +89,10 @@ export default function TAAssigningCoursePage() {
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col">
-        <Header />
+        <UpdateHeader 
+          heading="TA Assignment"
+          subheading={`Course: ${courseData?.info?.subject} ${courseData?.info?.number}`}
+        />
         <main className="flex-1 flex flex-row gap-6 p-8">
           {/* Main Content */}
           <div className="flex-1 max-w-4xl relative">

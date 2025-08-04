@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import Sidebar from '@/components/ui/updateSidebar';
-import ProfileButton from '@/components/ProfileButton';
+import UpdateHeader from '@/components/ui/updateHeader';
 import { 
   User, 
   Mail, 
@@ -460,19 +460,10 @@ export default function ProfilePage() {
           <SubtleBackground roleColors={roleColors} />
         </div>
         
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h1 className={`text-2xl font-bold bg-gradient-to-r ${roleColors.primary} bg-clip-text text-transparent`}>
-              Profile Settings
-            </h1>
-            <p className="text-gray-600">Manage your account information</p>
-          </motion.div>
-          <ProfileButton />
-        </header>
+        <UpdateHeader 
+          heading="Profile Settings"
+          subheading="Manage your account information"
+        />
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-6 space-y-6">

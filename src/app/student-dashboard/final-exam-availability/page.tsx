@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AnalyticsSidebar from '@/components/ui/updateSidebar';
-import ProfileButton from '@/components/ProfileButton';
+import UpdateHeader from '@/components/ui/updateHeader';
 
 interface Term {
   id: string;
@@ -210,12 +210,10 @@ export default function FinalExamAvailabilityPage() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center flex-shrink-0">
-          <h1 className="text-2xl font-bold">Final Exam Availability</h1>
-          <div className="flex items-center gap-4">
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="Final Exam Availability"
+          subheading="Manage your exam period availability"
+        />
         {/* Page Content */}
         <div className="flex-1 overflow-y-auto">
           <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow p-8 mt-8">

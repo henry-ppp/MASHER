@@ -1,6 +1,6 @@
 "use client";
 
-import Header from "@/components/scheduler/ta-assigning/Header";
+import UpdateHeader from "@/components/ui/updateHeader";
 import Sidebar from "@/components/ui/updateSidebar";
 import Calendar from "@/components/scheduler/ta-assigning/Calendar";
 import { Button } from "@/components/ui/button";
@@ -63,7 +63,10 @@ export default function TASchedulingPage() {
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
       <div className="flex-1 flex flex-col">
-        <Header />
+        <UpdateHeader 
+          heading="TA Assigning"
+          subheading="Assign TAs to course offerings and manage schedules"
+        />
         <main className="flex-1 flex flex-row gap-6 p-8">
           {/* Main Content */}
           <div className="flex-1 max-w-4xl">

@@ -6,7 +6,7 @@ import { SessionManagement } from '@/components/admin/sections/SessionManagement
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
 import { DeadlineManagement } from '@/components/admin/sections/DeadlineManagement';
 import Sidebar from '@/components/ui/updateSidebar';
-import ProfileButton from '@/components/ProfileButton';
+import UpdateHeader from '@/components/ui/updateHeader';
 
 export default function ManageCoursesInstructorsPage() {
   const [loading, setLoading] = useState(true);
@@ -41,15 +41,10 @@ export default function ManageCoursesInstructorsPage() {
     <div className="flex h-screen">
       <Sidebar />
       <div className="flex-1 flex flex-col">
-        <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center flex-shrink-0">
-          <div>
-            <h1 className="text-2xl font-bold">Management Dashboard</h1>
-            <p className="text-gray-600">
-              Welcome back {user?.legalFirst} {user?.legalLast} 
-            </p>
-          </div>
-          <ProfileButton />
-        </header>
+        <UpdateHeader 
+          heading="Management Dashboard"
+          subheading={`Welcome back ${user?.legalFirst} ${user?.legalLast}`}
+        />
         
         <main className="flex-1 overflow-y-auto">
           <div className="p-6">

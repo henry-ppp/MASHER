@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '@/components/ui/updateSidebar';
-import ProfileButton from '@/components/ProfileButton';
+import UpdateHeader from '@/components/ui/updateHeader';
 import TARequestForm from '@/components/instructor/TARequestForm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -285,8 +285,17 @@ export default function InstructorDashboard() {
     <div className="flex h-screen">
       <Sidebar />
       <div className="flex-1 flex flex-col">
-        <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center flex-shrink-0">
-          <h1 className="text-2xl font-bold"> TA Requests </h1>
+        <div className="bg-white/95 backdrop-blur-xl border border-slate-200/50 rounded-3xl mx-8 mt-4 px-6 py-4 flex justify-between items-center shadow-2xl"
+             style={{
+               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.1)'
+             }}>
+          <div className="flex items-center space-x-4">
+            <div className="w-1 h-12 rounded-full bg-gradient-to-b from-blue-900 via-blue-800 to-blue-900"></div>
+            <div>
+              <h1 className="text-2xl font-bold text-slate-800">TA Requests</h1>
+              <p className="text-slate-600">Manage your teaching assistant requests</p>
+            </div>
+          </div>
           <div className="flex items-center space-x-4">
             <Button
               variant="outline"
@@ -298,9 +307,8 @@ export default function InstructorDashboard() {
               <RefreshCw className={`w-4 h-4 mr-2 ${statsLoading ? 'animate-spin' : ''}`} />
               {statsLoading ? 'Loading...' : 'Refresh'}
             </Button>
-            <ProfileButton />
           </div>
-        </header>
+        </div>
         
         <main className="flex-1 overflow-y-auto">
           <div className="p-6">

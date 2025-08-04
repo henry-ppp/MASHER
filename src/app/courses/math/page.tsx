@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Sidebar from '@/components/ui/updateSidebar';
-import ProfileIcon from '@/components/ProfileButton';
+import UpdateHeader from '@/components/ui/updateHeader';
 import { 
   Calculator, 
   FunctionSquare, 
@@ -160,9 +160,10 @@ export default function MathPage() {
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-auto">
-          <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center">
-            <h1 className="text-2xl font-bold">Mathematics Courses</h1>
-          </header>
+          <UpdateHeader 
+            heading="Mathematics Courses"
+            subheading="Discover the language of the universe"
+          />
           <main className="flex-1 p-6 flex items-center justify-center">
             <Card className="max-w-md">
               <CardHeader>
@@ -191,13 +192,10 @@ export default function MathPage() {
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-auto">
-        <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center flex-shrink-0">
-          <div>
-            <h1 className="text-2xl font-bold">Mathematics Courses</h1>
-            <p className="text-gray-600">Discover the language of the universe</p>
-          </div>
-          <ProfileIcon />
-        </header>
+        <UpdateHeader 
+          heading="Mathematics Courses"
+          subheading="Discover the language of the universe"
+        />
         
         <main className="flex-1 overflow-y-auto relative">
           <GeometricPattern />

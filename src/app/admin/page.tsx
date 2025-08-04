@@ -8,7 +8,7 @@ import { DeadlineManagement } from '@/components/admin/sections/DeadlineManageme
 import { ImportManagement } from '@/components/admin/sections/ImportManagement';
 import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
 import Sidebar from '@/components/ui/updateSidebar';
-import ProfileButton from '@/components/ProfileButton';
+import UpdateHeader from '@/components/ui/updateHeader';
 
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
@@ -48,25 +48,16 @@ export default function AdminPage() {
     <div className="flex h-screen">
       <Sidebar />
       <div className="flex-1 flex flex-col">
-        <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center flex-shrink-0">
-          <div>
-            <h1 className="text-2xl font-bold">Management Dashboard</h1>
-            <p className="text-gray-600">
-              Welcome back, {user?.legal_first_name || user?.preferred_name || 'Administrator'}
-            </p>
-          </div>
-          <ProfileButton />
-        </header>
+        <UpdateHeader 
+          heading="Management Dashboard"
+          subheading={`Welcome back, ${user?.legal_first_name || user?.preferred_name || 'Administrator'}`}
+        />
         
         <main className="flex-1 overflow-y-auto">
           <div className="p-6">
             <div className="space-y-6">
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="instructor-assignment">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-12 w-1 bg-gradient-to-b from-pink-600 to-purple-600 rounded-full"></div>
-                  <h2 className="text-2xl font-semibold text-gray-900">Instructor Assignment</h2>
-                </div>
                 <InstructorAssignment />
               </div>
 
