@@ -76,6 +76,12 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   const [selectionSource, setSelectionSource] = useState<'calendar' | 'sidebar' | null>(null);
   const [calendarCollapsed, setCalendarCollapsed] = useState(false);
 
+  // Loading states
+  const [loadingCourses, setLoadingCourses] = useState(false);
+  const [loadingMeetings, setLoadingMeetings] = useState(false);
+  const [loadingEvents, setLoadingEvents] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
   // Auto-navigate to second week of term on initial load if current date is not in any term
   useEffect(() => {
     if (courseMeetings.length === 0) return;
@@ -210,10 +216,12 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
     // If courseId is provided, don't fetch all courses - just use the provided courseId
     if (courseId) {
       setSelectedCourseId(courseId);
+      setInitialLoading(false);
       return;
     }
     
     // Only fetch all courses if no courseId is provided (for standalone calendar use)
+    setLoadingCourses(true);
     fetch('/api/calendar/courses')
       .then(res => res.json())
       .then(data => {
@@ -228,6 +236,13 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
         if (uniqueCourses.length > 0) {
           setSelectedCourseId(uniqueCourses[0].id);
         }
+      })
+      .catch(error => {
+        console.error('Error fetching courses:', error);
+      })
+      .finally(() => {
+        setLoadingCourses(false);
+        setInitialLoading(false);
       });
   }, [courseId]);
 
@@ -235,6 +250,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
   useEffect(() => {
     if (!selectedCourseId) return;
     
+    setLoadingMeetings(true);
     fetch(`/api/calendar/meetings?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
@@ -250,12 +266,16 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
       .catch(error => {
         console.error('Error fetching course meetings:', error);
         setCourseMeetings([]);
+      })
+      .finally(() => {
+        setLoadingMeetings(false);
       });
   }, [selectedCourseId, selectedTermCode, termCode]);
 
   // Fetch events for selected course
   useEffect(() => {
     if (!selectedCourseId) return;
+    setLoadingEvents(true);
     fetch(`/api/calendar/events?courseId=${selectedCourseId}`)
       .then(res => res.json())
       .then(data => {
@@ -265,6 +285,9 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
       .catch(error => {
         console.error('Error fetching events:', error);
         setRegularEvents([]);
+      })
+      .finally(() => {
+        setLoadingEvents(false);
       });
   }, [selectedCourseId]);
 
@@ -583,6 +606,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ courseId
             externalEditMode={externalEditMode}
             onExternalEditEnd={() => setExternalEditMode(false)}
             temporaryEvent={temporaryEvent}
+            loading={initialLoading || loadingCourses || loadingMeetings || loadingEvents}
           />
         </div>
 
