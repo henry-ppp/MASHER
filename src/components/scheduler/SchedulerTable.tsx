@@ -1,10 +1,20 @@
 import React from "react";
-import { ArrowDown, AlertTriangle } from "lucide-react";
+import { ArrowDown, AlertTriangle, User, Bell, Eye } from "lucide-react";
 import Link from "next/link";
 import { CourseData } from "@/types/ta-scheduler";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import Docs from '../csv/docs';
 import { useBulkUploadNotification } from '@/components/csv/BulkUploadNotification';
+import { useToast } from '@/components/ui/use-toast';
+import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 interface SchedulerTableProps {
   data: CourseData[];
@@ -82,6 +92,36 @@ const Tooltip = ({ children, content }: { children: React.ReactNode; content: st
 
 export default function SchedulerTable({ data, isLoading = false, error = null, onCourseClick, onRefresh }: SchedulerTableProps) {
     const { showNotification } = useBulkUploadNotification();
+    const { toast } = useToast();
+    const [showInstructorDialog, setShowInstructorDialog] = useState(false);
+    const [selectedCourseForInstructor, setSelectedCourseForInstructor] = useState<CourseData | null>(null);
+
+    // Handle instructor assignment button click
+    const handleAssignInstructor = (course: CourseData) => {
+        setSelectedCourseForInstructor(course);
+        setShowInstructorDialog(true);
+    };
+
+    // Handle notify button click
+    const handleNotifyInstructor = () => {
+        toast({
+            title: "Feature Coming Soon",
+            description: "Instructor notification functionality will be implemented in a future update.",
+        });
+    };
+
+    // Handle instructor assignment completion
+    const handleInstructorAssigned = () => {
+        setShowInstructorDialog(false);
+        setSelectedCourseForInstructor(null);
+        if (onRefresh) {
+            onRefresh();
+        }
+        toast({
+            title: "Success",
+            description: "Instructor assigned successfully. Please refresh to see updated status.",
+        });
+    };
 
     // CSV export handler for a single course
     const handleExportCSV = useCallback(async (courseId: string) => {
@@ -419,7 +459,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                             {row.course}
                                         </button>
                                     ) : (
-                                        <Link href={`/ta-assigning/${encodeURIComponent(row.id)}`} passHref legacyBehavior>
+                                        <Link href={`/ta-assigning?courseId=${encodeURIComponent(row.id)}&termCode=${encodeURIComponent(row.term)}`} passHref legacyBehavior>
                                             <a className="text-orange-600 hover:underline">{row.course}</a>
                                         </Link>
                                     )}
@@ -492,6 +532,46 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                     {getStatusBadge(row.courseStatus)}
                                 </td>
                                 <td className="p-4 text-right flex gap-2">
+                                    {/* Action buttons based on course status */}
+                                    {row.courseStatus === 'Instructor not assigned' ? (
+                                        <Tooltip content="Assign an instructor to this course">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => handleAssignInstructor(row)}
+                                                className="bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200"
+                                            >
+                                                <User className="h-4 w-4 mr-1" />
+                                                Assign Instructor
+                                            </Button>
+                                        </Tooltip>
+                                    ) : row.courseStatus === 'Pending TA request' ? (
+                                        <Tooltip content="Notify instructor to submit TA request">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={handleNotifyInstructor}
+                                                className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-200"
+                                            >
+                                                <Bell className="h-4 w-4 mr-1" />
+                                                Notify
+                                            </Button>
+                                        </Tooltip>
+                                    ) : (
+                                        <Tooltip content="View course details and TA assignments">
+                                            <Link href={`/ta-assigning?courseId=${encodeURIComponent(row.id)}&termCode=${encodeURIComponent(row.term)}`} passHref legacyBehavior>
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="bg-orange-600 text-white border-orange-600 hover:bg-orange-700"
+                                                >
+                                                    <Eye className="h-4 w-4 mr-1" />
+                                                    View
+                                                </Button>
+                                            </Link>
+                                        </Tooltip>
+                                    )}
+                                    
                                     <Docs 
                                         courseId={row.id}
                                         courseCode={row.course}
@@ -504,6 +584,20 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                     </tbody>
                 </table>
             </div>
+            
+            {/* Instructor Assignment Dialog */}
+            <Dialog open={showInstructorDialog} onOpenChange={setShowInstructorDialog}>
+                <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>
+                            Assign Instructor to {selectedCourseForInstructor?.course}
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="mt-4">
+                        <InstructorAssignment />
+                    </div>
+                </DialogContent>
+            </Dialog>
         </section>
     );
 }

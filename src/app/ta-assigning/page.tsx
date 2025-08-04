@@ -10,7 +10,7 @@ import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalend
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
 import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
 import { ChevronLeft, Calendar as CalendarIcon, BookOpen, Users, Clock, ChevronDown, ChevronUp } from "lucide-react";
 
@@ -56,6 +56,7 @@ export default function TASchedulingPage() {
   const [loadingDetails, setLoadingDetails] = useState(false);
 
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Authorization check
   useEffect(() => {
@@ -67,6 +68,21 @@ export default function TASchedulingPage() {
     setUser(userData);
     setAuthLoading(false);
   }, [router]);
+
+  // Handle URL parameters for direct course navigation
+  useEffect(() => {
+    if (!authLoading) {
+      const courseId = searchParams.get('courseId');
+      const termCode = searchParams.get('termCode');
+      
+      if (courseId && termCode) {
+        // We'll handle the navigation after terms are loaded
+        // Store the target course info for later use
+        localStorage.setItem('targetCourseId', courseId);
+        localStorage.setItem('targetTermCode', termCode);
+      }
+    }
+  }, [authLoading, searchParams]);
 
   // Fetch terms when component mounts
   useEffect(() => {
@@ -124,7 +140,26 @@ export default function TASchedulingPage() {
         totalTermsCount: (data.recentTerms?.length || 0) + (data.pastTerms?.length || 0)
       });
       
-      // NO AUTO-SELECTION - let user choose what they want
+      // Handle automatic navigation if URL parameters are provided
+      const targetCourseId = localStorage.getItem('targetCourseId');
+      const targetTermCode = localStorage.getItem('targetTermCode');
+      
+      if (targetCourseId && targetTermCode) {
+        // Find the target term
+        const targetTerm = [...(data.recentTerms || []), ...(data.pastTerms || [])]
+          .find(term => term.code === targetTermCode);
+        
+        if (targetTerm) {
+          // Automatically select the term and navigate to courses
+          setSelectedTerm(targetTerm);
+          setCurrentView('courses');
+          
+          // Clear the stored parameters
+          localStorage.removeItem('targetCourseId');
+          localStorage.removeItem('targetTermCode');
+        }
+      }
+      
       setLoadingTerms(false);
     } catch (err: any) {
       setError(err.message);
@@ -211,6 +246,21 @@ export default function TASchedulingPage() {
       setCourses(data.courses || []);
       setSummary(data.summary);
       setCurrentView('courses');
+      
+      // Handle automatic course selection if URL parameters were provided
+      const targetCourseId = searchParams.get('courseId');
+      if (targetCourseId && data.courses) {
+        const targetCourse = data.courses.find((course: any) => course.id === targetCourseId);
+        if (targetCourse) {
+          // Automatically select the course and navigate to calendar view
+          setSelectedCourse(targetCourse);
+          setCurrentView('calendar');
+          
+          // Clear URL parameters by navigating to clean URL
+          router.replace('/ta-assigning');
+        }
+      }
+      
       setLoadingCourses(false);
     } catch (err: any) {
       setError(err.message);

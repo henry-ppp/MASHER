@@ -43,12 +43,23 @@ Additionally, the scheduler table needed to handle cases where:
 - **N/A Display Logic**: Shows N/A with tooltips for metrics when instructor isn't assigned or hasn't made requests
 - **Enhanced Tooltips**: Provides clear explanations for why data is N/A
 - **Visual Status Indicators**: Different colored badges for each workflow state
+- **Dynamic Action Buttons**: Context-aware action buttons based on course status:
+  - **Assign Instructor**: Blue button for courses without instructors (opens instructor assignment modal)
+  - **Notify**: Yellow button for courses with pending TA requests (shows toast for future implementation)
+  - **View**: Orange button for other courses (navigates to TA assigning page with automatic course selection)
 
 ### 4. Type System Updates
 
 - Updated `CourseData` interface to include `instructorAssigned` and `hasTARequest` properties
 - Extended course status types to include new workflow states
 - Ensured type safety across the application
+
+### 5. Navigation Improvements
+
+- **URL-Based Course Navigation**: Added support for direct course navigation via URL parameters
+- **Automatic Course Selection**: View button now navigates to `/ta-assigning?courseId=X&termCode=Y` and automatically selects the target course
+- **Seamless User Experience**: Users can now directly access specific courses from the scheduler table without manual navigation
+- **Clean URL Handling**: URL parameters are automatically cleared after navigation to maintain clean URLs
 
 ## Root Cause Identified ✅
 
@@ -119,6 +130,10 @@ From the debug logs, we confirmed:
 - Should show correct course statuses based on assignments
 - **NEW**: Should show N/A with tooltips for courses without instructors or TA requests
 - **NEW**: Should display appropriate status badges for workflow states
+- **NEW**: Should show context-aware action buttons:
+  - Blue "Assign Instructor" button for courses without instructors
+  - Yellow "Notify" button for courses with pending TA requests
+  - Orange "View" button for other courses (navigates directly to course calendar)
 
 ## Technical Notes
 
