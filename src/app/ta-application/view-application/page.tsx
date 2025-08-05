@@ -88,6 +88,7 @@ export default function ViewApplicationPage() {
       const response = await fetch(`/api/ta-workflow/load-all-applications?userId=${userId}`);
       if (response.ok) {
         const data = await response.json();
+
         setApplications(data.applications || []);
       }
     } catch (error) {
@@ -434,8 +435,6 @@ export default function ViewApplicationPage() {
         </div>
         
         {/* Documents Section */}
-        {console.log('Academic Profile Data:', selectedApplication.data.academicProfile)}
-        {console.log('Documents Data:', selectedApplication.data.academicProfile.documents)}
         <div className="pt-4 border-t border-gray-200">
           <label className="block text-sm font-medium text-gray-500 mb-3">Uploaded Documents</label>
           <div className="space-y-2">
@@ -978,32 +977,99 @@ export default function ViewApplicationPage() {
                             </div>
                           </div>
 
-                          {/* Progress Bar */}
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${colorScheme.buttonGradient} transition-all duration-300`}
-                              style={{ width: `${getCompletionPercentage(application.sections)}%` }}
-                            ></div>
+                          {/* Dynamic Progress Bar */}
+                          <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div className="flex h-full">
+                              {(() => {
+                                // Define the correct order of sections
+                                const sectionOrder = ['basicInfo', 'academicProfile', 'domainPreferences', 'previousExperience', 'weeklyAvailability'];
+                                
+                                
+                                
+                                return sectionOrder.map((sectionKey, index) => {
+                                  let completed = application.sections[sectionKey];
+                                  
+                                  // Special handling for weekly availability in draft applications
+                                  if (sectionKey === 'weeklyAvailability' && application.status === 'draft') {
+                                    completed = false; // Always show as incomplete for draft applications
+                                  }
+                                  const getSectionDisplayName = (sectionKey: string) => {
+                                    switch (sectionKey) {
+                                      case 'basicInfo': return 'Basic';
+                                      case 'academicProfile': return 'Academic';
+                                      case 'domainPreferences': return 'Domain';
+                                      case 'previousExperience': return 'Previous';
+                                      case 'weeklyAvailability': return 'Weekly';
+                                      default: return sectionKey.replace(/([A-Z])/g, ' $1').trim().split(' ')[0];
+                                    }
+                                  };
+                                  
+
+                                  
+                                  return (
+                                    <div
+                                      key={sectionKey}
+                                      className={`flex-1 transition-all duration-300 ${
+                                        completed 
+                                          ? `bg-gradient-to-r ${colorScheme.buttonGradient}` 
+                                          : 'bg-gray-300'
+                                      } ${index === 0 ? 'rounded-l-full' : ''} ${
+                                        index === sectionOrder.length - 1 ? 'rounded-r-full' : ''
+                                      }`}
+                                      title={`${getSectionDisplayName(sectionKey)}: ${completed ? 'Completed' : 'Incomplete'}`}
+                                    />
+                                  );
+                                });
+                              })()}
+                            </div>
                           </div>
 
                           {/* Sections Status */}
                           <div className="grid grid-cols-5 gap-1">
-                            {Object.entries(application.sections).map(([section, completed]) => (
-                              <div key={section} className="text-center">
-                                <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center ${
-                                  completed ? 'bg-green-100' : 'bg-red-100'
-                                }`}>
-                                  {completed ? (
-                                    <CheckCircle2 className="w-3 h-3 text-green-600" />
-                                  ) : (
-                                    <XCircle className="w-3 h-3 text-red-600" />
-                                  )}
-                                </div>
-                                <p className="text-xs text-gray-500 mt-1 capitalize">
-                                  {section.replace(/([A-Z])/g, ' $1').trim().split(' ')[0]}
-                                </p>
-                              </div>
-                            ))}
+                            {(() => {
+                              // Define the correct order of sections (same as progress bar)
+                              const sectionOrder = ['basicInfo', 'academicProfile', 'domainPreferences', 'previousExperience', 'weeklyAvailability'];
+                              
+
+                              
+                              return sectionOrder.map((sectionKey) => {
+                                let completed = application.sections[sectionKey];
+                                
+                                // Special handling for weekly availability in draft applications
+                                if (sectionKey === 'weeklyAvailability' && application.status === 'draft') {
+                                  completed = false; // Always show as incomplete for draft applications
+                                }
+                                const getSectionDisplayName = (sectionKey: string) => {
+                                  switch (sectionKey) {
+                                    case 'basicInfo': return 'Basic';
+                                    case 'academicProfile': return 'Academic';
+                                    case 'domainPreferences': return 'Domain';
+                                    case 'previousExperience': return 'Previous';
+                                    case 'weeklyAvailability': return 'Weekly';
+                                    default: return sectionKey.replace(/([A-Z])/g, ' $1').trim().split(' ')[0];
+                                  }
+                                };
+                                
+
+                                
+                                return (
+                                  <div key={sectionKey} className="text-center">
+                                    <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center ${
+                                      completed ? 'bg-green-100' : 'bg-red-100'
+                                    }`}>
+                                      {completed ? (
+                                        <CheckCircle2 className="w-3 h-3 text-green-600" />
+                                      ) : (
+                                        <XCircle className="w-3 h-3 text-red-600" />
+                                      )}
+                                    </div>
+                                    <p className="text-xs text-gray-500 mt-1 font-medium">
+                                      {getSectionDisplayName(sectionKey)}
+                                    </p>
+                                  </div>
+                                );
+                              });
+                            })()}
                           </div>
                         </div>
 
@@ -1017,14 +1083,22 @@ export default function ViewApplicationPage() {
                 </div>
               )}
 
-              {/* Back to Dashboard */}
-              <div className="mt-12 text-center">
-                <button
-                  onClick={handleBackToDashboard}
-                  className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
-                >
-                  Back to Dashboard
-                </button>
+              {/* Action Buttons */}
+              <div className="mt-12 text-center space-y-4">
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button
+                    onClick={() => router.push('/ta-application')}
+                    className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
+                  >
+                    Back to Application
+                  </button>
+                  <button
+                    onClick={handleBackToDashboard}
+                    className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
+                  >
+                    Back to Dashboard
+                  </button>
+                </div>
               </div>
             </div>
           </div>

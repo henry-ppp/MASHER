@@ -243,8 +243,12 @@ export async function GET(req: Request) {
           academicProfile: !!(formData.academicProfile.programLevel && formData.academicProfile.major),
           domainPreferences: !!(formData.domainPreferences.preferredTerms.length > 0),
           previousExperience: !!(formData.previousExperience.taSummary),
-          weeklyAvailability: !!(Object.keys(formData.weeklyAvailability.availability).length > 0)
+          // For weekly availability: mark as complete if there are availability blocks
+          // The view-application page will handle the draft vs submitted logic separately
+          weeklyAvailability: !!(availabilityData.length > 0)
         };
+
+
 
         return {
           id: taApp.id,
