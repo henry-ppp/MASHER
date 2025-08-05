@@ -235,3 +235,110 @@ This status is distinct from "Assigned" (which requires `totalTasAssigned >= tot
 ## Status: ✅ COMPLETED
 
 The "Over Assigned" status feature has been successfully implemented and integrated into the TA scheduler system. The feature provides better visibility into course assignment efficiency and maintains data integrity in the statistics.
+
+---
+
+# CSV Export API Fix - Additional Enhancement
+
+## Issue Description
+
+The CSV export API (`/api/csv/export`) was not accurately reflecting the current course data and was missing several important fields. The exported data showed outdated information and incorrect status values, particularly for courses with "Over Assigned" status.
+
+## Problems Identified
+
+1. **Hardcoded Empty Allocations**: The API had `const allocations = [];` hardcoded, preventing any TA allocation data from being fetched
+2. **Missing "Over Assigned" Status**: The status determination logic didn't include the new "Over Assigned" status
+3. **Missing Hours Fields**: The CSV was missing "Hours requested" and "Hours assigned" columns
+4. **Incorrect Field Name**: "Assignments per TA" should be "Avg. sections per TA"
+5. **Outdated Data Logic**: The API wasn't using the same data fetching logic as the TA scheduler API
+
+## Changes Made
+
+### 1. Complete API Rewrite
+
+- **Replaced Hardcoded Logic**: Removed the hardcoded empty allocations array and implemented proper data fetching
+- **Unified Data Logic**: Used the same `fetchCoursesWithData()` function as the TA scheduler API to ensure consistency
+- **Proper Query Structure**: Implemented the same complex join query with proper filtering for deleted/cancelled requests
+
+### 2. Enhanced CSV Structure
+
+- **Added Hours Fields**: Added "Hours requested" and "Hours assigned" columns to provide complete assignment information
+- **Fixed Field Name**: Renamed "Assignments per TA" to "Avg. sections per TA" for clarity
+- **Updated Header**: CSV header now includes all necessary fields in the correct order
+
+### 3. Status Logic Integration
+
+- **"Over Assigned" Support**: Added the same status determination logic as the TA scheduler API
+- **Workflow State Handling**: Properly handles "Instructor not assigned" and "Pending TA request" statuses
+- **Conflict Detection**: Maintains conflict detection for declined allocations
+
+### 4. Data Accuracy Improvements
+
+- **Current Term Data**: Uses the same filtering logic to ensure only current term data is exported
+- **Heavy Workload Calculation**: Implements the same heavy workload calculation as the TA scheduler API
+- **Proper Aggregation**: Uses the same deduplication logic to avoid counting TA requests multiple times
+
+## Technical Implementation
+
+### Data Fetching Logic
+
+```typescript
+// Uses the same query structure as TA scheduler API
+const coursesWithData = await fetchCoursesWithData();
+const courseData = coursesWithData.filter((row) => row.courseId === courseId);
+```
+
+### Status Determination
+
+```typescript
+// Same logic as TA scheduler API
+if (!offering.instructorAssigned) {
+  courseStatus = "Instructor not assigned";
+} else if (!offering.hasTARequest) {
+  courseStatus = "Pending TA request";
+} else if (
+  offering.totalTasAssigned > offering.totalTasRequested &&
+  offering.totalTasRequested > 0
+) {
+  courseStatus = "Over Assigned";
+} else if (
+  offering.totalTasAssigned >= offering.totalTasRequested &&
+  offering.totalTasRequested > 0
+) {
+  courseStatus = "Assigned";
+} else if (offering.totalTasAssigned > 0) {
+  courseStatus = "Partially Assigned";
+} else {
+  courseStatus = "Unassigned";
+}
+```
+
+### CSV Structure
+
+**New CSV Header:**
+
+```
+Course, Term, Section, Instructor, Meeting times, TAs requested, TAs assigned, Hours requested, Hours assigned, TAs with heavy load, Avg. sections per TA, Course status
+```
+
+**Example Output:**
+
+```
+"CPSC 310", "2025-26-W1", "001", "Dr. Smith", "Mon 09:00-10:30; Wed 14:00-15:00", "1", "2", "10", "20", "0", "0.50", "Over Assigned"
+```
+
+## Files Modified
+
+1. `src/app/api/csv/export/route.ts` - Complete rewrite of the CSV export API
+
+## Expected Behavior After Fix
+
+- **Accurate Data**: Exported CSV should match the data shown in the TA scheduler table
+- **Complete Information**: All relevant fields including hours requested/assigned are included
+- **Correct Status**: "Over Assigned" status is properly reflected in exports
+- **Current Data**: Only current term data is exported with proper filtering
+- **Consistent Logic**: Same business logic as the TA scheduler API ensures data consistency
+
+## Status: ✅ COMPLETED
+
+The CSV export API has been completely rewritten to ensure data accuracy and consistency with the TA scheduler system. The exported data now properly reflects current course assignments, includes all necessary fields, and correctly handles the "Over Assigned" status.
