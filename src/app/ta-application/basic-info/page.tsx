@@ -350,7 +350,7 @@ export default function BasicInfoPage() {
                   </button>
                   {fromConfirmation ? (
                     <button
-                      onClick={() => router.push("/ta-application/confirmation")}
+                      onClick={() => router.push("/ta-application/confirmation?fromSection=basic-info")}
                       className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
                       disabled={isSaving}
                     >

@@ -133,6 +133,31 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
 
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['basic-info']));
 
+  // Detect which section was edited from URL parameters
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromSection = urlParams.get('fromSection');
+      
+      if (fromSection) {
+        // Map the section name to the correct ID
+        const sectionMap: { [key: string]: string } = {
+          'basic-info': 'basic-info',
+          'academic-profile': 'academic-profile', 
+          'domain-selection': 'domain-preferences',
+          'previous-experience': 'previous-experience',
+          'weekly-availability': 'weekly-availability'
+        };
+        
+        const sectionId = sectionMap[fromSection];
+        if (sectionId) {
+          console.log(`📋 Expanding section: ${sectionId} (returned from edit)`);
+          setExpandedSections(new Set([sectionId]));
+        }
+      }
+    }
+  }, []);
+
   const toggleSection = (sectionId: string) => {
     setExpandedSections(prev => {
       const newSet = new Set(prev);
@@ -175,7 +200,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
   };
 
   const handleEditClick = (sectionId: string) => {
-    const editUrl = getEditUrl(sectionId) + '?fromConfirmation=true';
+    const editUrl = getEditUrl(sectionId) + '?fromConfirmation=true&fromSection=' + sectionId;
     
     // Try onNavigate first, then fallback to router
     if (onNavigate) {
