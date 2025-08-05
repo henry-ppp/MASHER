@@ -83,9 +83,9 @@ const SchedulerFilters = ({
 
   // Fetch TAs when course changes
   useEffect(() => {
-    if (!activeFilters.courseId) {
+    if (!activeFilters.courseId && !activeFilters.termId) {
       setTas([]);
-      // Reset taId when course changes
+      // Reset taId when no course or term is selected
       onFiltersChange({ ...activeFilters, taId: '' });
       return;
     }
@@ -93,45 +93,60 @@ const SchedulerFilters = ({
     setLoadingTAs(true);
     const token = localStorage.getItem('token') || sessionStorage.getItem('token');
     
-    fetch(`/api/ta-assigning/${activeFilters.courseId}/applicants`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    })
-      .then(res => res.json())
-      .then(data => {
-        setTas(data.applicants || []);
+    // If we have a specific course, fetch TAs for that course
+    if (activeFilters.courseId) {
+      fetch(`/api/ta-assigning/${activeFilters.courseId}/applicants`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
       })
-      .catch(error => {
-        console.error('Error fetching TAs:', error);
+        .then(res => res.json())
+        .then(data => {
+          setTas(data.applicants || []);
+        })
+        .catch(error => {
+          console.error('Error fetching TAs:', error);
+        })
+        .finally(() => {
+          setLoadingTAs(false);
+        });
+    } else if (activeFilters.termId) {
+      // If "All Courses" is selected, fetch all TAs for the term
+      fetch(`/api/ta-assigning/term/${activeFilters.termId}/applicants`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
       })
-      .finally(() => {
-        setLoadingTAs(false);
-      });
-  }, [activeFilters.courseId, onFiltersChange]);
+        .then(res => res.json())
+        .then(data => {
+          setTas(data.applicants || []);
+        })
+        .catch(error => {
+          console.error('Error fetching TAs for term:', error);
+        })
+        .finally(() => {
+          setLoadingTAs(false);
+        });
+    }
+  }, [activeFilters.courseId, activeFilters.termId, onFiltersChange]);
 
   const handleFilterChange = (key: string, value: string) => {
-    console.log('🔧 FILTER CHANGE:', {
-      key,
-      value,
-      currentFilters: activeFilters,
-      willUpdate: true
-    });
-    
     const newFilters = { ...activeFilters, [key]: value };
     
     // Reset dependent filters
     if (key === 'termId') {
-      console.log('🔄 Resetting course and TA filters due to term change');
       newFilters.courseId = '';
       newFilters.taId = '';
     } else if (key === 'courseId') {
-      console.log('🔄 Resetting TA filter due to course change');
       newFilters.taId = '';
+      // If "All Courses" is selected (empty value), clear the courseId
+      if (!value) {
+        newFilters.courseId = '';
+      }
     }
     
-    console.log('📤 UPDATING FILTERS TO:', newFilters);
     onFiltersChange(newFilters);
   };
 
@@ -170,10 +185,10 @@ const SchedulerFilters = ({
             className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             disabled={loadingCourses || !activeFilters.termId}
           >
-            <option value="">Select Course</option>
+            <option value="">All Courses</option>
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
-                {course.code} - {course.title}
+                {course.code}
               </option>
             ))}
           </select>
@@ -188,7 +203,7 @@ const SchedulerFilters = ({
             value={activeFilters.taId}
             onChange={(e) => handleFilterChange('taId', e.target.value)}
             className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-            disabled={loadingTAs || !activeFilters.courseId}
+            disabled={loadingTAs || (!activeFilters.courseId && !activeFilters.termId)}
           >
             <option value="">All TAs</option>
             {tas.map((ta) => (
@@ -197,28 +212,16 @@ const SchedulerFilters = ({
               </option>
             ))}
           </select>
-        </div>
       </div>
     </div>
-  );
+  </div>
+);
 };
 
 export default function DashboardPage() {
   const [user, setUser] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [activeFilters, setActiveFilters] = useState({ termId: '', courseId: '', taId: '' });
-
-  // Debug activeFilters changes
-  useEffect(() => {
-    console.log('🎯 ACTIVE FILTERS CHANGED:', {
-      termId: activeFilters.termId,
-      courseId: activeFilters.courseId,
-      taId: activeFilters.taId,
-      hasTermId: !!activeFilters.termId,
-      hasCourseId: !!activeFilters.courseId,
-      hasTaId: !!activeFilters.taId
-    });
-  }, [activeFilters]);
 
   const router = useRouter();
 
@@ -263,13 +266,13 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
               Scheduler Dashboard
             </h1>
-            <p className="text-gray-600">
+              <p className="text-gray-600">
               Manage and view course schedules with filtering options
-            </p>
+              </p>
           </div>
           <div className="flex items-center space-x-4">
             <NotificationsButton />
-            <ProfileButton />
+          <ProfileButton />
           </div>
         </header>
         

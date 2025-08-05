@@ -25,6 +25,8 @@ interface CourseMeeting {
   termCode?: string;
   termName?: string;
   instructor?: string;
+  courseSubject?: string;
+  courseNumber?: string;
 }
 
 interface Duty {
@@ -75,6 +77,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
 
   const first = meetings[0];
   const title = first.courseTitle || first.title || 'Untitled Section';
+  const courseCode = first.courseSubject && first.courseNumber ? `${first.courseSubject} ${first.courseNumber}` : '';
   const section = first.offeringSection || first.section || '';
   const term = (first.termCode || '') + (first.termName ? ' - ' + first.termName : '');
   const instructor = first.instructor;
@@ -128,6 +131,10 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
           <div className="font-bold text-blue-800 mb-1 text-sm">
             Section {section}
           </div>
+          {/* Course code, bold and prominent */}
+          {courseCode && (
+            <div className="text-sm font-bold text-blue-900 mb-1">{courseCode}</div>
+          )}
           {/* Course title, small and secondary */}
           {title && (
             <div className="text-sm text-blue-700 font-medium mb-1">{title}</div>

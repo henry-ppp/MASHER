@@ -49,7 +49,7 @@ function getUserRoles(): string[] {
 
 interface CalendarWithEventsProps {
   courseId?: string;
-  termCode?: string; // Add termCode prop
+  termCode?: string;
   activeFilters?: {
     termId: string;
     courseId: string;
@@ -62,7 +62,7 @@ interface CalendarWithEventsProps {
   }) => void;
 }
 
-export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ 
+const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({ 
   courseId, 
   termCode,
   activeFilters: externalFilters,
@@ -148,12 +148,9 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       
       setCalendarDate(secondWeekDate);
     }
-  }, [courseMeetings, selectedTermCode, activeFilters.termId]); // Added activeFilters.termId to dependencies
+  }, [courseMeetings, selectedTermCode, activeFilters.termId]);
 
   // Auto-navigate calendar when section is selected from sidebar
-  // Logic:
-  // - If term is happening in current date range: stay on today
-  // - If term is not happening in current date range: navigate to second week of term
   useEffect(() => {
     if (!selectedEvent) {
       return;
@@ -241,8 +238,8 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
     if (courseId) {
       setSelectedCourseId(courseId);
       setInitialLoading(false);
-    } else if (activeFilters.termId && !activeFilters.courseId) {
-      // If we have a termId but no courseId, clear the selected course
+    } else if (activeFilters.termId) {
+      // If we have a termId but no courseId (or empty courseId), clear the selected course
       setSelectedCourseId(null);
       // Keep initial loading true until we get the term data
       setInitialLoading(true);
@@ -256,26 +253,9 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
     }
   }, [termCode]);
 
-  // Debug calendarDate changes
-  useEffect(() => {
-    console.log('📅 CALENDAR DATE STATE CHANGED:', {
-      newDate: calendarDate.toISOString(),
-      timestamp: calendarDate.getTime(),
-      dateString: calendarDate.toString()
-    });
-  }, [calendarDate]);
-
   // Auto-navigate calendar when term is selected via filters
   useEffect(() => {
-    console.log('🔍 TERM NAVIGATION EFFECT TRIGGERED:', {
-      termId: activeFilters.termId,
-      courseMeetingsLength: courseMeetings.length,
-      hasTermId: !!activeFilters.termId,
-      hasMeetings: courseMeetings.length > 0
-    });
-    
     if (!activeFilters.termId) {
-      console.log('❌ No termId, skipping navigation');
       return;
     }
     
@@ -284,24 +264,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       const selectedTermMeetings = courseMeetings.filter(meeting => {
         // The meeting data doesn't have termId, so we need to match differently
         // For now, let's use all meetings since they're already filtered by termId in the API
-        console.log('🔍 TERM CODE COMPARISON:', {
-          meetingTermCode: meeting.termCode,
-          filterTermId: activeFilters.termId,
-          meetingId: meeting.id
-        });
         return true; // All meetings returned by the API are for the selected term
-      });
-      
-      console.log('📊 Found meetings for term:', {
-        totalMeetings: courseMeetings.length,
-        selectedTermMeetings: selectedTermMeetings.length,
-        termId: activeFilters.termId,
-        allTermCodes: courseMeetings.map(m => m.termCode),
-        meetingDetails: courseMeetings.map(m => ({
-          termCode: m.termCode,
-          offeringId: m.offeringId,
-          courseId: m.courseId
-        }))
       });
       
       if (selectedTermMeetings.length > 0) {
@@ -310,19 +273,8 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
         const termEnd = new Date(firstMeeting.termEndDate);
         const currentDate = new Date();
         
-        console.log('📅 Term navigation check:', {
-          termId: activeFilters.termId,
-          termCode: firstMeeting.termCode,
-          termStart: termStart.toISOString(),
-          termEnd: termEnd.toISOString(),
-          currentDate: currentDate.toISOString(),
-          isInTerm: currentDate >= termStart && currentDate <= termEnd,
-          meetingDay: firstMeeting.dayOfWeek
-        });
-        
         // Check if current date is within the selected term
         if (currentDate >= termStart && currentDate <= termEnd) {
-          console.log('✅ Current date is within term, staying on current date');
           return; // Stay on current date if we're in the term
         }
         
@@ -340,21 +292,9 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
           const secondWeekDate = new Date(firstOccurrence);
           secondWeekDate.setDate(secondWeekDate.getDate() + 7);
           
-          console.log('🚀 Navigating to second week:', {
-            meetingDay,
-            firstOccurrence: firstOccurrence.toISOString(),
-            secondWeekDate: secondWeekDate.toISOString(),
-            currentCalendarDate: calendarDate.toISOString()
-          });
-          
-          console.log('🎯 SETTING CALENDAR DATE TO:', secondWeekDate.toISOString());
           setCalendarDate(secondWeekDate);
         }
-      } else {
-        console.log('❌ No meetings found for term:', activeFilters.termId);
       }
-    } else {
-      console.log('❌ No course meetings available yet');
     }
   }, [activeFilters.termId, courseMeetings]);
 
@@ -370,6 +310,14 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
     // If we have activeFilters with termId, don't fetch all courses - wait for term-based data
     if (activeFilters.termId) {
       setInitialLoading(false);
+      return;
+    }
+    
+    // If no courseId and no termId, show empty state - don't fetch any courses
+    if (!courseId && !activeFilters.termId) {
+      setInitialLoading(false);
+      setCourseMeetings([]);
+      setRegularEvents([]);
       return;
     }
     
@@ -402,6 +350,9 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
   // Fetch course meetings for selected course or term
   useEffect(() => {
     if (!selectedCourseId && !activeFilters.termId) {
+      // If no courseId and no termId, show empty state
+      setCourseMeetings([]);
+      setRegularEvents([]);
       return;
     }
     
@@ -437,26 +388,15 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
           setLoadingMeetings(false);
         });
     } else if (activeFilters.termId) {
-      // If we have a termId but no courseId, fetch all meetings for that term
+      // If we have a termId but no courseId (or empty courseId), fetch all meetings for that term
       const url = activeFilters.taId 
         ? `/api/calendar/meetings?termId=${activeFilters.termId}&taId=${activeFilters.taId}`
         : `/api/calendar/meetings?termId=${activeFilters.termId}`;
-      
-      console.log('🌐 FETCHING MEETINGS FOR TERM:', {
-        url,
-        termId: activeFilters.termId,
-        taId: activeFilters.taId
-      });
       
       fetch(url)
         .then(res => res.json())
         .then(data => {
           const meetings = data.meetings || [];
-          console.log('📥 RECEIVED MEETINGS:', {
-            count: meetings.length,
-            termId: activeFilters.termId,
-            meetings: meetings.slice(0, 3) // Log first 3 meetings
-          });
           setCourseMeetings(meetings);
           
           // Set selected term code from the termId
@@ -468,7 +408,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
           setInitialLoading(false);
         })
         .catch(error => {
-          console.error('❌ Error fetching term meetings:', error);
+          console.error('Error fetching term meetings:', error);
           setCourseMeetings([]);
           setInitialLoading(false);
         })
@@ -480,7 +420,11 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
 
   // Fetch events for selected course or term
   useEffect(() => {
-    if (!selectedCourseId && !activeFilters.termId) return;
+    if (!selectedCourseId && !activeFilters.termId) {
+      // If no courseId and no termId, show empty state
+      setRegularEvents([]);
+      return;
+    }
     setLoadingEvents(true);
     
     let url;
@@ -535,13 +479,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       ? selectedEvent[0]?.offeringId // For course meetings, use offeringId
       : selectedEvent.id // For regular events, use id
     : temporaryEvent?.id || null; // Include temporary events for highlighting
-  
-  // console.log('Combined events:', {
-  //   regularEventsCount: regularEvents.length,
-  //   meetingEventsCount: meetingEvents.length,
-  //   allEventsCount: allEvents.length,
-  //   displayEventsCount: displayEvents.length
-  // });
 
   const refreshEvents = () => {
     if (!selectedCourseId) return;
@@ -569,8 +506,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       assignedTAs: Array.isArray(newEvent.assignedTAs) ? newEvent.assignedTAs : [],
     };
     
-    // console.log('Creating event with payload:', payload);
-    
     const res = await fetch('/api/calendar/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -579,7 +514,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
     
     if (res.ok) {
       const createdEvent = await res.json();
-      // console.log('Event created successfully:', createdEvent);
       
       // Add the new event to the local state immediately
       const eventWithDates = { 
@@ -602,7 +536,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
   const handleDeleteEvent = async (eventToDelete: CalendarEvent) => {
     // Don't allow deletion of course meetings
     if (eventToDelete.isCourseMeeting) {
-      // console.log('Cannot delete course meetings');
       return;
     }
     
@@ -672,7 +605,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
   const handleEventDrop = (event: CalendarEvent, start: Date, end: Date) => {
     // Don't allow dragging of course meetings
     if (event.isCourseMeeting) {
-      // console.log('Cannot drag course meetings');
       return;
     }
     
@@ -688,7 +620,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
   const handleUpdateEvent = async (event: CalendarEvent) => {
     // Don't allow updating of course meetings
     if (event.isCourseMeeting) {
-      // console.log('Cannot update course meetings');
       return;
     }
     
@@ -706,7 +637,6 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
     });
     if (res.ok) {
       const updatedEvent = await res.json();
-      // console.log('PUT response:', updatedEvent);
       setRegularEvents(prevEvents => prevEvents.map(e => e.id === updatedEvent.id ? { ...updatedEvent, start: new Date(updatedEvent.start), end: new Date(updatedEvent.end) } : e));
     }
     refreshEvents();
@@ -807,22 +737,23 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
           {/* Toggle collapse button – floats at mid-right on large screens */}
           <button
             className="hidden lg:flex absolute top-1/2 -right-3 -translate-y-1/2 bg-white border border-gray-300 rounded-full shadow p-1 hover:bg-gray-100 transition-colors"
-            onClick={() => setCalendarCollapsed(c => !c)}
-            type="button"
-            aria-label={calendarCollapsed ? 'Expand Calendar' : 'Collapse Calendar'}
+            onClick={() => setCalendarCollapsed(!calendarCollapsed)}
+            aria-label={calendarCollapsed ? 'Expand calendar' : 'Collapse calendar'}
           >
             {calendarCollapsed ? (
-              <ChevronLeftIcon className="w-5 h-5" />
+              <ChevronLeftIcon className="w-4 h-4 text-gray-600" />
             ) : (
-              <ChevronRightIcon className="w-5 h-5" />
+              <ChevronRightIcon className="w-4 h-4 text-gray-600" />
             )}
           </button>
 
+          {/* Event Info Sidebar */}
           <EventInfoSidebar
-            events={allEvents}
+            events={regularEvents}
             allCourseMeetings={courseMeetings}
-            onAddEvent={handleSaveEvent}
+            onAddEvent={handleAddEvent}
             onDeleteEvent={handleDeleteEvent}
+            onEditEvent={handleUpdateEvent}
             onEventClick={handleEventClickFromSidebar}
             selectedEvent={selectedEvent}
             isAddingFromSlot={isAddingFromSlot}
@@ -837,30 +768,25 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
           />
         </div>
 
-        {/* Calendar animates width horizontally */}
-        <div
-          className={
-            calendarCollapsed
-              ? 'w-0 min-w-0 max-w-0 overflow-hidden transition-all duration-500'
-              : 'flex-1 min-w-0 transition-all duration-500'
-          }
-          style={{ minWidth: 0 }}
-        >
-          <Calendar
-            events={calendarEvents}
-            onEventClick={handleEventClickFromCalendar}
-            onDeleteEvent={handleDeleteEvent}
-            onAddEvent={handleAddEvent}
-            onSlotSelect={handleSlotSelect}
-            onEventDrop={handleEventDrop}
-            onTADrop={handleTADrop}
-            courseId={selectedCourseId}
-            onDateRangeChange={handleDateRangeChange}
-            selectedEventId={selectedEventId}
-            date={calendarDate}
-            collapsed={calendarCollapsed}
-          />
-        </div>
+        {/* Calendar */}
+        {!calendarCollapsed && (
+          <div className="flex-1 min-w-0">
+            <Calendar
+              events={calendarEvents}
+              onEventClick={handleEventClickFromCalendar}
+              onDeleteEvent={handleDeleteEvent}
+              onAddEvent={handleAddEvent}
+              onSlotSelect={handleSlotSelect}
+              onEventDrop={handleEventDrop}
+              onTADrop={handleTADrop}
+              courseId={selectedCourseId}
+              onDateRangeChange={handleDateRangeChange}
+              selectedEventId={selectedEventId}
+              date={calendarDate}
+              collapsed={calendarCollapsed}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
