@@ -19,6 +19,8 @@ export default function TASchedulerPage() {
       partiallyAssigned: true,
       overAssigned: true,
       unassigned: true,
+      instructorNotAssigned: true,
+      pendingTARequest: true,
       conflicts: true,
     }
   });

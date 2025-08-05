@@ -25,6 +25,8 @@ export interface Filters {
     partiallyAssigned: boolean;
     overAssigned: boolean;
     unassigned: boolean;
+    instructorNotAssigned: boolean;
+    pendingTARequest: boolean;
     conflicts: boolean;
   };
 }

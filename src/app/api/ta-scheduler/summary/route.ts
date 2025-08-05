@@ -80,6 +80,8 @@ export async function GET(req: NextRequest) {
             assigned: url.searchParams.get('status_assigned') === 'true',
             partiallyAssigned: url.searchParams.get('status_partiallyAssigned') === 'true',
             unassigned: url.searchParams.get('status_unassigned') === 'true',
+            instructorNotAssigned: url.searchParams.get('status_instructorNotAssigned') === 'true',
+            pendingTARequest: url.searchParams.get('status_pendingTARequest') === 'true',
             conflicts: url.searchParams.get('status_conflicts') === 'true',
         };
         const filterConflict = url.searchParams.get('conflict') === 'true';
@@ -136,19 +138,33 @@ export async function GET(req: NextRequest) {
             // Count as unassigned if status is NOT "Assigned" or "Over Assigned"
             const isAssigned = courseStatus === 'Assigned' || courseStatus === 'Over Assigned';
             
-            // Apply filters
-            let include = false;
-            if (statusFilters.unassigned && !isAssigned && courseStatus !== 'Conflicts') include = true;
-            if (statusFilters.assigned && isAssigned) include = true;
-            if (statusFilters.partiallyAssigned && courseStatus === 'Partially Assigned') include = true;
-            if (statusFilters.conflicts && courseStatus === 'Conflicts') include = true;
+            // Check if this course should be included based on filters
+            let include = true; // Default to include if no filters are applied
             
-            if (include) {
-                if (!filterConflict || hasConflict) {
-                    if (!isAssigned) {
-                        unassignedCourses++;
-                    }
-                }
+            // If any status filters are active, check if this course matches
+            const hasActiveFilters = statusFilters.unassigned || statusFilters.assigned || 
+                                   statusFilters.partiallyAssigned || statusFilters.instructorNotAssigned ||
+                                   statusFilters.pendingTARequest || statusFilters.conflicts;
+            
+            if (hasActiveFilters) {
+                include = false; // Start with false and set to true if it matches any filter
+                
+                if (statusFilters.unassigned && courseStatus === 'Unassigned') include = true;
+                if (statusFilters.assigned && courseStatus === 'Assigned') include = true;
+                if (statusFilters.partiallyAssigned && courseStatus === 'Partially Assigned') include = true;
+                if (statusFilters.instructorNotAssigned && courseStatus === 'Instructor not assigned') include = true;
+                if (statusFilters.pendingTARequest && courseStatus === 'Pending TA request') include = true;
+                if (statusFilters.conflicts && courseStatus === 'Conflicts') include = true;
+            }
+            
+            // Apply conflict filter if specified
+            if (filterConflict && !hasConflict) {
+                include = false;
+            }
+            
+            // Count as unassigned if included and not assigned
+            if (include && !isAssigned) {
+                unassignedCourses++;
             }
         }
 
