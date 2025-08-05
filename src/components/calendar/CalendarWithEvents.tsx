@@ -243,6 +243,13 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
     }
   }, [courseId]);
 
+  // Update selectedTermCode when termCode prop changes
+  useEffect(() => {
+    if (termCode) {
+      setSelectedTermCode(termCode);
+    }
+  }, [termCode]);
+
   // Fetch courses on mount
   useEffect(() => {
     // If courseId is provided, don't fetch all courses - just use the provided courseId
@@ -278,43 +285,84 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       });
   }, [courseId]);
 
-  // Fetch course meetings for selected course
+  // Fetch course meetings for selected course or term
   useEffect(() => {
-    if (!selectedCourseId) return;
+    if (!selectedCourseId && !activeFilters.termId) return;
     
     setLoadingMeetings(true);
-    const url = activeFilters.taId 
-      ? `/api/calendar/meetings?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
-      : `/api/calendar/meetings?courseId=${selectedCourseId}`;
     
-    fetch(url)
-      .then(res => res.json())
-      .then(data => {
-        const meetings = data.meetings || [];
-        setCourseMeetings(meetings);
-        
-        // Set selected term code from prop if provided, otherwise use first term found
-        if (meetings.length > 0 && !selectedTermCode) {
-          const targetTermCode = termCode || meetings[0].termCode;
-          setSelectedTermCode(targetTermCode);
-        }
-      })
-      .catch(error => {
-        console.error('Error fetching course meetings:', error);
-        setCourseMeetings([]);
-      })
-      .finally(() => {
-        setLoadingMeetings(false);
-      });
-  }, [selectedCourseId, selectedTermCode, termCode, activeFilters.taId]);
+    // If we have a specific courseId, fetch meetings for that course
+    if (selectedCourseId) {
+      const url = activeFilters.taId 
+        ? `/api/calendar/meetings?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
+        : `/api/calendar/meetings?courseId=${selectedCourseId}`;
+      
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          const meetings = data.meetings || [];
+          setCourseMeetings(meetings);
+          
+          // Set selected term code from prop if provided, otherwise use first term found
+          if (meetings.length > 0 && !selectedTermCode) {
+            const targetTermCode = termCode || meetings[0].termCode;
+            setSelectedTermCode(targetTermCode);
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching course meetings:', error);
+          setCourseMeetings([]);
+        })
+        .finally(() => {
+          setLoadingMeetings(false);
+        });
+    } else if (activeFilters.termId) {
+      // If we have a termId but no courseId, fetch all meetings for that term
+      const url = activeFilters.taId 
+        ? `/api/calendar/meetings?termId=${activeFilters.termId}&taId=${activeFilters.taId}`
+        : `/api/calendar/meetings?termId=${activeFilters.termId}`;
+      
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          const meetings = data.meetings || [];
+          setCourseMeetings(meetings);
+          
+          // Set selected term code from the termId
+          if (activeFilters.termId) {
+            setSelectedTermCode(activeFilters.termId);
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching term meetings:', error);
+          setCourseMeetings([]);
+        })
+        .finally(() => {
+          setLoadingMeetings(false);
+        });
+    }
+  }, [selectedCourseId, selectedTermCode, termCode, activeFilters.taId, activeFilters.termId]);
 
-  // Fetch events for selected course
+  // Fetch events for selected course or term
   useEffect(() => {
-    if (!selectedCourseId) return;
+    if (!selectedCourseId && !activeFilters.termId) return;
     setLoadingEvents(true);
-    const url = activeFilters.taId 
-      ? `/api/calendar/events?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
-      : `/api/calendar/events?courseId=${selectedCourseId}`;
+    
+    let url;
+    if (selectedCourseId) {
+      // Fetch events for specific course
+      url = activeFilters.taId 
+        ? `/api/calendar/events?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
+        : `/api/calendar/events?courseId=${selectedCourseId}`;
+    } else if (activeFilters.termId) {
+      // Fetch events for term (if events API supports termId)
+      url = activeFilters.taId 
+        ? `/api/calendar/events?termId=${activeFilters.termId}&taId=${activeFilters.taId}`
+        : `/api/calendar/events?termId=${activeFilters.termId}`;
+    } else {
+      setLoadingEvents(false);
+      return;
+    }
     
     fetch(url)
       .then(res => res.json())
@@ -329,7 +377,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       .finally(() => {
         setLoadingEvents(false);
       });
-  }, [selectedCourseId, activeFilters.taId]);
+  }, [selectedCourseId, activeFilters.taId, activeFilters.termId]);
 
   // Combine regular events and meeting events
   const meetingEvents = courseMeetings.length > 0 && currentDateRange

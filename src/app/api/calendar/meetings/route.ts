@@ -8,13 +8,14 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const courseId = url.searchParams.get('courseId');
+    const termId = url.searchParams.get('termId');
     const taId = url.searchParams.get('taId');
     
-    console.log('GET /api/calendar/meetings - courseId:', courseId, 'taId:', taId);
+    console.log('GET /api/calendar/meetings - courseId:', courseId, 'termId:', termId, 'taId:', taId);
     
-    if (!courseId) {
+    if (!courseId && !termId) {
       return NextResponse.json(
-        { error: 'Course ID is required' },
+        { error: 'Course ID or Term ID is required' },
         { status: 400 }
       );
     }
@@ -45,14 +46,22 @@ export async function GET(req: Request) {
         .innerJoin(terms, eq(courseOfferings.termId, terms.id))
         .innerJoin(taRequests, eq(courseOfferings.id, taRequests.offeringId))
         .innerJoin(taAllocations, eq(taRequests.id, taAllocations.requestId))
-        .innerJoin(taApplications, eq(taAllocations.applicationId, taApplications.id))
-        .where(and(eq(courses.id, courseId), eq(taApplications.applicantId, taId)));
+        .innerJoin(taApplications, eq(taAllocations.applicationId, taApplications.id));
       
-      const meetings = await query;
-      console.log(`Found ${meetings.length} course meetings for courseId: ${courseId} and taId: ${taId}`);
+      // Build where conditions
+      let conditions = [eq(taApplications.applicantId, taId)];
+      if (courseId) {
+        conditions.push(eq(courses.id, courseId));
+      }
+      if (termId) {
+        conditions.push(eq(terms.id, termId));
+      }
+      
+      const meetings = await query.where(and(...conditions));
+      console.log(`Found ${meetings.length} course meetings for taId: ${taId}${courseId ? ` and courseId: ${courseId}` : ''}${termId ? ` and termId: ${termId}` : ''}`);
       return NextResponse.json({ meetings });
     } else {
-      // No TA filter - just filter by course
+      // No TA filter - filter by course and/or term
       const query = db
         .select({
           id: courseMeetings.id,
@@ -73,11 +82,19 @@ export async function GET(req: Request) {
         .from(courseMeetings)
         .innerJoin(courseOfferings, eq(courseMeetings.offeringId, courseOfferings.id))
         .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
-        .innerJoin(terms, eq(courseOfferings.termId, terms.id))
-        .where(eq(courses.id, courseId));
+        .innerJoin(terms, eq(courseOfferings.termId, terms.id));
       
-      const meetings = await query;
-      console.log(`Found ${meetings.length} course meetings for courseId: ${courseId}`);
+      // Build where conditions
+      let conditions = [];
+      if (courseId) {
+        conditions.push(eq(courses.id, courseId));
+      }
+      if (termId) {
+        conditions.push(eq(terms.id, termId));
+      }
+      
+      const meetings = await query.where(and(...conditions));
+      console.log(`Found ${meetings.length} course meetings${courseId ? ` for courseId: ${courseId}` : ''}${termId ? ` for termId: ${termId}` : ''}`);
       return NextResponse.json({ meetings });
     }
   } catch (error) {

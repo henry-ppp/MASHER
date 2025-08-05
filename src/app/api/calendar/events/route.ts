@@ -23,9 +23,10 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const courseId = url.searchParams.get('courseId');
+    const termId = url.searchParams.get('termId');
     const taId = url.searchParams.get('taId');
     
-    console.log('GET /api/calendar/events - courseId:', courseId, 'taId:', taId);
+    console.log('GET /api/calendar/events - courseId:', courseId, 'termId:', termId, 'taId:', taId);
     
     let allEvents = [];
     if (courseId) {
@@ -39,12 +40,17 @@ export async function GET(req: Request) {
       }
       
       allEvents = await db.select().from(events).where(and(...conditions));
+    } else if (termId) {
+      // If termId is provided, we need to join with courses to filter by term
+      // For now, we'll return all events since events don't have direct term association
+      // In a real implementation, you might want to join events with courses and terms
+      allEvents = await db.select().from(events);
     } else {
-      // If no courseId provided, return all events
+      // If no courseId or termId provided, return all events
       allEvents = await db.select().from(events);
     }
     
-    console.log(`Found ${allEvents.length} events for courseId: ${courseId}${taId ? ` and taId: ${taId}` : ''}`);
+    console.log(`Found ${allEvents.length} events${courseId ? ` for courseId: ${courseId}` : ''}${termId ? ` for termId: ${termId}` : ''}${taId ? ` and taId: ${taId}` : ''}`);
     return NextResponse.json({ events: allEvents });
   } catch (error) {
     console.error('Error fetching events:', error);

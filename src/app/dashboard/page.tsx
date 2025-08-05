@@ -37,6 +37,11 @@ const SchedulerFilters = ({
       .then(data => {
         const allTerms = [...(data.recentTerms || []), ...(data.pastTerms || [])];
         setTerms(allTerms);
+        
+        // Set default term to current term if available
+        if (data.currentTerm && !activeFilters.termId) {
+          onFiltersChange({ ...activeFilters, termId: data.currentTerm.id });
+        }
       })
       .catch(error => {
         console.error('Error fetching terms:', error);
@@ -44,7 +49,7 @@ const SchedulerFilters = ({
       .finally(() => {
         setLoadingTerms(false);
       });
-  }, []);
+  }, [activeFilters.termId, onFiltersChange]);
 
   // Fetch courses when term changes
   useEffect(() => {
@@ -262,6 +267,7 @@ export default function DashboardPage() {
             {/* Calendar */}
             <CalendarWithEvents 
               courseId={activeFilters.courseId || undefined}
+              termCode={activeFilters.termId || undefined}
               activeFilters={activeFilters}
               onFiltersChange={setActiveFilters}
             />
