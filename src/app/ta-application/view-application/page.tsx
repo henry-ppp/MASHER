@@ -392,33 +392,82 @@ export default function ViewApplicationPage() {
                             </div>
                             <h3 className="text-xl font-bold text-gray-800">Academic Profile</h3>
     </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Program Level</label>
-                              <p className="text-lg font-semibold text-gray-900">{getProgramLevelDisplay(selectedApplication.data.academicProfile.programLevel)}</p>
-                            </div>
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Year Standing</label>
-                              <p className="text-gray-900">{selectedApplication.data.academicProfile.yearStanding}</p>
+            <label className="block text-sm font-medium text-gray-500 mb-1">Program Level</label>
+            <p className="text-lg font-semibold text-gray-900">{getProgramLevelDisplay(selectedApplication.data.academicProfile.programLevel)}</p>
           </div>
           <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Major</label>
-                              <p className="text-gray-900">{selectedApplication.data.academicProfile.major}</p>
+            <label className="block text-sm font-medium text-gray-500 mb-1">Year Standing</label>
+            <p className="text-gray-900">{selectedApplication.data.academicProfile.yearStanding}</p>
           </div>
           <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">GPA</label>
-                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.gpa}</p>
+            <label className="block text-sm font-medium text-gray-500 mb-1">Major</label>
+            <p className="text-gray-900">{selectedApplication.data.academicProfile.major}</p>
           </div>
           <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Percentage</label>
-                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.percentage}</p>
+            <label className="block text-sm font-medium text-gray-500 mb-1">GPA</label>
+            <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.gpa}</p>
           </div>
-                            {selectedApplication.data.academicProfile.department && (
-                              <div>
-                                <label className="block text-sm font-medium text-gray-500 mb-1">Department</label>
-                                <p className="text-gray-900">{selectedApplication.data.academicProfile.department}</p>
+          <div>
+            <label className="block text-sm font-medium text-gray-500 mb-1">Percentage</label>
+            <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.percentage}</p>
+          </div>
+          {selectedApplication.data.academicProfile.department && (
+            <div>
+              <label className="block text-sm font-medium text-gray-500 mb-1">Department</label>
+              <p className="text-gray-900">{selectedApplication.data.academicProfile.department}</p>
+            </div>
+          )}
         </div>
-                            )}
+        
+        {/* Documents Section */}
+        {console.log('Academic Profile Data:', selectedApplication.data.academicProfile)}
+        {console.log('Documents Data:', selectedApplication.data.academicProfile.documents)}
+        <div className="pt-4 border-t border-gray-200">
+          <label className="block text-sm font-medium text-gray-500 mb-3">Uploaded Documents</label>
+          <div className="space-y-2">
+            {selectedApplication.data.academicProfile.documents?.resume ? (
+              <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-md">
+                <div className="flex items-center space-x-2">
+                  <FileText className="w-4 h-4 text-green-600" />
+                  <span className="text-sm text-green-700">Resume: {selectedApplication.data.academicProfile.documents.resume.fileName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.open(`/api/ta-application/document/${selectedApplication.data.academicProfile.documents.resume.id}`, '_blank')}
+                  className="text-xs text-blue-600 hover:text-blue-800 underline"
+                >
+                  View
+                </button>
+              </div>
+            ) : (
+              <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
+                <span className="text-sm text-gray-500">No resume uploaded</span>
+              </div>
+            )}
+            {selectedApplication.data.academicProfile.documents?.transcript ? (
+              <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-md">
+                <div className="flex items-center space-x-2">
+                  <FileText className="w-4 h-4 text-green-600" />
+                  <span className="text-sm text-green-700">Transcript: {selectedApplication.data.academicProfile.documents.transcript.fileName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.open(`/api/ta-application/document/${selectedApplication.data.academicProfile.documents.transcript.id}`, '_blank')}
+                  className="text-xs text-blue-600 hover:text-blue-800 underline"
+                >
+                  View
+                </button>
+              </div>
+            ) : (
+              <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
+                <span className="text-sm text-gray-500">No transcript uploaded</span>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
 

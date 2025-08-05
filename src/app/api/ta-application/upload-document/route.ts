@@ -35,6 +35,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const file = formData.get('file') as File;
     const documentType = formData.get('documentType') as string;
+    const applicationId = formData.get('applicationId') as string;
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
@@ -42,6 +43,10 @@ export async function POST(request: NextRequest) {
 
     if (!documentType || !['resume', 'transcript'].includes(documentType)) {
       return NextResponse.json({ error: 'Invalid document type' }, { status: 400 });
+    }
+
+    if (!applicationId) {
+      return NextResponse.json({ error: 'Application ID is required' }, { status: 400 });
     }
 
     // Validate file type
@@ -104,7 +109,7 @@ export async function POST(request: NextRequest) {
     const [newDocument] = await db.insert(documents).values({
       uploadedBy: userId,
       relatedEntity: 'ta_application',
-      entityId: userId, // Using user ID as entity ID for now
+      entityId: applicationId, // Using application ID as entity ID
       fileName: filename,
       mimeType: file.type,
       fileSize: file.size,

@@ -199,6 +199,7 @@ export default function AcademicProfilePage() {
                   data={formData.academicProfile} 
                   onChange={handleFormChange} 
                   userRoles={userRoles} 
+                  applicationId={formData.applicationId}
                 />
               </div>
 

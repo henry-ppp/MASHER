@@ -18,9 +18,10 @@ interface AcademicProfileFormProps {
   };
   onChange: (data: any) => void;
   userRoles?: string[];
+  applicationId?: string;
 }
 
-const AcademicProfileForm: React.FC<AcademicProfileFormProps> = ({ data, onChange, userRoles = [] }) => {
+const AcademicProfileForm: React.FC<AcademicProfileFormProps> = ({ data, onChange, userRoles = [], applicationId }) => {
   const [uploading, setUploading] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const resumeRef = useRef<HTMLInputElement>(null);
@@ -79,6 +80,7 @@ const AcademicProfileForm: React.FC<AcademicProfileFormProps> = ({ data, onChang
       const formData = new FormData();
       formData.append('file', file);
       formData.append('documentType', documentType);
+      formData.append('applicationId', applicationId || '');
 
       // Get user from localStorage
       const user = JSON.parse(localStorage.getItem('user') || '{}');

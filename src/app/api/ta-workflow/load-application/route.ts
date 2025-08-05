@@ -4,6 +4,7 @@ import { taApplications } from "@/db/schema/taFlow";
 import { applicationData } from "@/db/schema/applicationData";
 import { availabilityBlocks } from "@/db/schema/availability";
 import { users } from "@/db/schema/users";
+import { documents } from "@/db/schema/documents";
 import { eq } from "drizzle-orm";
 
 export async function GET(req: Request) {
@@ -57,6 +58,13 @@ export async function GET(req: Request) {
     const availabilityData = await db.query.availabilityBlocks.findMany({
       where: eq(availabilityBlocks.applicationId, taApplication.id)
     });
+
+    // Find the documents for this TA application
+    const applicationDocuments = await db.query.documents.findMany({
+      where: eq(documents.entityId, taApplication.id)
+    });
+    const resumeDoc = applicationDocuments.find(doc => doc.fileName.startsWith('resume_'));
+    const transcriptDoc = applicationDocuments.find(doc => doc.fileName.startsWith('transcript_'));
 
     // Transform availability data to the format expected by the frontend (selectedRanges format)
     const availability = {};
@@ -186,6 +194,18 @@ export async function GET(req: Request) {
         gpa: appData.gpa?.toString() || '',
         percentage: appData.percentage?.toString() || '',
         department: appData.department || '',
+        documents: {
+          resume: resumeDoc ? {
+            id: resumeDoc.id,
+            fileName: resumeDoc.fileName,
+            uploadedAt: resumeDoc.uploadedAt?.toISOString() || ''
+          } : undefined,
+          transcript: transcriptDoc ? {
+            id: transcriptDoc.id,
+            fileName: transcriptDoc.fileName,
+            uploadedAt: transcriptDoc.uploadedAt?.toISOString() || ''
+          } : undefined
+        }
       },
       domainPreferences: {
         domains: appData.preferredDomains || [],
