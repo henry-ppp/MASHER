@@ -190,10 +190,7 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
         <label className="text-sm font-medium text-gray-500">Email</label>
         <p className="text-gray-900 font-medium">{data?.email || "Not provided"}</p>
       </div>
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Phone</label>
-        <p className="text-gray-900 font-medium">{data?.phone || "Not provided"}</p>
-      </div>
+
       <div className="space-y-2">
         <label className="text-sm font-medium text-gray-500">Student Number</label>
         <p className="text-gray-900 font-medium">{data?.studentNumber || "Not provided"}</p>

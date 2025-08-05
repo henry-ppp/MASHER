@@ -6,7 +6,6 @@ export interface BasicInfo {
   firstName: string;
   lastName: string;
   email: string;
-  phone: string;
   studentNumber: string;
 }
 
@@ -69,7 +68,6 @@ const initialFormData: TAApplicationData = {
     firstName: '',
     lastName: '',
     email: '',
-    phone: '',
     studentNumber: '',
   },
   academicProfile: {

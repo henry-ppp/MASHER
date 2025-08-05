@@ -100,7 +100,6 @@ export default function BasicInfoPage() {
         firstName: userInfo.legalFirst || formData.basicInfo.firstName,
         lastName: userInfo.legalLast || formData.basicInfo.lastName,
         email: userInfo.ubcEmail || formData.basicInfo.email,
-        phone: userInfo.phone || formData.basicInfo.phone,
         studentNumber: extractedStudentNumber || formData.basicInfo.studentNumber,
       };
       

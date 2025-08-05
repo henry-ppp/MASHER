@@ -15,7 +15,6 @@ import {
   CheckCircle,
   Calendar,
   Mail,
-  Phone,
   MapPin,
   Award,
   Star,
@@ -381,10 +380,7 @@ export default function ViewApplicationPage() {
                               <label className="block text-sm font-medium text-gray-500 mb-1">Email</label>
                               <p className="text-gray-900">{selectedApplication.data.basicInfo.email}</p>
           </div>
-          <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Phone</label>
-                              <p className="text-gray-900">{selectedApplication.data.basicInfo.phone}</p>
-          </div>
+
         </div>
       </div>
 
