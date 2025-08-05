@@ -166,3 +166,72 @@ The TA scheduler API has been fixed and should now display the correct data. The
 - Proper course statuses
 - **NEW**: N/A values with tooltips for incomplete workflow states
 - **NEW**: Clear visual indicators for each workflow stage
+
+---
+
+# Over Assigned Status Feature - Additional Enhancement
+
+## Issue Description
+
+Added a new course status "Over Assigned" to better represent courses that have more TAs or hours assigned than requested. This status helps administrators identify courses with surplus assignments and ensures these courses are not incorrectly counted as unassigned in the statistics.
+
+## Changes Made
+
+### 1. Backend API Updates (`/api/ta-scheduler/data`)
+
+- **Enhanced Course Status Logic**: Added condition to identify "Over Assigned" courses when `totalTasAssigned > totalTasRequested` and `totalTasRequested > 0`
+- **Status Priority**: Updated status determination logic to properly handle the new status in the workflow hierarchy
+- **Data Integrity**: Ensured "Over Assigned" courses are not counted as "Unassigned" in summary statistics
+
+### 2. Frontend UI Updates
+
+- **SchedulerTable Component**: Added new purple status badge for "Over Assigned" courses with distinct visual styling
+- **SchedulerFilters Component**: Added new checkbox filter for "Over Assigned" status to allow users to show/hide these courses
+- **Main Scheduler Page**: Updated filtering logic to include "Over Assigned" courses in the default filter state
+
+### 3. Type System Updates
+
+- **CourseData Interface**: Extended `courseStatus` union type to include "Over Assigned"
+- **Filters Interface**: Added `overAssigned: boolean` property to the status filter object
+- **Type Safety**: Ensured all components properly handle the new status type
+
+### 4. Testing Updates
+
+- **SchedulerTable Tests**: Added test case for "Over Assigned" status display and badge rendering
+- **SchedulerFilters Tests**: Added test case for "Over Assigned" checkbox functionality and filter state management
+- **Mock Data**: Extended test data to include courses with "Over Assigned" status for comprehensive testing
+
+## Business Logic
+
+A course is considered "Over Assigned" when:
+
+- `totalTasAssigned > totalTasRequested` (more TAs assigned than requested)
+- `totalTasRequested > 0` (there was an actual request for TAs)
+
+This status is distinct from "Assigned" (which requires `totalTasAssigned >= totalTasRequested`) and helps identify potential inefficiencies in TA allocation.
+
+## Visual Design
+
+- **Color Scheme**: Purple theme (`bg-purple-100`, `text-purple-800`, `border-purple-200`)
+- **Icon**: Purple dot indicator to match other status badges
+- **Consistency**: Follows the same design pattern as existing status badges
+
+## Filter Behavior
+
+- **Default State**: "Over Assigned" courses are shown by default (`overAssigned: true`)
+- **Filter Integration**: Users can toggle visibility of "Over Assigned" courses independently
+- **Statistics Impact**: "Over Assigned" courses are correctly excluded from "Unassigned" course counts
+
+## Files Modified
+
+1. `src/app/api/ta-scheduler/data/route.ts` - Backend status logic
+2. `src/components/scheduler/SchedulerTable.tsx` - UI display
+3. `src/components/scheduler/SchedulerFilters.tsx` - Filter controls
+4. `src/app/ta-scheduler/page.tsx` - Main page filtering logic
+5. `src/types/ta-scheduler.ts` - Type definitions
+6. `src/tests/ui/components/scheduler/SchedulerTable.test.tsx` - Table tests
+7. `src/tests/ui/components/SchedulerFilters.test.tsx` - Filter tests
+
+## Status: ✅ COMPLETED
+
+The "Over Assigned" status feature has been successfully implemented and integrated into the TA scheduler system. The feature provides better visibility into course assignment efficiency and maintains data integrity in the statistics.
