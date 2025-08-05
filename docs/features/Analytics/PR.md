@@ -552,3 +552,89 @@ useEffect(() => {
 ## Status: ✅ COMPLETED
 
 The cross-component communication system has been successfully implemented, ensuring that the TA scheduler page automatically reflects changes made through the admin panel, providing a seamless and consistent user experience across the application.
+
+---
+
+# CSV Export Authentication Fix - Additional Enhancement
+
+## Issue Description
+
+The CSV export functionality was failing because the frontend was not sending authentication headers to the API endpoints. Both TA allocations and term summary exports were returning 401 Unauthorized errors, preventing users from downloading CSV files.
+
+## Root Cause Analysis
+
+- **Missing Authentication Headers**: The `ExportButtons` component was making fetch requests without including the required `Authorization` header
+- **API Security**: Both `/api/csv/ta-allocations` and `/api/csv/export` endpoints require JWT token authentication
+- **Role-Based Access**: APIs require specific roles (`ta_scheduler`, `admin`, `super_admin`, `head_admin`) for access
+
+## Solution Implemented
+
+### 1. Frontend Authentication Integration
+
+**Token Retrieval**: Added token retrieval from localStorage before making export requests:
+
+```typescript
+const token = localStorage.getItem('token');
+if (!token) {
+  toast({
+    title: "Authentication Error",
+    description: "Please log in again to export data.",
+    variant: "destructive",
+  });
+  return;
+}
+```
+
+**Authorization Headers**: Added proper authorization headers to all export requests:
+
+```typescript
+const res = await fetch(url, {
+  headers: {
+    'Authorization': `Bearer ${token}`,
+  },
+});
+```
+
+### 2. Enhanced Error Handling
+
+**Authentication Errors**: Added specific handling for authentication failures with user-friendly toast notifications
+**Debug Logging**: Added console logging to help debug export issues and track request parameters
+**Graceful Fallbacks**: Proper error handling for missing tokens or authentication failures
+
+### 3. API Debugging Support
+
+**Request Logging**: Added console logging in both export APIs to track incoming requests and parameters
+**Data Flow Tracking**: Added logging to track data fetching and processing steps
+**Error Context**: Enhanced error messages to provide better context for debugging
+
+## Technical Implementation
+
+### Frontend Changes
+
+- **ExportButtons Component**: Added token retrieval and authorization headers
+- **Error Handling**: Enhanced error handling with specific authentication error messages
+- **Debug Logging**: Added console logging for request URLs and parameters
+
+### Backend Changes
+
+- **Request Logging**: Added console logging to track API requests and parameters
+- **Data Flow Tracking**: Added logging to monitor data fetching and processing
+- **Error Context**: Enhanced error responses with more detailed information
+
+## Expected Behavior After Fix
+
+- **Successful Exports**: Users can now download CSV files for both TA allocations and term summaries
+- **Proper Authentication**: All export requests include proper authorization headers
+- **Error Feedback**: Clear error messages for authentication issues
+- **Debug Support**: Console logging helps identify and resolve export issues
+- **Role-Based Access**: Only users with appropriate roles can access export functionality
+
+## Files Modified
+
+1. `src/components/csv/ExportButtons.tsx` - Added authentication headers and error handling
+2. `src/app/api/csv/ta-allocations/route.ts` - Added debug logging
+3. `src/app/api/csv/export/route.ts` - Added debug logging
+
+## Status: ✅ COMPLETED
+
+The CSV export authentication issue has been resolved, enabling users to successfully download CSV files for both TA allocations and term summaries with proper authentication and error handling.

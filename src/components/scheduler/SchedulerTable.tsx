@@ -578,6 +578,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                     <Docs 
                                         courseId={row.id}
                                         courseCode={row.course}
+                                        currentTermCode={row.term}
                                     >
                                         Docs
                                     </Docs>

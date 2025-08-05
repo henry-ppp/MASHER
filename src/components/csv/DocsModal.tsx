@@ -11,6 +11,7 @@ interface DocsModalProps {
   courseId: string;
   courseCode?: string;
   termName?: string;
+  currentTermCode?: string;
   onClose: () => void;
 }
 
@@ -28,7 +29,7 @@ interface Term {
   name: string;
 }
 
-const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, termName, onClose }) => {
+const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, termName, currentTermCode, onClose }) => {
   const [documents, setDocuments] = useState<DocumentFile[]>([]);
   const [terms, setTerms] = useState<Term[]>([]);
   const [selectedTerm, setSelectedTerm] = useState<string>('');
@@ -58,7 +59,19 @@ const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, termName, o
       
       // Set the current term as selected by default, or first term if no current term
       if (!selectedTerm) {
-        if (data.currentTerm) {
+        if (currentTermCode) {
+          // Find the term that matches the currentTermCode
+          const matchingTerm = data.terms?.find(term => term.code === currentTermCode);
+          if (matchingTerm) {
+            setSelectedTerm(matchingTerm.id);
+          } else if (data.currentTerm) {
+            setSelectedTerm(data.currentTerm.id);
+          } else if (data.terms && data.terms.length > 0) {
+            setSelectedTerm(data.terms[0].id);
+          } else {
+            setSelectedTerm('all');
+          }
+        } else if (data.currentTerm) {
           setSelectedTerm(data.currentTerm.id);
         } else if (data.terms && data.terms.length > 0) {
           setSelectedTerm(data.terms[0].id);
