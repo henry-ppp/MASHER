@@ -127,7 +127,7 @@ export default function SkillsSection({ data, onChange }: SkillsSectionProps) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
       handleAddSkill();
     }
