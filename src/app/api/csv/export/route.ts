@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/db';
 import { eq, and, desc, ne, inArray } from 'drizzle-orm';
+import { verifyToken } from '@/lib/auth/jwt';
 
 function formatMeetingTime(meetings: any[]): string {
   if (!meetings.length) return '';
@@ -107,9 +108,24 @@ function calculateHeavyWorkload(coursesWithData: any[]) {
 
 export async function GET(req: NextRequest) {
   try {
+    // Verify authentication
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const token = authHeader.substring(7);
+    const payload = verifyToken(token);
+    
+    if (!payload || (!payload.roles.includes('ta_scheduler') && !payload.roles.includes('admin') && !payload.roles.includes('super_admin') && !payload.roles.includes('head_admin'))) {
+      return NextResponse.json({ error: 'Access denied. TA Scheduler, Admin, or Head Admin role required.' }, { status: 403 });
+    }
+
     const { searchParams } = new URL(req.url);
     const courseId = searchParams.get('courseId');
     const termId = searchParams.get('termId');
+    console.log('Export API - CourseId:', courseId, 'TermId:', termId);
+    
     if (!courseId) {
       return NextResponse.json({ error: 'Missing courseId' }, { status: 400 });
     }
@@ -124,12 +140,27 @@ export async function GET(req: NextRequest) {
 
     // Fetch all course data using the same logic as TA scheduler API
     const coursesWithData = await fetchCoursesWithData(courseId, termId || undefined);
+    console.log('Export API - Total courses with data:', coursesWithData.length);
     
     // Filter to only include data for the requested course
     const courseData = coursesWithData.filter(row => row.courseId === courseId);
+    console.log('Export API - Filtered course data:', courseData.length);
     
     if (!courseData.length) {
+      console.log('Export API - No course data found');
       return NextResponse.json({ error: 'No data found for this course' }, { status: 404 });
+    }
+
+    // Check if all offerings are in "Instructor not assigned" or "Pending TA request" status
+    const hasInstructorAssigned = courseData.some(row => row.instructorAssigned);
+    const hasTARequest = courseData.some(row => row.taRequestId);
+    
+    if (!hasInstructorAssigned) {
+      return NextResponse.json({ error: 'No term summary available - instructor not assigned' }, { status: 404 });
+    }
+    
+    if (!hasTARequest) {
+      return NextResponse.json({ error: 'No term summary available - pending TA request' }, { status: 404 });
     }
 
     // Calculate heavy workload

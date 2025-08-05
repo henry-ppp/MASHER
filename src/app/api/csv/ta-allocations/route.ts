@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/db';
 import { eq, and, ne } from 'drizzle-orm';
+import { verifyToken } from '@/lib/auth/jwt';
 
 function formatMeetingTime(meetings: any[]): string {
   if (!meetings.length) return '';
@@ -11,9 +12,24 @@ function formatMeetingTime(meetings: any[]): string {
 
 export async function GET(req: NextRequest) {
   try {
+    // Verify authentication
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const token = authHeader.substring(7);
+    const payload = verifyToken(token);
+    
+    if (!payload || (!payload.roles.includes('ta_scheduler') && !payload.roles.includes('admin') && !payload.roles.includes('super_admin') && !payload.roles.includes('head_admin'))) {
+      return NextResponse.json({ error: 'Access denied. TA Scheduler, Admin, or Head Admin role required.' }, { status: 403 });
+    }
+
     const { searchParams } = new URL(req.url);
     const courseId = searchParams.get('courseId');
     const termId = searchParams.get('termId');
+    console.log('TA Allocations API - CourseId:', courseId, 'TermId:', termId);
+    
     if (!courseId) {
       return NextResponse.json({ error: 'Missing courseId' }, { status: 400 });
     }
@@ -75,7 +91,48 @@ export async function GET(req: NextRequest) {
         )
       );
 
+    console.log('TA Allocations API - Found allocations:', taAllocations.length);
+
     if (!taAllocations.length) {
+      // Check if there are any offerings for this course and term
+      const offerings = await db
+        .select({
+          offeringId: schema.courseOfferings.id,
+          instructorAssigned: schema.instructors.id,
+          taRequestId: schema.taRequests.id,
+        })
+        .from(schema.courseOfferings)
+        .leftJoin(schema.instructors, eq(schema.courseOfferings.id, schema.instructors.courseOfferingId))
+        .leftJoin(schema.taRequests, and(
+          eq(schema.courseOfferings.id, schema.taRequests.offeringId),
+          eq(schema.taRequests.isDeleted, false),
+          ne(schema.taRequests.status, 'cancelled')
+        ))
+        .where(
+          and(
+            eq(schema.courseOfferings.courseId, courseId),
+            eq(schema.courseOfferings.status, 'open'),
+            eq(schema.courseOfferings.isDeleted, false),
+            // Add term filter if specified
+            ...(termId && termId !== 'all' ? [eq(schema.courseOfferings.termId, termId)] : [])
+          )
+        );
+
+      if (!offerings.length) {
+        return NextResponse.json({ error: 'No offerings found for this course and term' }, { status: 404 });
+      }
+
+      const hasInstructorAssigned = offerings.some(o => o.instructorAssigned);
+      const hasTARequest = offerings.some(o => o.taRequestId);
+
+      if (!hasInstructorAssigned) {
+        return NextResponse.json({ error: 'No TA allocations available - instructor not assigned' }, { status: 404 });
+      }
+
+      if (!hasTARequest) {
+        return NextResponse.json({ error: 'No TA allocations available - pending TA request' }, { status: 404 });
+      }
+
       return NextResponse.json({ error: 'No TA allocations found for this course' }, { status: 404 });
     }
 

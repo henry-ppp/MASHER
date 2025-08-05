@@ -35,22 +35,36 @@ const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, termName, o
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch terms for the dropdown
+  // Fetch terms for the dropdown - only terms that have offerings for this course
   const fetchTerms = async () => {
     try {
-      const response = await fetch('/api/ta-assigning/terms?showAll=true');
+      const token = localStorage.getItem('token');
+      if (!token) {
+        console.error('No token found');
+        return;
+      }
+
+      const response = await fetch(`/api/csv/${courseId}/terms`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
       if (!response.ok) {
         throw new Error('Failed to fetch terms');
       }
       const data = await response.json();
-      const allTerms = [...(data.recentTerms || []), ...(data.pastTerms || [])];
-      setTerms(allTerms);
+      setTerms(data.terms || []);
       
-      // Set the current term as selected by default (first in recent terms)
-      if (!selectedTerm && data.recentTerms && data.recentTerms.length > 0) {
-        setSelectedTerm(data.recentTerms[0].id);
-      } else if (!selectedTerm) {
-        setSelectedTerm('all');
+      // Set the current term as selected by default, or first term if no current term
+      if (!selectedTerm) {
+        if (data.currentTerm) {
+          setSelectedTerm(data.currentTerm.id);
+        } else if (data.terms && data.terms.length > 0) {
+          setSelectedTerm(data.terms[0].id);
+        } else {
+          setSelectedTerm('all');
+        }
       }
     } catch (err) {
       console.error('Error fetching terms:', err);

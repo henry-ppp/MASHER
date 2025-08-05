@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, Users, FileText, ChevronDown } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
 
 interface Term {
   id: string;
@@ -31,11 +32,60 @@ const ExportButtons: React.FC<ExportButtonsProps> = ({
   onTermSummaryExport,
   className = ""
 }) => {
+  const { toast } = useToast();
+
   const handleTAAllocationsExport = async () => {
     try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        toast({
+          title: "Authentication Error",
+          description: "Please log in again to export data.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const url = selectedTerm && selectedTerm !== 'all' ? `/api/csv/ta-allocations?courseId=${courseId}&termId=${selectedTerm}` : `/api/csv/ta-allocations?courseId=${courseId}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Failed to export TA allocations');
+      console.log('TA Allocations Export URL:', url);
+      console.log('Selected Term:', selectedTerm);
+      console.log('Course ID:', courseId);
+      
+      const res = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      
+      if (!res.ok) {
+        if (res.status === 404) {
+          const errorData = await res.json().catch(() => ({}));
+          const errorMessage = errorData.error || "No TA allocations found for this course and term.";
+          
+          if (errorMessage.includes('instructor not assigned')) {
+            toast({
+              title: "No TA Allocations",
+              description: "Instructor not assigned to this course yet.",
+              variant: "destructive",
+            });
+          } else if (errorMessage.includes('pending TA request')) {
+            toast({
+              title: "No TA Allocations",
+              description: "Pending TA request - no allocations available yet.",
+              variant: "destructive",
+            });
+          } else {
+            toast({
+              title: "No TA Allocations",
+              description: errorMessage,
+              variant: "destructive",
+            });
+          }
+          return;
+        }
+        throw new Error('Failed to export TA allocations');
+      }
+      
       const blob = await res.blob();
       const url2 = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -47,15 +97,66 @@ const ExportButtons: React.FC<ExportButtonsProps> = ({
       window.URL.revokeObjectURL(url2);
       onTAAllocationsExport?.();
     } catch (err) {
-      alert('Failed to export TA allocations');
+      toast({
+        title: "Export Failed",
+        description: "Failed to export TA allocations. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
   const handleTermSummaryExport = async () => {
     try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        toast({
+          title: "Authentication Error",
+          description: "Please log in again to export data.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const url = selectedTerm && selectedTerm !== 'all' ? `/api/csv/export?courseId=${courseId}&termId=${selectedTerm}` : `/api/csv/export?courseId=${courseId}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Failed to export term summary');
+      console.log('Term Summary Export URL:', url);
+      console.log('Selected Term:', selectedTerm);
+      console.log('Course ID:', courseId);
+      
+      const res = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      
+      if (!res.ok) {
+        if (res.status === 404) {
+          const errorData = await res.json().catch(() => ({}));
+          const errorMessage = errorData.error || "No term summary data available for this course and term.";
+          
+          if (errorMessage.includes('instructor not assigned')) {
+            toast({
+              title: "No Term Summary",
+              description: "Instructor not assigned to this course yet.",
+              variant: "destructive",
+            });
+          } else if (errorMessage.includes('pending TA request')) {
+            toast({
+              title: "No Term Summary",
+              description: "Pending TA request - no summary data available yet.",
+              variant: "destructive",
+            });
+          } else {
+            toast({
+              title: "No Term Summary",
+              description: errorMessage,
+              variant: "destructive",
+            });
+          }
+          return;
+        }
+        throw new Error('Failed to export term summary');
+      }
+      
       const blob = await res.blob();
       const url2 = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -67,11 +168,24 @@ const ExportButtons: React.FC<ExportButtonsProps> = ({
       window.URL.revokeObjectURL(url2);
       onTermSummaryExport?.();
     } catch (err) {
-      alert('Failed to export term summary');
+      toast({
+        title: "Export Failed",
+        description: "Failed to export term summary. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
   const selectedTermData = terms.find(term => term.id === selectedTerm);
+
+  // Create button text with term code if a specific term is selected
+  const taAllocationsButtonText = selectedTermData && selectedTerm !== 'all' 
+    ? `${selectedTermData.code} TA Allocations` 
+    : 'TA Allocations';
+  
+  const termSummaryButtonText = selectedTermData && selectedTerm !== 'all' 
+    ? `${selectedTermData.code} Term Summary` 
+    : 'Term Summary';
 
   return (
     <div className={`space-y-4 ${className}`}>
@@ -106,15 +220,15 @@ const ExportButtons: React.FC<ExportButtonsProps> = ({
           title={selectedTermData?.name ? `Export ${selectedTermData.name} TA allocations` : "Export TA allocations"}
         >
           <Download className="w-4 h-4 mr-2" />
-          TA Allocations
+          {taAllocationsButtonText}
         </Button>
         <Button
           onClick={handleTermSummaryExport}
           className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-          title="Export term summary"
+          title={selectedTermData?.name ? `Export ${selectedTermData.name} term summary` : "Export term summary"}
         >
           <FileText className="w-4 h-4 mr-2" />
-          Term Summary
+          {termSummaryButtonText}
         </Button>
       </div>
     </div>
