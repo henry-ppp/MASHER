@@ -30,6 +30,9 @@ docker compose up db -d
 npx drizzle-kit migrate
 
 # 5. Seed the database on /seed page
+
+# 6. Add test db for testing
+docker compose exec db createdb -U postgres mydb_test
 ```
 
 ## 🔧 Troubleshooting
@@ -48,6 +51,13 @@ docker compose up db -d
 npx drizzle-kit migrate
 
 # 4. Seed the database on /seed page
+
+# 5. Reset test db and then add it again
+
+docker compose exec db psql -U postgres -c "DROP DATABASE IF EXISTS mydb_test;"
+
+docker compose exec db createdb -U postgres mydb_test
+
 ```
 
 ## ✅ Success Indicators
