@@ -313,6 +313,17 @@ export default function ViewApplicationPage() {
           <main className="flex-1 overflow-y-auto relative z-10">
             <div className="p-8">
               <div className="max-w-6xl mx-auto">
+                {/* Back Button */}
+                <div className="mb-6">
+                  <button
+                    onClick={handleBackToList}
+                    className={`inline-flex items-center space-x-2 px-4 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back to Applications</span>
+                  </button>
+                </div>
+                
                 {/* Application Header */}
                 <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-8 mb-8`}>
                   <div className="flex items-center justify-between mb-6">
