@@ -1,13 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { usePathname } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
 import { useRouter } from 'next/navigation';
 import { useGlobalLogoutModal } from './GlobalLogoutModal';
 
-export default function AnalyticsSidebar() {
+interface AnalyticsSidebarProps {
+}
+
+const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
+
   const [isCoursesExpanded, setIsCoursesExpanded] = useState(false);
   const [isAdminExpanded, setIsAdminExpanded] = useState(false);
   const [isSchedulerExpanded, setIsSchedulerExpanded] = useState(false);
@@ -19,23 +23,70 @@ export default function AnalyticsSidebar() {
   // Mobile sidebar state
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    // Initialize with saved state immediately to prevent flash
+    if (typeof window !== 'undefined') {
+      const savedCollapsedState = localStorage.getItem('sidebarCollapsed');
+      return savedCollapsedState !== null ? JSON.parse(savedCollapsedState) : false;
+    }
+    return false;
+  });
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [showBrandText, setShowBrandText] = useState(false);
   const { showLogoutModal } = useGlobalLogoutModal();
+
+  // Set initial brand text state after mount to avoid hydration mismatch
+  useEffect(() => {
+    const savedCollapsedState = localStorage.getItem('sidebarCollapsed');
+    const isCollapsed = savedCollapsedState !== null ? JSON.parse(savedCollapsedState) : false;
+    setShowBrandText(!isCollapsed);
+  }, []);
+
+  // Listen for sidebar toggle events from header
+  useEffect(() => {
+    const handleToggleSidebar = (event: CustomEvent) => {
+      const newCollapsedState = event.detail;
+      setIsCollapsed(newCollapsedState);
+      
+      // Control brand text visibility
+      if (newCollapsedState) {
+        // Collapsing - hide text immediately
+        setShowBrandText(false);
+      } else {
+        // Expanding - show text after delay
+        setTimeout(() => {
+          setShowBrandText(true);
+        }, 181);
+      }
+    };
+
+    window.addEventListener('toggleSidebar', handleToggleSidebar as EventListener);
+    return () => {
+      window.removeEventListener('toggleSidebar', handleToggleSidebar as EventListener);
+    };
+  }, []);
 
   const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
   const toggleCollapsed = () => {
-    setIsTransitioning(true);
-    
     const newCollapsedState = !isCollapsed;
     setIsCollapsed(newCollapsedState);
     localStorage.setItem('sidebarCollapsed', JSON.stringify(newCollapsedState));
     
-    // Re-enable button after transition completes
-    setTimeout(() => {
-      setIsTransitioning(false);
-    }, 500); // Match sidebar transition duration
+    // Control brand text visibility
+    if (newCollapsedState) {
+      // Collapsing - hide text immediately
+      setShowBrandText(false);
+    } else {
+      // Expanding - show text after delay
+      setTimeout(() => {
+        setShowBrandText(true);
+      }, 181);
+    }
   };
+
+
+
+
   
   const departments = [
     { name: 'Computer Science', path: 'computer-science', color: 'bg-blue-500', hoverColor: 'hover:bg-blue-600', textColor: 'text-blue-700', bgColor: 'bg-blue-100' },
@@ -47,12 +98,6 @@ export default function AnalyticsSidebar() {
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     setUserRoles(user.roles || []);
-    
-    // Load collapsed state from localStorage
-    const savedCollapsedState = localStorage.getItem('sidebarCollapsed');
-    if (savedCollapsedState !== null) {
-      setIsCollapsed(JSON.parse(savedCollapsedState));
-    }
   }, []);
 
   // Keep dropdown open when on course pages, close when on other pages
@@ -277,27 +322,7 @@ export default function AnalyticsSidebar() {
         )}
       </button>
 
-      {/* Collapse toggle arrow - positioned at right edge of sidebar */}
-      <button
-        onClick={toggleCollapsed}
-        className={`fixed top-1/2 -translate-y-1/2 z-50 p-3 rounded-r-xl bg-gradient-to-r ${theme.bg} text-white border-none shadow-lg ${theme.glow} hidden xl:block ${isTransitioning ? 'opacity-0' : 'opacity-0 hover:opacity-100'}`}
-        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        style={{ 
-          left: isCollapsed ? '95px' : '270px', 
-          transform: 'translateY(-50%)',
-          height: '60px'
-        }}
-      >
-        {isCollapsed ? (
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
-          </svg>
-        ) : (
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-          </svg>
-        )}
-      </button>
+
 
       {/* Overlay */}
       {isMobile && isSidebarOpen && (
@@ -544,21 +569,6 @@ export default function AnalyticsSidebar() {
                 </Link>
 
                 <Link 
-                  href="/ta-scheduler"
-                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
-                    pathname === '/ta-scheduler' 
-                      ? `${theme.active} text-white shadow-lg` 
-                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
-                  }`}
-                >
-                  <div className={`p-1.5 rounded-lg ${pathname === '/ta-scheduler' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                </Link>
-
-                <Link 
                   href="/admin/audit-logs"
                   className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
                     pathname === '/admin/audit-logs' 
@@ -569,6 +579,21 @@ export default function AnalyticsSidebar() {
                   <div className={`p-1.5 rounded-lg ${pathname === '/admin/audit-logs' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/ta-scheduler"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/ta-scheduler' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/ta-scheduler' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                   </div>
                 </Link>
@@ -592,13 +617,14 @@ export default function AnalyticsSidebar() {
         </aside>
       ) : (
         <aside
-          className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
+          className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-700 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
           style={{
             height: 'calc(100vh - 2rem)',
             top: '0',
             boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)'
           }}
         >
+
       {/* Logo Header */}
       <div className="p-6 border-b border-white/20 flex-shrink-0">
         <Link href="/dashboard" className="group">
@@ -611,7 +637,7 @@ export default function AnalyticsSidebar() {
             </div>
             
             {/* Brand Text */}
-            <div className="flex flex-col">
+            <div className={`flex flex-col transition-all duration-300 ${showBrandText && !isCollapsed ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
               <span className="font-bold text-xl text-white group-hover:text-white/90 transition-colors duration-300">
                 MASHER
               </span>
@@ -1236,3 +1262,5 @@ export default function AnalyticsSidebar() {
     </>
   );
 }
+
+export default AnalyticsSidebar;

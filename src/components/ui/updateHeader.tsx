@@ -10,11 +10,27 @@ interface UpdateHeaderProps {
 
 export default function UpdateHeader({ heading, subheading }: UpdateHeaderProps) {
   const [userRoles, setUserRoles] = useState<string[]>([]);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const savedCollapsedState = localStorage.getItem('sidebarCollapsed');
+      return savedCollapsedState !== null ? JSON.parse(savedCollapsedState) : false;
+    }
+    return false;
+  });
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     setUserRoles(user.roles || []);
   }, []);
+
+  const toggleSidebar = () => {
+    const newCollapsedState = !isCollapsed;
+    setIsCollapsed(newCollapsedState);
+    localStorage.setItem('sidebarCollapsed', JSON.stringify(newCollapsedState));
+    
+    // Dispatch custom event to notify sidebar
+    window.dispatchEvent(new CustomEvent('toggleSidebar', { detail: newCollapsedState }));
+  };
 
   const getRoleTheme = () => {
     if (userRoles.includes('super_admin')) {
@@ -75,6 +91,17 @@ export default function UpdateHeader({ heading, subheading }: UpdateHeaderProps)
     <header className="sticky top-0 z-10 flex justify-between items-center">
       <div className={`bg-gradient-to-r ${theme.bg} backdrop-blur-xl border-b border-white/20 px-4 py-4 flex justify-between items-center w-full ${theme.glow} rounded-bl-lg`}>
         <div className="flex items-center space-x-4">
+          {/* Sidebar Toggle Button */}
+          <button
+            onClick={toggleSidebar}
+            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors duration-200 text-white"
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M49.984,56l-35.989,0c-3.309,0 -5.995,-2.686 -5.995,-5.995l0,-36.011c0,-3.308 2.686,-5.995 5.995,-5.995l35.989,0c3.309,0 5.995,2.687 5.995,5.995l0,36.011c0,3.309 -2.686,5.995 -5.995,5.995Zm-25.984,-4.001l0,-39.999l-9.012,0c-1.65,0 -2.989,1.339 -2.989,2.989l0,34.021c0,1.65 1.339,2.989 2.989,2.989l9.012,0Zm24.991,-39.999l-20.991,0l0,39.999l20.991,0c1.65,0 2.989,-1.339 2.989,-2.989l0,-34.021c0,-1.65 -1.339,-2.989 -2.989,-2.989Z"/>
+            </svg>
+          </button>
+          
           {/* Role-based accent line */}
           <div className="w-1 h-12 rounded-full bg-white/30"></div>
           
