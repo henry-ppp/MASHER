@@ -10,7 +10,7 @@ function formatMeetingTime(meetings: any[]): string {
 }
 
 // Fetch all course data with TA requests and allocations (same logic as TA scheduler API)
-async function fetchCoursesWithData() {
+async function fetchCoursesWithData(courseId: string, termId?: string) {
   try {
     return await db
       .select({
@@ -54,7 +54,11 @@ async function fetchCoursesWithData() {
       .where(
         and(
           eq(schema.courseOfferings.status, 'open'),
-          eq(schema.courseOfferings.isDeleted, false)
+          eq(schema.courseOfferings.isDeleted, false),
+          // Add course filter
+          eq(schema.courses.id, courseId),
+          // Add term filter if specified
+          ...(termId && termId !== 'all' ? [eq(schema.terms.id, termId)] : [])
         )
       );
   } catch (error) {
@@ -105,6 +109,7 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const courseId = searchParams.get('courseId');
+    const termId = searchParams.get('termId');
     if (!courseId) {
       return NextResponse.json({ error: 'Missing courseId' }, { status: 400 });
     }
@@ -118,7 +123,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Fetch all course data using the same logic as TA scheduler API
-    const coursesWithData = await fetchCoursesWithData();
+    const coursesWithData = await fetchCoursesWithData(courseId, termId || undefined);
     
     // Filter to only include data for the requested course
     const courseData = coursesWithData.filter(row => row.courseId === courseId);

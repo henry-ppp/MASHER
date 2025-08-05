@@ -342,3 +342,109 @@ Course, Term, Section, Instructor, Meeting times, TAs requested, TAs assigned, H
 ## Status: ✅ COMPLETED
 
 The CSV export API has been completely rewritten to ensure data accuracy and consistency with the TA scheduler system. The exported data now properly reflects current course assignments, includes all necessary fields, and correctly handles the "Over Assigned" status.
+
+---
+
+# Term-Based Export Functionality - Additional Enhancement
+
+## Issue Description
+
+The document management modal needed to support term-based exports while keeping uploads general for the course. Users needed the ability to export TA allocations and term summaries for specific terms or all terms, with clear visual separation between upload and export functionality.
+
+## Changes Made
+
+### 1. UI/UX Redesign
+
+- **Removed Term Filter from Top Section**: Term filter no longer affects document display, keeping uploads general
+- **Moved Term Filter to Export Section**: Term filter is now positioned directly above export buttons with clear labeling "Export for Term:"
+- **Inline Upload Button**: Upload button is now positioned inline with the modal title for better visual hierarchy
+- **Removed Redundant "Documents" Subtitle**: Eliminated duplicate labeling since the title already indicates "Docs"
+- **Text Truncation**: Long document filenames are now truncated with "..." to prevent layout overflow
+
+### 2. Export Functionality
+
+- **Term-Based Exports**: Both TA allocations and term summary exports support term filtering
+- **"All Terms" Option**: Users can export data for all terms or specific individual terms
+- **Current Term Preselection**: Automatically selects the current term (first in recent terms) as default
+- **Clear Visual Association**: Term filter is clearly associated with export buttons, not document management
+
+### 3. Upload Functionality
+
+- **General Uploads**: Documents can be uploaded for any term usage (no term-specific uploads)
+- **Simplified Interface**: Upload button is prominently displayed inline with the title
+- **Document Management**: Users can upload, download, and delete documents without term restrictions
+
+### 4. Component Architecture
+
+- **ExportButtons Component**: Enhanced to include term filter dropdown and export logic
+- **DocsModal Component**: Simplified to focus on document management with clear separation of concerns
+- **TermFilter Integration**: Term filter is now part of the export section, not document filtering
+
+## Technical Implementation
+
+### Export API Support
+
+Both export APIs now support `termId` parameter:
+
+- `/api/csv/ta-allocations?courseId=X&termId=Y` - Export TA allocations for specific term
+- `/api/csv/export?courseId=X&termId=Y` - Export term summary for specific term
+- Both support `termId=all` for all terms or specific term IDs
+
+### UI Layout Structure
+
+```typescript
+// Header: Title + Upload Button (inline)
+<DialogHeader>
+  <DialogTitle>CPSC 310 Docs</DialogTitle>
+  <DocsUploadButton />
+</DialogHeader>
+
+// Document List (no subtitle)
+<div className="space-y-3">
+  {documents.map((doc) => (
+    <div className="truncate">...</div>
+  ))}
+</div>
+
+// Export Section: Term Filter + Export Buttons
+<div className="pt-4 border-t">
+  <ExportButtons
+    terms={terms}
+    selectedTerm={selectedTerm}
+    onTermChange={setSelectedTerm}
+  />
+</div>
+```
+
+### Text Truncation
+
+```typescript
+<p className="font-medium text-gray-900 truncate">{doc.filename}</p>
+```
+
+## Business Logic
+
+- **Uploads**: General for course (no term restrictions)
+- **Exports**: Term-specific or all terms
+- **Default Selection**: Current term preselected for exports
+- **Document Display**: Shows all uploaded documents regardless of term
+
+## Files Modified
+
+1. `src/components/csv/DocsModal.tsx` - UI layout and document management
+2. `src/components/csv/ExportButtons.tsx` - Term filter and export functionality
+3. `src/app/api/csv/ta-allocations/route.ts` - Term-based filtering support
+4. `src/app/api/csv/export/route.ts` - Term-based filtering support
+
+## Expected Behavior
+
+- **Upload Button**: Positioned inline with modal title
+- **Document List**: No subtitle, clean list with truncated filenames
+- **Term Filter**: Clearly labeled "Export for Term:" positioned above export buttons
+- **Export Buttons**: Two large buttons for TA allocations and term summary
+- **Responsive Design**: Long filenames don't break layout, show "..." for truncation
+- **Term Selection**: Current term preselected, "All Terms" option available
+
+## Status: ✅ COMPLETED
+
+The term-based export functionality has been successfully implemented with a clean, intuitive UI that clearly separates upload and export functionality while providing flexible term-based export options.

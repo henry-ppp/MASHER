@@ -3,14 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import { DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { X, Download, Upload, FileText, AlertCircle } from 'lucide-react';
-import DocsDownloadList from './DocsDownloadList';
+import { X, Download, Upload, FileText, AlertCircle, Trash2 } from 'lucide-react';
 import DocsUploadButton from './DocsUploadButton';
-import ExportCSVButton from './ExportCSVButton';
+import ExportButtons from './ExportButtons';
 
 interface DocsModalProps {
   courseId: string;
   courseCode?: string;
+  termName?: string;
   onClose: () => void;
 }
 
@@ -19,12 +19,43 @@ interface DocumentFile {
   filename: string;
   uploadedAt: string;
   size: number;
+  termId?: string;
 }
 
-const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, onClose }) => {
+interface Term {
+  id: string;
+  code: string;
+  name: string;
+}
+
+const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, termName, onClose }) => {
   const [documents, setDocuments] = useState<DocumentFile[]>([]);
+  const [terms, setTerms] = useState<Term[]>([]);
+  const [selectedTerm, setSelectedTerm] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Fetch terms for the dropdown
+  const fetchTerms = async () => {
+    try {
+      const response = await fetch('/api/ta-assigning/terms?showAll=true');
+      if (!response.ok) {
+        throw new Error('Failed to fetch terms');
+      }
+      const data = await response.json();
+      const allTerms = [...(data.recentTerms || []), ...(data.pastTerms || [])];
+      setTerms(allTerms);
+      
+      // Set the current term as selected by default (first in recent terms)
+      if (!selectedTerm && data.recentTerms && data.recentTerms.length > 0) {
+        setSelectedTerm(data.recentTerms[0].id);
+      } else if (!selectedTerm) {
+        setSelectedTerm('all');
+      }
+    } catch (err) {
+      console.error('Error fetching terms:', err);
+    }
+  };
 
   // Fetch existing documents
   const fetchDocuments = async () => {
@@ -45,6 +76,7 @@ const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, onClose }) 
   };
 
   useEffect(() => {
+    fetchTerms();
     fetchDocuments();
   }, [courseId]);
 
@@ -52,25 +84,88 @@ const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, onClose }) 
     fetchDocuments(); // Refresh the list after upload
   };
 
-  const handleDownloadSuccess = () => {
-    // Could add toast notification here if needed
+  const handleDownload = async (documentId: string, filename: string) => {
+    try {
+      const response = await fetch(`/api/csv/${courseId}/${documentId}`);
+      if (!response.ok) {
+        throw new Error('Failed to download file');
+      }
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download failed:', error);
+      alert('Failed to download file');
+    }
+  };
+
+  const handleDelete = async (documentId: string, filename: string) => {
+    const confirmed = window.confirm(`Are you sure you want to delete "${filename}"?`);
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`/api/csv/${courseId}/${documentId}`, {
+        method: 'DELETE',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete file');
+      }
+      
+      fetchDocuments(); // Refresh the list after deletion
+    } catch (error) {
+      console.error('Delete failed:', error);
+      alert('Failed to delete file');
+    }
+  };
+
+  const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const formatDate = (dateString: string): string => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   };
 
   const displayCourseCode = courseCode || `Course ${courseId}`;
+  const selectedTermData = terms.find(term => term.id === selectedTerm);
 
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          <FileText className="w-5 h-5" />
-          {displayCourseCode} Docs
-        </DialogTitle>
+        <div className="flex items-center justify-between w-full">
+          <DialogTitle className="flex items-center gap-2">
+            <FileText className="w-5 h-5" />
+            {displayCourseCode} Docs
+          </DialogTitle>
+          <DocsUploadButton 
+            courseId={courseId}
+            onUploadSuccess={handleUploadSuccess}
+          />
+        </div>
       </DialogHeader>
 
       <div className="space-y-6">
-        {/* Existing Documents Section */}
+
+        {/* Document List Section */}
         <div>
-          <h3 className="text-lg font-medium mb-3">Existing Documents</h3>
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
@@ -87,33 +182,54 @@ const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, onClose }) 
               <p>No documents uploaded yet</p>
             </div>
           ) : (
-            <DocsDownloadList 
-              documents={documents}
-              courseId={courseId}
-              onDownloadSuccess={handleDownloadSuccess}
-              onDeleteSuccess={handleUploadSuccess}
-            />
+            <div className="space-y-3">
+              {documents.map((doc) => (
+                                                  <div 
+                   key={doc.id} 
+                   className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+                 >
+                   <div className="flex items-center gap-3 flex-1 min-w-0 overflow-hidden">
+                     <FileText className="w-5 h-5 text-gray-500 flex-shrink-0" />
+                     <div className="flex-1 min-w-0 overflow-hidden">
+                       <p className="font-medium text-gray-900 truncate">{doc.filename}</p>
+                       <div className="flex items-center gap-4 text-sm text-gray-500">
+                         <span>{formatFileSize(doc.size)}</span>
+                         <span>•</span>
+                         <span>{formatDate(doc.uploadedAt)}</span>
+                       </div>
+                     </div>
+                   </div>
+                   <div className="flex gap-2 ml-3 flex-shrink-0">
+                     <Button
+                       variant="outline"
+                       size="sm"
+                       onClick={() => handleDownload(doc.id, doc.filename)}
+                     >
+                       <Download className="w-4 h-4" />
+                     </Button>
+                     <Button
+                       variant="destructive"
+                       size="sm"
+                       onClick={() => handleDelete(doc.id, doc.filename)}
+                     >
+                       <Trash2 className="w-4 h-4" />
+                     </Button>
+                   </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex gap-3 pt-4 border-t">
-          <div className="flex-1">
-            <DocsUploadButton 
-              courseId={courseId}
-              onUploadSuccess={handleUploadSuccess}
-            />
-          </div>
-          <div className="flex-1 space-y-2">
-            <ExportCSVButton 
-              courseId={courseId}
-              filename={`${displayCourseCode}_current_term.csv`}
-              className="w-full"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Export Current Term
-            </ExportCSVButton>
-          </div>
+        {/* Bottom Section: Export Buttons */}
+        <div className="pt-4 border-t">
+          <ExportButtons 
+            courseId={courseId}
+            courseCode={courseCode}
+            terms={terms}
+            selectedTerm={selectedTerm}
+            onTermChange={setSelectedTerm}
+          />
         </div>
       </div>
     </>
