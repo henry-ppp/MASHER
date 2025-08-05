@@ -5,7 +5,6 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
 import { useRouter } from 'next/navigation';
-import SimpleSidebar from './simpleSidebar';
 import { useGlobalLogoutModal } from './GlobalLogoutModal';
 
 export default function AnalyticsSidebar() {
@@ -20,11 +19,23 @@ export default function AnalyticsSidebar() {
   // Mobile sidebar state
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const [isSimpleMode, setIsSimpleMode] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const { showLogoutModal } = useGlobalLogoutModal();
 
   const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
-  const toggleSimpleMode = () => setIsSimpleMode(prev => !prev);
+  const toggleCollapsed = () => {
+    setIsTransitioning(true);
+    
+    const newCollapsedState = !isCollapsed;
+    setIsCollapsed(newCollapsedState);
+    localStorage.setItem('sidebarCollapsed', JSON.stringify(newCollapsedState));
+    
+    // Re-enable button after transition completes
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 500); // Match sidebar transition duration
+  };
   
   const departments = [
     { name: 'Computer Science', path: 'computer-science', color: 'bg-blue-500', hoverColor: 'hover:bg-blue-600', textColor: 'text-blue-700', bgColor: 'bg-blue-100' },
@@ -36,6 +47,12 @@ export default function AnalyticsSidebar() {
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     setUserRoles(user.roles || []);
+    
+    // Load collapsed state from localStorage
+    const savedCollapsedState = localStorage.getItem('sidebarCollapsed');
+    if (savedCollapsedState !== null) {
+      setIsCollapsed(JSON.parse(savedCollapsedState));
+    }
   }, []);
 
   // Keep dropdown open when on course pages, close when on other pages
@@ -260,24 +277,24 @@ export default function AnalyticsSidebar() {
         )}
       </button>
 
-      {/* Simple mode toggle arrow - positioned at right edge of sidebar */}
+      {/* Collapse toggle arrow - positioned at right edge of sidebar */}
       <button
-        onClick={toggleSimpleMode}
-        className={`fixed top-1/2 -translate-y-1/2 z-50 p-2 rounded-r-xl bg-gradient-to-r ${theme.bg} text-white border-none shadow-lg transition-all duration-300 hover:shadow-xl ${theme.glow} hidden xl:block`}
-        aria-label={isSimpleMode ? 'Switch to full sidebar' : 'Switch to simple sidebar'}
+        onClick={toggleCollapsed}
+        className={`fixed top-1/2 -translate-y-1/2 z-50 p-3 rounded-r-xl bg-gradient-to-r ${theme.bg} text-white border-none shadow-lg ${theme.glow} hidden xl:block ${isTransitioning ? 'opacity-0' : 'opacity-0 hover:opacity-100'}`}
+        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         style={{ 
-          left: isSimpleMode ? '80px' : '256px', 
-          transition: 'left 300ms ease-in-out',
-          transform: 'translateY(-50%)'
+          left: isCollapsed ? '95px' : '270px', 
+          transform: 'translateY(-50%)',
+          height: '60px'
         }}
       >
-        {isSimpleMode ? (
+        {isCollapsed ? (
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
           </svg>
         ) : (
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
           </svg>
         )}
       </button>
@@ -290,8 +307,289 @@ export default function AnalyticsSidebar() {
         />
       )}
 
-      {isSimpleMode ? (
-        <SimpleSidebar onLogoutClick={showLogoutModal} />
+      {isCollapsed ? (
+        <aside
+          className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-20 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
+          style={{
+            height: 'calc(100vh - 2rem)',
+            top: '0',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)'
+          }}
+        >
+          {/* Logo Header - Collapsed */}
+          <div className="p-6 border-b border-white/20 flex-shrink-0">
+            <Link href="/dashboard" className="group">
+              <div className="flex items-center justify-center">
+                {/* Logo Icon */}
+                <div className={`w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center group-hover:scale-110 transition-all duration-300 shadow-lg`}>
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+              </div>
+            </Link>
+          </div>
+
+          {/* Navigation Links - Collapsed */}
+          <nav className="flex-1 p-4 space-y-3 overflow-y-auto">
+
+
+            {/* Dashboard - show for all users */}
+            <Link 
+              href="/dashboard"
+              className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                pathname === '/dashboard' 
+                  ? `${theme.active} text-white shadow-lg` 
+                  : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+              }`}
+            >
+              <div className={`p-1.5 rounded-lg ${pathname === '/dashboard' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </Link>
+
+            {/* Role-specific navigation - Collapsed */}
+            {userRoles.includes('instructor') && (
+              <>
+                <Link 
+                  href="/instructor"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/instructor' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/instructor' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/instructor/history"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/instructor/history' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/instructor/history' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                </Link>
+              </>
+            )}
+
+            {/* Admin navigation - Collapsed */}
+            {userRoles.includes('admin') && (
+              <>
+                <Link 
+                  href="/admin"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/admin' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/admin' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/ta-scheduler"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/ta-scheduler' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/ta-scheduler' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/admin/audit-logs"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/admin/audit-logs' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/admin/audit-logs' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                </Link>
+              </>
+            )}
+
+            {/* TA Scheduler navigation - Collapsed */}
+            {userRoles.includes('ta_scheduler') && (
+              <>
+                <Link 
+                  href="/ta-scheduler"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/ta-scheduler' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/ta-scheduler' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/ta-assigning"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/ta-assigning' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/ta-assigning' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                    </svg>
+                  </div>
+                </Link>
+              </>
+            )}
+
+            {/* Student navigation - Collapsed */}
+            {userRoles.includes('student') && (
+              <Link 
+                href="/ta-application"
+                className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                  pathname.startsWith('/ta-application') 
+                    ? `${theme.active} text-white shadow-lg` 
+                    : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                }`}
+              >
+                <div className={`p-1.5 rounded-lg ${pathname.startsWith('/ta-application') ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+              </Link>
+            )}
+
+            {/* Graduate Student navigation - Collapsed */}
+            {userRoles.includes('grad_student') && (
+              <>
+                <Link 
+                  href="/ta-application"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname.startsWith('/ta-application') 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname.startsWith('/ta-application') ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/student-dashboard/final-exam-availability"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname.startsWith('/student-dashboard/final-exam-availability') 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname.startsWith('/student-dashboard/final-exam-availability') ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </Link>
+              </>
+            )}
+
+            {/* Super Admin navigation - Collapsed */}
+            {userRoles.includes('super_admin') && (
+              <>
+                <Link 
+                  href="/admin"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/admin' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/admin' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/ta-scheduler"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/ta-scheduler' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/ta-scheduler' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/admin/audit-logs"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/admin/audit-logs' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/admin/audit-logs' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                </Link>
+              </>
+            )}
+          </nav>
+
+          {/* Logout Button - Collapsed */}
+          <div className="px-4 py-4 border-t border-white/20">
+            <div className="bg-white/10 backdrop-blur-sm border border-white/30 rounded-xl p-1">
+              <button
+                onClick={showLogoutModal}
+                className="w-full flex items-center justify-center p-3 rounded-lg text-white hover:bg-white/20 transition-all duration-200 hover:shadow-md active:scale-95"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </aside>
       ) : (
         <aside
           className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
@@ -332,53 +630,7 @@ export default function AnalyticsSidebar() {
 
       {/* Navigation Links */}
       <nav className="flex-1 p-4 space-y-3 overflow-y-auto">
-        {/* CMPS Dropdown - show for all users */}
-        <div>
-          <button 
-            onClick={() => setIsCoursesExpanded(!isCoursesExpanded)}
-            className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
-              isOnCoursesPage 
-                ? `${theme.active} text-white shadow-lg` 
-                : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div className={`p-1.5 rounded-lg ${isOnCoursesPage ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-              </div>
-              <span className="font-medium">CMPS</span>
-            </div>
-            <svg 
-              className={`w-4 h-4 transition-transform duration-300 ${isCoursesExpanded ? 'rotate-180' : ''}`} 
-              fill="none" 
-              stroke="currentColor" 
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          
-          {/* Course List */}
-          {isCoursesExpanded && (
-            <div className="mt-2 ml-6 space-y-1">
-              {departments.map(dept => (
-                <Link 
-                  key={dept.path}
-                  href={`/courses/${dept.path}`}
-                  className={`block px-3 py-2 text-sm rounded-lg transition-all duration-300 ${
-                    pathname === `/courses/${dept.path}` 
-                      ? `bg-white/30 backdrop-blur-sm border border-white/30 text-white font-medium shadow-sm` 
-                      : 'text-white/80 hover:text-white hover:bg-white/20 hover:backdrop-blur-sm'
-                  }`}
-                >
-                  {dept.name}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+
 
         {/* Role-specific navigation */}
         {userRoles.includes('super_admin') ? (
