@@ -166,14 +166,14 @@ export default function WeeklyAvailabilityPage() {
                 </div>
               )}
               
-              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
-              
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
                 <WeeklyAvailabilityForm 
                   data={formData.weeklyAvailability} 
                   onChange={handleFormChange}
                 />
               </div>
+
+              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="mt-8 flex justify-between items-center">
                 <button 

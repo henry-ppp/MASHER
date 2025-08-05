@@ -190,8 +190,6 @@ export default function DomainSelectionPage() {
                 </div>
               )}
               
-              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
-              
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
                 <ApplicationPreferencesForm 
                   data={formData.domainPreferences} 
@@ -204,6 +202,8 @@ export default function DomainSelectionPage() {
                   Select your preferred terms and courses for the TA position. This helps us match you with the most suitable opportunities.
                 </p>
               </div>
+
+              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="mt-8 flex justify-between items-center">
                 <button 

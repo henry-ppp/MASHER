@@ -241,8 +241,6 @@ export default function BasicInfoPage() {
                 </div>
               )}
               
-              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
-              
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
                 <BasicInfoForm 
                   data={formData.basicInfo} 
@@ -255,6 +253,8 @@ export default function BasicInfoPage() {
                   Please provide your personal details and contact information. This information will be used for your TA application.
                 </p>
               </div>
+
+              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
 
               <div className="mt-8 flex justify-between items-center">
                 <button 

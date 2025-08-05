@@ -192,8 +192,6 @@ export default function AcademicProfilePage() {
                 </div>
               )}
               
-              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
-              
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
                 <AcademicProfileForm 
                   data={formData.academicProfile} 
@@ -208,6 +206,8 @@ export default function AcademicProfilePage() {
                   Please provide your academic information and background. This helps us understand your educational qualifications and program level.
                 </p>
               </div>
+
+              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="mt-8 flex justify-between items-center">
                 <button 

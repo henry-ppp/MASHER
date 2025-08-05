@@ -179,8 +179,6 @@ export default function PreviousExperiencePage() {
                 </div>
               )}
               
-              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
-              
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
                 <PreviousExperienceForm 
                   data={formData.previousExperience} 
@@ -193,6 +191,8 @@ export default function PreviousExperiencePage() {
                   Tell us about your previous teaching and academic experience. This information helps us assess your qualifications for the TA position.
                 </p>
               </div>
+
+              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="mt-8 flex justify-between items-center">
                 <button 
