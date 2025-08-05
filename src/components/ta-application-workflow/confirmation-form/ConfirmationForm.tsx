@@ -16,19 +16,73 @@ import {
 } from "lucide-react";
 import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 
+// Custom Accordion Component
+interface AccordionProps {
+  title: string;
+  icon: React.ReactNode;
+  description: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+  colorScheme: any;
+}
+
+const Accordion: React.FC<AccordionProps> = ({ 
+  title, 
+  icon, 
+  description, 
+  isExpanded, 
+  onToggle, 
+  children, 
+  colorScheme 
+}) => {
+  return (
+    <div className={`border border-gray-200 rounded-lg overflow-hidden ${!isExpanded ? colorScheme.bg : ''}`}>
+      <button
+        onClick={onToggle}
+        className={`w-full px-6 py-4 flex items-center justify-between transition-all duration-200 ${
+          isExpanded 
+            ? 'bg-white border-b border-gray-200' 
+            : `${colorScheme.bg} hover:${colorScheme.bg.replace('bg-', 'bg-opacity-80')}`
+        }`}
+      >
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
+            {icon}
+            <div className="text-left">
+              <h3 className={`font-semibold text-lg ${isExpanded ? 'text-gray-900' : colorScheme.textLight}`}>
+                {title}
+              </h3>
+              <p className={`text-sm ${isExpanded ? 'text-gray-600' : colorScheme.textLight.replace('text-', 'text-opacity-80')}`}>
+                {description}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center space-x-2">
+          {isExpanded ? (
+            <ChevronUp className={`w-5 h-5 ${colorScheme.icon}`} />
+          ) : (
+            <ChevronDown className={`w-5 h-5 ${colorScheme.icon}`} />
+          )}
+        </div>
+      </button>
+      
+      {isExpanded && (
+        <div className="bg-white p-6">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+};
+
 interface ConfirmationFormProps {
   onSubmit?: () => void;
   onNavigate?: (path: string) => void;
 }
 
-interface Section {
-  id: string;
-  title: string;
-  icon: React.ReactNode;
-  description: string;
-  data: any;
-  isExpanded: boolean;
-}
+
 
 const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigate }) => {
   const router = useRouter();
@@ -77,64 +131,21 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
     cardHover: "hover:border-cyan-300"
   };
 
-  const [sections, setSections] = useState<Section[]>([]);
-
-  // Update sections when colorScheme is available
-  useEffect(() => {
-    setSections(prevSections => {
-      const newSections = [
-        {
-          id: "basic-info",
-          title: "Basic Information",
-          icon: <User className={`w-6 h-6 ${colorScheme.icon}`} />,
-          description: "Personal details and contact information",
-          data: formData.basicInfo,
-          isExpanded: prevSections.length === 0 ? true : prevSections.find(s => s.id === "basic-info")?.isExpanded || false
-        },
-        {
-          id: "academic-profile",
-          title: "Academic Profile",
-          icon: <GraduationCap className={`w-6 h-6 ${colorScheme.icon}`} />,
-          description: "Educational background and qualifications",
-          data: formData.academicProfile,
-          isExpanded: prevSections.length === 0 ? false : prevSections.find(s => s.id === "academic-profile")?.isExpanded || false
-        },
-        {
-          id: "domain-preferences",
-          title: "Domain & Preferences",
-          icon: <BookOpen className={`w-6 h-6 ${colorScheme.icon}`} />,
-          description: "Preferred terms and course selections",
-          data: formData.domainPreferences,
-          isExpanded: prevSections.length === 0 ? false : prevSections.find(s => s.id === "domain-preferences")?.isExpanded || false
-        },
-        {
-          id: "previous-experience",
-          title: "Previous Experience",
-          icon: <Briefcase className={`w-6 h-6 ${colorScheme.icon}`} />,
-          description: "Teaching and work experience",
-          data: formData.previousExperience,
-          isExpanded: prevSections.length === 0 ? false : prevSections.find(s => s.id === "previous-experience")?.isExpanded || false
-        },
-        {
-          id: "weekly-availability",
-          title: "Weekly Availability",
-          icon: <Clock className={`w-6 h-6 ${colorScheme.icon}`} />,
-          description: "Schedule and time commitments",
-          data: formData.weeklyAvailability,
-          isExpanded: prevSections.length === 0 ? false : prevSections.find(s => s.id === "weekly-availability")?.isExpanded || false
-        }
-      ];
-      return newSections;
-    });
-  }, [colorScheme.icon, formData.basicInfo, formData.academicProfile, formData.domainPreferences, formData.previousExperience, formData.weeklyAvailability]);
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['basic-info']));
 
   const toggleSection = (sectionId: string) => {
-    setSections(prev => prev.map(section => 
-      section.id === sectionId 
-        ? { ...section, isExpanded: !section.isExpanded }
-        : section
-    ));
+    setExpandedSections(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(sectionId)) {
+        newSet.delete(sectionId);
+      } else {
+        newSet.add(sectionId);
+      }
+      return newSet;
+    });
   };
+
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -410,22 +421,51 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
     );
   };
 
-  const renderSectionContent = (section: Section) => {
-    switch (section.id) {
-      case "basic-info":
-        return renderBasicInfo(section.data);
-      case "academic-profile":
-        return renderAcademicProfile(section.data);
-      case "domain-preferences":
-        return renderDomainPreferences(section.data);
-      case "previous-experience":
-        return renderPreviousExperience(section.data);
-      case "weekly-availability":
-        return renderWeeklyAvailability(section.data);
-      default:
-        return <p className="text-gray-500">No data available</p>;
+
+
+  // Define sections with render functions
+  const sections = [
+    {
+      id: "basic-info",
+      title: "Basic Information",
+      icon: <User className={`w-6 h-6 ${colorScheme.icon}`} />,
+      description: "Personal details and contact information",
+      data: formData.basicInfo,
+      renderContent: renderBasicInfo
+    },
+    {
+      id: "academic-profile",
+      title: "Academic Profile",
+      icon: <GraduationCap className={`w-6 h-6 ${colorScheme.icon}`} />,
+      description: "Educational background and qualifications",
+      data: formData.academicProfile,
+      renderContent: renderAcademicProfile
+    },
+    {
+      id: "domain-preferences",
+      title: "Domain & Preferences",
+      icon: <BookOpen className={`w-6 h-6 ${colorScheme.icon}`} />,
+      description: "Preferred terms and course selections",
+      data: formData.domainPreferences,
+      renderContent: renderDomainPreferences
+    },
+    {
+      id: "previous-experience",
+      title: "Previous Experience",
+      icon: <Briefcase className={`w-6 h-6 ${colorScheme.icon}`} />,
+      description: "Teaching and work experience",
+      data: formData.previousExperience,
+      renderContent: renderPreviousExperience
+    },
+    {
+      id: "weekly-availability",
+      title: "Weekly Availability",
+      icon: <Clock className={`w-6 h-6 ${colorScheme.icon}`} />,
+      description: "Schedule and time commitments",
+      data: formData.weeklyAvailability,
+      renderContent: renderWeeklyAvailability
     }
-  };
+  ];
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -438,57 +478,33 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
       {/* Application Sections */}
       <div className="space-y-4">
         {sections.map((section) => (
-          <div
+          <Accordion
             key={section.id}
-            className={`${colorScheme.cardBg} ${colorScheme.cardBorder} ${colorScheme.cardHover} border rounded-xl shadow-sm transition-all duration-300 overflow-hidden`}
+            title={section.title}
+            icon={section.icon}
+            description={section.description}
+            isExpanded={expandedSections.has(section.id)}
+            onToggle={() => toggleSection(section.id)}
+            colorScheme={colorScheme}
           >
-            {/* Section Header */}
-            <div className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <div className={`p-3 rounded-lg ${colorScheme.bg} border ${colorScheme.border}`}>
-                    {section.icon}
-                  </div>
-                                     <div>
-                     <h3 className="text-xl font-semibold text-gray-800">{section.title}</h3>
-                     <p className={`text-sm ${colorScheme.textLight}`}>{section.description}</p>
-                   </div>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <button
-                    onClick={() => {
-                      handleEditClick(section.id);
-                    }}
-                    className={`p-2 rounded-lg ${colorScheme.buttonBorder} border ${colorScheme.buttonHover} transition-colors hover:shadow-md cursor-pointer`}
-                    title={`Edit ${section.title}`}
-                    type="button"
-                  >
-                    <Edit className={`w-4 h-4 ${colorScheme.icon}`} />
-                  </button>
-                  <button
-                    onClick={() => toggleSection(section.id)}
-                    className={`p-2 rounded-lg ${colorScheme.buttonBorder} border ${colorScheme.buttonHover} transition-colors`}
-                  >
-                    {section.isExpanded ? (
-                      <ChevronUp className={`w-4 h-4 ${colorScheme.icon}`} />
-                    ) : (
-                      <ChevronDown className={`w-4 h-4 ${colorScheme.icon}`} />
-                    )}
-                  </button>
-                </div>
+            <div className="space-y-4">
+              {/* Edit button */}
+              <div className="flex justify-end">
+                <button
+                  onClick={() => handleEditClick(section.id)}
+                  className={`px-4 py-2 rounded-lg ${colorScheme.buttonBorder} border ${colorScheme.buttonHover} transition-colors hover:shadow-md cursor-pointer flex items-center space-x-2`}
+                  title={`Edit ${section.title}`}
+                  type="button"
+                >
+                  <Edit className={`w-4 h-4 ${colorScheme.icon}`} />
+                  <span className={`text-sm ${colorScheme.textLight}`}>Edit</span>
+                </button>
               </div>
+              
+              {/* Section content */}
+              {section.renderContent(section.data)}
             </div>
-
-            {/* Section Content */}
-            {section.isExpanded && (
-              <div className="px-6 pb-6 border-t border-gray-100">
-                <div className="pt-4">
-                  {renderSectionContent(section)}
-                </div>
-              </div>
-            )}
-          </div>
+          </Accordion>
         ))}
       </div>
 
