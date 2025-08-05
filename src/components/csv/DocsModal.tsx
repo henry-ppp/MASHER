@@ -144,6 +144,18 @@ const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, termName, o
     });
   };
 
+  const truncateFilename = (filename: string, maxLength: number = 40): string => {
+    if (filename.length <= maxLength) return filename;
+    
+    const extension = filename.split('.').pop();
+    const nameWithoutExt = filename.substring(0, filename.lastIndexOf('.'));
+    const maxNameLength = maxLength - (extension ? extension.length + 1 : 0) - 3; // -3 for "..."
+    
+    if (maxNameLength <= 0) return `...${extension ? '.' + extension : ''}`;
+    
+    return `${nameWithoutExt.substring(0, maxNameLength)}...${extension ? '.' + extension : ''}`;
+  };
+
   const displayCourseCode = courseCode || `Course ${courseId}`;
   const selectedTermData = terms.find(term => term.id === selectedTerm);
 
@@ -191,7 +203,7 @@ const DocsModal: React.FC<DocsModalProps> = ({ courseId, courseCode, termName, o
                    <div className="flex items-center gap-3 flex-1 min-w-0 overflow-hidden">
                      <FileText className="w-5 h-5 text-gray-500 flex-shrink-0" />
                      <div className="flex-1 min-w-0 overflow-hidden">
-                       <p className="font-medium text-gray-900 truncate">{doc.filename}</p>
+                       <p className="font-medium text-gray-900" title={doc.filename}>{truncateFilename(doc.filename)}</p>
                        <div className="flex items-center gap-4 text-sm text-gray-500">
                          <span>{formatFileSize(doc.size)}</span>
                          <span>•</span>

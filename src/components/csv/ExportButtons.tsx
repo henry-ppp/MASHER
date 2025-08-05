@@ -106,7 +106,7 @@ const ExportButtons: React.FC<ExportButtonsProps> = ({
           title={selectedTermData?.name ? `Export ${selectedTermData.name} TA allocations` : "Export TA allocations"}
         >
           <Download className="w-4 h-4 mr-2" />
-          ↓ TA Allocations
+          TA Allocations
         </Button>
         <Button
           onClick={handleTermSummaryExport}
@@ -114,7 +114,7 @@ const ExportButtons: React.FC<ExportButtonsProps> = ({
           title="Export term summary"
         >
           <FileText className="w-4 h-4 mr-2" />
-          ↓ Term Summary
+          Term Summary
         </Button>
       </div>
     </div>
