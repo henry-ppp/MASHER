@@ -214,7 +214,10 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          status: 'submitted' // Submit directly as submitted, not draft
+        }),
       });
 
       if (response.ok) {
@@ -228,8 +231,13 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
 
         toast({
           title: 'Success',
-          description: 'TA request submitted successfully!',
+          description: 'TA request submitted successfully! You can view it in your history.',
         });
+
+        // Redirect to history page after successful submission
+        setTimeout(() => {
+          window.location.href = '/instructor/history';
+        }, 1500);
       } else {
         const error = await response.json();
         toast({

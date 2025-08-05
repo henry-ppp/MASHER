@@ -156,6 +156,8 @@ export default function InstructorHistoryPage() {
   const [courseOfferings, setCourseOfferings] = useState<CourseOffering[]>([]);
   const [existingRequests, setExistingRequests] = useState<TARequest[]>([]);
   const [showRequestDetails, setShowRequestDetails] = useState<string | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [requestToDelete, setRequestToDelete] = useState<TARequest | null>(null);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -271,50 +273,77 @@ export default function InstructorHistoryPage() {
   };
 
   const canEditRequest = (request: TARequest) => {
-    return request.status === 'draft';
+    return false; // No editing on history page
   };
 
   const canCancelRequest = (request: TARequest) => {
-    return request.status === 'submitted' || request.status === 'partially_filled';
+    return false; // No canceling on history page
+  };
+
+  const handleDeleteRequest = async (request: TARequest) => {
+    setRequestToDelete(request);
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!requestToDelete) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/instructor/ta-requests/${requestToDelete.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        // Remove the request from the local state
+        setExistingRequests(prev => prev.filter(req => req.id !== requestToDelete.id));
+        
+        // Update stats
+        loadStats();
+        
+        toast({
+          title: "Success",
+          description: "TA request deleted successfully",
+        });
+      } else {
+        const error = await response.json();
+        toast({
+          title: "Delete Error",
+          description: error.error || "Failed to delete request",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Error deleting request:', error);
+      toast({
+        title: "Network Error",
+        description: "Failed to delete request. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setDeleteModalOpen(false);
+      setRequestToDelete(null);
+    }
   };
 
   const getRequestActions = (request: TARequest) => {
     const actions = [];
     
-    if (canEditRequest(request)) {
+    // Only show delete button for submitted requests
+    if (request.status === 'submitted' || request.status === 'partially_filled' || request.status === 'filled') {
       actions.push(
         <Button
-          key="edit"
+          key="delete"
           size="sm"
-          variant="outline"
-          onClick={() => {
-            toast({
-              title: "Edit Request",
-              description: "Edit functionality will be implemented soon.",
-            });
-          }}
+          variant="destructive"
+          onClick={() => handleDeleteRequest(request)}
         >
-          <Edit className="w-4 h-4 mr-1" />
-          Edit
-        </Button>
-      );
-    }
-    
-    if (canCancelRequest(request)) {
-      actions.push(
-        <Button
-          key="cancel"
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            toast({
-              title: "Cancel Request",
-              description: "Cancel functionality will be implemented soon.",
-            });
-          }}
-        >
-          <X className="w-4 h-4 mr-1" />
-          Cancel
+          <Trash2 className="w-4 h-4 mr-1" />
+          Delete
         </Button>
       );
     }
@@ -376,24 +405,13 @@ export default function InstructorHistoryPage() {
                   <Card>
                     <CardContent className="p-4">
                       <div className="flex items-center">
-                        <BookOpen className="h-8 w-8 text-blue-600" />
+                        <Users className="h-8 w-8 text-purple-600" />
                         <div className="ml-3">
-                          <p className="text-sm font-medium text-gray-600">Active Courses</p>
-                          <p className="text-2xl font-bold text-gray-900">{stats.activeCourses}</p>
-                          <p className="text-xs text-gray-500">of {stats.totalCourses} total</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  
-                  <Card>
-                    <CardContent className="p-4">
-                      <div className="flex items-center">
-                        <Clock className="h-8 w-8 text-yellow-600" />
-                        <div className="ml-3">
-                          <p className="text-sm font-medium text-gray-600">Draft Requests</p>
-                          <p className="text-2xl font-bold text-gray-900">{stats.draftRequests}</p>
-                          <p className="text-xs text-gray-500">pending submission</p>
+                          <p className="text-sm font-medium text-gray-600">Total Requests</p>
+                          <p className="text-2xl font-bold text-gray-900">
+                            {stats.draftRequests + stats.pendingRequests + stats.filledRequests + stats.cancelledRequests}
+                          </p>
+                          <p className="text-xs text-gray-500">all time</p>
                         </div>
                       </div>
                     </CardContent>
@@ -425,33 +443,7 @@ export default function InstructorHistoryPage() {
                     </CardContent>
                   </Card>
                   
-                  <Card>
-                    <CardContent className="p-4">
-                      <div className="flex items-center">
-                        <Users className="h-8 w-8 text-purple-600" />
-                        <div className="ml-3">
-                          <p className="text-sm font-medium text-gray-600">Total Requests</p>
-                          <p className="text-2xl font-bold text-gray-900">
-                            {stats.draftRequests + stats.pendingRequests + stats.filledRequests + stats.cancelledRequests}
-                          </p>
-                          <p className="text-xs text-gray-500">all time</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  
-                  <Card>
-                    <CardContent className="p-4">
-                      <div className="flex items-center">
-                        <AlertTriangle className="h-8 w-8 text-red-600" />
-                        <div className="ml-3">
-                          <p className="text-sm font-medium text-gray-600">Cancelled</p>
-                          <p className="text-2xl font-bold text-gray-900">{stats.cancelledRequests}</p>
-                          <p className="text-xs text-gray-500">requests cancelled</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+
                 </div>
               </div>
             )}
@@ -593,6 +585,42 @@ export default function InstructorHistoryPage() {
               </Card>
             </div>
           </div>
+
+          {/* Delete Confirmation Modal */}
+          {deleteModalOpen && requestToDelete && (
+            <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-lg p-6 max-w-md w-full">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="p-2 bg-red-100 rounded-full">
+                    <Trash2 className="w-6 h-6 text-red-600" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900">Delete TA Request</h3>
+                </div>
+                
+                <p className="text-gray-600 mb-6">
+                  Are you sure you want to delete this TA request? This action cannot be undone.
+                </p>
+                
+                <div className="flex gap-3 justify-end">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setDeleteModalOpen(false);
+                      setRequestToDelete(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={confirmDelete}
+                  >
+                    Delete Request
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

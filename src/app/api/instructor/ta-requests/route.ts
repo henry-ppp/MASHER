@@ -71,6 +71,7 @@ export async function POST(request: NextRequest) {
       numberOfTAs,
       totalHours,
       requiredSkills,
+      status = 'submitted', // Default to submitted, not draft
       additionalRequirements,
       preferredSchedule,
       priority,
@@ -126,24 +127,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check for existing active request
-    const existingRequest = await db
-      .select()
-      .from(taRequests)
-      .where(
-        and(
-          eq(taRequests.offeringId, offeringId),
-          eq(taRequests.requestedBy, payload.userId),
-          eq(taRequests.isDeleted, false),
-          eq(taRequests.status, 'draft')
-        )
-      );
+    // Check for existing active request (only if creating a draft)
+    if (status === 'draft') {
+      const existingRequest = await db
+        .select()
+        .from(taRequests)
+        .where(
+          and(
+            eq(taRequests.offeringId, offeringId),
+            eq(taRequests.requestedBy, payload.userId),
+            eq(taRequests.isDeleted, false),
+            eq(taRequests.status, 'draft')
+          )
+        );
 
-    if (existingRequest.length > 0) {
-      return NextResponse.json(
-        { error: 'You already have a draft request for this course offering' },
-        { status: 409 }
-      );
+      if (existingRequest.length > 0) {
+        return NextResponse.json(
+          { error: 'You already have a draft request for this course offering' },
+          { status: 409 }
+        );
+      }
     }
 
     // Create new TA request
@@ -152,7 +155,7 @@ export async function POST(request: NextRequest) {
       .values({
         offeringId,
         requestedBy: payload.userId,
-        status: 'draft',
+        status: status, // Use the status from request body (defaults to 'submitted')
         numberOfTAs,
         totalHours,
         requiredSkills,

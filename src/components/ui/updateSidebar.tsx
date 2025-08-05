@@ -796,6 +796,22 @@ export default function AnalyticsSidebar() {
               </div>
               <span className="font-medium">TA Requests</span>
             </Link>
+
+            <Link 
+              href="/instructor/history"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                pathname === '/instructor/history' 
+                  ? `${theme.active} text-white shadow-lg` 
+                  : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+              }`}
+            >
+              <div className={`p-1.5 rounded-lg ${pathname === '/instructor/history' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span className="font-medium">History</span>
+            </Link>
           </>
         ) : userRoles.includes('grad_student') ? (
           /* Graduate Student navigation - show Dashboard and TA Application (same as regular user) */
