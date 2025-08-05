@@ -15,14 +15,6 @@ import {
   Plus, 
   X, 
   AlertCircle, 
-  CheckCircle, 
-  Clock, 
-  Edit, 
-  Trash2,
-  Eye,
-  Calendar,
-  Users,
-  BookOpen,
   AlertTriangle
 } from 'lucide-react';
 
@@ -82,18 +74,14 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [courseOfferings, setCourseOfferings] = useState<CourseOffering[]>([]);
-  const [existingRequests, setExistingRequests] = useState<TARequest[]>([]);
   const [currentSkill, setCurrentSkill] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-  const [selectedRequest, setSelectedRequest] = useState<TARequest | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
-  const [showRequestDetails, setShowRequestDetails] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<TARequestFormData>({
     offeringId: '',
-    numberOfTAs: 1,
-    totalHours: 10,
+    numberOfTAs: 2,
+    totalHours: 24,
     requiredSkills: [],
   });
 
@@ -135,25 +123,8 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
         });
       }
 
-      // Load existing TA requests
-      const requestsResponse = await fetch('/api/instructor/ta-requests', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
 
-      if (requestsResponse.ok) {
-        const requests = await requestsResponse.json();
-        setExistingRequests(requests);
-      } else {
-        const error = await requestsResponse.json();
-        toast({
-          title: 'Error Loading Requests',
-          description: error.error || 'Failed to load existing requests',
-          variant: 'destructive',
-        });
-      }
+
     } catch (error) {
       console.error('Error loading instructor data:', error);
       toast({
@@ -190,17 +161,7 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
       errors.requiredSkills = 'Please add at least one required skill';
     }
 
-    // Check for duplicate active requests (only when creating new requests)
-    if (!isEditing) {
-      const existingRequest = existingRequests.find(
-        req => req.offeringId === formData.offeringId && 
-               !req.isDeleted && 
-               req.status !== 'cancelled'
-      );
-      if (existingRequest) {
-        errors.offeringId = 'You already have an active TA request for this course offering';
-      }
-    }
+
 
     // Validate course offering is still open for requests
     const selectedOffering = courseOfferings.find(off => off.id === formData.offeringId);
@@ -208,14 +169,8 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
       errors.offeringId = `This course offering is ${selectedOffering.status} and not accepting TA requests`;
     }
 
-    // Validate term dates
-    if (selectedOffering) {
-      const termEndDate = new Date(selectedOffering.term.endDate);
-      const now = new Date();
-      if (termEndDate < now) {
-        errors.offeringId = 'This course offering has already ended';
-      }
-    }
+    // Term date validation is handled in the dropdown filter
+    // Only offerings with active terms are shown in the dropdown
 
     // Validate skill length and duplicates
     const uniqueSkills = new Set(formData.requiredSkills);
@@ -253,14 +208,8 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
     try {
       const token = localStorage.getItem('token');
       
-      // If editing, use PATCH; otherwise use POST
-      const method = isEditing ? 'PATCH' : 'POST';
-      const url = isEditing 
-        ? `/api/instructor/ta-requests/${selectedRequest?.id}` 
-        : '/api/instructor/ta-requests';
-      
-      const response = await fetch(url, {
-        method,
+      const response = await fetch('/api/instructor/ta-requests', {
+        method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -271,33 +220,21 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
       if (response.ok) {
         const result = await response.json();
         
-        if (isEditing) {
-          // Update existing request in the list
-          setExistingRequests(prev => 
-            prev.map(req => req.id === selectedRequest?.id ? result : req)
-          );
-        } else {
-          // Add new request to the list
-          setExistingRequests(prev => [result, ...prev]);
-        }
-        
         // Reset form
         resetForm();
-        setIsEditing(false);
-        setSelectedRequest(null);
 
         // Notify parent component of changes
         onRequestsChange?.();
 
         toast({
           title: 'Success',
-          description: isEditing ? 'TA request updated successfully!' : 'TA request submitted successfully!',
+          description: 'TA request submitted successfully!',
         });
       } else {
         const error = await response.json();
         toast({
-          title: isEditing ? 'Update Error' : 'Submission Error',
-          description: error.error || (isEditing ? 'Failed to update TA request' : 'Failed to submit TA request'),
+          title: 'Submission Error',
+          description: error.error || 'Failed to submit TA request',
           variant: 'destructive',
         });
       }
@@ -313,96 +250,13 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
     }
   };
 
-  const handleUpdateRequest = async (requestId: string, newStatus: TARequest['status']) => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`/api/instructor/ta-requests/${requestId}`, {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
 
-      if (response.ok) {
-        const updatedRequest = await response.json();
-        setExistingRequests(prev => 
-          prev.map(req => req.id === requestId ? updatedRequest : req)
-        );
-        
-        // Notify parent component of changes
-        onRequestsChange?.();
-        
-        toast({
-          title: 'Success',
-          description: `Request status updated to ${newStatus.replace('_', ' ')}`,
-        });
-      } else {
-        const error = await response.json();
-        toast({
-          title: 'Update Error',
-          description: error.error || 'Failed to update request status',
-          variant: 'destructive',
-        });
-      }
-    } catch (error) {
-      console.error('Error updating request:', error);
-      toast({
-        title: 'Network Error',
-        description: 'Failed to update request. Please try again.',
-        variant: 'destructive',
-      });
-    }
-  };
-
-  const handleDeleteRequest = async (requestId: string) => {
-    if (!confirm('Are you sure you want to delete this TA request? This action cannot be undone.')) {
-      return;
-    }
-
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`/api/instructor/ta-requests/${requestId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        setExistingRequests(prev => prev.filter(req => req.id !== requestId));
-        
-        // Notify parent component of changes
-        onRequestsChange?.();
-        
-        toast({
-          title: 'Success',
-          description: 'TA request deleted successfully',
-        });
-      } else {
-        const error = await response.json();
-        toast({
-          title: 'Delete Error',
-          description: error.error || 'Failed to delete request',
-          variant: 'destructive',
-        });
-      }
-    } catch (error) {
-      console.error('Error deleting request:', error);
-      toast({
-        title: 'Network Error',
-        description: 'Failed to delete request. Please try again.',
-        variant: 'destructive',
-      });
-    }
-  };
 
   const resetForm = () => {
     setFormData({
       offeringId: '',
-      numberOfTAs: 1,
-      totalHours: 10,
+      numberOfTAs: 2,
+      totalHours: 24,
       requiredSkills: [],
     });
     setValidationErrors({});
@@ -435,103 +289,8 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
     }));
   };
 
-  const getStatusBadge = (status: TARequest['status']) => {
-    const statusConfig = {
-      draft: { color: 'bg-gray-100 text-gray-800', icon: Clock, label: 'DRAFT' },
-      submitted: { color: 'bg-blue-100 text-blue-800', icon: AlertCircle, label: 'SUBMITTED' },
-      partially_filled: { color: 'bg-yellow-100 text-yellow-800', icon: AlertCircle, label: 'PARTIALLY FILLED' },
-      filled: { color: 'bg-green-100 text-green-800', icon: CheckCircle, label: 'FILLED' },
-      cancelled: { color: 'bg-red-100 text-red-800', icon: X, label: 'CANCELLED' },
-    };
-
-    const config = statusConfig[status] || statusConfig.draft;
-    const Icon = config.icon;
-
-    return (
-      <Badge className={config.color}>
-        <Icon className="w-3 h-3 mr-1" />
-        {config.label}
-      </Badge>
-    );
-  };
-
   const getSelectedOffering = () => {
     return courseOfferings.find(off => off.id === formData.offeringId);
-  };
-
-  const canEditRequest = (request: TARequest) => {
-    return request.status === 'draft' || request.status === 'submitted';
-  };
-
-  const canCancelRequest = (request: TARequest) => {
-    return request.status === 'draft' || request.status === 'submitted';
-  };
-
-  const getRequestActions = (request: TARequest) => {
-    const actions = [];
-
-    if (canEditRequest(request)) {
-      actions.push(
-        <Button
-          key="edit"
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setSelectedRequest(request);
-            setFormData({
-              offeringId: request.offeringId,
-              numberOfTAs: request.numberOfTAs,
-              totalHours: request.totalHours,
-              requiredSkills: request.requiredSkills || [],
-            });
-            setIsEditing(true);
-          }}
-        >
-          <Edit className="w-3 h-3 mr-1" />
-          Edit
-        </Button>
-      );
-    }
-
-    if (canCancelRequest(request)) {
-      actions.push(
-        <Button
-          key="cancel"
-          size="sm"
-          variant="outline"
-          onClick={() => handleUpdateRequest(request.id, 'cancelled')}
-        >
-          <X className="w-3 h-3 mr-1" />
-          Cancel
-        </Button>
-      );
-    }
-
-    if (request.status === 'draft') {
-      actions.push(
-        <Button
-          key="submit"
-          size="sm"
-          onClick={() => handleUpdateRequest(request.id, 'submitted')}
-        >
-          Submit
-        </Button>
-      );
-    }
-
-    actions.push(
-      <Button
-        key="delete"
-        size="sm"
-        variant="destructive"
-        onClick={() => handleDeleteRequest(request.id)}
-      >
-        <Trash2 className="w-3 h-3 mr-1" />
-        Delete
-      </Button>
-    );
-
-    return actions;
   };
 
   if (isLoading) {
@@ -544,186 +303,75 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-gray-900">TA Request Management</h1>
-        <p className="text-gray-600 mt-2">
-          Manage Teaching Assistant requests for your courses
-        </p>
-      </div>
-
-      {/* Statistics Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center">
-              <BookOpen className="h-8 w-8 text-blue-600" />
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-600">Active Courses</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {courseOfferings.filter(off => off.status === 'open').length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center">
-              <Clock className="h-8 w-8 text-yellow-600" />
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-600">Draft Requests</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {existingRequests.filter(req => req.status === 'draft' && !req.isDeleted).length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center">
-              <AlertCircle className="h-8 w-8 text-blue-600" />
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-600">Pending Requests</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {existingRequests.filter(req => req.status === 'submitted' && !req.isDeleted).length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center">
-              <CheckCircle className="h-8 w-8 text-green-600" />
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-600">Filled Requests</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {existingRequests.filter(req => req.status === 'filled' && !req.isDeleted).length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Existing Requests Overview */}
-      {existingRequests.filter(req => !req.isDeleted).length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Your TA Requests</CardTitle>
-            <CardDescription>
-              Track the status of your current TA requests
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {existingRequests
-                .filter(req => !req.isDeleted)
-                .map((request) => {
-                  const offering = courseOfferings.find(off => off.id === request.offeringId);
-                  return (
-                    <div key={request.id} className="border rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex-1">
-                          <div className="font-medium text-lg">
-                            {offering ? `${offering.course.subject} ${offering.course.number} - ${offering.course.title}` : 'Unknown Course'}
-                          </div>
-                          <div className="text-sm text-gray-600 flex items-center gap-4 mt-1">
-                            <span className="flex items-center">
-                              <Calendar className="w-4 h-4 mr-1" />
-                              {offering?.term.code}
-                            </span>
-                            <span className="flex items-center">
-                              <Users className="w-4 h-4 mr-1" />
-                              {request.numberOfTAs} TA(s) • {request.totalHours} hours
-                            </span>
-                            <span className="text-gray-500">
-                              {new Date(request.requestedAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          {getStatusBadge(request.status)}
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => setShowRequestDetails(showRequestDetails === request.id ? null : request.id)}
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </div>
-                      
-                      {showRequestDetails === request.id && (
-                        <div className="mt-3 p-3 bg-gray-50 rounded-lg">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                            <div>
-                              <strong>Required Skills:</strong>
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {request.requiredSkills?.map((skill, index) => (
-                                  <Badge key={index} variant="secondary">{skill}</Badge>
-                                )) || <span className="text-gray-500">None specified</span>}
-                              </div>
-                            </div>
-                            <div>
-                              <strong>Last Updated:</strong> {new Date(request.updatedAt).toLocaleString()}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      
-                      <div className="flex items-center justify-between mt-3 pt-3 border-t">
-                        <div className="flex space-x-2">
-                          {getRequestActions(request)}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+    <div className="w-full px-2 pt-2 pb-6 space-y-6">
 
       {/* TA Request Form */}
-      <Card>
-        <CardHeader>
+      <Card className="w-full max-w-none">
+        <CardHeader className="w-full">
           <CardTitle>
-            {isEditing ? 'Edit TA Request' : 'New TA Request'}
+            New TA Request
           </CardTitle>
           <CardDescription>
-            {isEditing 
-              ? 'Update your TA request details below'
-              : 'Fill out the form below to request Teaching Assistants for your course'
-            }
+            Fill out the form below to request Teaching Assistants for your course
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <CardContent className="w-full px-8">
+          <form onSubmit={handleSubmit} className="space-y-6 w-full">
             {/* Course Offering Selection */}
-            <div className="space-y-2">
+            <div className="space-y-2 w-full">
               <Label htmlFor="offeringId">Course Offering *</Label>
               <Select
                 value={formData.offeringId}
                 onValueChange={(value) => setFormData(prev => ({ ...prev, offeringId: value }))}
-                disabled={isEditing}
+                disabled={courseOfferings.filter(offering => {
+                  if (offering.status !== 'open') return false;
+                  const termEndDate = new Date(offering.term.endDate);
+                  const now = new Date();
+                  return termEndDate > now;
+                }).length === 0}
               >
-                <SelectTrigger className={validationErrors.offeringId ? 'border-red-500' : ''}>
-                  <SelectValue placeholder="Select a course offering" />
+                <SelectTrigger className={`${validationErrors.offeringId ? 'border-red-500' : ''} ${courseOfferings.filter(offering => {
+                  if (offering.status !== 'open') return false;
+                  const termEndDate = new Date(offering.term.endDate);
+                  const now = new Date();
+                  return termEndDate > now;
+                }).length === 0 ? 'bg-gray-100 text-gray-500' : ''}`}>
+                  <SelectValue placeholder={
+                    courseOfferings.filter(offering => {
+                      if (offering.status !== 'open') return false;
+                      const termEndDate = new Date(offering.term.endDate);
+                      const now = new Date();
+                      return termEndDate > now;
+                    }).length === 0 ? "No courses assigned" : "Select a course offering"
+                  } />
                 </SelectTrigger>
                 <SelectContent>
                   {courseOfferings
-                    .filter(offering => offering.status === 'open')
-                    .map((offering) => (
-                      <SelectItem key={offering.id} value={offering.id}>
-                        {offering.course.subject} {offering.course.number} - {offering.course.title} ({offering.section}) - {offering.term.code}
-                      </SelectItem>
-                    ))}
+                    .filter(offering => {
+                      // Check if offering is open
+                      if (offering.status !== 'open') return false;
+                      
+                      // Check if term has not ended (using Docker TZ timezone)
+                      const termEndDate = new Date(offering.term.endDate);
+                      const now = new Date();
+                      return termEndDate > now;
+                    })
+                    .map((offering) => {
+                      const termEndDate = new Date(offering.term.endDate);
+                      const now = new Date();
+                      const daysUntilEnd = Math.ceil((termEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                      
+                      return (
+                        <SelectItem key={offering.id} value={offering.id}>
+                          {offering.course.subject} {offering.course.number} - {offering.course.title} ({offering.section}) - {offering.term.code}
+                          {daysUntilEnd > 0 && (
+                            <span className="text-xs text-gray-500 ml-2">
+                              (Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''})
+                            </span>
+                          )}
+                        </SelectItem>
+                      );
+                    })}
                 </SelectContent>
               </Select>
               {validationErrors.offeringId && (
@@ -735,58 +383,41 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
                   <br />
                   <strong>Enrollment:</strong> {getSelectedOffering()?.seats} students
                   <br />
-                  <strong>Term:</strong> {getSelectedOffering()?.term.name} ({getSelectedOffering()?.term.startDate} - {getSelectedOffering()?.term.endDate})
+                  <strong>Term:</strong> {getSelectedOffering()?.term.name}
                 </div>
               )}
             </div>
 
-            {/* TA Requirements */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="numberOfTAs">Number of TAs Needed *</Label>
-                <Input
-                  id="numberOfTAs"
-                  type="number"
-                  min="1"
-                  max="10"
-                  value={formData.numberOfTAs}
-                  onChange={(e) => setFormData(prev => ({ ...prev, numberOfTAs: parseInt(e.target.value) || 1 }))}
-                  className={validationErrors.numberOfTAs ? 'border-red-500' : ''}
-                />
-                {validationErrors.numberOfTAs && (
-                  <p className="text-sm text-red-500">{validationErrors.numberOfTAs}</p>
-                )}
-                <p className="text-xs text-gray-500">Maximum 10 TAs per request</p>
-              </div>
+            {/* TA Requirements - Fixed Values */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                              <div className="space-y-2">
+                  <Label>Number of TAs</Label>
+                  <div className="p-3 bg-gray-50 border rounded-md">
+                    <span className="text-lg font-semibold text-gray-900">2 TAs</span>
+                    <p className="text-xs text-gray-500 mt-1">Minimum allocation per request</p>
+                  </div>
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="totalHours">Total Hours Required *</Label>
-                <Input
-                  id="totalHours"
-                  type="number"
-                  min="1"
-                  max="200"
-                  value={formData.totalHours}
-                  onChange={(e) => setFormData(prev => ({ ...prev, totalHours: parseInt(e.target.value) || 10 }))}
-                  className={validationErrors.totalHours ? 'border-red-500' : ''}
-                />
-                {validationErrors.totalHours && (
-                  <p className="text-sm text-red-500">{validationErrors.totalHours}</p>
-                )}
-                <p className="text-xs text-gray-500">Maximum 200 hours per request</p>
-              </div>
+                <div className="space-y-2">
+                  <Label>Total Hours Required</Label>
+                  <div className="p-3 bg-gray-50 border rounded-md">
+                    <span className="text-lg font-semibold text-gray-900">24 hours</span>
+                    <p className="text-xs text-gray-500 mt-1">Minimum allocation per request</p>
+                  </div>
+                </div>
             </div>
 
             {/* Required Skills */}
-            <div className="space-y-2">
+            <div className="space-y-2 w-full">
               <Label>Required Skills *</Label>
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full">
                 <Input
                   value={currentSkill}
                   onChange={(e) => setCurrentSkill(e.target.value)}
                   placeholder="e.g., Python, Machine Learning, Statistics"
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
                   maxLength={50}
+                  className="flex-1"
                 />
                 <Button type="button" onClick={addSkill} variant="outline" disabled={!currentSkill.trim()}>
                   <Plus className="w-4 h-4" />
@@ -812,23 +443,48 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
                 <p className="text-sm text-red-500">{validationErrors.requiredSkills}</p>
               )}
               <p className="text-xs text-gray-500">Maximum 10 skills, 50 characters each</p>
+              
+              {/* Skill Suggestions */}
+              <div className="mt-3">
+                <p className="text-sm font-medium text-gray-700 mb-2">Suggested Skills:</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    'Python', 'Java', 'JavaScript', 'C++', 'C#', 'SQL', 'R', 'MATLAB',
+                    'Machine Learning', 'Data Analysis', 'Statistics', 'Linear Algebra',
+                    'Calculus', 'Algorithms', 'Data Structures', 'Web Development',
+                    'Database Design', 'Software Engineering', 'Computer Vision',
+                    'Natural Language Processing', 'Deep Learning', 'Neural Networks',
+                    'Git', 'Docker', 'AWS', 'Linux', 'Networking', 'Cybersecurity'
+                  ].map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => {
+                        if (!formData.requiredSkills.includes(suggestion) && formData.requiredSkills.length < 10) {
+                          setFormData(prev => ({
+                            ...prev,
+                            requiredSkills: [...prev.requiredSkills, suggestion]
+                          }));
+                        }
+                      }}
+                      disabled={formData.requiredSkills.includes(suggestion) || formData.requiredSkills.length >= 10}
+                      className={`px-3 py-1 text-xs rounded-full border transition-colors ${
+                        formData.requiredSkills.includes(suggestion)
+                          ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                          : formData.requiredSkills.length >= 10
+                          ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                          : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 cursor-pointer'
+                      }`}
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* Submit Buttons */}
             <div className="flex justify-end space-x-4">
-              {isEditing && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setIsEditing(false);
-                    setSelectedRequest(null);
-                    resetForm();
-                  }}
-                >
-                  Cancel Edit
-                </Button>
-              )}
               <Button
                 type="button"
                 variant="outline"
@@ -837,14 +493,14 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
               >
                 Reset Form
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting} className="bg-blue-800 hover:bg-blue-900">
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    {isEditing ? 'Updating...' : 'Submitting...'}
+                    Submitting...
                   </>
                 ) : (
-                  isEditing ? 'Update Request' : 'Submit Request'
+                  'Submit Request'
                 )}
               </Button>
             </div>
@@ -862,16 +518,22 @@ const TARequestForm: React.FC<TARequestFormProps> = ({ onRequestsChange }) => {
           </AlertDescription>
         </Alert>
         
-        {courseOfferings.filter(off => off.status === 'open').length === 0 && (
+        {courseOfferings.filter(off => {
+          if (off.status !== 'open') return false;
+          const termEndDate = new Date(off.term.endDate);
+          const now = new Date();
+          return termEndDate > now;
+        }).length === 0 && (
           <Alert>
             <AlertTriangle className="h-4 w-4" />
             <AlertDescription>
-              <strong>No Open Courses:</strong> You don't have any course offerings that are currently open for TA requests. 
+              <strong>No Available Courses:</strong> You don't have any course offerings that are currently open and have active terms for TA requests. 
               Contact your department administrator if you need to open a course for TA requests.
             </AlertDescription>
           </Alert>
         )}
       </div>
+
     </div>
   );
 };
