@@ -46,7 +46,24 @@ export default function BasicInfoPage() {
       
       if (user.id) {
         loadUserProfile(user.id);
-        loadApplication(user.id).catch(err => {
+        
+        // Check if we're continuing a draft application
+        const taApplicationData = localStorage.getItem('taApplicationData');
+        let applicationId: string | undefined;
+        
+        if (taApplicationData) {
+          try {
+            const parsedData = JSON.parse(taApplicationData);
+            if (parsedData.applicationId && parsedData.status === 'draft') {
+              applicationId = parsedData.applicationId;
+              console.log('Continuing draft application:', applicationId);
+            }
+          } catch (error) {
+            console.error('Failed to parse taApplicationData:', error);
+          }
+        }
+        
+        loadApplication(user.id, applicationId).catch(err => {
           console.log('No existing application found, starting fresh');
         });
       }

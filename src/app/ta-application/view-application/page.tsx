@@ -25,6 +25,7 @@ import {
   Eye,
   Download,
   ArrowLeft,
+  ArrowRight,
   TrendingUp,
   CalendarDays,
   Building2,
@@ -88,7 +89,6 @@ export default function ViewApplicationPage() {
       const response = await fetch(`/api/ta-workflow/load-all-applications?userId=${userId}`);
       if (response.ok) {
         const data = await response.json();
-
         setApplications(data.applications || []);
       }
     } catch (error) {
@@ -206,10 +206,25 @@ export default function ViewApplicationPage() {
     });
   };
 
-  const getCompletionPercentage = (sections: any) => {
-    const totalSections = 5;
-    const completedSections = Object.values(sections).filter(Boolean).length;
-    return Math.round((completedSections / totalSections) * 100);
+  const getCompletionPercentage = (sections: any, status?: string) => {
+    // Use the same logic as the progress bar for consistency
+    const sectionOrder = ['basicInfo', 'academicProfile', 'domainPreferences', 'previousExperience', 'weeklyAvailability'];
+    let completedCount = 0;
+    
+    sectionOrder.forEach(sectionKey => {
+      let completed = sections[sectionKey];
+      
+      // Special handling for weekly availability in draft applications
+      if (sectionKey === 'weeklyAvailability' && status === 'draft') {
+        completed = false; // Always show as incomplete for draft applications
+      }
+      
+      if (completed) {
+        completedCount++;
+      }
+    });
+    
+    return Math.round((completedCount / sectionOrder.length) * 100);
   };
 
   const getProgramLevelDisplay = (programLevel: string) => {
@@ -351,7 +366,7 @@ export default function ViewApplicationPage() {
                         <Target className={`w-8 h-8 ${colorScheme.accentColor}`} />
                       </div>
                       <h3 className="font-semibold text-gray-800">Completion</h3>
-                      <p className="text-gray-600">{getCompletionPercentage(selectedApplication.sections)}% Complete</p>
+                      <p className="text-gray-600">{getCompletionPercentage(selectedApplication.sections, selectedApplication.status)}% Complete</p>
                     </div>
                     <div className="text-center">
                       <div className={`w-16 h-16 mx-auto mb-3 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
@@ -973,7 +988,7 @@ export default function ViewApplicationPage() {
                             </div>
                             <div className="flex items-center justify-between text-sm">
                               <span className="text-gray-500">Completion</span>
-                              <span className="font-medium">{getCompletionPercentage(application.sections)}%</span>
+                              <span className="font-medium">{getCompletionPercentage(application.sections, application.status)}%</span>
                             </div>
                           </div>
 
@@ -1076,6 +1091,26 @@ export default function ViewApplicationPage() {
                         {/* Footer */}
                         <div className="mt-6 pt-4 border-t border-gray-200">
                           <p className="text-sm text-gray-500">{statusConfig.description}</p>
+                          
+                          {/* Continue Application Button for Drafts */}
+                          {application.status === 'draft' && (
+                            <div className="mt-4">
+                              <button
+                                onClick={() => {
+                                  // Store the application ID in localStorage so the main page knows to continue this draft
+                                  localStorage.setItem('taApplicationData', JSON.stringify({
+                                    applicationId: application.id,
+                                    status: 'draft'
+                                  }));
+                                  router.push('/ta-application/basic-info');
+                                }}
+                                className={`w-full px-4 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium flex items-center justify-center space-x-2`}
+                              >
+                                <span>Continue Application</span>
+                                <ArrowRight className="w-4 h-4" />
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
