@@ -129,9 +129,35 @@ export default function WeeklyAvailabilityPage() {
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (validateForm()) {
-      router.push("/ta-application/confirmation");
+      // Save data synchronously before navigating to prevent race conditions
+      if (userId) {
+        setIsSaving(true);
+        try {
+          // Force immediate localStorage save to prevent race conditions
+          const dataToSave = JSON.stringify(formData);
+          localStorage.setItem('taApplicationData', dataToSave);
+          console.log("💾 Forced localStorage save before navigation");
+          
+          const result = await saveDraft(userId);
+          if (result.success) {
+            console.log("✅ Data saved before navigation");
+            router.push("/ta-application/confirmation");
+          } else {
+            console.error("❌ Failed to save before navigation:", result.error);
+            alert(`Failed to save your data: ${result.error}. Please try again.`);
+          }
+        } catch (error) {
+          console.error("❌ Error saving before navigation:", error);
+          alert('Failed to save your data. Please try again.');
+        } finally {
+          setIsSaving(false);
+        }
+      } else {
+        // If no userId, just navigate (shouldn't happen in normal flow)
+        router.push("/ta-application/confirmation");
+      }
     }
   };
 

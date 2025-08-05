@@ -12,6 +12,20 @@ import ValidationErrorDisplay from "@/components/ta-application-workflow/Validat
 import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 import { validateAcademicProfile } from "@/lib/ta-workflow/validation";
 
+// Simple validation function for localStorage data
+const validateFormData = (data: any): boolean => {
+  return (
+    data &&
+    typeof data === 'object' &&
+    data.basicInfo &&
+    data.academicProfile &&
+    data.domainPreferences &&
+    data.previousExperience &&
+    data.weeklyAvailability &&
+    data.applicationId
+  );
+};
+
 export default function AcademicProfilePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -24,6 +38,7 @@ export default function AcademicProfilePage() {
     updateAcademicProfile,
     saveDraft,
     loadApplication,
+    verifyDatabaseConsistency,
     resetError,
     getCurrentStep
   } = useTAApplicationLocal();
@@ -34,6 +49,7 @@ export default function AcademicProfilePage() {
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [userId, setUserId] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoadingApplication, setIsLoadingApplication] = useState(true);
 
   // Load user info and roles
   useEffect(() => {
@@ -49,9 +65,10 @@ export default function AcademicProfilePage() {
         if (existingData) {
           try {
             const parsedData = JSON.parse(existingData);
-            if (parsedData.applicationId) {
-              console.log('✅ Found existing application data with ID:', parsedData.applicationId);
-              return; // Don't call loadApplication if we already have data
+            if (parsedData.applicationId && validateFormData(parsedData)) {
+              console.log('✅ Found valid existing application data with ID:', parsedData.applicationId);
+              setIsLoadingApplication(false); // Set loading to false since we have data
+              return; // Don't call loadApplication if we already have valid data
             }
           } catch (error) {
             console.log('Failed to parse existing application data');
@@ -60,9 +77,15 @@ export default function AcademicProfilePage() {
         
         // Only try to load existing application data if we don't already have an applicationId
         if (!formData.applicationId) {
-          loadApplication(user.id).catch(err => {
+          setIsLoadingApplication(true);
+          loadApplication(user.id).then(() => {
+            setIsLoadingApplication(false);
+          }).catch(err => {
             console.log('No existing application found, starting fresh');
+            setIsLoadingApplication(false);
           });
+        } else {
+          setIsLoadingApplication(false);
         }
       }
     } catch (error) {
@@ -153,9 +176,52 @@ export default function AcademicProfilePage() {
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (validateForm()) {
-      router.push("/ta-application/domain-selection");
+      // Save data synchronously before navigating to prevent race conditions
+      if (userId) {
+        setIsSaving(true);
+        try {
+          // Force immediate localStorage save to prevent race conditions
+          const dataToSave = JSON.stringify(formData);
+          localStorage.setItem('taApplicationData', dataToSave);
+          console.log("💾 Forced localStorage save before navigation");
+          
+          // Step 1: Save to database
+          const saveResult = await saveDraft(userId);
+          if (!saveResult.success) {
+            console.error("❌ Failed to save before navigation:", saveResult.error);
+            alert(`Failed to save your data: ${saveResult.error}. Please try again.`);
+            return;
+          }
+          
+          // Step 2: Verify database consistency
+          console.log("🔍 Verifying database consistency...");
+          const verifyResult = await verifyDatabaseConsistency(userId, formData);
+          if (!verifyResult.success) {
+            console.error("❌ Database verification failed:", verifyResult.error);
+            alert(`Database verification failed: ${verifyResult.error}. Please try again.`);
+            return;
+          }
+          
+          if (!verifyResult.isConsistent) {
+            console.error("❌ Database inconsistency detected");
+            alert("Database inconsistency detected. Please try again or contact support.");
+            return;
+          }
+          
+          console.log("✅ Database consistency verified, proceeding to next page");
+          router.push("/ta-application/domain-selection");
+        } catch (error) {
+          console.error("❌ Error in continue process:", error);
+          alert('Failed to save your data. Please try again.');
+        } finally {
+          setIsSaving(false);
+        }
+      } else {
+        // If no userId, just navigate (shouldn't happen in normal flow)
+        router.push("/ta-application/domain-selection");
+      }
     }
   };
 
@@ -192,14 +258,23 @@ export default function AcademicProfilePage() {
                 </div>
               )}
               
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-                <AcademicProfileForm 
-                  data={formData.academicProfile} 
-                  onChange={handleFormChange} 
-                  userRoles={userRoles} 
-                  applicationId={formData.applicationId}
-                />
-              </div>
+              {isLoadingApplication ? (
+                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                  <div className="flex items-center justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                    <span className="ml-3 text-gray-600">Loading application data...</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                  <AcademicProfileForm 
+                    data={formData.academicProfile} 
+                    onChange={handleFormChange} 
+                    userRoles={userRoles} 
+                    applicationId={formData.applicationId}
+                  />
+                </div>
+              )}
 
               <div className="mt-8 mb-8">
                 <p className="text-gray-600 text-lg leading-relaxed">
@@ -213,7 +288,7 @@ export default function AcademicProfilePage() {
                 <button 
                   onClick={handleBack}
                   className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-                  disabled={isSaving}
+                  disabled={isSaving || isLoadingApplication}
                 >
                   Back
                 </button>
@@ -221,7 +296,7 @@ export default function AcademicProfilePage() {
                   <button 
                     onClick={handleSaveDraft}
                     className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50"
-                    disabled={isSaving || !userId}
+                    disabled={isSaving || !userId || isLoadingApplication}
                   >
                     {isSaving ? 'Saving...' : 'Save Draft'}
                   </button>
@@ -237,7 +312,7 @@ export default function AcademicProfilePage() {
                     <button 
                       onClick={handleContinue}
                       className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
-                      disabled={isSaving}
+                      disabled={isSaving || isLoadingApplication}
                     >
                       Continue
                     </button>

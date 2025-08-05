@@ -23,6 +23,7 @@ export default function DomainSelectionPage() {
     updateDomainPreferences,
     saveDraft,
     loadApplication,
+    verifyDatabaseConsistency,
     resetError,
     getCurrentStep
   } = useTAApplicationLocal();
@@ -151,9 +152,52 @@ export default function DomainSelectionPage() {
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (validateForm()) {
-      router.push("/ta-application/previous-experience");
+      // Save data synchronously before navigating to prevent race conditions
+      if (userId) {
+        setIsSaving(true);
+        try {
+          // Force immediate localStorage save to prevent race conditions
+          const dataToSave = JSON.stringify(formData);
+          localStorage.setItem('taApplicationData', dataToSave);
+          console.log("💾 Forced localStorage save before navigation");
+          
+          // Step 1: Save to database
+          const saveResult = await saveDraft(userId);
+          if (!saveResult.success) {
+            console.error("❌ Failed to save before navigation:", saveResult.error);
+            alert(`Failed to save your data: ${saveResult.error}. Please try again.`);
+            return;
+          }
+          
+          // Step 2: Verify database consistency
+          console.log("🔍 Verifying database consistency...");
+          const verifyResult = await verifyDatabaseConsistency(userId, formData);
+          if (!verifyResult.success) {
+            console.error("❌ Database verification failed:", verifyResult.error);
+            alert(`Database verification failed: ${verifyResult.error}. Please try again.`);
+            return;
+          }
+          
+          if (!verifyResult.isConsistent) {
+            console.error("❌ Database inconsistency detected");
+            alert("Database inconsistency detected. Please try again or contact support.");
+            return;
+          }
+          
+          console.log("✅ Database consistency verified, proceeding to next page");
+          router.push("/ta-application/previous-experience");
+        } catch (error) {
+          console.error("❌ Error in continue process:", error);
+          alert('Failed to save your data. Please try again.');
+        } finally {
+          setIsSaving(false);
+        }
+      } else {
+        // If no userId, just navigate (shouldn't happen in normal flow)
+        router.push("/ta-application/previous-experience");
+      }
     }
   };
 

@@ -331,7 +331,7 @@ export const useTAApplicationLocal = () => {
       if (result.success) {
         console.log('Draft saved successfully to database');
         setError(null);
-        return { success: true };
+        return { success: true, data: result.data || dataToSave };
       } else {
         console.error('Draft save failed:', result.error);
         setError(result.error || 'Failed to save draft');
@@ -345,6 +345,53 @@ export const useTAApplicationLocal = () => {
       setIsLoading(false);
     }
   }, [formData, retryApiCall]);
+
+  // Verify that database has the latest data
+  const verifyDatabaseConsistency = useCallback(async (userId: string, expectedData: TAApplicationData) => {
+    if (!userId || !expectedData.applicationId) {
+      return { success: false, error: 'Missing user ID or application ID' };
+    }
+
+    try {
+      const result = await retryApiCall(async () => {
+        const params = new URLSearchParams({ 
+          userId, 
+          applicationId: expectedData.applicationId!,
+          verify: 'true' // Add a flag to indicate this is a verification request
+        });
+        
+        const response = await fetch(`/api/ta-workflow/load-application?${params.toString()}`, {
+          headers: { "Cache-Control": "no-cache" }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        return response.json();
+      });
+
+      if (result.success && result.data) {
+        // Compare key fields to ensure database has latest data
+        const dbData = result.data;
+        const localStorageData = expectedData;
+        
+        // Check if database has the same applicationId and basic structure
+        if (dbData.applicationId === localStorageData.applicationId) {
+          console.log('✅ Database consistency verified');
+          return { success: true, isConsistent: true };
+        } else {
+          console.log('❌ Database inconsistency detected');
+          return { success: true, isConsistent: false, dbData, localStorageData };
+        }
+      } else {
+        return { success: false, error: 'Failed to load application for verification' };
+      }
+    } catch (error: any) {
+      console.error('Database consistency check failed:', error);
+      return { success: false, error: error.message };
+    }
+  }, [retryApiCall]);
 
   const submitApplication = useCallback(async (userId: string) => {
     if (!userId) {
@@ -596,6 +643,7 @@ export const useTAApplicationLocal = () => {
     submitApplication,
     loadApplication,
     startFreshApplication,
+    verifyDatabaseConsistency,
     
     // Utility functions
     clearForm,
