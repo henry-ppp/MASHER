@@ -85,40 +85,69 @@ export async function GET(req: NextRequest) {
         const filterConflict = url.searchParams.get('conflict') === 'true';
 
         // --- 3. Unassigned Courses ---
-        // Offerings with zero assigned allocations
-        // For each offering, check if there is any allocation (via joins) with status = 'assigned'
-        const offeringIdToHasAssigned = new Map();
-        const offeringIdToHasConflict = new Map();
-        for (const offering of offerings) {
-            // Find requests for this offering
-            const offeringRequests = requests.filter(r => r.offeringId === offering.id);
-            const offeringRequestIds = offeringRequests.map(r => r.id);
-            // Find applications for these requests via allocations
-            const offeringApplications = applications.filter(a => {
-                const allocation = allocations.find(alloc => alloc.applicationId === a.id);
-                return allocation && offeringRequestIds.includes(allocation.requestId);
-            });
-            const offeringAppIds = offeringApplications.map(a => a.id);
-            // Find assigned allocations for these applications
-            const hasAssigned = assignedAllocations.some(a => offeringAppIds.includes(a.applicationId));
-            offeringIdToHasAssigned.set(offering.id, hasAssigned);
-            // Find conflicts for this offering
-            const hasConflict = allocations.some(a => offeringRequestIds.includes(a.requestId) && a.status === 'declined');
-            offeringIdToHasConflict.set(offering.id, hasConflict);
-        }
-        // Now filter offerings by the same logic as the table
+        // Use the same logic as the table to determine course status
         let unassignedCourses = 0;
         for (const offering of offerings) {
-            const hasAssigned = offeringIdToHasAssigned.get(offering.id);
-            const hasConflict = offeringIdToHasConflict.get(offering.id);
+            // Find instructor for this offering
+            const instructor = await db.select().from(schema.instructors).where(eq(schema.instructors.courseOfferingId, offering.id)).limit(1);
+            const instructorAssigned = instructor.length > 0;
+            
+            // Find TA requests for this offering
+            const offeringRequests = requests.filter(r => r.offeringId === offering.id);
+            const hasTARequest = offeringRequests.length > 0;
+            
+            // Calculate TA assignment totals for this offering
+            let totalTasRequested = 0;
+            let totalTasAssigned = 0;
+            
+            for (const request of offeringRequests) {
+                totalTasRequested += request.numberOfTAs || 0;
+                
+                // Find accepted allocations for this request
+                const requestAllocations = allocations.filter(a => a.requestId === request.id && a.status === 'accepted');
+                totalTasAssigned += requestAllocations.length;
+            }
+            
+            // Determine course status using the same logic as the table
+            let courseStatus = 'Unassigned';
+            
+            if (!instructorAssigned) {
+                courseStatus = 'Instructor not assigned';
+            } else if (!hasTARequest) {
+                courseStatus = 'Pending TA request';
+            } else if (totalTasAssigned > totalTasRequested && totalTasRequested > 0) {
+                courseStatus = 'Over Assigned';
+            } else if (totalTasAssigned >= totalTasRequested && totalTasRequested > 0) {
+                courseStatus = 'Assigned';
+            } else if (totalTasAssigned > 0) {
+                courseStatus = 'Partially Assigned';
+            } else {
+                courseStatus = 'Unassigned';
+            }
+            
+            // Check for conflicts
+            const hasConflict = allocations.some(a => 
+                offeringRequests.some(r => r.id === a.requestId) && a.status === 'declined'
+            );
+            if (hasConflict) {
+                courseStatus = 'Conflicts';
+            }
+            
+            // Count as unassigned if status is NOT "Assigned" or "Over Assigned"
+            const isAssigned = courseStatus === 'Assigned' || courseStatus === 'Over Assigned';
+            
+            // Apply filters
             let include = false;
-            if (statusFilters.unassigned && !hasAssigned && !hasConflict) include = true;
-            if (statusFilters.assigned && hasAssigned && !hasConflict) include = true;
-            if (statusFilters.conflicts && hasConflict) include = true;
-            // (Optionally add partiallyAssigned logic here if needed)
+            if (statusFilters.unassigned && !isAssigned && courseStatus !== 'Conflicts') include = true;
+            if (statusFilters.assigned && isAssigned) include = true;
+            if (statusFilters.partiallyAssigned && courseStatus === 'Partially Assigned') include = true;
+            if (statusFilters.conflicts && courseStatus === 'Conflicts') include = true;
+            
             if (include) {
                 if (!filterConflict || hasConflict) {
-                    unassignedCourses++;
+                    if (!isAssigned) {
+                        unassignedCourses++;
+                    }
                 }
             }
         }
