@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
 import { useRouter } from 'next/navigation';
+import SimpleSidebar from './simpleSidebar';
+import { useGlobalLogoutModal } from './GlobalLogoutModal';
 
 export default function AnalyticsSidebar() {
   const [isCoursesExpanded, setIsCoursesExpanded] = useState(false);
@@ -18,8 +20,11 @@ export default function AnalyticsSidebar() {
   // Mobile sidebar state
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+  const [isSimpleMode, setIsSimpleMode] = useState(false);
+  const { showLogoutModal } = useGlobalLogoutModal();
 
   const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
+  const toggleSimpleMode = () => setIsSimpleMode(prev => !prev);
   
   const departments = [
     { name: 'Computer Science', path: 'computer-science', color: 'bg-blue-500', hoverColor: 'hover:bg-blue-600', textColor: 'text-blue-700', bgColor: 'bg-blue-100' },
@@ -255,6 +260,28 @@ export default function AnalyticsSidebar() {
         )}
       </button>
 
+      {/* Simple mode toggle arrow - positioned at right edge of sidebar */}
+      <button
+        onClick={toggleSimpleMode}
+        className={`fixed top-1/2 -translate-y-1/2 z-50 p-2 rounded-r-xl bg-gradient-to-r ${theme.bg} text-white border-none shadow-lg transition-all duration-300 hover:shadow-xl ${theme.glow} hidden xl:block`}
+        aria-label={isSimpleMode ? 'Switch to full sidebar' : 'Switch to simple sidebar'}
+        style={{ 
+          left: isSimpleMode ? '80px' : '256px', 
+          transition: 'left 300ms ease-in-out',
+          transform: 'translateY(-50%)'
+        }}
+      >
+        {isSimpleMode ? (
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+          </svg>
+        ) : (
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+          </svg>
+        )}
+      </button>
+
       {/* Overlay */}
       {isMobile && isSidebarOpen && (
         <div
@@ -263,15 +290,17 @@ export default function AnalyticsSidebar() {
         />
       )}
 
-      
-    <aside
-        className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
-        style={{
-          height: 'calc(100vh - 2rem)',
-          top: '0',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)'
-        }}
-      >
+      {isSimpleMode ? (
+        <SimpleSidebar onLogoutClick={showLogoutModal} />
+      ) : (
+        <aside
+          className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
+          style={{
+            height: 'calc(100vh - 2rem)',
+            top: '0',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)'
+          }}
+        >
       {/* Logo Header */}
       <div className="p-6 border-b border-white/20 flex-shrink-0">
         <Link href="/dashboard" className="group">
@@ -948,7 +977,10 @@ export default function AnalyticsSidebar() {
         </div>
       </div>
       
-    </aside>
-  </>
+        </aside>
+      )}
+
+
+    </>
   );
 }
