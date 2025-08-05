@@ -15,6 +15,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import * as XLSX from 'xlsx';
 
 interface SchedulerTableProps {
   data: CourseData[];
@@ -164,13 +165,74 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
         }
     }, []);
 
+    // Helper function to preprocess Workday-specific data formats
+
+
+    const parseFileContent = async (file: File): Promise<any[]> => {
+        const fileName = file.name.toLowerCase();
+        
+        let csvText: string;
+        
+        if (fileName.endsWith('.csv')) {
+            // Read CSV file directly
+            csvText = await file.text();
+        } else if (fileName.endsWith('.xlsx')) {
+            // Convert XLSX to CSV in memory
+            const arrayBuffer = await file.arrayBuffer();
+            const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            
+            // Get the first sheet
+            const sheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheetName];
+            
+            // Convert to CSV string
+            csvText = XLSX.utils.sheet_to_csv(worksheet);
+        } else {
+            throw new Error(`Unsupported file format: ${file.name}. Please use CSV or XLSX files.`);
+        }
+        
+        // Parse CSV (same logic for both CSV and converted XLSX)
+        const lines = csvText.split('\n').filter(line => line.trim());
+        
+        if (lines.length < 2) {
+            throw new Error(`Invalid file format in ${file.name}: must have at least a header and one data row`);
+        }
+
+        // Parse CSV header - handle quoted headers and trim whitespace
+        const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+        
+        // Parse data rows
+        const csvData = [];
+        
+        for (let i = 1; i < lines.length; i++) {
+            const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+            
+            // Handle cases where values array is shorter than headers
+            while (values.length < headers.length) {
+                values.push('');
+            }
+            
+            // Truncate if values array is longer than headers
+            const paddedValues = values.slice(0, headers.length);
+
+            const row = {};
+            headers.forEach((header, index) => {
+                row[header] = paddedValues[index] || '';
+            });
+
+            csvData.push(row);
+        }
+
+        return csvData;
+    };
+
     // Bulk import handler
     const handleBulkImport = useCallback(async () => {
         try {
             // Create a file input element
             const fileInput = document.createElement('input');
             fileInput.type = 'file';
-            fileInput.accept = '.csv';
+            fileInput.accept = '.csv,.xlsx';
             fileInput.multiple = true;
             
             fileInput.onchange = async (event) => {
@@ -178,19 +240,23 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                 if (!files || files.length === 0) return;
 
                 try {
-                    // Validate that all files are CSV
-                    const csvFiles = Array.from(files).filter(file => file.name.toLowerCase().endsWith('.csv'));
-                    if (csvFiles.length !== files.length) {
-                        alert('Please select only CSV files for bulk import');
+                    // Validate that all files are supported formats
+                    const supportedFiles = Array.from(files).filter(file => {
+                        const fileName = file.name.toLowerCase();
+                        return fileName.endsWith('.csv') || fileName.endsWith('.xlsx');
+                    });
+                    
+                    if (supportedFiles.length !== files.length) {
+                        alert('Please select only CSV or XLSX files for bulk import');
                         return;
                     }
 
-                    if (csvFiles.length === 0) {
-                        alert('Please select at least one CSV file');
+                    if (supportedFiles.length === 0) {
+                        alert('Please select at least one CSV or XLSX file');
                         return;
                     }
 
-                    // Process each CSV file
+                    // Process each file
                     const results = {
                         processed: 0,
                         coursesCreated: 0,
@@ -199,100 +265,61 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                         errors: [] as string[]
                     };
 
-                    for (const file of csvFiles) {
+                    for (const file of supportedFiles) {
                         try {
-                            // Parse CSV content
-                            const text = await file.text();
-                            const lines = text.split('\n').filter(line => line.trim());
+                            // Parse file content using the helper function
+                            const csvData = await parseFileContent(file);
                             
-                            if (lines.length < 2) {
-                                results.errors.push(`Invalid CSV format in ${file.name}: must have at least a header and one data row`);
+                            if (csvData.length === 0) {
+                                results.errors.push(`No valid data found in ${file.name}`);
                                 continue;
                             }
 
-                            // Parse CSV header
-                            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-                            
-                            // Expected headers based on the actual CSV format (separate description and code columns)
+                            // Expected headers based on Workday CSV format
                             const expectedHeaders = [
                                 'type', 'subject', 'number', 'title', 'description', 'code', 'name',
                                 'start_date', 'end_date', 'section', 'seats', 'status',
                                 'syllabus_url', 'day_of_week', 'start_time', 'end_time'
                             ];
 
-                            // Validate headers
-                            const missingHeaders = expectedHeaders.filter(h => !headers.includes(h));
-                            if (missingHeaders.length > 0) {
-                                results.errors.push(`CSV ${file.name} is missing required headers: ${missingHeaders.join(', ')}`);
-                                continue;
-                            }
-
-                            // Parse data rows and convert to bulk import format
-                            const bulkData = [];
+                            // Normalize headers (remove quotes, trim whitespace, lowercase for comparison)
+                            const normalizeHeader = (header: string) => header.replace(/"/g, '').trim().toLowerCase();
+                            const normalizedExpectedHeaders = expectedHeaders.map(normalizeHeader);
                             
-                            for (let i = 1; i < lines.length; i++) {
-                                const values = lines[i].split(',').map(v => v.trim().replace(/"/g, ''));
-                                if (values.length !== headers.length) continue;
-
-                                const row = {};
-                                headers.forEach((header, index) => {
-                                    row[header] = values[index];
-                                });
-
-                                // Skip if not a course type
-                                if (row['type'] !== 'course') continue;
-
-                                // Create course record (only once per unique course)
-                                const courseExists = bulkData.some(item => 
-                                    item.type === 'course' && 
-                                    item.subject === row['subject'] && 
-                                    item.number === row['number']
-                                );
-
-                                if (!courseExists) {
-                                    bulkData.push({
-                                        type: 'course',
-                                        subject: row['subject'],
-                                        number: row['number'],
-                                        title: row['title'],
-                                        description: `${row['subject']} ${row['number']} - ${row['title']}`
-                                    });
-                                }
-
-                                // Create term record (only once per unique term)
-                                const termExists = bulkData.some(item => 
-                                    item.type === 'term' && 
-                                    item.code === row['code']
-                                );
-
-                                if (!termExists) {
-                                    bulkData.push({
-                                        type: 'term',
-                                        code: row['code'],
-                                        name: row['name'],
-                                        start_date: row['start_date'],
-                                        end_date: row['end_date']
-                                    });
-                                }
-
-                                // Create offering record
-                                bulkData.push({
-                                    type: 'offering',
-                                    course_id: `${row['subject']}-${row['number']}`,
-                                    term_id: row['code'],
-                                    section: row['section'],
-                                    seats: parseInt(row['seats']) || 0,
-                                    status: row['status'] || 'draft',
-                                    start_date: row['start_date'],
-                                    end_date: row['end_date'],
-                                    syllabus_url: row['syllabus_url'] || null
-                                });
-                            }
-
-                            if (bulkData.length === 0) {
-                                results.errors.push(`No valid data found in ${file.name}`);
+                            // Get and normalize actual headers from the first row
+                            const actualHeaders = Object.keys(csvData[0] || {});
+                            const normalizedActualHeaders = actualHeaders.map(normalizeHeader);
+                            
+                            // Create a mapping from normalized headers to actual headers
+                            const headerMapping: { [key: string]: string } = {};
+                            actualHeaders.forEach((actualHeader, index) => {
+                                const normalized = normalizedActualHeaders[index];
+                                headerMapping[normalized] = actualHeader;
+                            });
+                            
+                            // Check for missing headers
+                            const missingHeaders = normalizedExpectedHeaders.filter(expected => 
+                                !normalizedActualHeaders.includes(expected)
+                            );
+                            
+                            if (missingHeaders.length > 0) {
+                                results.errors.push(`${file.name} is missing required headers: ${missingHeaders.join(', ')}`);
                                 continue;
                             }
+                            
+                            // Normalize the data to use expected header names
+                            const normalizedCsvData = csvData.map(row => {
+                                const normalizedRow: any = {};
+                                actualHeaders.forEach(actualHeader => {
+                                    const normalizedHeader = normalizeHeader(actualHeader);
+                                    if (normalizedExpectedHeaders.includes(normalizedHeader)) {
+                                        // Map back to the expected header name
+                                        const expectedHeader = expectedHeaders[normalizedExpectedHeaders.indexOf(normalizedHeader)];
+                                        normalizedRow[expectedHeader] = row[actualHeader];
+                                    }
+                                });
+                                return normalizedRow;
+                            });
 
                             // Get authentication token
                             const token = localStorage.getItem('token');
@@ -300,32 +327,57 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                 throw new Error('Authentication required. Please log in again.');
                             }
 
-                            // Send to existing bulk import API
-                            const res = await fetch('/api/admin/academic/bulk', {
+                            // First, parse the Workday CSV format
+                            const parseRes = await fetch('/api/admin/academic/parse-workday', {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',
                                     'Authorization': `Bearer ${token}`,
                                 },
-                                body: JSON.stringify(bulkData)
+                                body: JSON.stringify({ csvData: normalizedCsvData })
                             });
 
-                            if (!res.ok) {
-                                const errorData = await res.json();
-                                throw new Error(errorData.message || 'Failed to import data');
+                            if (!parseRes.ok) {
+                                const errorData = await parseRes.json();
+                                throw new Error(errorData.message || 'Failed to parse CSV data');
                             }
 
-                            const result = await res.json();
-                            const totalCreated = (result.imported?.courses || 0) + (result.imported?.terms || 0) + (result.imported?.offerings || 0);
+                            const parseResult = await parseRes.json();
                             
-                            if (totalCreated > 0) {
-                                results.processed++;
-                                results.coursesCreated += result.imported?.courses || 0;
-                                results.termsCreated += result.imported?.terms || 0;
-                                results.offeringsCreated += result.imported?.offerings || 0;
+                            if (parseResult.errors && parseResult.errors.length > 0) {
+                                results.errors.push(...parseResult.errors.map((err: string) => `${file.name}: ${err}`));
+                            }
+
+                            // Then, send parsed data to bulk import API
+                            if (parseResult.bulkData && parseResult.bulkData.length > 0) {
+                                const bulkRes = await fetch('/api/admin/academic/bulk', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Authorization': `Bearer ${token}`,
+                                    },
+                                    body: JSON.stringify(parseResult.bulkData)
+                                });
+
+                                if (!bulkRes.ok) {
+                                    const errorData = await bulkRes.json();
+                                    throw new Error(errorData.message || 'Failed to import data');
+                                }
+
+                                const bulkResult = await bulkRes.json();
+                                const totalCreated = (bulkResult.imported?.courses || 0) + (bulkResult.imported?.terms || 0) + (bulkResult.imported?.offerings || 0);
+                                
+                                if (totalCreated > 0) {
+                                    results.processed++;
+                                    results.coursesCreated += bulkResult.imported?.courses || 0;
+                                    results.termsCreated += bulkResult.imported?.terms || 0;
+                                    results.offeringsCreated += bulkResult.imported?.offerings || 0;
+                                } else {
+                                    // Nothing was created (existing course/term combination)
+                                    results.errors.push(`No new data created for ${file.name} - course and term combination already exists`);
+                                }
                             } else {
-                                // Nothing was created (existing course/term combination)
-                                results.errors.push(`No new data created for ${file.name} - course and term combination already exists`);
+                                results.errors.push(`No valid data to import from ${file.name}`);
                             }
                             
                         } catch (err) {

@@ -73,111 +73,106 @@ export function AcademicCSVImport() {
   }, [])
 
   const handleImport = async (data: any[]) => {
-    // Validate data format
-    const invalidRows = data.filter((row) => {
-      if (!VALID_TYPES.includes(row.type as AcademicType)) {
-        return true
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) throw new Error('Not authenticated')
+
+      // Validate that data has the expected Workday CSV format
+      const requiredHeaders = [
+        'type', 'subject', 'number', 'title', 'description', 'code', 'name',
+        'start_date', 'end_date', 'section', 'seats', 'status',
+        'syllabus_url', 'day_of_week', 'start_time', 'end_time'
+      ]
+
+      const invalidRows = data.filter((row) => {
+        // Check if all required fields are present
+        return requiredHeaders.some(header => !row.hasOwnProperty(header))
+      })
+
+      if (invalidRows.length > 0) {
+        throw new Error(`Invalid CSV format. Missing required headers: ${requiredHeaders.join(', ')}`)
       }
 
-      // For the new format, each row should have both course and offering info
-      return !row.subject || !row.number || !row.title || !row.code || !row.name || !row.section || !row.seats
-    })
-
-    if (invalidRows.length > 0) {
-      const errorMessages = invalidRows.map((row) => {
-        return `row (${row.subject || ''}-${row.number || ''}-${row.section || ''})`
+      // First, parse the Workday CSV format
+      const parseRes = await fetch('/api/admin/academic/parse-workday', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ csvData: data })
       })
-      throw new Error(`Invalid data found in rows: ${errorMessages.join(", ")}`)
-    }
 
-    // Process each row
-    for (const row of data) {
-      try {
-        const token = localStorage.getItem('token')
-        if (!token) throw new Error('Not authenticated')
+      if (!parseRes.ok) {
+        const errorData = await parseRes.json()
+        throw new Error(errorData.message || 'Failed to parse CSV data')
+      }
 
-        // First, create or find the course
-        let course = courses.find(c => c.subject === row.subject && c.number === row.number)
-        if (!course) {
-          const courseResponse = await fetch('/api/admin/courses', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              subject: row.subject,
-              number: row.number,
-              title: row.title,
-              description: row.description
-            })
-          })
+      const parseResult = await parseRes.json()
+      
+      if (parseResult.errors && parseResult.errors.length > 0) {
+        throw new Error(`Parsing errors: ${parseResult.errors.join(', ')}`)
+      }
 
-          if (!courseResponse.ok) {
-            const error = await courseResponse.json()
-            throw new Error(error.message || 'Failed to create course')
-          }
-
-          course = await courseResponse.json()
-          setCourses(prev => [...prev, course])
-        }
-
-        // Then, create or find the term
-        let term = terms.find(t => t.code === row.code)
-        if (!term) {
-          const termResponse = await fetch('/api/admin/terms', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              code: row.code,
-              name: row.name,
-              startDate: row.start_date,
-              endDate: row.end_date
-            })
-          })
-
-          if (!termResponse.ok) {
-            const error = await termResponse.json()
-            throw new Error(error.message || 'Failed to create term')
-          }
-
-          term = await termResponse.json()
-          setTerms(prev => [...prev, term])
-        }
-
-        // Finally, create the offering
-        const offeringResponse = await fetch('/api/admin/offerings', {
+      // Then, send parsed data to bulk import API
+      if (parseResult.bulkData && parseResult.bulkData.length > 0) {
+        const bulkRes = await fetch('/api/admin/academic/bulk', {
           method: 'POST',
           headers: {
+            'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            courseId: course.id,
-            termId: term.id,
-            section: row.section,
-            seats: parseInt(row.seats),
-            status: row.status || 'draft',
-            startDate: row.start_date,
-            endDate: row.end_date,
-            syllabusUrl: row.syllabus_url
-          })
+          body: JSON.stringify(parseResult.bulkData)
         })
 
-        if (!offeringResponse.ok) {
-          const error = await offeringResponse.json()
-          throw new Error(error.message || 'Failed to create offering')
+        if (!bulkRes.ok) {
+          const errorData = await bulkRes.json()
+          throw new Error(errorData.message || 'Failed to import data')
         }
 
-        const newOffering = await offeringResponse.json()
-        setOfferings(prev => [...prev, newOffering])
-        toast.success(`Created offering ${row.subject}-${row.number}-${row.section}`)
-      } catch (error) {
-        toast.error(`Failed to process row ${row.subject}-${row.number}-${row.section}: ${error instanceof Error ? error.message : 'Unknown error'}`)
+        const bulkResult = await bulkRes.json()
+        
+        // Update local state with new data
+        if (bulkResult.imported?.courses > 0) {
+          // Refresh courses data
+          const coursesRes = await fetch('/api/admin/courses', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          })
+          if (coursesRes.ok) {
+            const newCourses = await coursesRes.json()
+            setCourses(newCourses)
+          }
+        }
+
+        if (bulkResult.imported?.terms > 0) {
+          // Refresh terms data
+          const termsRes = await fetch('/api/admin/terms', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          })
+          if (termsRes.ok) {
+            const newTerms = await termsRes.json()
+            setTerms(newTerms)
+          }
+        }
+
+        if (bulkResult.imported?.offerings > 0) {
+          // Refresh offerings data
+          const offeringsRes = await fetch('/api/admin/offerings', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          })
+          if (offeringsRes.ok) {
+            const newOfferings = await offeringsRes.json()
+            setOfferings(newOfferings)
+          }
+        }
+
+        toast.success(`Successfully imported ${bulkResult.imported?.courses || 0} courses, ${bulkResult.imported?.terms || 0} terms, and ${bulkResult.imported?.offerings || 0} offerings`)
+      } else {
+        throw new Error('No valid data to import')
       }
+    } catch (error) {
+      toast.error(`Import failed: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      throw error
     }
   }
 
@@ -362,7 +357,7 @@ export function AcademicCSVImport() {
         <>
           <CSVImportWrapper
             title="Import Academic Data"
-            description="Import courses, terms, offerings, and meetings from a CSV file."
+            description="Import courses, terms, offerings, and meetings from a CSV or XLSX file."
             onImport={handleImport}
             onUndo={handleUndo}
             templateUrl="/templates/academic.csv"
