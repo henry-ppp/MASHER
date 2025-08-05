@@ -16,6 +16,10 @@ export interface AcademicProfile {
   gpa: string;
   percentage: string;
   department: string;
+  documents?: {
+    resume?: { id: string; fileName: string; uploadedAt: string };
+    transcript?: { id: string; fileName: string; uploadedAt: string };
+  };
 }
 
 export interface DomainPreferences {
@@ -77,6 +81,7 @@ const initialFormData: TAApplicationData = {
     gpa: '',
     percentage: '',
     department: '',
+    documents: {},
   },
   domainPreferences: {
     domains: [],

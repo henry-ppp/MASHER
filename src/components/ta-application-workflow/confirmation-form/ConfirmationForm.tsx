@@ -11,7 +11,8 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
-  Shield
+  Shield,
+  FileText
 } from "lucide-react";
 import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 
@@ -199,23 +200,64 @@ const ConfirmationForm: React.FC<ConfirmationFormProps> = ({ onSubmit, onNavigat
   );
 
   const renderAcademicProfile = (data: any) => (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Major</label>
-        <p className="text-gray-900 font-medium">{data?.major || "Not provided"}</p>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-500">Major</label>
+          <p className="text-gray-900 font-medium">{data?.major || "Not provided"}</p>
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-500">Year Standing</label>
+          <p className="text-gray-900 font-medium">{data?.yearStanding || "Not provided"}</p>
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-500">GPA</label>
+          <p className="text-gray-900 font-medium">{data?.gpa || "Not provided"}</p>
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-500">Percentage</label>
+          <p className="text-gray-900 font-medium">{data?.percentage || "Not provided"}</p>
+        </div>
       </div>
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Year Standing</label>
-        <p className="text-gray-900 font-medium">{data?.yearStanding || "Not provided"}</p>
-      </div>
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">GPA</label>
-        <p className="text-gray-900 font-medium">{data?.gpa || "Not provided"}</p>
-      </div>
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-500">Percentage</label>
-        <p className="text-gray-900 font-medium">{data?.percentage || "Not provided"}</p>
-      </div>
+      
+      {/* Documents Section */}
+      {(data?.documents?.resume || data?.documents?.transcript) && (
+        <div className="mt-4 pt-4 border-t border-gray-200">
+          <label className="text-sm font-medium text-gray-500 mb-3 block">Uploaded Documents</label>
+          <div className="space-y-2">
+            {data.documents.resume && (
+              <div className="flex items-center justify-between p-2 bg-green-50 border border-green-200 rounded-md">
+                <div className="flex items-center space-x-2">
+                  <FileText className="w-4 h-4 text-green-600" />
+                  <span className="text-sm text-green-700">Resume: {data.documents.resume.fileName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.open(`/api/ta-application/document/${data.documents.resume.id}`, '_blank')}
+                  className="text-xs text-blue-600 hover:text-blue-800 underline"
+                >
+                  View
+                </button>
+              </div>
+            )}
+            {data.documents.transcript && (
+              <div className="flex items-center justify-between p-2 bg-green-50 border border-green-200 rounded-md">
+                <div className="flex items-center space-x-2">
+                  <FileText className="w-4 h-4 text-green-600" />
+                  <span className="text-sm text-green-700">Transcript: {data.documents.transcript.fileName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.open(`/api/ta-application/document/${data.documents.transcript.id}`, '_blank')}
+                  className="text-xs text-blue-600 hover:text-blue-800 underline"
+                >
+                  View
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 
