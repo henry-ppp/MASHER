@@ -218,6 +218,8 @@ async function getCourseData() {
         courseStatus = 'Instructor not assigned';
       } else if (!course.hasTARequest) {
         courseStatus = 'Pending TA request';
+      } else if (course.totalTasAssigned > course.totalTasRequested && course.totalTasRequested > 0) {
+        courseStatus = 'Over Assigned';
       } else if (course.totalTasAssigned >= course.totalTasRequested && course.totalTasRequested > 0) {
         courseStatus = 'Assigned';
       } else if (course.totalTasAssigned > 0) {

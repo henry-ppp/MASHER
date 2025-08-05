@@ -40,6 +40,13 @@ function getStatusBadge(status: string) {
                     Partially Assigned
                 </span>
             );
+        case "Over Assigned":
+            return (
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
+                    Over Assigned
+                </span>
+            );
         case "Unassigned":
             return (
                 <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">

@@ -17,6 +17,7 @@ export default function TASchedulerPage() {
     status: {
       assigned: true,
       partiallyAssigned: true,
+      overAssigned: true,
       unassigned: true,
       conflicts: true,
     }
@@ -143,6 +144,7 @@ export default function TASchedulerPage() {
       const status = course.courseStatus.toLowerCase();
       if (!filters.status.assigned && status === 'assigned') return false;
       if (!filters.status.partiallyAssigned && status === 'partially assigned') return false;
+      if (!filters.status.overAssigned && status === 'over assigned') return false;
       if (!filters.status.unassigned && status === 'unassigned') return false;
       if (!filters.status.conflicts && status === 'conflicts') return false;
       

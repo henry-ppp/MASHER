@@ -141,6 +141,14 @@ export default function SchedulerFilters({ filters, setFilters, courseData }: Sc
           }))}
         />
         <Checkbox 
+          label="Over Assigned" 
+          checked={filters.status.overAssigned}
+          onChange={(checked) => setFilters(prev => ({ 
+            ...prev, 
+            status: { ...prev.status, overAssigned: checked }
+          }))}
+        />
+        <Checkbox 
           label="Unassigned" 
           checked={filters.status.unassigned}
           onChange={(checked) => setFilters(prev => ({ 
