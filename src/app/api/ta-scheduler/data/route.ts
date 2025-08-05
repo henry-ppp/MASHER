@@ -104,18 +104,20 @@ async function getCourseData() {
     // Calculate heavy workload
     const { taStats, heavyWorkloadTAs } = calculateHeavyWorkload(coursesWithData);
     
-    // Group by course and calculate summary data
+    // Group by offering (course + term + section) to show individual offerings
     const courseMap = new Map();
     
     for (const row of coursesWithData) {
-      const courseKey = `${row.courseCode} ${row.courseNumber}`;
+      const offeringKey = `${row.courseCode} ${row.courseNumber} - ${row.termCode} ${row.section}`;
       
-      if (!courseMap.has(courseKey)) {
-        courseMap.set(courseKey, {
+      if (!courseMap.has(offeringKey)) {
+        courseMap.set(offeringKey, {
           id: row.courseId,
-          course: courseKey,
+          offeringId: row.offeringId,
+          course: `${row.courseCode} ${row.courseNumber}`,
           title: row.courseTitle,
           term: row.termCode,
+          section: row.section,
           sections: [],
           totalTasRequested: 0,
           totalTasAssigned: 0,
@@ -124,14 +126,14 @@ async function getCourseData() {
           totalHoursAssigned: 0,
           courseStatus: 'Unassigned',
           hasConflicts: false,
-          assignedTAIds: new Set(), // Track unique TAs assigned to this course
+          assignedTAIds: new Set(), // Track unique TAs assigned to this offering
           processedRequests: new Set(), // Track which requests we've already counted
-          instructorAssigned: false, // Track if any instructor is assigned to this course
-          hasTARequest: false, // Track if any TA request exists for this course
+          instructorAssigned: false, // Track if instructor is assigned to this offering
+          hasTARequest: false, // Track if TA request exists for this offering
         });
       }
       
-      const course = courseMap.get(courseKey);
+      const course = courseMap.get(offeringKey);
       
       // Track instructor assignment status
       if (row.instructorAssigned) {
@@ -251,9 +253,11 @@ async function getCourseData() {
 
       return {
         id: course.id,
-        course: course.course,
+        offeringId: course.offeringId,
+        course: course.course, // Just the course name (e.g., "CPSC 110")
         title: course.title,
         term: course.term,
+        section: course.section, // Keep for internal use but not displayed
         tasRequested: course.totalTasRequested,
         tasAssigned: course.totalTasAssigned,
         tasWithHeavyLoad: tasWithHeavyLoad,

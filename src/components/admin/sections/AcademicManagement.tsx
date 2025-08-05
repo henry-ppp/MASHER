@@ -189,6 +189,9 @@ export default function AcademicManagement() {
       await fetchData();
       // Clear any existing errors on success
       setError(null);
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error adding course:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -225,6 +228,9 @@ export default function AcademicManagement() {
       await fetchData();
       // Clear any existing errors on success
       setError(null);
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error editing course:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -263,6 +269,9 @@ export default function AcademicManagement() {
           }
 
           await fetchData();
+          
+          // Notify other components that data has changed
+          localStorage.setItem('academicDataChanged', Date.now().toString());
         } catch (error) {
           console.error('Error deleting course:', error);
           setError(error instanceof Error ? error.message : 'An error occurred');
@@ -291,6 +300,9 @@ export default function AcademicManagement() {
       }
 
       await fetchData();
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error adding term:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -316,6 +328,9 @@ export default function AcademicManagement() {
       }
 
       await fetchData();
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error editing term:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -340,6 +355,9 @@ export default function AcademicManagement() {
       }
 
       await fetchData();
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error deleting term:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -380,6 +398,9 @@ export default function AcademicManagement() {
       await fetchData();
       // Clear any existing errors on success
       setError(null);
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error adding offering:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -425,6 +446,9 @@ export default function AcademicManagement() {
       await fetchData();
       // Clear any existing errors on success
       setError(null);
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error editing offering:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -463,6 +487,9 @@ export default function AcademicManagement() {
           }
 
           await fetchData();
+          
+          // Notify other components that data has changed
+          localStorage.setItem('academicDataChanged', Date.now().toString());
         } catch (error) {
           console.error('Error deleting offering:', error);
           setError(error instanceof Error ? error.message : 'An error occurred');
@@ -499,6 +526,9 @@ export default function AcademicManagement() {
 
       await fetchData();
       setShowMeetingForm(false);
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error adding meeting:', error);
       setError(error instanceof Error ? error.message : 'Failed to add meeting');
@@ -524,6 +554,9 @@ export default function AcademicManagement() {
       }
 
       await fetchData();
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error editing meeting:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -549,6 +582,9 @@ export default function AcademicManagement() {
       }
 
       await fetchData();
+      
+      // Notify other components that data has changed
+      localStorage.setItem('academicDataChanged', Date.now().toString());
     } catch (error) {
       console.error('Error deleting meeting:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
