@@ -186,8 +186,20 @@ export default function Calendar({
 
   // Keep local date in sync with controlledDate
   useEffect(() => {
+    console.log('🔄 CALENDAR DATE SYNC CHECK:', {
+      controlledDate: controlledDate ? controlledDate.toISOString() : 'null',
+      localDate: date.toISOString(),
+      datesEqual: controlledDate && controlledDate.getTime() === date.getTime(),
+      willUpdate: controlledDate && controlledDate.getTime() !== date.getTime(),
+      controlledDateExists: !!controlledDate,
+      localDateExists: !!date
+    });
+    
     if (controlledDate && controlledDate.getTime() !== date.getTime()) {
+      console.log('🎯 UPDATING CALENDAR DATE FROM:', date.toISOString(), 'TO:', controlledDate.toISOString());
       setDate(controlledDate);
+    } else {
+      console.log('⏭️ No date update needed - dates are equal or no controlledDate');
     }
   }, [controlledDate]);
 

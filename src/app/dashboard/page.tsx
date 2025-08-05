@@ -112,16 +112,26 @@ const SchedulerFilters = ({
   }, [activeFilters.courseId, onFiltersChange]);
 
   const handleFilterChange = (key: string, value: string) => {
+    console.log('🔧 FILTER CHANGE:', {
+      key,
+      value,
+      currentFilters: activeFilters,
+      willUpdate: true
+    });
+    
     const newFilters = { ...activeFilters, [key]: value };
     
-    // Reset dependent filters when parent filter changes
+    // Reset dependent filters
     if (key === 'termId') {
+      console.log('🔄 Resetting course and TA filters due to term change');
       newFilters.courseId = '';
       newFilters.taId = '';
     } else if (key === 'courseId') {
+      console.log('🔄 Resetting TA filter due to course change');
       newFilters.taId = '';
     }
     
+    console.log('📤 UPDATING FILTERS TO:', newFilters);
     onFiltersChange(newFilters);
   };
 
@@ -196,11 +206,19 @@ const SchedulerFilters = ({
 export default function DashboardPage() {
   const [user, setUser] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [activeFilters, setActiveFilters] = useState({
-    termId: '',
-    courseId: '',
-    taId: ''
-  });
+  const [activeFilters, setActiveFilters] = useState({ termId: '', courseId: '', taId: '' });
+
+  // Debug activeFilters changes
+  useEffect(() => {
+    console.log('🎯 ACTIVE FILTERS CHANGED:', {
+      termId: activeFilters.termId,
+      courseId: activeFilters.courseId,
+      taId: activeFilters.taId,
+      hasTermId: !!activeFilters.termId,
+      hasCourseId: !!activeFilters.courseId,
+      hasTaId: !!activeFilters.taId
+    });
+  }, [activeFilters]);
 
   const router = useRouter();
 

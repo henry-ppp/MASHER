@@ -148,7 +148,7 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       
       setCalendarDate(secondWeekDate);
     }
-  }, [courseMeetings, selectedTermCode]); // Run when courseMeetings or selectedTermCode changes
+  }, [courseMeetings, selectedTermCode, activeFilters.termId]); // Added activeFilters.termId to dependencies
 
   // Auto-navigate calendar when section is selected from sidebar
   // Logic:
@@ -240,8 +240,14 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
   useEffect(() => {
     if (courseId) {
       setSelectedCourseId(courseId);
+      setInitialLoading(false);
+    } else if (activeFilters.termId && !activeFilters.courseId) {
+      // If we have a termId but no courseId, clear the selected course
+      setSelectedCourseId(null);
+      // Keep initial loading true until we get the term data
+      setInitialLoading(true);
     }
-  }, [courseId]);
+  }, [courseId, activeFilters.termId, activeFilters.courseId]);
 
   // Update selectedTermCode when termCode prop changes
   useEffect(() => {
@@ -249,6 +255,108 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       setSelectedTermCode(termCode);
     }
   }, [termCode]);
+
+  // Debug calendarDate changes
+  useEffect(() => {
+    console.log('📅 CALENDAR DATE STATE CHANGED:', {
+      newDate: calendarDate.toISOString(),
+      timestamp: calendarDate.getTime(),
+      dateString: calendarDate.toString()
+    });
+  }, [calendarDate]);
+
+  // Auto-navigate calendar when term is selected via filters
+  useEffect(() => {
+    console.log('🔍 TERM NAVIGATION EFFECT TRIGGERED:', {
+      termId: activeFilters.termId,
+      courseMeetingsLength: courseMeetings.length,
+      hasTermId: !!activeFilters.termId,
+      hasMeetings: courseMeetings.length > 0
+    });
+    
+    if (!activeFilters.termId) {
+      console.log('❌ No termId, skipping navigation');
+      return;
+    }
+    
+    // If we have term data, navigate to the appropriate date
+    if (courseMeetings.length > 0) {
+      const selectedTermMeetings = courseMeetings.filter(meeting => {
+        // The meeting data doesn't have termId, so we need to match differently
+        // For now, let's use all meetings since they're already filtered by termId in the API
+        console.log('🔍 TERM CODE COMPARISON:', {
+          meetingTermCode: meeting.termCode,
+          filterTermId: activeFilters.termId,
+          meetingId: meeting.id
+        });
+        return true; // All meetings returned by the API are for the selected term
+      });
+      
+      console.log('📊 Found meetings for term:', {
+        totalMeetings: courseMeetings.length,
+        selectedTermMeetings: selectedTermMeetings.length,
+        termId: activeFilters.termId,
+        allTermCodes: courseMeetings.map(m => m.termCode),
+        meetingDetails: courseMeetings.map(m => ({
+          termCode: m.termCode,
+          offeringId: m.offeringId,
+          courseId: m.courseId
+        }))
+      });
+      
+      if (selectedTermMeetings.length > 0) {
+        const firstMeeting = selectedTermMeetings[0];
+        const termStart = new Date(firstMeeting.termStartDate);
+        const termEnd = new Date(firstMeeting.termEndDate);
+        const currentDate = new Date();
+        
+        console.log('📅 Term navigation check:', {
+          termId: activeFilters.termId,
+          termCode: firstMeeting.termCode,
+          termStart: termStart.toISOString(),
+          termEnd: termEnd.toISOString(),
+          currentDate: currentDate.toISOString(),
+          isInTerm: currentDate >= termStart && currentDate <= termEnd,
+          meetingDay: firstMeeting.dayOfWeek
+        });
+        
+        // Check if current date is within the selected term
+        if (currentDate >= termStart && currentDate <= termEnd) {
+          console.log('✅ Current date is within term, staying on current date');
+          return; // Stay on current date if we're in the term
+        }
+        
+        // If current date is before the term, navigate to second week
+        if (currentDate < termStart) {
+          const meetingDay = firstMeeting.dayOfWeek;
+          
+          // Find the first occurrence of the meeting day
+          let firstOccurrence = new Date(termStart);
+          while (firstOccurrence.getDay() !== meetingDay) {
+            firstOccurrence.setDate(firstOccurrence.getDate() + 1);
+          }
+          
+          // Navigate to the second week (add 7 days to first occurrence)
+          const secondWeekDate = new Date(firstOccurrence);
+          secondWeekDate.setDate(secondWeekDate.getDate() + 7);
+          
+          console.log('🚀 Navigating to second week:', {
+            meetingDay,
+            firstOccurrence: firstOccurrence.toISOString(),
+            secondWeekDate: secondWeekDate.toISOString(),
+            currentCalendarDate: calendarDate.toISOString()
+          });
+          
+          console.log('🎯 SETTING CALENDAR DATE TO:', secondWeekDate.toISOString());
+          setCalendarDate(secondWeekDate);
+        }
+      } else {
+        console.log('❌ No meetings found for term:', activeFilters.termId);
+      }
+    } else {
+      console.log('❌ No course meetings available yet');
+    }
+  }, [activeFilters.termId, courseMeetings]);
 
   // Fetch courses on mount
   useEffect(() => {
@@ -259,7 +367,13 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
       return;
     }
     
-    // Only fetch all courses if no courseId is provided (for standalone calendar use)
+    // If we have activeFilters with termId, don't fetch all courses - wait for term-based data
+    if (activeFilters.termId) {
+      setInitialLoading(false);
+      return;
+    }
+    
+    // Only fetch all courses if no courseId is provided and no termId in filters (for standalone calendar use)
     setLoadingCourses(true);
     fetch('/api/calendar/courses')
       .then(res => res.json())
@@ -283,11 +397,13 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
         setLoadingCourses(false);
         setInitialLoading(false);
       });
-  }, [courseId]);
+  }, [courseId, activeFilters.termId]);
 
   // Fetch course meetings for selected course or term
   useEffect(() => {
-    if (!selectedCourseId && !activeFilters.termId) return;
+    if (!selectedCourseId && !activeFilters.termId) {
+      return;
+    }
     
     setLoadingMeetings(true);
     
@@ -308,10 +424,14 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
             const targetTermCode = termCode || meetings[0].termCode;
             setSelectedTermCode(targetTermCode);
           }
+          
+          // Set initial loading to false after course data is loaded
+          setInitialLoading(false);
         })
         .catch(error => {
           console.error('Error fetching course meetings:', error);
           setCourseMeetings([]);
+          setInitialLoading(false);
         })
         .finally(() => {
           setLoadingMeetings(false);
@@ -322,20 +442,35 @@ export const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
         ? `/api/calendar/meetings?termId=${activeFilters.termId}&taId=${activeFilters.taId}`
         : `/api/calendar/meetings?termId=${activeFilters.termId}`;
       
+      console.log('🌐 FETCHING MEETINGS FOR TERM:', {
+        url,
+        termId: activeFilters.termId,
+        taId: activeFilters.taId
+      });
+      
       fetch(url)
         .then(res => res.json())
         .then(data => {
           const meetings = data.meetings || [];
+          console.log('📥 RECEIVED MEETINGS:', {
+            count: meetings.length,
+            termId: activeFilters.termId,
+            meetings: meetings.slice(0, 3) // Log first 3 meetings
+          });
           setCourseMeetings(meetings);
           
           // Set selected term code from the termId
           if (activeFilters.termId) {
             setSelectedTermCode(activeFilters.termId);
           }
+          
+          // Set initial loading to false after term data is loaded
+          setInitialLoading(false);
         })
         .catch(error => {
-          console.error('Error fetching term meetings:', error);
+          console.error('❌ Error fetching term meetings:', error);
           setCourseMeetings([]);
+          setInitialLoading(false);
         })
         .finally(() => {
           setLoadingMeetings(false);
