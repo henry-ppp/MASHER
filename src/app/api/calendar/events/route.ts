@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { events } from '@/db/schema/events';
 import { and, eq } from 'drizzle-orm';
 import { validate as validateUUID } from 'uuid';
+import { sql } from 'drizzle-orm';
 
 // Helper to safely convert to ISO string or throw error
 function toISOStringSafe(val: any, fieldName: string): string {
@@ -22,18 +23,34 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const courseId = url.searchParams.get('courseId');
+    const termId = url.searchParams.get('termId');
+    const taId = url.searchParams.get('taId');
     
-    console.log('GET /api/calendar/events - courseId:', courseId);
+    console.log('GET /api/calendar/events - courseId:', courseId, 'termId:', termId, 'taId:', taId);
     
     let allEvents = [];
     if (courseId) {
-      allEvents = await db.select().from(events).where(eq(events.courseId, courseId));
+      // Base query for course events
+      let conditions = [eq(events.courseId, courseId)];
+      
+      // If taId is provided, filter by assigned TAs
+      if (taId) {
+        // Filter events where the assignedTAs array contains the taId
+        conditions.push(sql`${events.assignedTAs}::text LIKE ${`%${taId}%`}`);
+      }
+      
+      allEvents = await db.select().from(events).where(and(...conditions));
+    } else if (termId) {
+      // If termId is provided, we need to join with courses to filter by term
+      // For now, we'll return all events since events don't have direct term association
+      // In a real implementation, you might want to join events with courses and terms
+      allEvents = await db.select().from(events);
     } else {
-      // If no courseId provided, return all events
+      // If no courseId or termId provided, return all events
       allEvents = await db.select().from(events);
     }
     
-    console.log(`Found ${allEvents.length} events for courseId: ${courseId}`);
+    console.log(`Found ${allEvents.length} events${courseId ? ` for courseId: ${courseId}` : ''}${termId ? ` for termId: ${termId}` : ''}${taId ? ` and taId: ${taId}` : ''}`);
     return NextResponse.json({ events: allEvents });
   } catch (error) {
     console.error('Error fetching events:', error);

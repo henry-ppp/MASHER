@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/db';
 import { eq, and } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
+import { notificationService } from '../../../../../lib/notifications/notificationService';
 
 export async function DELETE(
   request: NextRequest,
@@ -90,7 +91,7 @@ export async function DELETE(
 
     const allocationData = allocation[0];
 
-    // Get current allocation count BEFORE deleting
+    // Get current allocation count BEFORE updating
     const currentAllocations = await db
       .select({
         allocationStatus: schema.taAllocations.status,
@@ -100,6 +101,11 @@ export async function DELETE(
 
     const acceptedAllocations = currentAllocations.filter(a => a.allocationStatus === 'accepted');
     const currentAcceptedCount = acceptedAllocations.length;
+
+    // Get course information for notifications
+    const course = await db.query.courses.findFirst({
+      where: eq(schema.courses.id, offering.courseId),
+    });
     
     // ACTUALLY DELETE the allocation record
     await db
@@ -108,11 +114,24 @@ export async function DELETE(
 
     console.log('✅ Deleted allocation with ID:', allocationData.allocationId);
 
-    // Update the application status to pending
-    await db
-      .update(schema.taApplications)
-      .set({ status: 'pending' })
-      .where(eq(schema.taApplications.id, allocationData.applicationId));
+    // Check if the TA has any other accepted allocations before updating application status
+    const remainingAcceptedAllocations = await db
+      .select({
+        allocationId: schema.taAllocations.id,
+      })
+      .from(schema.taAllocations)
+      .where(and(
+        eq(schema.taAllocations.applicationId, allocationData.applicationId),
+        eq(schema.taAllocations.status, 'accepted')
+      ));
+
+    // Only update application status to pending if they have no other accepted allocations
+    if (remainingAcceptedAllocations.length === 0) {
+      await db
+        .update(schema.taApplications)
+        .set({ status: 'pending' })
+        .where(eq(schema.taApplications.id, allocationData.applicationId));
+    }
 
     // Update the TA request to decrement numberOfTAs
     let newRequestStatus = taRequest.status;

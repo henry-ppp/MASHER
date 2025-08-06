@@ -5,6 +5,7 @@ import { Upload, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import * as XLSX from 'xlsx';
 
 interface CSVImportProps {
   title: string;
@@ -26,28 +27,54 @@ export function CSVImportWrapper({
   const [importId, setImportId] = useState<string | null>(null);
   const { toast } = useToast();
 
+  const parseFileContent = async (file: File): Promise<any[]> => {
+    const fileName = file.name.toLowerCase();
+    
+    let csvText: string;
+    
+    if (fileName.endsWith('.csv')) {
+      // Read CSV file directly
+      csvText = await file.text();
+    } else if (fileName.endsWith('.xlsx')) {
+      // Convert XLSX to CSV in memory
+      const arrayBuffer = await file.arrayBuffer();
+      const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+      
+      // Get the first sheet
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      
+      // Convert to CSV string
+      csvText = XLSX.utils.sheet_to_csv(worksheet);
+    } else {
+      throw new Error(`Unsupported file format: ${file.name}. Please use CSV or XLSX files.`);
+    }
+    
+    // Parse CSV (same logic for both CSV and converted XLSX)
+    const rows = csvText.split("\n").filter(row => row.trim()); // Remove empty rows
+    const headers = rows[0].split(",").map(h => h.trim());
+    const data = rows.slice(1).map((row) => {
+      const values = row.split(",").map(v => v.trim());
+      // Pad the values array with empty strings if it's shorter than headers
+      while (values.length < headers.length) {
+        values.push("");
+      }
+      // Truncate values array if it's longer than headers
+      const paddedValues = values.slice(0, headers.length);
+      return headers.reduce((obj: any, header, index) => {
+        obj[header] = paddedValues[index] || "";
+        return obj;
+      }, {});
+    });
+    return data;
+  };
+
   const handleFileChange = async (file: File) => {
     if (!file) return;
 
     setIsLoading(true);
     try {
-      const text = await file.text();
-      const rows = text.split("\n").filter(row => row.trim()); // Remove empty rows
-      const headers = rows[0].split(",").map(h => h.trim());
-      const data = rows.slice(1).map((row) => {
-        const values = row.split(",").map(v => v.trim());
-        // Pad the values array with empty strings if it's shorter than headers
-        while (values.length < headers.length) {
-          values.push("");
-        }
-        // Truncate values array if it's longer than headers
-        const paddedValues = values.slice(0, headers.length);
-        return headers.reduce((obj: any, header, index) => {
-          obj[header] = paddedValues[index] || "";
-          return obj;
-        }, {});
-      });
-
+      const data = await parseFileContent(file);
       await onImport(data);
       toast({
         title: "Success",
@@ -121,10 +148,11 @@ export function CSVImportWrapper({
       <CardContent>
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-xs text-muted-foreground">Supported formats: CSV and XLSX files</p>
           <div className="flex items-center gap-4">
             <input
               type="file"
-              accept=".csv"
+              accept=".csv,.xlsx"
               onChange={(e) => e.target.files?.[0] && handleFileChange(e.target.files[0])}
               disabled={isLoading || isUndoing}
               className="block w-full text-sm text-slate-500

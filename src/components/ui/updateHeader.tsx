@@ -2,13 +2,23 @@
 
 import { useState, useEffect } from 'react';
 import ProfileButton from '@/components/ProfileButton';
+import { NotificationsButton } from '@/components/NotificationsButton';
+import { ChevronLeft } from 'lucide-react';
+
+interface BreadcrumbItem {
+  name: string;
+  active: boolean;
+  onClick?: () => void;
+}
 
 interface UpdateHeaderProps {
   heading: string;
   subheading?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  showBreadcrumbsOnly?: boolean;
 }
 
-export default function UpdateHeader({ heading, subheading }: UpdateHeaderProps) {
+export default function UpdateHeader({ heading, subheading, breadcrumbs, showBreadcrumbsOnly = false }: UpdateHeaderProps) {
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [isCollapsed, setIsCollapsed] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -105,16 +115,45 @@ export default function UpdateHeader({ heading, subheading }: UpdateHeaderProps)
           {/* Role-based accent line */}
           <div className="w-1 h-12 rounded-full bg-white/30"></div>
           
-          {/* Content */}
-          <div>
-            <h1 className={`text-2xl font-bold ${theme.text}`}>{heading}</h1>
-            {subheading && (
-              <p className="text-white/80 mt-1">{subheading}</p>
+          {/* Content with Breadcrumbs */}
+          <div className="flex flex-col">
+            {/* Breadcrumbs */}
+            {breadcrumbs && breadcrumbs.length > 0 && (
+              <nav className="flex items-center space-x-2 text-lg text-white/70 mb-2">
+                {breadcrumbs.map((crumb, index) => (
+                  <div key={index} className="flex items-center">
+                    {index > 0 && <ChevronLeft className="w-5 h-5 mx-3" />}
+                    {crumb.onClick ? (
+                      <button
+                        onClick={crumb.onClick}
+                        className="hover:text-white transition-colors text-lg font-medium"
+                      >
+                        {crumb.name}
+                      </button>
+                    ) : (
+                      <span className={`text-lg font-medium ${crumb.active ? 'text-white' : 'text-white/70'}`}>
+                        {crumb.name}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </nav>
+            )}
+            
+            {/* Main Content - Only show if not breadcrumbs only */}
+            {!showBreadcrumbsOnly && (
+              <div>
+                <h1 className={`text-2xl font-bold ${theme.text}`}>{heading}</h1>
+                {subheading && (
+                  <p className="text-white/80 mt-1">{subheading}</p>
+                )}
+              </div>
             )}
           </div>
         </div>
         
         <div className="flex items-center gap-2">
+          <NotificationsButton />
           <ProfileButton />
         </div>
       </div>

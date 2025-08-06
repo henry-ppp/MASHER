@@ -8,6 +8,47 @@ import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
 import { validateXSS } from '@/lib/xss-validator';
 
+// Interface for bulk upload data
+export interface BulkUploadRecord {
+  type: 'course' | 'term' | 'offering' | 'meeting';
+  // Course fields
+  subject?: string;
+  number?: string;
+  title?: string;
+  description?: string;
+  // Term fields
+  code?: string;
+  name?: string;
+  start_date?: string;
+  end_date?: string;
+  // Offering fields
+  course_id?: string;
+  term_id?: string;
+  section?: string;
+  seats?: number;
+  status?: string;
+  syllabus_url?: string;
+  // Meeting fields
+  offering_id?: string;
+  day_of_week?: number | string;
+  start_time?: string;
+  end_time?: string;
+}
+
+export interface BulkUploadResponse {
+  importId: string;
+  imported: {
+    courses: number;
+    terms: number;
+    offerings: number;
+    meetings: number;
+  };
+  errors?: Array<{
+    type: string;
+    error: string;
+  }>;
+}
+
 type NewCourse = typeof courses.$inferInsert;
 type NewTerm = typeof terms.$inferInsert;
 type NewOffering = typeof courseOfferings.$inferInsert;
@@ -69,6 +110,10 @@ export async function POST(request: Request) {
     const termIds: string[] = [];
     const offeringIds: string[] = [];
     const meetingIds: string[] = [];
+    const newlyCreatedCourses: string[] = [];
+    const newlyCreatedTerms: string[] = [];
+    const newlyCreatedOfferings: string[] = [];
+    const newlyCreatedMeetings: string[] = [];
     const errors: { type: string; error: string }[] = [];
 
     // First pass: Create courses and terms
@@ -97,17 +142,32 @@ export async function POST(request: Request) {
               continue;
             }
 
-            const newCourse: NewCourse = {
-              subject: record.subject,
-              number: record.number,
-              title: record.title,
-              description: record.description,
-            };
-            const [course] = await db
-              .insert(courses)
-              .values(newCourse)
-              .returning();
-            courseIds.push(course.id);
+            // Check if course already exists
+            const existingCourse = await db.query.courses.findFirst({
+              where: and(
+                eq(courses.subject, record.subject),
+                eq(courses.number, record.number)
+              ),
+            });
+
+            if (existingCourse) {
+              // Course already exists, use its ID
+              courseIds.push(existingCourse.id);
+            } else {
+              // Create new course
+              const newCourse: NewCourse = {
+                subject: record.subject,
+                number: record.number,
+                title: record.title,
+                description: record.description,
+              };
+              const [course] = await db
+                .insert(courses)
+                .values(newCourse)
+                .returning();
+              courseIds.push(course.id);
+              newlyCreatedCourses.push(course.id);
+            }
             break;
           }
           case 'term': {
@@ -127,17 +187,29 @@ export async function POST(request: Request) {
               continue;
             }
 
-            const newTerm: NewTerm = {
-              code: record.code,
-              name: record.name,
-              startDate: record.start_date ? new Date(record.start_date) : new Date(),
-              endDate: record.end_date ? new Date(record.end_date) : new Date(),
-            };
-            const [term] = await db
-              .insert(terms)
-              .values(newTerm)
-              .returning();
-            termIds.push(term.id);
+            // Check if term already exists
+            const existingTerm = await db.query.terms.findFirst({
+              where: eq(terms.code, record.code),
+            });
+
+            if (existingTerm) {
+              // Term already exists, use its ID
+              termIds.push(existingTerm.id);
+            } else {
+              // Create new term
+              const newTerm: NewTerm = {
+                code: record.code,
+                name: record.name,
+                startDate: record.start_date ? new Date(record.start_date) : new Date(),
+                endDate: record.end_date ? new Date(record.end_date) : new Date(),
+              };
+              const [term] = await db
+                .insert(terms)
+                .values(newTerm)
+                .returning();
+              termIds.push(term.id);
+              newlyCreatedTerms.push(term.id);
+            }
             break;
           }
         }
@@ -173,21 +245,37 @@ export async function POST(request: Request) {
             throw new Error(`Term not found: ${record.term_id}`);
           }
 
-          const newOffering: NewOffering = {
-            courseId: course.id,
-            termId: term.id,
-            section: record.section,
-            seats: parseInt(record.seats),
-            status: record.status || 'draft',
-            startDate: record.start_date ? new Date(record.start_date).toISOString().split('T')[0] : null,
-            endDate: record.end_date ? new Date(record.end_date).toISOString().split('T')[0] : null,
-            syllabusUrl: record.syllabus_url,
-          };
-          const [offering] = await db
-            .insert(courseOfferings)
-            .values(newOffering)
-            .returning();
-          offeringIds.push(offering.id);
+          // Check if offering already exists
+          const existingOffering = await db.query.courseOfferings.findFirst({
+            where: and(
+              eq(courseOfferings.courseId, course.id),
+              eq(courseOfferings.termId, term.id),
+              eq(courseOfferings.section, record.section)
+            ),
+          });
+
+          if (existingOffering) {
+            // Offering already exists, use its ID
+            offeringIds.push(existingOffering.id);
+          } else {
+            // Create new offering
+            const newOffering: NewOffering = {
+              courseId: course.id,
+              termId: term.id,
+              section: record.section,
+              seats: parseInt(record.seats),
+              status: record.status || 'draft',
+              startDate: record.start_date ? new Date(record.start_date).toISOString().split('T')[0] : null,
+              endDate: record.end_date ? new Date(record.end_date).toISOString().split('T')[0] : null,
+              syllabusUrl: record.syllabus_url,
+            };
+            const [offering] = await db
+              .insert(courseOfferings)
+              .values(newOffering)
+              .returning();
+            offeringIds.push(offering.id);
+            newlyCreatedOfferings.push(offering.id);
+          }
         } catch (error) {
           errors.push({
             type: 'offering',
@@ -277,6 +365,7 @@ export async function POST(request: Request) {
             .values(newMeeting)
             .returning();
           meetingIds.push(meeting.id);
+          newlyCreatedMeetings.push(meeting.id);
         } catch (error) {
           errors.push({
             type: 'meeting',
@@ -297,10 +386,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ 
       importId,
       imported: {
-        courses: courseIds.length,
-        terms: termIds.length,
-        offerings: offeringIds.length,
-        meetings: meetingIds.length
+        courses: newlyCreatedCourses.length,
+        terms: newlyCreatedTerms.length,
+        offerings: newlyCreatedOfferings.length,
+        meetings: newlyCreatedMeetings.length
       },
       errors: errors.length > 0 ? errors : undefined
     });

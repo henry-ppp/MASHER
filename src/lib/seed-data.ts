@@ -843,7 +843,7 @@ export const testTAApplications = [
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/bob-wilson.pdf',
     coverLetter: 'I have a strong mathematics background and experience teaching calculus.',
-    status: 'interview',
+    status: 'pending',
     reviewedBy: '', // Will be set dynamically
     reviewedAt: new Date('2024-09-01'),
     appliedAt: new Date('2024-08-28')
@@ -876,7 +876,7 @@ export const testTAApplications = [
     // requestId: '', // Will be set dynamically
     cvUrl: 'https://example.com/cv/eve-taylor.pdf',
     coverLetter: 'I have experience with statistics and R programming.',
-    status: 'interview',
+    status: 'pending',
     reviewedBy: '', // Will be set dynamically
     reviewedAt: new Date('2024-09-03'),
     appliedAt: new Date('2024-08-27')
@@ -1073,7 +1073,7 @@ export const testTAAllocations = [
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
     requestId: '', // Will be set dynamically
-    assignedHours: 10,
+    assignedHours: 6,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,

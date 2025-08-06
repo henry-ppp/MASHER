@@ -68,6 +68,19 @@ const mockCourseData: CourseData[] = [
     totalHoursRequested: 20,
     totalHoursAssigned: 20,
   },
+  {
+    id: '5',
+    course: 'CPSC 221',
+    term: '2024W1',
+    section: '005',
+    tasRequested: 2,
+    tasAssigned: 4,
+    tasWithHeavyLoad: 0,
+    avgSectionsPerTA: 0.5,
+    courseStatus: 'Over Assigned',
+    totalHoursRequested: 20,
+    totalHoursAssigned: 40,
+  },
 ];
 
 describe('SchedulerTable', () => {
@@ -92,10 +105,11 @@ describe('SchedulerTable', () => {
 
   it('shows correct course status for all types', () => {
     render(<SchedulerTable data={mockCourseData} />);
-    expect(screen.getAllByText('Assigned').length).toBe(1);
-    expect(screen.getAllByText('Unassigned').length).toBe(1);
-    expect(screen.getAllByText('Partially Assigned').length).toBe(1);
-    expect(screen.getAllByText('Conflicts').length).toBe(1);
+    expect(screen.getByText('Assigned')).toBeInTheDocument();
+    expect(screen.getByText('Unassigned')).toBeInTheDocument();
+    expect(screen.getByText('Partially Assigned')).toBeInTheDocument();
+    expect(screen.getByText('Conflicts')).toBeInTheDocument();
+    expect(screen.getByText('Over Assigned')).toBeInTheDocument();
   });
 
   it('shows tooltip for TA assignment and heavy load', () => {
