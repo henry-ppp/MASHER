@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import { CheckCircle, Calendar } from 'lucide-react';
 import { TAData } from './types';
 import AvailabilityCalendar from './AvailabilityCalendar';
+import { useToast } from '@/components/ui/use-toast';
 
 interface TACardProps {
   ta: TAData;
@@ -32,6 +33,7 @@ const TACard: React.FC<TACardProps> = ({
 }) => {
   const [showAvailability, setShowAvailability] = useState(false);
   const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
+  const { toast } = useToast();
 
   // Handlers to keep calendar open when hovering over button or calendar
   const handleEnter = () => {
@@ -40,6 +42,21 @@ const TACard: React.FC<TACardProps> = ({
   };
   const handleLeave = () => {
     hoverTimeout.current = setTimeout(() => setShowAvailability(false), 80);
+  };
+
+  // Handle card click with conflict message
+  const handleCardClick = () => {
+    if (isAvailableForPeriod) {
+      onSelect(ta.id);
+    } else {
+      // Show clear message about time conflict
+      toast({
+        title: "Time Conflict - TA Not Selectable",
+        description: `${ta.name} is not available for the required meeting time. To assign this TA, please set the meeting time to flexible in the duty settings.`,
+        variant: "destructive",
+        className: "border-red-200 bg-red-50 text-red-800",
+      });
+    }
   };
 
   return (
@@ -52,7 +69,7 @@ const TACard: React.FC<TACardProps> = ({
             ? 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
             : 'border-gray-200 bg-gray-100 text-gray-400 opacity-60'
       }`}
-      onClick={() => isAvailableForPeriod && onSelect(ta.id)}
+      onClick={handleCardClick}
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       title={isAvailableForPeriod ? undefined : 'TA is not available for the required time'}
