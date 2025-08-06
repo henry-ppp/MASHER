@@ -3,6 +3,7 @@ import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db/db';
 import { courses } from '@/db/schema/academic';
 import { eq, and } from 'drizzle-orm';
+import { withCreateAuditLog } from '@/utils/withAuditLog';
 
 export async function GET(req: NextRequest) {
   try {
@@ -50,17 +51,40 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'A course with this subject and number already exists.' }, { status: 409 });
     }
 
-    const [newCourse] = await db
-      .insert(courses)
-      .values({
+    const auditResult = await withCreateAuditLog(
+      async () => {
+        return await db
+          .insert(courses)
+          .values({
+            subject,
+            number,
+            title,
+            description,
+          })
+          .returning();
+      },
+      {
+        id: user.userId,
+        email: user.email,
+        roles: user.roles,
+        preferredName: user.username,
+        legalFirstName: user.username
+      },
+      'courses',
+      {
         subject,
         number,
         title,
-        description,
-      })
-      .returning();
+        description: description || null,
+        courseCode: `${subject} ${number}`
+      }
+    );
 
-    return NextResponse.json(newCourse, { status: 201 });
+    if (!auditResult.success) {
+      return NextResponse.json({ error: 'Database error' }, { status: 500 });
+    }
+
+    return NextResponse.json(auditResult.data[0], { status: 201 });
   } catch (err) {
     console.error('POST /api/admin/courses error:', err);
     return NextResponse.json({ error: 'Database error' }, { status: 500 });

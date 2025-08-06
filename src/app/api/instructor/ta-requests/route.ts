@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { taRequests, courseOfferings, courses, terms, instructors } from '@/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
+import { withCreateAuditLog, UserContext } from '@/utils/withAuditLog';
 
 export async function GET(request: NextRequest) {
   try {
@@ -109,23 +110,30 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if instructor is assigned to this course offering
-    const instructorAssignment = await db
-      .select()
-      .from(instructors)
-      .where(
-        and(
-          eq(instructors.userId, payload.userId),
-          eq(instructors.courseOfferingId, offeringId)
-        )
-      );
+    // Create user context for audit logging
+    const userContext: UserContext = {
+      id: payload.userId,
+      email: payload.email || 'unknown@example.com',
+      roles: payload.roles
+    };
 
-    if (instructorAssignment.length === 0) {
-      return NextResponse.json(
-        { error: 'You are not assigned to this course offering' },
-        { status: 403 }
-      );
-    }
+    // Wrap the operation with audit logging
+    const result = await withCreateAuditLog(
+      async () => {
+        // Check if instructor is assigned to this course offering
+        const instructorAssignment = await db
+          .select()
+          .from(instructors)
+          .where(
+            and(
+              eq(instructors.userId, payload.userId),
+              eq(instructors.courseOfferingId, offeringId)
+            )
+          );
+
+        if (instructorAssignment.length === 0) {
+          throw new Error('You are not assigned to this course offering');
+        }
 
     // Check for existing active request (only if creating a draft)
     if (status === 'draft') {
@@ -173,7 +181,48 @@ export async function POST(request: NextRequest) {
         updatedAt: taRequests.updatedAt,
       });
 
-    return NextResponse.json(newRequest, { status: 201 });
+        return newRequest;
+      },
+      userContext,
+      'Ta_Request',
+      {
+        offeringId,
+        numberOfTAs,
+        totalHours,
+        requiredSkills,
+        additionalRequirements,
+        preferredSchedule,
+        priority,
+        deadline,
+        contactPreference
+      }
+    );
+
+    if (!result.success) {
+      const errorMessage = result.error || 'Internal server error';
+      
+      // Handle specific business logic errors
+      if (errorMessage.includes('not assigned to this course offering')) {
+        return NextResponse.json(
+          { error: 'You are not assigned to this course offering' },
+          { status: 403 }
+        );
+      }
+      
+      if (errorMessage.includes('already have a draft request')) {
+        return NextResponse.json(
+          { error: 'You already have a draft request for this course offering' },
+          { status: 409 }
+        );
+      }
+      
+      return NextResponse.json(
+        { error: errorMessage },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json(result.data, { status: 201 });
   } catch (error) {
     console.error('Error creating TA request:', error);
     return NextResponse.json(

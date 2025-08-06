@@ -3,6 +3,7 @@ import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db';
 import { courseOfferings, courses, terms, courseMeetings } from '@/db/schema/academic';
 import { eq } from 'drizzle-orm';
+import { withCreateAuditLog, withUpdateAuditLog, withDeleteAuditLog } from '@/utils/withAuditLog';
 
 function getTokenFromHeader(request: Request) {
   const authHeader = request.headers.get('authorization');
@@ -84,8 +85,41 @@ export async function POST(request: Request) {
       }
     }
 
-    try {
-      const newOffering = await db.insert(courseOfferings).values({
+    const auditResult = await withCreateAuditLog(
+      async () => {
+        try {
+          const newOffering = await db.insert(courseOfferings).values({
+            courseId: body.courseId,
+            termId: body.termId,
+            section: body.section,
+            seats: body.seats || 0,
+            status: body.status || 'draft',
+            startDate: body.startDate || null,
+            endDate: body.endDate || null,
+            syllabusUrl: body.syllabusUrl || null,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date()
+          }).returning();
+          console.log('Offering saved successfully:', newOffering);
+          return newOffering;
+        } catch (dbError: any) {
+          console.error('Database error:', dbError);
+          if (dbError.code === '23505' && dbError.constraint === 'uq_offering_course_term_sec') {
+            throw new Error('An offering with this course, term, and section already exists');
+          }
+          throw new Error('Database connection error');
+        }
+      },
+      {
+        id: payload.userId,
+        email: payload.email,
+        roles: payload.roles,
+        preferredName: payload.username,
+        legalFirstName: payload.username
+      },
+      'course_offerings',
+      {
         courseId: body.courseId,
         termId: body.termId,
         section: body.section,
@@ -93,20 +127,15 @@ export async function POST(request: Request) {
         status: body.status || 'draft',
         startDate: body.startDate || null,
         endDate: body.endDate || null,
-        syllabusUrl: body.syllabusUrl || null,
-        isDeleted: false,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      }).returning();
-      console.log('Offering saved successfully:', newOffering);
-      return NextResponse.json(newOffering, { status: 201 });
-    } catch (dbError: any) {
-      console.error('Database error:', dbError);
-      if (dbError.code === '23505' && dbError.constraint === 'uq_offering_course_term_sec') {
-        return new NextResponse('An offering with this course, term, and section already exists', { status: 400 });
+        syllabusUrl: body.syllabusUrl || null
       }
-      return new NextResponse('Database connection error', { status: 500 });
+    );
+
+    if (!auditResult.success) {
+      return new NextResponse(auditResult.error || 'Database error', { status: 500 });
     }
+
+    return NextResponse.json(auditResult.data, { status: 201 });
   } catch (error) {
     console.error('Error in POST /offerings:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
@@ -148,8 +177,41 @@ export async function PUT(request: Request) {
       }
     }
 
-    const updatedOffering = await db.update(courseOfferings)
-      .set({
+    // Get the current offering state for audit logging
+    const currentOffering = await db
+      .select()
+      .from(courseOfferings)
+      .where(eq(courseOfferings.id, id));
+
+    if (currentOffering.length === 0) {
+      return new NextResponse('Course offering not found', { status: 404 });
+    }
+
+    const auditResult = await withUpdateAuditLog(
+      async () => {
+        return await db.update(courseOfferings)
+          .set({
+            courseId,
+            termId,
+            section,
+            seats,
+            status,
+            startDate,
+            endDate,
+            syllabusUrl,
+          })
+          .where(eq(courseOfferings.id, id))
+          .returning();
+      },
+      {
+        id: payload.userId,
+        email: payload.email,
+        roles: payload.roles,
+        preferredName: payload.username,
+        legalFirstName: payload.username
+      },
+      'course_offerings',
+      {
         courseId,
         termId,
         section,
@@ -158,13 +220,16 @@ export async function PUT(request: Request) {
         startDate,
         endDate,
         syllabusUrl,
-      })
-      .where(eq(courseOfferings.id, id))
-      .returning();
-    if (!updatedOffering.length) {
-      return new NextResponse('Course offering not found', { status: 404 });
+        offeringId: id
+      },
+      currentOffering[0]
+    );
+
+    if (!auditResult.success) {
+      return new NextResponse('Database error', { status: 500 });
     }
-    return NextResponse.json(updatedOffering[0]);
+
+    return NextResponse.json(auditResult.data[0]);
   } catch (error) {
     console.error('Error updating course offering:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
@@ -186,13 +251,39 @@ export async function DELETE(request: Request) {
     if (!id) {
       return new NextResponse('Course Offering ID is required', { status: 400 });
     }
-    const deletedOffering = await db.delete(courseOfferings)
-      .where(eq(courseOfferings.id, id))
-      .returning();
-    if (!deletedOffering.length) {
+
+    // Get the current offering state for audit logging
+    const currentOffering = await db
+      .select()
+      .from(courseOfferings)
+      .where(eq(courseOfferings.id, id));
+
+    if (currentOffering.length === 0) {
       return new NextResponse('Course offering not found', { status: 404 });
     }
-    return NextResponse.json(deletedOffering[0]);
+
+    const auditResult = await withDeleteAuditLog(
+      async () => {
+        return await db.delete(courseOfferings)
+          .where(eq(courseOfferings.id, id))
+          .returning();
+      },
+      {
+        id: payload.userId,
+        email: payload.email,
+        roles: payload.roles,
+        preferredName: payload.username,
+        legalFirstName: payload.username
+      },
+      'course_offerings',
+      currentOffering[0]
+    );
+
+    if (!auditResult.success) {
+      return new NextResponse('Database error', { status: 500 });
+    }
+
+    return NextResponse.json(auditResult.data[0]);
   } catch (error) {
     console.error('Error deleting course offering:', error);
     return new NextResponse('Internal Server Error', { status: 500 });

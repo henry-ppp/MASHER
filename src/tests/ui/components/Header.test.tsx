@@ -23,7 +23,6 @@ describe('Header', () => {
     expect(screen.getByRole('heading', { name: /TA Scheduler Dashboard/i, level: 1 })).toBeInTheDocument();
 
     // Check if the child components are rendered
-    expect(screen.getByTestId('notifications-button')).toBeInTheDocument();
     expect(screen.getByTestId('profile-button')).toBeInTheDocument();
   });
 

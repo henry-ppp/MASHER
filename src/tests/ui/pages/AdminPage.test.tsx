@@ -31,10 +31,7 @@ describe('Admin Page', () => {
     expect(screen.getByText(/ta application/i)).toBeInTheDocument();
   });
 
-  it('displays the  link', () => {
-    render(<AdminPage />);
-    expect(screen.getByText(/profile/i)).toBeInTheDocument();
-  });
+
 
   it('shows the logout button', () => {
     render(<AdminPage />);

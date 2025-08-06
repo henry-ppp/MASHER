@@ -5,13 +5,74 @@ import { applicationData } from "@/db/schema/applicationData";
 import { availabilityBlocks } from "@/db/schema/availability";
 import { terms } from "@/db/schema/academic";
 import { eq } from "drizzle-orm";
+import { withSimpleAuditLog } from "@/utils/withAuditLog";
+
+// Helper function to extract client information from request
+function getClientInfo(req: Request) {
+  const userAgent = req.headers.get('user-agent') || 'Unknown';
+  const forwardedFor = req.headers.get('x-forwarded-for');
+  const realIp = req.headers.get('x-real-ip');
+  const ip = forwardedFor?.split(',')[0] || realIp || 'Unknown';
+  
+  return {
+    userAgent,
+    ip,
+    timestamp: new Date().toISOString()
+  };
+}
 
 export async function POST(req: Request) {
+  // Declare variables at function scope
+  let userId: string;
+  let formData: any;
+  let user: any = null;
+  let clientInfo: any;
+  
   try {
     // Force UTC timezone for consistent behavior
     process.env.TZ = 'UTC';
     
-    const { userId, formData } = await req.json();
+    const requestData = await req.json();
+    userId = requestData.userId;
+    formData = requestData.formData;
+    clientInfo = getClientInfo(req);
+
+    // Get user information for audit logging
+    try {
+      // Try to get user from the request headers or token
+      const authHeader = req.headers.get('authorization');
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        // In a real implementation, you would decode the JWT token here
+        // For now, we'll use the userId from the request body
+        user = {
+          id: userId,
+          email: formData.basicInfo?.email || 'unknown@ubc.ca',
+          roles: ['student'], // Default role for TA applicants
+          preferredName: formData.basicInfo?.preferredName || formData.basicInfo?.firstName || 'Unknown User',
+          legalFirstName: formData.basicInfo?.firstName || 'Unknown User'
+        };
+      } else {
+        // No authorization header, create user context from form data
+        user = {
+          id: userId,
+          email: formData.basicInfo?.email || 'unknown@ubc.ca',
+          roles: ['student'],
+          preferredName: formData.basicInfo?.preferredName || formData.basicInfo?.firstName || 'Unknown User',
+          legalFirstName: formData.basicInfo?.firstName || 'Unknown User'
+        };
+      }
+      
+      console.log('🔍 User context for audit logging:', user);
+    } catch (error) {
+      console.warn('Failed to get user info for audit logging:', error);
+      user = {
+        id: userId,
+        email: formData.basicInfo?.email || 'unknown@ubc.ca',
+        roles: ['student'],
+        preferredName: formData.basicInfo?.preferredName || formData.basicInfo?.firstName || 'Unknown User',
+        legalFirstName: formData.basicInfo?.firstName || 'Unknown User'
+      };
+    }
 
     // Use the specific application ID from formData
     let taApplication;
@@ -31,6 +92,19 @@ export async function POST(req: Request) {
     }
 
     if (!taApplication) {
+      // Audit log: No TA application found
+      await withSimpleAuditLog(
+        async () => ({ error: "No TA application found" }),
+        user,
+        "TA_APPLICATION_SUBMISSION_FAILED",
+        "ta_application",
+        {
+          error: "No TA application found",
+          userId: userId,
+          clientInfo
+        }
+      );
+
       return NextResponse.json({ success: false, error: "No TA application found" }, { status: 404 });
     }
 
@@ -51,6 +125,19 @@ export async function POST(req: Request) {
     }
 
     if (!termId) {
+      // Audit log: No terms available
+      await withSimpleAuditLog(
+        async () => ({ error: "No terms available" }),
+        user,
+        "TA_APPLICATION_SUBMISSION_FAILED",
+        "ta_application",
+        {
+          error: "No terms available",
+          userId: userId,
+          clientInfo
+        }
+      );
+
       return NextResponse.json({ success: false, error: "No terms available" }, { status: 400 });
     }
 
@@ -67,61 +154,109 @@ export async function POST(req: Request) {
       where: eq(applicationData.taApplicationId, taApplication.id)
     });
 
-    if (existingAppData) {
-      // Update existing application data and change status to 'submitted'
-      await db
-        .update(applicationData)
-        .set({
-          termId: termId as string,
-          studentNumber: formData.basicInfo?.studentNumber || '',
-          programLevel: formData.academicProfile?.programLevel || '',
-          yearStanding: formData.academicProfile?.yearStanding || '',
-          major: formData.academicProfile?.major || '',
-          gpa: formData.academicProfile?.gpa ? parseFloat(formData.academicProfile.gpa) : null,
-          percentage: formData.academicProfile?.percentage ? parseFloat(formData.academicProfile.percentage) : null,
-          department: formData.academicProfile?.department || '',
-          preferredDomains: formData.domainPreferences?.domains || [],
-          preferredTerms: formData.domainPreferences?.preferredTerms || [],
-          preferredCourses: formData.domainPreferences?.preferredCourses || [],
-          coursePriorities: formData.domainPreferences?.coursePriorities || [],
-          courseDisplayNames: formData.domainPreferences?.courseDisplayNames || [],
-          taSummary: formData.previousExperience?.taSummary || '',
-          skills: formData.previousExperience?.skills || [],
-          qualifications: formData.previousExperience?.qualifications || [],
-          relevantCourses: formData.previousExperience?.relevantCourses || [],
-          teachingExperience: formData.previousExperience?.teachingExperience || '',
-          status: 'submitted',
-          submittedAt: now,
-        })
-        .where(eq(applicationData.taApplicationId, taApplication.id as string));
-    } else {
-      // Create new application data with submitted status
-      await db
-        .insert(applicationData)
-        .values({
-          taApplicationId: taApplication.id as string,
-          termId: termId as string,
-          studentNumber: formData.basicInfo?.studentNumber || '',
-          programLevel: formData.academicProfile?.programLevel || '',
-          yearStanding: formData.academicProfile?.yearStanding || '',
-          major: formData.academicProfile?.major || '',
-          gpa: formData.academicProfile?.gpa ? parseFloat(formData.academicProfile.gpa) : null,
-          percentage: formData.academicProfile?.percentage ? parseFloat(formData.academicProfile.percentage) : null,
-          department: formData.academicProfile?.department || '',
-          preferredDomains: formData.domainPreferences?.domains || [],
-          preferredTerms: formData.domainPreferences?.preferredTerms || [],
-          preferredCourses: formData.domainPreferences?.preferredCourses || [],
-          coursePriorities: formData.domainPreferences?.coursePriorities || [],
-          courseDisplayNames: formData.domainPreferences?.courseDisplayNames || [],
-          taSummary: formData.previousExperience?.taSummary || '',
-          skills: formData.previousExperience?.skills || [],
-          qualifications: formData.previousExperience?.qualifications || [],
-          relevantCourses: formData.previousExperience?.relevantCourses || [],
-          teachingExperience: formData.previousExperience?.teachingExperience || '',
-          status: 'submitted',
-          submittedAt: now,
-        });
-    }
+    // Prepare application summary for audit logging
+    const applicationSummary = {
+      applicationId: taApplication.id,
+      termId: termId,
+      studentNumber: formData.basicInfo?.studentNumber || '',
+      programLevel: formData.academicProfile?.programLevel || '',
+      yearStanding: formData.academicProfile?.yearStanding || '',
+      major: formData.academicProfile?.major || '',
+      gpa: formData.academicProfile?.gpa || null,
+      percentage: formData.academicProfile?.percentage || null,
+      department: formData.academicProfile?.department || '',
+      preferredDomains: formData.domainPreferences?.domains || [],
+      preferredTerms: formData.domainPreferences?.preferredTerms || [],
+      preferredCourses: formData.domainPreferences?.preferredCourses || [],
+      coursePriorities: formData.domainPreferences?.coursePriorities || [],
+      courseDisplayNames: formData.domainPreferences?.courseDisplayNames || [],
+      taSummary: formData.previousExperience?.taSummary || '',
+      skills: formData.previousExperience?.skills || [],
+      qualifications: formData.previousExperience?.qualifications || [],
+      relevantCourses: formData.previousExperience?.relevantCourses || [],
+      teachingExperience: formData.previousExperience?.teachingExperience || '',
+      hasAvailability: !!formData.weeklyAvailability?.availability,
+      isUpdate: !!existingAppData,
+      submittedAt: now.toISOString()
+    };
+
+    // Wrap the main application submission logic with audit logging
+    console.log('🔍 Starting audit logging for TA application submission');
+    const auditResult = await withSimpleAuditLog(
+      async () => {
+        console.log('🔍 Executing main application submission logic');
+        if (existingAppData) {
+          // Update existing application data and change status to 'submitted'
+          await db
+            .update(applicationData)
+            .set({
+              termId: termId as string,
+              studentNumber: formData.basicInfo?.studentNumber || '',
+              programLevel: formData.academicProfile?.programLevel || '',
+              yearStanding: formData.academicProfile?.yearStanding || '',
+              major: formData.academicProfile?.major || '',
+              gpa: formData.academicProfile?.gpa ? formData.academicProfile.gpa : null,
+              percentage: formData.academicProfile?.percentage ? formData.academicProfile.percentage : null,
+              department: formData.academicProfile?.department || '',
+              preferredDomains: formData.domainPreferences?.domains || [],
+              preferredTerms: formData.domainPreferences?.preferredTerms || [],
+              preferredCourses: formData.domainPreferences?.preferredCourses || [],
+              coursePriorities: formData.domainPreferences?.coursePriorities || [],
+              courseDisplayNames: formData.domainPreferences?.courseDisplayNames || [],
+              taSummary: formData.previousExperience?.taSummary || '',
+              skills: formData.previousExperience?.skills || [],
+              qualifications: formData.previousExperience?.qualifications || [],
+              relevantCourses: formData.previousExperience?.relevantCourses || [],
+              teachingExperience: formData.previousExperience?.teachingExperience || '',
+              status: 'submitted',
+              submittedAt: now,
+            })
+            .where(eq(applicationData.taApplicationId, taApplication.id as string));
+        } else {
+          // Create new application data with submitted status
+          await db
+            .insert(applicationData)
+            .values({
+              taApplicationId: taApplication.id as string,
+              termId: termId as string,
+              studentNumber: formData.basicInfo?.studentNumber || '',
+              programLevel: formData.academicProfile?.programLevel || '',
+              yearStanding: formData.academicProfile?.yearStanding || '',
+              major: formData.academicProfile?.major || '',
+              gpa: formData.academicProfile?.gpa ? formData.academicProfile.gpa : null,
+              percentage: formData.academicProfile?.percentage ? formData.academicProfile.percentage : null,
+              department: formData.academicProfile?.department || '',
+              preferredDomains: formData.domainPreferences?.domains || [],
+              preferredTerms: formData.domainPreferences?.preferredTerms || [],
+              preferredCourses: formData.domainPreferences?.preferredCourses || [],
+              coursePriorities: formData.domainPreferences?.coursePriorities || [],
+              courseDisplayNames: formData.domainPreferences?.courseDisplayNames || [],
+              taSummary: formData.previousExperience?.taSummary || '',
+              skills: formData.previousExperience?.skills || [],
+              qualifications: formData.previousExperience?.qualifications || [],
+              relevantCourses: formData.previousExperience?.relevantCourses || [],
+              teachingExperience: formData.previousExperience?.teachingExperience || '',
+              status: 'submitted',
+              submittedAt: now,
+            });
+        }
+        
+        console.log('🔍 Application submission logic completed successfully');
+        return { success: true, applicationId: taApplication.id };
+      },
+      user,
+      "UPDATE", // Use UPDATE action to match the requirement
+      "Ta_Application", // Use Ta_Application as target to match the requirement
+      {
+        beforeState: existingAppData ? 'draft' : 'nonexistent',
+        afterState: 'submitted',
+        applicantName: `${formData.basicInfo?.firstName || ''} ${formData.basicInfo?.lastName || ''}`.trim() || 'Unknown Applicant',
+        preferredTerms: formData.domainPreferences?.preferredTerms || [],
+        studentNumber: formData.basicInfo?.studentNumber || ''
+      }
+    );
+    
+    console.log('🔍 Audit logging result:', auditResult);
 
     // Handle availability blocks
     if (formData.weeklyAvailability?.availability) {
@@ -234,9 +369,35 @@ export async function POST(req: Request) {
       }
     }
 
+    // Check if audit logging was successful
+    if (!auditResult.success) {
+      console.warn('Audit logging failed for TA application submission:', auditResult.error);
+    }
+
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Submit application failed:", error);
+    
+    // Log audit event for failed submission
+    try {
+      if (user) {
+        await withSimpleAuditLog(
+          async () => ({ error: error.message }),
+          user,
+          "TA_APPLICATION_SUBMISSION_FAILED",
+          "ta_application",
+          {
+            error: error.message,
+            userId: userId,
+            formDataKeys: Object.keys(formData || {}),
+            clientInfo: clientInfo || getClientInfo(req)
+          }
+        );
+      }
+    } catch (auditError) {
+      console.error("Failed to log audit event for failed submission:", auditError);
+    }
+    
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

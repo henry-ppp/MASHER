@@ -3,6 +3,7 @@ import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db/db';
 import { courseOfferings } from '@/db/schema/academic';
 import { eq } from 'drizzle-orm';
+import { withUpdateAuditLog, withDeleteAuditLog } from '@/utils/withAuditLog';
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -21,9 +22,42 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ error: 'Seats cannot be negative' }, { status: 400 });
     }
 
-    const updated = await db
-      .update(courseOfferings)
-      .set({
+    // Get the current offering state for audit logging
+    const currentOffering = await db
+      .select()
+      .from(courseOfferings)
+      .where(eq(courseOfferings.id, params.id));
+
+    if (currentOffering.length === 0) {
+      return NextResponse.json({ error: 'Offering not found' }, { status: 404 });
+    }
+
+    const auditResult = await withUpdateAuditLog(
+      async () => {
+        return await db
+          .update(courseOfferings)
+          .set({
+            courseId,
+            termId,
+            section,
+            seats,
+            status,
+            startDate,
+            endDate,
+            syllabusUrl,
+          })
+          .where(eq(courseOfferings.id, params.id))
+          .returning();
+      },
+      {
+        id: user.userId,
+        email: user.email,
+        roles: user.roles,
+        preferredName: user.username,
+        legalFirstName: user.username
+      },
+      'course_offerings',
+      {
         courseId,
         termId,
         section,
@@ -32,15 +66,16 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
         startDate,
         endDate,
         syllabusUrl,
-      })
-      .where(eq(courseOfferings.id, params.id))
-      .returning();
+        offeringId: params.id
+      },
+      currentOffering[0]
+    );
 
-    if (updated.length === 0) {
-      return NextResponse.json({ error: 'Offering not found' }, { status: 404 });
+    if (!auditResult.success) {
+      return NextResponse.json({ error: 'Database error' }, { status: 500 });
     }
 
-    return NextResponse.json(updated[0], { status: 200 });
+    return NextResponse.json(auditResult.data[0], { status: 200 });
   } catch (err) {
     console.error(`PUT /api/admin/offerings/${params.id} error:`, err);
     return NextResponse.json({ error: 'Database error' }, { status: 500 });
@@ -54,16 +89,39 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     const user = await verifyToken(token);
     if (!user.roles.includes('admin') && !user.roles.includes('ta_scheduler') && !user.roles.includes('super_admin')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const deleted = await db
-      .delete(courseOfferings)
-      .where(eq(courseOfferings.id, params.id))
-      .returning();
+    // Get the current offering state for audit logging
+    const currentOffering = await db
+      .select()
+      .from(courseOfferings)
+      .where(eq(courseOfferings.id, params.id));
 
-    if (deleted.length === 0) {
+    if (currentOffering.length === 0) {
       return NextResponse.json({ error: 'Offering not found' }, { status: 404 });
     }
 
-    return NextResponse.json(deleted[0], { status: 200 });
+    const auditResult = await withDeleteAuditLog(
+      async () => {
+        return await db
+          .delete(courseOfferings)
+          .where(eq(courseOfferings.id, params.id))
+          .returning();
+      },
+      {
+        id: user.userId,
+        email: user.email,
+        roles: user.roles,
+        preferredName: user.username,
+        legalFirstName: user.username
+      },
+      'course_offerings',
+      currentOffering[0]
+    );
+
+    if (!auditResult.success) {
+      return NextResponse.json({ error: 'Database error' }, { status: 500 });
+    }
+
+    return NextResponse.json(auditResult.data[0], { status: 200 });
   } catch (err) {
     console.error(`DELETE /api/admin/offerings/${params.id} error:`, err);
     return NextResponse.json({ error: 'Database error' }, { status: 500 });
