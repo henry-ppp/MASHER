@@ -1,178 +1,301 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import ApplicationPreferencesForm from "../../../components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
 
+// Mock fetch
+global.fetch = vi.fn();
+
+// Mock localStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
+
 describe("ApplicationPreferencesForm", () => {
-  it("renders the form heading", () => {
-    render(<ApplicationPreferencesForm />);
-    expect(screen.getByText("Application Preferences")).toBeInTheDocument();
-  });
-
-  it("renders the form description", () => {
-    render(<ApplicationPreferencesForm />);
-    expect(screen.getByText(/configure your application preferences/i)).toBeInTheDocument();
-  });
-
-  it("renders both main sections", () => {
-    render(<ApplicationPreferencesForm />);
-    
-    // Check that all section headers are present
-    expect(screen.getByText("Top 3 Domain Preferences")).toBeInTheDocument();
-    expect(screen.getByText("Term Availability")).toBeInTheDocument();
-  });
-
-  it("renders domain preference dropdowns", () => {
-    render(<ApplicationPreferencesForm />);
-    
-    // Check for the three domain preference dropdowns
-    const domainDropdowns = screen.getAllByRole("combobox");
-    expect(domainDropdowns.length).toBeGreaterThanOrEqual(3); // At least 3 dropdowns for domains
-    
-    // Check for domain preference labels
-    expect(screen.getByText("1st Preference")).toBeInTheDocument();
-    expect(screen.getByText("2nd Preference")).toBeInTheDocument();
-    expect(screen.getByText("3rd Preference")).toBeInTheDocument();
-  });
-
-  it("renders term availability checkboxes", () => {
-    render(<ApplicationPreferencesForm />);
-    
-    // Check for term availability section
-    expect(screen.getByText(/select all terms you are available/i)).toBeInTheDocument();
-    
-    // Check for all four term options
-    expect(screen.getByText("Winter Term 1")).toBeInTheDocument();
-    expect(screen.getByText("Winter Term 2")).toBeInTheDocument();
-    expect(screen.getByText("Summer Term 1")).toBeInTheDocument();
-    expect(screen.getByText("Summer Term 2")).toBeInTheDocument();
-    
-    // Check for checkboxes
-    const checkboxes = screen.getAllByRole("checkbox");
-    expect(checkboxes.length).toBeGreaterThanOrEqual(4); // 4 term checkboxes
-  });
-
-  it("renders domain options in dropdowns", () => {
-    render(<ApplicationPreferencesForm />);
-    
-    // Check for some key domain options (using getAllByText to handle multiple instances)
-    const softwareEngineeringOptions = screen.getAllByText("Software Engineering");
-    expect(softwareEngineeringOptions.length).toBeGreaterThan(0);
-    
-    const aiOptions = screen.getAllByText("Artificial Intelligence (AI) / Machine Learning");
-    expect(aiOptions.length).toBeGreaterThan(0);
-    
-    const cybersecurityOptions = screen.getAllByText("Cybersecurity");
-    expect(cybersecurityOptions.length).toBeGreaterThan(0);
-  });
-
-  it("has proper form structure with sections", () => {
-    render(<ApplicationPreferencesForm />);
-    
-    // The form should have a structured layout with proper spacing
-    const form = screen.getByText("Application Preferences").closest("div");
-    expect(form).toBeInTheDocument();
-  });
-
-  it("renders all required form elements", () => {
-    render(<ApplicationPreferencesForm />);
-    
-    // Check for select dropdowns (domains only)
-    const selectDropdowns = screen.getAllByRole("combobox");
-    expect(selectDropdowns.length).toBeGreaterThanOrEqual(3); // 3 domain dropdowns
-    
-    // Check for checkboxes (terms)
-    const checkboxes = screen.getAllByRole("checkbox");
-    expect(checkboxes.length).toBeGreaterThanOrEqual(4); // 4 term checkboxes
-    
-    // Check for labels
-    const labels = screen.getAllByText(/preference|term/i);
-    expect(labels.length).toBeGreaterThan(0);
-  });
-
-  it("calls onChange when domain preferences change", async () => {
-    const user = userEvent.setup();
-    const mockOnChange = vi.fn();
-    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
-    
-    const domainDropdowns = screen.getAllByRole("combobox");
-    const firstDropdown = domainDropdowns[0];
-    
-    await user.selectOptions(firstDropdown, "Software Engineering");
-    
-    expect(mockOnChange).toHaveBeenCalled();
-  });
-
-  it("calls onChange when term availability changes", async () => {
-    const user = userEvent.setup();
-    const mockOnChange = vi.fn();
-    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
-    
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    await user.click(winterTerm1Checkbox);
-    
-    expect(mockOnChange).toHaveBeenCalled();
-  });
-
-  it("combines domain and term data in onChange calls", async () => {
-    const user = userEvent.setup();
-    const mockOnChange = vi.fn();
-    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
-    
-    // Select a domain
-    const domainDropdowns = screen.getAllByRole("combobox");
-    const firstDropdown = domainDropdowns[0];
-    await user.selectOptions(firstDropdown, "Software Engineering");
-    
-    // Select a term
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    await user.click(winterTerm1Checkbox);
-    
-    // Check that onChange was called multiple times with combined data
-    expect(mockOnChange).toHaveBeenCalledTimes(2);
-  });
-
-  it("works without onChange prop", async () => {
-    const user = userEvent.setup();
-    render(<ApplicationPreferencesForm />);
-    
-    // Should not throw error when onChange is not provided
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    await user.click(winterTerm1Checkbox);
-    
-    expect(winterTerm1Checkbox).toBeChecked();
-  });
-
-  it("renders custom domains when provided", () => {
-    const customDomains = ["Custom Domain 1", "Custom Domain 2", "Custom Domain 3"];
-    render(<ApplicationPreferencesForm domains={customDomains} />);
-    
-    customDomains.forEach(domain => {
-      const domainOptions = screen.getAllByText(domain);
-      expect(domainOptions.length).toBeGreaterThan(0);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorageMock.getItem.mockImplementation((key) => {
+      if (key === 'user') {
+        return JSON.stringify({ id: 'test-user-id', roles: ['student'] });
+      }
+      return null;
     });
   });
 
-  it("renders with data prop and displays correct values", () => {
+  it("renders the term selection section", () => {
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {})); // Never resolve
+    render(<ApplicationPreferencesForm />);
+    expect(screen.getByText(/select the term you would like to apply for ta positions/i)).toBeInTheDocument();
+  });
+
+  it("shows loading state for terms initially", () => {
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {})); // Never resolve
+    render(<ApplicationPreferencesForm />);
+    expect(screen.getByText("Loading available terms...")).toBeInTheDocument();
+  });
+
+  it("shows loading state for courses initially", () => {
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {})); // Never resolve
+    render(<ApplicationPreferencesForm />);
+    expect(screen.getByText("Loading available courses...")).toBeInTheDocument();
+  });
+
+  it("renders course preferences section", () => {
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {})); // Never resolve
+    render(<ApplicationPreferencesForm />);
+    expect(screen.getByText(/course preferences \(optional\)/i)).toBeInTheDocument();
+  });
+
+  it("shows course preferences description", () => {
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {})); // Never resolve
+    render(<ApplicationPreferencesForm />);
+    expect(screen.getByText(/please rank your top 3 preferred courses for ta positions/i)).toBeInTheDocument();
+  });
+
+  it("renders with proper form structure", () => {
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {})); // Never resolve
+    render(<ApplicationPreferencesForm />);
+    
+    // Check for the main sections
+    expect(screen.getByText(/select the term you would like to apply for ta positions/i)).toBeInTheDocument();
+    expect(screen.getByText(/course preferences \(optional\)/i)).toBeInTheDocument();
+  });
+
+  it("shows error state when terms API fails", async () => {
+    vi.mocked(fetch).mockRejectedValue(new Error('Failed to fetch terms'));
+    render(<ApplicationPreferencesForm />);
+    
+    await waitFor(() => {
+      expect(screen.getByText(/error loading terms/i)).toBeInTheDocument();
+    });
+  });
+
+  it("shows error state when courses API fails", async () => {
+    // Mock terms API to succeed but courses API to fail
+    vi.mocked(fetch).mockImplementation((url) => {
+      if (url === '/api/terms/available') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve([])
+        } as Response);
+      } else {
+        return Promise.reject(new Error('Failed to fetch courses'));
+      }
+    });
+    
+    render(<ApplicationPreferencesForm />);
+    
+    await waitFor(() => {
+      expect(screen.getByText(/error loading courses/i)).toBeInTheDocument();
+    });
+  });
+
+  it("renders terms when API succeeds", async () => {
+    const mockTerms = [
+      { id: '1', code: '2024W1', name: 'Winter Term 1', displayName: 'Winter Term 1', startDate: '2024-09-01', endDate: '2024-12-27' },
+      { id: '2', code: '2024W2', name: 'Winter Term 2', displayName: 'Winter Term 2', startDate: '2025-01-01', endDate: '2025-04-30' }
+    ];
+    
+    vi.mocked(fetch).mockImplementation((url) => {
+      if (url === '/api/terms/available') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve(mockTerms)
+        } as Response);
+      } else {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve([])
+        } as Response);
+      }
+    });
+    
+    render(<ApplicationPreferencesForm />);
+    
+    await waitFor(() => {
+      expect(screen.getByText('Winter Term 1')).toBeInTheDocument();
+      expect(screen.getByText('Winter Term 2')).toBeInTheDocument();
+    });
+  });
+
+  it("calls onChange when term is selected", async () => {
+    const mockTerms = [
+      { id: '1', code: '2024W1', name: 'Winter Term 1', displayName: 'Winter Term 1', startDate: '2024-09-01', endDate: '2024-12-27' }
+    ];
+    
+    vi.mocked(fetch).mockImplementation((url) => {
+      if (url === '/api/terms/available') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve(mockTerms)
+        } as Response);
+      } else {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve([])
+        } as Response);
+      }
+    });
+    
+    const mockOnChange = vi.fn();
+    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
+    
+    await waitFor(() => {
+      expect(screen.getByText('Winter Term 1')).toBeInTheDocument();
+    });
+    
+    const termRadio = screen.getByDisplayValue('2024W1');
+    await userEvent.click(termRadio);
+    
+    expect(mockOnChange).toHaveBeenCalledWith({ domains: [], preferredTerms: ['2024W1'] });
+  });
+
+  it("works without onChange prop", async () => {
+    const mockTerms = [
+      { id: '1', code: '2024W1', name: 'Winter Term 1', displayName: 'Winter Term 1', startDate: '2024-09-01', endDate: '2024-12-27' }
+    ];
+    
+    vi.mocked(fetch).mockImplementation((url) => {
+      if (url === '/api/terms/available') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve(mockTerms)
+        } as Response);
+      } else {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve([])
+        } as Response);
+      }
+    });
+    
+    render(<ApplicationPreferencesForm />);
+    
+    await waitFor(() => {
+      expect(screen.getByText('Winter Term 1')).toBeInTheDocument();
+    });
+    
+    const termRadio = screen.getByDisplayValue('2024W1');
+    await userEvent.click(termRadio);
+    
+    // Should not throw error when onChange is not provided
+    expect(termRadio).toBeChecked();
+  });
+
+  it("renders with data prop", () => {
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {})); // Never resolve
     const data = {
-      domains: ["Software Engineering", "Cybersecurity", "Databases"],
-      preferredTerms: ["Winter Term 1", "Summer Term 2"]
+      domains: ["CPSC 110", "MATH 100"],
+      preferredTerms: ["2024W1"]
     };
     render(<ApplicationPreferencesForm data={data} />);
     
     // Check that the form renders with the data
-    expect(screen.getByText("Application Preferences")).toBeInTheDocument();
-    expect(screen.getByText("Top 3 Domain Preferences")).toBeInTheDocument();
-    expect(screen.getByText("Term Availability")).toBeInTheDocument();
+    expect(screen.getByText(/select the term you would like to apply for ta positions/i)).toBeInTheDocument();
+    expect(screen.getByText(/course preferences \(optional\)/i)).toBeInTheDocument();
+  });
+
+  it("combines domain and term data in onChange calls", async () => {
+    const mockTerms = [
+      { id: '1', code: '2024W1', name: 'Winter Term 1', displayName: 'Winter Term 1', startDate: '2024-09-01', endDate: '2024-12-27' }
+    ];
     
-    // Check that the domain preferences are rendered (the component handles the values internally)
-    expect(screen.getByText("1st Preference")).toBeInTheDocument();
-    expect(screen.getByText("2nd Preference")).toBeInTheDocument();
-    expect(screen.getByText("3rd Preference")).toBeInTheDocument();
+    vi.mocked(fetch).mockImplementation((url) => {
+      if (url === '/api/terms/available') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve(mockTerms)
+        } as Response);
+      } else if (url.includes('/api/courses')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve([{ id: '1', code: 'CPSC 110', title: 'Programming', description: 'Intro to programming', displayName: 'CPSC 110 - Programming' }])
+        } as Response);
+      } else {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          redirected: false,
+          type: 'default',
+          url: '',
+          json: () => Promise.resolve([])
+        } as Response);
+      }
+    });
     
-    // Check that the term availability section is rendered
-    expect(screen.getByText("Winter Term 1")).toBeInTheDocument();
-    expect(screen.getByText("Summer Term 2")).toBeInTheDocument();
+    const mockOnChange = vi.fn();
+    render(<ApplicationPreferencesForm onChange={mockOnChange} />);
+    
+    await waitFor(() => {
+      expect(screen.getByText('Winter Term 1')).toBeInTheDocument();
+    });
+    
+    const termRadio = screen.getByDisplayValue('2024W1');
+    await userEvent.click(termRadio);
+    
+    expect(mockOnChange).toHaveBeenCalledWith({ domains: [], preferredTerms: ['2024W1'] });
   });
 });

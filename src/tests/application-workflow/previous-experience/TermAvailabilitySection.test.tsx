@@ -1,227 +1,113 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import TermAvailabilitySection from "../../../components/ta-application-workflow/previous-experience/TermAvailabilitySection";
 
+// Mock fetch
+global.fetch = vi.fn();
+
+// Mock localStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
+
 describe("TermAvailabilitySection", () => {
-  it("renders the term availability heading", () => {
-    render(<TermAvailabilitySection />);
-    expect(screen.getByText(/term availability/i)).toBeInTheDocument();
-  });
-
-  it("renders the description text", () => {
-    render(<TermAvailabilitySection />);
-    expect(screen.getByText(/select all terms you are available/i)).toBeInTheDocument();
-  });
-
-  it("renders checkboxes for all four terms", () => {
-    render(<TermAvailabilitySection />);
-    const checkboxes = screen.getAllByRole("checkbox");
-    expect(checkboxes).toHaveLength(4);
-  });
-
-  it("renders all four term options with correct names", () => {
-    render(<TermAvailabilitySection />);
-    expect(screen.getByText("Winter Term 1")).toBeInTheDocument();
-    expect(screen.getByText("Winter Term 2")).toBeInTheDocument();
-    expect(screen.getByText("Summer Term 1")).toBeInTheDocument();
-    expect(screen.getByText("Summer Term 2")).toBeInTheDocument();
-  });
-
-  it("allows selecting a single term", async () => {
-    const user = userEvent.setup();
-    const mockOnChange = vi.fn();
-    let selectedTerms: string[] = [];
+  beforeEach(() => {
+    vi.clearAllMocks();
     
-    const TestComponent = () => {
-      return (
-        <TermAvailabilitySection 
-          value={selectedTerms} 
-          onChange={(data) => {
-            selectedTerms = data.preferredTerms;
-            mockOnChange(data);
-          }} 
-        />
-      );
-    };
+    // Mock user data in localStorage
+    localStorageMock.getItem.mockImplementation((key) => {
+      if (key === 'user') {
+        return JSON.stringify({ id: 'test-user-id', roles: ['student'] });
+      }
+      return null;
+    });
     
-    const { rerender } = render(<TestComponent />);
-    
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    await user.click(winterTerm1Checkbox);
-    
-    // Re-render with updated state
-    rerender(<TestComponent />);
-    
-    expect(winterTerm1Checkbox).toBeChecked();
-    expect(mockOnChange).toHaveBeenCalledWith({ preferredTerms: ["Winter Term 1"] });
-  });
-
-  it("allows selecting multiple terms", async () => {
-    const user = userEvent.setup();
-    const mockOnChange = vi.fn();
-    let selectedTerms: string[] = [];
-    
-    const TestComponent = () => {
-      return (
-        <TermAvailabilitySection 
-          value={selectedTerms} 
-          onChange={(data) => {
-            selectedTerms = data.preferredTerms;
-            mockOnChange(data);
-          }} 
-        />
-      );
-    };
-    
-    const { rerender } = render(<TestComponent />);
-    
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    const summerTerm1Checkbox = screen.getByLabelText("Summer Term 1");
-    
-    await user.click(winterTerm1Checkbox);
-    rerender(<TestComponent />);
-    
-    await user.click(summerTerm1Checkbox);
-    rerender(<TestComponent />);
-    
-    expect(winterTerm1Checkbox).toBeChecked();
-    expect(summerTerm1Checkbox).toBeChecked();
-    
-    // Check that onChange was called with both terms
-    expect(mockOnChange).toHaveBeenCalledWith({ preferredTerms: ["Winter Term 1", "Summer Term 1"] });
-  });
-
-  it("allows deselecting a term", async () => {
-    const user = userEvent.setup();
-    const mockOnChange = vi.fn();
-    let selectedTerms: string[] = [];
-    
-    const TestComponent = () => {
-      return (
-        <TermAvailabilitySection 
-          value={selectedTerms} 
-          onChange={(data) => {
-            selectedTerms = data.preferredTerms;
-            mockOnChange(data);
-          }} 
-        />
-      );
-    };
-    
-    const { rerender } = render(<TestComponent />);
-    
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    
-    // First select the term
-    await user.click(winterTerm1Checkbox);
-    rerender(<TestComponent />);
-    expect(winterTerm1Checkbox).toBeChecked();
-    
-    // Then deselect it
-    await user.click(winterTerm1Checkbox);
-    rerender(<TestComponent />);
-    expect(winterTerm1Checkbox).not.toBeChecked();
-    
-    // Check that onChange was called with empty array
-    expect(mockOnChange).toHaveBeenCalledWith({ preferredTerms: [] });
-  });
-
-  it("maintains state when multiple terms are selected and one is deselected", async () => {
-    const user = userEvent.setup();
-    const mockOnChange = vi.fn();
-    let selectedTerms: string[] = [];
-    
-    const TestComponent = () => {
-      return (
-        <TermAvailabilitySection 
-          value={selectedTerms} 
-          onChange={(data) => {
-            selectedTerms = data.preferredTerms;
-            mockOnChange(data);
-          }} 
-        />
-      );
-    };
-    
-    const { rerender } = render(<TestComponent />);
-    
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    const winterTerm2Checkbox = screen.getByLabelText("Winter Term 2");
-    const summerTerm1Checkbox = screen.getByLabelText("Summer Term 1");
-    
-    // Select three terms
-    await user.click(winterTerm1Checkbox);
-    rerender(<TestComponent />);
-    await user.click(winterTerm2Checkbox);
-    rerender(<TestComponent />);
-    await user.click(summerTerm1Checkbox);
-    rerender(<TestComponent />);
-    
-    // Deselect one term
-    await user.click(winterTerm1Checkbox);
-    rerender(<TestComponent />);
-    
-    expect(winterTerm1Checkbox).not.toBeChecked();
-    expect(winterTerm2Checkbox).toBeChecked();
-    expect(summerTerm1Checkbox).toBeChecked();
-    
-    // Check that onChange was called with remaining terms
-    expect(mockOnChange).toHaveBeenCalledWith({ preferredTerms: ["Winter Term 2", "Summer Term 1"] });
-  });
-
-  it("has proper accessibility attributes", () => {
-    render(<TermAvailabilitySection />);
-    const checkboxes = screen.getAllByRole("checkbox");
-    
-    checkboxes.forEach((checkbox, index) => {
-      expect(checkbox).toHaveAttribute("id", `term-${index}`);
-      expect(checkbox).toBeEnabled();
+    // Mock successful API responses
+    (global.fetch as any).mockImplementation((url: string) => {
+      if (url.includes('/api/ta-workflow/load-all-applications')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ applications: [] }),
+        });
+      }
+      if (url.includes('/api/terms/available')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ([
+            { id: '1', code: '2024W1', name: 'Winter Term 1', displayName: 'Winter Term 1' },
+            { id: '2', code: '2024W2', name: 'Winter Term 2', displayName: 'Winter Term 2' },
+            { id: '3', code: '2024S1', name: 'Summer Term 1', displayName: 'Summer Term 1' },
+            { id: '4', code: '2024S2', name: 'Summer Term 2', displayName: 'Summer Term 2' },
+          ]),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({}),
+      });
     });
   });
 
-  it("has proper labels associated with checkboxes", () => {
+  it("renders the term availability heading", async () => {
     render(<TermAvailabilitySection />);
     
-    const winterTerm1Label = screen.getByText("Winter Term 1");
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    
-    expect(winterTerm1Label).toHaveAttribute("for", "term-0");
-    expect(winterTerm1Checkbox).toHaveAttribute("id", "term-0");
+    // Wait for the component to finish loading
+    await waitFor(() => {
+      expect(screen.getByText(/select the term you would like to apply for ta positions/i)).toBeInTheDocument();
+    });
   });
 
-  it("works without onChange prop", async () => {
-    const user = userEvent.setup();
-    let selectedTerms: string[] = [];
+  it("shows loading state initially", () => {
+    render(<TermAvailabilitySection />);
+    expect(screen.getByText(/loading available terms/i)).toBeInTheDocument();
+  });
+
+  it("renders radio buttons for all four terms after loading", async () => {
+    render(<TermAvailabilitySection />);
     
-    const TestComponent = () => {
-      return (
-        <TermAvailabilitySection 
-          value={selectedTerms} 
-          onChange={(data) => {
-            selectedTerms = data.preferredTerms;
-          }} 
-        />
-      );
+    // Wait for the component to finish loading and radio buttons to appear
+    await waitFor(() => {
+      const radioButtons = screen.getAllByRole("radio");
+      expect(radioButtons).toHaveLength(4);
+    });
+  });
+
+  it("renders all four term options with correct names", async () => {
+    render(<TermAvailabilitySection />);
+    
+    // Wait for the component to finish loading
+    await waitFor(() => {
+      expect(screen.getByText("Winter Term 1")).toBeInTheDocument();
+      expect(screen.getByText("Winter Term 2")).toBeInTheDocument();
+      expect(screen.getByText("Summer Term 1")).toBeInTheDocument();
+      expect(screen.getByText("Summer Term 2")).toBeInTheDocument();
+    });
+  });
+
+
+
+  it("renders with value prop and displays correct checked term", async () => {
+    const mockData = {
+      preferredTerms: ["2024W1"]
     };
     
-    const { rerender } = render(<TestComponent />);
+    render(<TermAvailabilitySection value={mockData.preferredTerms} />);
     
-    const winterTerm1Checkbox = screen.getByLabelText("Winter Term 1");
-    await user.click(winterTerm1Checkbox);
-    rerender(<TestComponent />);
+    // Wait for the component to finish loading
+    await waitFor(() => {
+      expect(screen.getByDisplayValue("2024W1")).toBeInTheDocument();
+    });
     
-    expect(winterTerm1Checkbox).toBeChecked();
-    // Should not throw error when onChange is not provided
-  });
-
-  it("renders with value prop and displays correct checked terms", () => {
-    const value = ["Winter Term 1", "Summer Term 2"];
-    render(<TermAvailabilitySection value={value} />);
-    expect(screen.getByLabelText("Winter Term 1")).toBeChecked();
-    expect(screen.getByLabelText("Summer Term 2")).toBeChecked();
-    expect(screen.getByLabelText("Winter Term 2")).not.toBeChecked();
-    expect(screen.getByLabelText("Summer Term 1")).not.toBeChecked();
+    // Check that the correct term is selected
+    expect(screen.getByDisplayValue("2024W1")).toBeChecked();
   });
 });
