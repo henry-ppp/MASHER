@@ -306,7 +306,21 @@ export async function POST(request: Request) {
         }
 
         // Map other fields with validation - handle both vertical and horizontal formats
-        parsedRow.type = 'course'; // Always course for Workday data
+        
+        // Find course type field
+        let courseTypeValue = '';
+        for (const [key, value] of Object.entries(normalizedRow)) {
+          if (key.toLowerCase().includes('course type') || 
+              key.toLowerCase().includes('type')) {
+            courseTypeValue = value;
+            console.log(`🎯 Found course type field "${key}": "${courseTypeValue}"`);
+            break;
+          }
+        }
+        
+        // Set the type - use the found value or default to 'course'
+        parsedRow.type = courseTypeValue || 'course';
+        console.log(`📋 Set course type to: "${parsedRow.type}"`);
         
         // Find description field
         let descriptionValue = '';
