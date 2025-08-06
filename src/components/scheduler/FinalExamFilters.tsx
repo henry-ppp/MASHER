@@ -3,7 +3,6 @@ import { Search, Filter, RefreshCw } from 'lucide-react';
 
 interface Filters {
   term: string;
-  status: 'all' | 'confirmed' | 'pending';
   search: string;
 }
 
@@ -25,7 +24,6 @@ export default function FinalExamFilters({
   const handleReset = () => {
     setFilters({
       term: '',
-      status: 'all',
       search: ''
     });
   };
@@ -42,9 +40,9 @@ export default function FinalExamFilters({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="flex items-center gap-4">
         {/* Search */}
-        <div className="relative">
+        <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
@@ -56,59 +54,45 @@ export default function FinalExamFilters({
         </div>
 
         {/* Term Filter */}
-        <div>
+        <div className="relative w-64">
           <select
             value={filters.term}
             onChange={(e) => setFilters({ ...filters, term: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+            className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 appearance-none cursor-pointer transition-all duration-200 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 shadow-sm"
           >
-            <option value="">All Terms</option>
+            <option value="" className="text-gray-500">Select Term</option>
             {terms.map((term) => (
-              <option key={term.id} value={term.id}>
+              <option key={term.id} value={term.id} className="text-gray-700">
                 {term.name}
               </option>
             ))}
           </select>
-        </div>
-
-        {/* Status Filter */}
-        <div>
-          <select
-            value={filters.status}
-            onChange={(e) => setFilters({ ...filters, status: e.target.value as 'all' | 'confirmed' | 'pending' })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-          >
-            <option value="all">All Status</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="pending">Pending</option>
-          </select>
+          {/* Custom dropdown arrow */}
+          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+            <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
         </div>
 
         {/* Reset Button */}
-        <div>
-          <button
-            onClick={handleReset}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Reset
-          </button>
-        </div>
+        <button
+          onClick={handleReset}
+          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+          title="Reset filters"
+        >
+          <RefreshCw className="h-5 w-5" />
+        </button>
       </div>
 
       {/* Active Filters Summary */}
-      {(filters.term || filters.status !== 'all' || filters.search) && (
+      {(filters.term || filters.search) && (
         <div className="mt-4 pt-4 border-t border-gray-200">
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <span>Active filters:</span>
             {filters.term && (
               <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
                 Term: {terms.find(t => t.id === filters.term)?.name}
-              </span>
-            )}
-            {filters.status !== 'all' && (
-              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                Status: {filters.status === 'confirmed' ? 'Confirmed' : 'Pending'}
               </span>
             )}
             {filters.search && (

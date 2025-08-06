@@ -43,7 +43,33 @@ export default function FinalExamAssignmentsTable({
   };
 
   const formatTime = (dateString: string) => {
-    return new Date(dateString).toLocaleTimeString('en-US', {
+    // Handle local time strings (YYYY-MM-DD HH:MM:SS format)
+    if (dateString.includes(' ') && !dateString.includes('T')) {
+      // Extract time part from local time string
+      const timePart = dateString.split(' ')[1];
+      const [hours, minutes] = timePart.split(':').map(Number);
+      
+      // Format as 12-hour time
+      const hour12 = hours % 12 || 12;
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      return `${hour12.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+    }
+    
+    // Handle ISO strings - treat UTC time as if it were local time
+    if (dateString.includes('T') && dateString.includes('Z')) {
+      // Extract the time part from ISO string and treat as local time
+      const timePart = dateString.split('T')[1].split('.')[0]; // Get HH:MM:SS part
+      const [hours, minutes] = timePart.split(':').map(Number);
+      
+      // Format as 12-hour time
+      const hour12 = hours % 12 || 12;
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      return `${hour12.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+    }
+    
+    // Fallback for other date formats
+    const date = new Date(dateString);
+    return date.toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: true
@@ -78,7 +104,6 @@ export default function FinalExamAssignmentsTable({
       'Exam Period',
       'Total Unavailable Hours',
       'Unavailable Slots',
-      'Status',
       'Submitted Date'
     ];
 
@@ -91,7 +116,6 @@ export default function FinalExamAssignmentsTable({
       submission.unavailableSlots.map(slot => 
         `${formatDate(slot.start)} ${formatTime(slot.start)}-${formatTime(slot.end)}`
       ).join('; '),
-      submission.isConfirmed ? 'Confirmed' : 'Pending',
       formatDateTime(submission.createdAt)
     ]);
 
@@ -167,9 +191,7 @@ export default function FinalExamAssignmentsTable({
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Unavailable Hours
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </th>
+
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Submitted
                 </th>
@@ -214,25 +236,7 @@ export default function FinalExamAssignmentsTable({
                       {getTotalUnavailableHours(submission.unavailableSlots).toFixed(1)}h
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      submission.isConfirmed
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-yellow-100 text-yellow-800'
-                    }`}>
-                      {submission.isConfirmed ? (
-                        <>
-                          <CheckCircle className="h-3 w-3 mr-1" />
-                          Confirmed
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="h-3 w-3 mr-1" />
-                          Pending
-                        </>
-                      )}
-                    </span>
-                  </td>
+
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {formatDateTime(submission.createdAt)}
                   </td>
@@ -333,20 +337,10 @@ export default function FinalExamAssignmentsTable({
                   )}
                 </div>
 
-                {/* Status and Dates */}
+                {/* Submission Details */}
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <h4 className="font-medium text-gray-900 mb-2">Submission Details</h4>
                   <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <span className="text-gray-500">Status:</span>
-                      <span className={`ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                        selectedSubmission.isConfirmed
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-yellow-100 text-yellow-800'
-                      }`}>
-                        {selectedSubmission.isConfirmed ? 'Confirmed' : 'Pending'}
-                      </span>
-                    </div>
                     <div>
                       <span className="text-gray-500">Submitted:</span>
                       <span className="ml-2 font-medium">{formatDateTime(selectedSubmission.createdAt)}</span>

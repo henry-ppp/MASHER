@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
           userEmail: user?.ubcEmail || 'unknown@email.com',
           termId: submission.termId,
           termName: term?.name || 'Unknown Term',
-          examPeriodStart: term?.startDate ? new Date(term.startDate.getTime() - (14 * 24 * 60 * 60 * 1000)).toISOString() : '',
+          examPeriodStart: term?.endDate ? new Date(term.endDate.getTime() - (14 * 24 * 60 * 60 * 1000)).toISOString() : '',
           examPeriodEnd: term?.endDate ? term.endDate.toISOString() : '',
           unavailableSlots: [],
           isConfirmed: submission.isConfirmed,
@@ -52,9 +52,12 @@ export async function GET(request: NextRequest) {
       }
 
       // Add this slot to the user's unavailable slots
+      console.log('Raw submission start:', submission.start, typeof submission.start);
+      console.log('Raw submission end:', submission.end, typeof submission.end);
+      
       acc[key].unavailableSlots.push({
-        start: submission.start.toISOString(),
-        end: submission.end.toISOString(),
+        start: submission.start,
+        end: submission.end,
         reason: submission.reason || ''
       });
 

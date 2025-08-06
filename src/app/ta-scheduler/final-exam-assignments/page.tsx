@@ -28,7 +28,6 @@ interface FinalExamSubmission {
 
 interface Filters {
   term: string;
-  status: 'all' | 'confirmed' | 'pending';
   search: string;
 }
 
@@ -38,7 +37,6 @@ export default function FinalExamAssignmentsPage() {
   const [terms, setTerms] = useState<Array<{ id: string; name: string }>>([]);
   const [filters, setFilters] = useState<Filters>({
     term: '',
-    status: 'all',
     search: ''
   });
   const [isLoading, setIsLoading] = useState(true);
@@ -146,14 +144,7 @@ export default function FinalExamAssignmentsPage() {
       filtered = filtered.filter(submission => submission.termId === filters.term);
     }
 
-    // Filter by status
-    if (filters.status !== 'all') {
-      filtered = filtered.filter(submission => {
-        if (filters.status === 'confirmed') return submission.isConfirmed;
-        if (filters.status === 'pending') return !submission.isConfirmed;
-        return true;
-      });
-    }
+
 
     // Filter by search
     if (filters.search) {
