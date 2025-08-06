@@ -281,7 +281,7 @@ export async function POST(request: NextRequest) {
         requestId: request.id,
         cvUrl: "https://example.com/cv2.pdf",
         coverLetter: "I have experience in teaching and programming...",
-        status: "interview",
+        status: "pending",
       });
     }
 

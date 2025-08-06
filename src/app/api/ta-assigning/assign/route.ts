@@ -122,6 +122,16 @@ export async function POST(request: NextRequest) {
     // Create allocations for each duty
     const createdAllocations = [];
     
+    // Update the TA application status to 'offered' when assigning
+    await db
+      .update(schema.taApplications)
+      .set({ 
+        status: 'offered', 
+        reviewedBy: payload.userId, 
+        reviewedAt: new Date() 
+      })
+      .where(eq(schema.taApplications.id, taApplication.id));
+    
     for (const assignment of assignments) {
       const { dutyName, hoursPerWeek, useCourseMeetingTime, meetingStart, meetingEnd } = assignment;
       

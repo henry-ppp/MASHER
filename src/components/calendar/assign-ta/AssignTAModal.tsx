@@ -8,9 +8,10 @@ import DutiesPanel from './DutiesPanel';
 import TASelectionPanel from './TASelectionPanel';
 import ModalFooter from './ModalFooter';
 import TADetailsContent from './TADetailsModal';
-import { X, ArrowLeft } from 'lucide-react';
+import { X, ArrowLeft, CheckCircle } from 'lucide-react';
 import AssignedTAsPanel from './AssignedTAsPanel';
 import { AssignedTA } from './types';
+import { useToast } from '@/components/ui/use-toast';
 
 const AssignTAModal: React.FC<AssignTAModalProps> = ({ 
   sectionMeetings, 
@@ -19,7 +20,7 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   onAssign,
   isOpen 
 }) => {
-  const [modalMode, setModalMode] = useState<'assign' | 'details'>('assign');
+  const [modalMode, setModalMode] = useState<'assign' | 'details' | 'success'>('assign');
   const [selectedTAForDetails, setSelectedTAForDetails] = useState<string | null>(null);
   const [assignedTAs, setAssignedTAs] = React.useState<AssignedTA[]>([]);
   const [isAssigning, setIsAssigning] = React.useState(false);
@@ -27,6 +28,8 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   const [loadingAssignedTAs, setLoadingAssignedTAs] = React.useState(false);
   const [courseId, setCourseId] = React.useState<string | undefined>(undefined);
   const [courseIdLoading, setCourseIdLoading] = React.useState(false);
+  const [assignmentResult, setAssignmentResult] = React.useState<any>(null);
+  const { toast } = useToast();
 
   // Fetch courseId from offeringId when modal opens
   React.useEffect(() => {
@@ -176,18 +179,40 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
 
       const result = await response.json();
       
+      // Store assignment result for success display
+      setAssignmentResult({
+        taName: selectedTAData?.name || 'Unknown TA',
+        taEmail: selectedTAData?.email || '',
+        totalHours: totalHours,
+        duties: duties,
+        assignments: assignments
+      });
+      
       // Call the parent's onAssign callback
       onAssign(assignments);
       
-      // Close the modal
-      onClose();
+      // Show success toast
+      toast({
+        title: "TA Assignment Successful",
+        description: `${selectedTAData?.name || 'TA'} has been successfully assigned with ${totalHours} hours per week.`,
+        variant: "default",
+        className: "border-green-200 bg-green-50 text-green-800",
+      });
       
-      // Show success message (you can customize this)
-      console.log('TA assigned successfully:', result);
+      // Switch to success mode
+      setModalMode('success');
       
     } catch (error: any) {
       console.error('Error assigning TA:', error);
       setAssignError(error.message || 'Failed to assign TA');
+      
+      // Show error toast
+      toast({
+        title: "Assignment Failed",
+        description: error.message || 'Failed to assign TA. Please try again.',
+        variant: "destructive",
+        className: "border-red-200 bg-red-50 text-red-800",
+      });
     } finally {
       setIsAssigning(false);
     }
@@ -201,6 +226,12 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
   const handleBackToAssign = () => {
     setModalMode('assign');
     setSelectedTAForDetails(null);
+  };
+
+  const handleCloseSuccess = () => {
+    setModalMode('assign');
+    setAssignmentResult(null);
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -283,6 +314,70 @@ const AssignTAModal: React.FC<AssignTAModalProps> = ({
               assignError={assignError}
             />
           </>
+        ) : modalMode === 'success' ? (
+          // Success Mode
+          <div className="flex flex-col h-full">
+            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+              <h2 className="text-xl font-bold text-gray-900 flex-1 text-center">Assignment Complete</h2>
+              <button
+                onClick={handleCloseSuccess}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <div className="max-w-2xl mx-auto">
+                <div className="text-center mb-8">
+                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="w-8 h-8 text-green-600" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">TA Assignment Successful!</h3>
+                  <p className="text-gray-600">The teaching assistant has been successfully assigned to your course.</p>
+                </div>
+
+                <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
+                  <h4 className="font-semibold text-green-900 mb-4">Assignment Summary</h4>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-gray-700">TA Name:</span>
+                      <span className="font-medium">{assignmentResult?.taName}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-700">Email:</span>
+                      <span className="font-medium">{assignmentResult?.taEmail}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-700">Total Hours:</span>
+                      <span className="font-medium">{assignmentResult?.totalHours} hours/week</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-700">Duties Assigned:</span>
+                      <span className="font-medium">{assignmentResult?.duties?.length || 0} duty(s)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-blue-900 mb-2">Next Steps</h4>
+                  <ul className="text-sm text-blue-800 space-y-1">
+                    <li>• The TA will be notified of their assignment</li>
+                    <li>• You can view assigned TAs in the course dashboard</li>
+                    <li>• Contact the TA directly if you need to discuss specific requirements</li>
+                  </ul>
+                </div>
+
+                <div className="mt-8 text-center">
+                  <button
+                    onClick={handleCloseSuccess}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         ) : (
           // Details Mode
           <div className="flex flex-col h-full">
