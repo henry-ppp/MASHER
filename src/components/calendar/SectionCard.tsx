@@ -4,7 +4,7 @@ import React from 'react';
 import { format } from 'date-fns';
 import { BookOpenIcon, ClockIcon, MapPinIcon, UsersIcon, UserPlusIcon } from 'lucide-react';
 import AssignTAModal from './AssignTAModal';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
 interface CourseMeeting {
   id?: string;
@@ -25,6 +25,8 @@ interface CourseMeeting {
   termCode?: string;
   termName?: string;
   instructor?: string;
+  courseSubject?: string;
+  courseNumber?: string;
 }
 
 interface Duty {
@@ -75,12 +77,14 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
 
   const first = meetings[0];
   const title = first.courseTitle || first.title || 'Untitled Section';
+  const courseCode = first.courseSubject && first.courseNumber ? `${first.courseSubject} ${first.courseNumber}` : '';
   const section = first.offeringSection || first.section || '';
   const term = (first.termCode || '') + (first.termName ? ' - ' + first.termName : '');
   const instructor = first.instructor;
   const offeringId = first.offeringId;
 
   const router = useRouter();
+  const pathname = usePathname();
 
   const [userRoles, setUserRoles] = React.useState<string[]>([]);
   const [assignedTAs, setAssignedTAs] = React.useState<Duty[]>([]);
@@ -109,6 +113,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
   }, [offeringId]);
 
   const isAdminOrScheduler = userRoles.includes('admin') || userRoles.includes('ta_scheduler');
+  const isOnTAAssigningPage = pathname === '/ta-assigning';
 
   // Get unique TA names
   const uniqueTAs = assignedTAs
@@ -128,6 +133,10 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
           <div className="font-bold text-blue-800 mb-1 text-sm">
             Section {section}
           </div>
+          {/* Course code, bold and prominent */}
+          {courseCode && (
+            <div className="text-sm font-bold text-blue-900 mb-1">{courseCode}</div>
+          )}
           {/* Course title, small and secondary */}
           {title && (
             <div className="text-sm text-blue-700 font-medium mb-1">{title}</div>
@@ -176,7 +185,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ meetings, onMeetingCli
           </div>
         </div>
       </div>
-      {isAdminOrScheduler && (
+      {isAdminOrScheduler && isOnTAAssigningPage && (
         <div className="mt-3 flex justify-center">
           <button
             onClick={e => {

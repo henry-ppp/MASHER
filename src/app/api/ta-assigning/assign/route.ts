@@ -122,31 +122,36 @@ export async function POST(request: NextRequest) {
     // Create allocations for each duty
     const createdAllocations = [];
     
+    // Update the TA application status to 'offered' when assigning
+    await db
+      .update(schema.taApplications)
+      .set({ 
+        status: 'offered', 
+        reviewedBy: payload.userId, 
+        reviewedAt: new Date() 
+      })
+      .where(eq(schema.taApplications.id, taApplication.id));
+    
     for (const assignment of assignments) {
       const { dutyName, hoursPerWeek, useCourseMeetingTime, meetingStart, meetingEnd } = assignment;
       
-      try {
-        // Create the TA allocation
-        const [newAllocation] = await db
-          .insert(schema.taAllocations)
-          .values({
-            applicationId: taApplication.id,
-            requestId: taRequest.id,
-            dutyName: dutyName,
-            assignedHours: hoursPerWeek,
-            useCourseMeetingTime: useCourseMeetingTime ?? true,
-            status: 'accepted',
-            assignedBy: payload.userId,
-            conflictChecked: true,
-            assignedAt: new Date(),
-          })
-          .returning();
-        
-        createdAllocations.push(newAllocation);
-      } catch (allocationError) {
-        console.error('Error creating allocation:', allocationError);
-        throw allocationError;
-      }
+      // Create the TA allocation
+      const [newAllocation] = await db
+        .insert(schema.taAllocations)
+        .values({
+          applicationId: taApplication.id,
+          requestId: taRequest.id,
+          dutyName: dutyName,
+          assignedHours: hoursPerWeek,
+          useCourseMeetingTime: useCourseMeetingTime ?? true,
+          status: 'accepted',
+          assignedBy: payload.userId,
+          conflictChecked: true,
+          assignedAt: new Date(),
+        })
+        .returning();
+      
+      createdAllocations.push(newAllocation);
     }
 
     // Get additional information for audit logging

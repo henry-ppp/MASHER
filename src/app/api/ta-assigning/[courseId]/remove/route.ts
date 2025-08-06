@@ -114,47 +114,24 @@ export async function DELETE(
 
     console.log('✅ Deleted allocation with ID:', allocationData.allocationId);
 
-    // Trigger notifications for TA removal (ONLY notify the TA)
-    console.log('🔔 About to create TA removal notification...');
-    console.log('🔔 Course data:', course);
-    console.log('🔔 Applicant ID:', applicantId);
-    
-    if (course) {
-      try {
-        console.log('🔔 Creating notification for TA removal:', {
-          taUserId: applicantId,
-          courseCode: course.subject,
-          courseNumber: course.number,
-          section: offering.section
-        });
-        
-        console.log('🔔 Calling notificationService.notifyTARemoval...');
-        await notificationService.notifyTARemoval(
-          applicantId, // TA user ID
-          course.subject, // Course code (e.g., "COSC")
-          course.number, // Course number (e.g., "101")
-          offering.section
-        );
-        
-        console.log('✅ TA removal notification created successfully');
-      } catch (error) {
-        console.error('❌ Failed to send removal notification:', error);
-        console.error('Error details:', {
-          message: error instanceof Error ? error.message : 'Unknown error',
-          stack: error instanceof Error ? error.stack : undefined
-        });
-        // Don't fail the removal if notification fails
-      }
-    } else {
-      console.warn('⚠️ No course found for removal notification');
-      console.warn('⚠️ Course query result:', course);
-    }
+    // Check if the TA has any other accepted allocations before updating application status
+    const remainingAcceptedAllocations = await db
+      .select({
+        allocationId: schema.taAllocations.id,
+      })
+      .from(schema.taAllocations)
+      .where(and(
+        eq(schema.taAllocations.applicationId, allocationData.applicationId),
+        eq(schema.taAllocations.status, 'accepted')
+      ));
 
-    // Update the application status to pending
-    await db
-      .update(schema.taApplications)
-      .set({ status: 'pending' })
-      .where(eq(schema.taApplications.id, allocationData.applicationId));
+    // Only update application status to pending if they have no other accepted allocations
+    if (remainingAcceptedAllocations.length === 0) {
+      await db
+        .update(schema.taApplications)
+        .set({ status: 'pending' })
+        .where(eq(schema.taApplications.id, allocationData.applicationId));
+    }
 
     // Update the TA request to decrement numberOfTAs
     let newRequestStatus = taRequest.status;
