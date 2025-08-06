@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import { Bell, X, Check, Trash2 } from "lucide-react";
+import { createPortal } from 'react-dom';
 
 interface Notification {
   id: string;
@@ -232,8 +233,8 @@ export function NotificationsButton() {
       </button>
 
       {/* Dropdown Menu */}
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[600px] overflow-hidden">
+      {isOpen && typeof document !== 'undefined' && createPortal(
+        <div className="fixed right-4 top-20 w-96 bg-white rounded-lg shadow-lg border border-gray-200 z-[9999] max-h-[600px] overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
@@ -323,7 +324,8 @@ export function NotificationsButton() {
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

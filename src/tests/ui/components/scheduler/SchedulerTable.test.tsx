@@ -92,10 +92,10 @@ describe('SchedulerTable', () => {
 
   it('shows correct course status for all types', () => {
     render(<SchedulerTable data={mockCourseData} />);
-    expect(screen.getAllByText('Assigned ✅').length).toBe(1);
-    expect(screen.getAllByText('Unassigned ⏳').length).toBe(1);
-    expect(screen.getAllByText('Partially Assigned 🟡').length).toBe(1);
-    expect(screen.getAllByText('Conflicts ❌').length).toBe(1);
+    expect(screen.getAllByText('Assigned').length).toBe(1);
+    expect(screen.getAllByText('Unassigned').length).toBe(1);
+    expect(screen.getAllByText('Partially Assigned').length).toBe(1);
+    expect(screen.getAllByText('Conflicts').length).toBe(1);
   });
 
   it('shows tooltip for TA assignment and heavy load', () => {

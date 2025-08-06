@@ -9,11 +9,45 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => ({ get: () => null }),
 }));
 
+// Mock localStorage and sessionStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+const sessionStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
+Object.defineProperty(window, 'sessionStorage', {
+  value: sessionStorageMock,
+});
+
+// Mock fetch
+global.fetch = vi.fn();
+
 describe('TA Application Weekly Availability Page', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Mock user data in localStorage
+    localStorageMock.getItem.mockImplementation((key) => {
+      if (key === 'user') {
+        return JSON.stringify({ id: 'test-user-id', roles: ['student'] });
+      }
+      return null;
+    });
+  });
+
   it('renders the Weekly Availability page', () => {
     render(<WeeklyAvailabilityPage />);
-    // Check that there are two h2 headings with the name 'Weekly Availability'
-    const headings = screen.getAllByRole('heading', { name: /weekly availability/i, level: 2 });
-    expect(headings).toHaveLength(2);
+    // Check for the main heading
+    expect(screen.getByRole('heading', { name: /ta application - weekly availability/i, level: 1 })).toBeInTheDocument();
   });
 }); 

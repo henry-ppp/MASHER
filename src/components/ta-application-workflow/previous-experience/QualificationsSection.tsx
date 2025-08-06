@@ -127,7 +127,7 @@ const QualificationsSection: React.FC<QualificationsSectionProps> = ({ data, onC
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
       handleAddQualification();
     }

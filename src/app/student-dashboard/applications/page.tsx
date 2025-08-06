@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import AnalyticsSidebar from '@/components/ui/sidebar';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
+import UpdateHeader from '@/components/ui/updateHeader';
 import { NotificationsButton } from "@/components/NotificationsButton";
-import ProfileButton from '@/components/ProfileButton';
 import ApplicationStatusTable from '@/components/student/ApplicationStatusTable';
 import StudentApplicationSidebar from '@/components/student/StudentApplicationSidebar';
 import Link from 'next/link';
@@ -103,12 +103,10 @@ export default function ApplicationsPage() {
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0">
                 {/* Header */}
-                <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center flex-shrink-0">
-                    <h1 className="text-2xl font-bold">Applications</h1>
-                    <div className="flex items-center gap-4">
-                        <ProfileButton />
-                    </div>
-                </header>
+                <UpdateHeader 
+                    heading="Applications"
+                    subheading="Track your TA application status"
+                />
 
                 {/* Dashboard Body */}
                 <div className="flex-1 flex overflow-hidden">
