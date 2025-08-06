@@ -1,13 +1,16 @@
 "use client"
 
 import { CSVImportWrapper } from "./CSVImport"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import CourseForm from './sections/forms/CourseForm'
 import CourseOfferingForm from './sections/forms/CourseOfferingForm'
 import CourseMeetingForm from './sections/forms/CourseMeetingForm'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { BulkImportButton } from '@/components/csv/BulkImportComponent'
 import { toast } from 'sonner'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Upload } from 'lucide-react'
 
 const VALID_TYPES = ["course", "term", "offering", "meeting"] as const
 const VALID_STATUSES = ["draft", "open", "closed", "archived"] as const
@@ -72,109 +75,48 @@ export function AcademicCSVImport() {
     fetchData()
   }, [])
 
-  const handleImport = async (data: any[]) => {
+  // Handle successful bulk import - refresh local data
+  const handleBulkImportSuccess = useCallback(async (result: any) => {
     try {
-      const token = localStorage.getItem('token')
-      if (!token) throw new Error('Not authenticated')
+      const token = localStorage.getItem('token');
+      if (!token) return;
 
-      // Validate that data has the expected Workday CSV format
-      const requiredHeaders = [
-        'type', 'subject', 'number', 'title', 'description', 'code', 'name',
-        'start_date', 'end_date', 'section', 'seats', 'status',
-        'syllabus_url', 'day_of_week', 'start_time', 'end_time'
-      ]
-
-      const invalidRows = data.filter((row) => {
-        // Check if all required fields are present
-        return requiredHeaders.some(header => !row.hasOwnProperty(header))
-      })
-
-      if (invalidRows.length > 0) {
-        throw new Error(`Invalid CSV format. Missing required headers: ${requiredHeaders.join(', ')}`)
+      // Refresh local state with new data if anything was created
+      if (result.coursesCreated > 0) {
+        const coursesRes = await fetch('/api/admin/courses', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (coursesRes.ok) {
+          const newCourses = await coursesRes.json();
+          setCourses(newCourses);
+        }
       }
 
-      // First, parse the Workday CSV format
-      const parseRes = await fetch('/api/admin/academic/parse-workday', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ csvData: data })
-      })
-
-      if (!parseRes.ok) {
-        const errorData = await parseRes.json()
-        throw new Error(errorData.message || 'Failed to parse CSV data')
+      if (result.termsCreated > 0) {
+        const termsRes = await fetch('/api/admin/terms', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (termsRes.ok) {
+          const newTerms = await termsRes.json();
+          setTerms(newTerms);
+        }
       }
 
-      const parseResult = await parseRes.json()
-      
-      if (parseResult.errors && parseResult.errors.length > 0) {
-        throw new Error(`Parsing errors: ${parseResult.errors.join(', ')}`)
+      if (result.offeringsCreated > 0) {
+        const offeringsRes = await fetch('/api/admin/offerings', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (offeringsRes.ok) {
+          const newOfferings = await offeringsRes.json();
+          setOfferings(newOfferings);
+        }
       }
 
-      // Then, send parsed data to bulk import API
-      if (parseResult.bulkData && parseResult.bulkData.length > 0) {
-        const bulkRes = await fetch('/api/admin/academic/bulk', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify(parseResult.bulkData)
-        })
-
-        if (!bulkRes.ok) {
-          const errorData = await bulkRes.json()
-          throw new Error(errorData.message || 'Failed to import data')
-        }
-
-        const bulkResult = await bulkRes.json()
-        
-        // Update local state with new data
-        if (bulkResult.imported?.courses > 0) {
-          // Refresh courses data
-          const coursesRes = await fetch('/api/admin/courses', {
-            headers: { 'Authorization': `Bearer ${token}` }
-          })
-          if (coursesRes.ok) {
-            const newCourses = await coursesRes.json()
-            setCourses(newCourses)
-          }
-        }
-
-        if (bulkResult.imported?.terms > 0) {
-          // Refresh terms data
-          const termsRes = await fetch('/api/admin/terms', {
-            headers: { 'Authorization': `Bearer ${token}` }
-          })
-          if (termsRes.ok) {
-            const newTerms = await termsRes.json()
-            setTerms(newTerms)
-          }
-        }
-
-        if (bulkResult.imported?.offerings > 0) {
-          // Refresh offerings data
-          const offeringsRes = await fetch('/api/admin/offerings', {
-            headers: { 'Authorization': `Bearer ${token}` }
-          })
-          if (offeringsRes.ok) {
-            const newOfferings = await offeringsRes.json()
-            setOfferings(newOfferings)
-          }
-        }
-
-        toast.success(`Successfully imported ${bulkResult.imported?.courses || 0} courses, ${bulkResult.imported?.terms || 0} terms, and ${bulkResult.imported?.offerings || 0} offerings`)
-      } else {
-        throw new Error('No valid data to import')
-      }
+      toast.success(`Successfully imported ${result.coursesCreated} courses, ${result.termsCreated} terms, and ${result.offeringsCreated} offerings`);
     } catch (error) {
-      toast.error(`Import failed: ${error instanceof Error ? error.message : 'Unknown error'}`)
-      throw error
+      console.error('Error refreshing data after import:', error);
     }
-  }
+  }, []);
 
   const handleUndo = async (importId: string) => {
     // Get the token from localStorage
@@ -355,13 +297,36 @@ export function AcademicCSVImport() {
         </div>
       ) : (
         <>
-          <CSVImportWrapper
-            title="Import Academic Data"
-            description="Import courses, terms, offerings, and meetings from a CSV or XLSX file."
-            onImport={handleImport}
-            onUndo={handleUndo}
-            templateUrl="/templates/academic.csv"
-          />
+          <Card>
+            <CardHeader>
+              <CardTitle>Import Academic Data</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Import courses, terms, offerings, and meetings from a Workday CSV or XLSX file.
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-4">
+                <BulkImportButton 
+                  options={{
+                    acceptedFileTypes: '.csv,.xlsx',
+                    multiple: true,
+                    onSuccess: handleBulkImportSuccess,
+                    showToasts: true
+                  }}
+                  className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+                >
+                  <Upload className="w-4 h-4" />
+                  Import Files
+                </BulkImportButton>
+                
+                <Button variant="outline" asChild>
+                  <a href="/templates/academic.csv" download>
+                    Download Template
+                  </a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
 
           <Dialog open={showCourseForm} onOpenChange={setShowCourseForm}>
             <DialogContent>

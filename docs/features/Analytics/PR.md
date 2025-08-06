@@ -574,7 +574,7 @@ The CSV export functionality was failing because the frontend was not sending au
 **Token Retrieval**: Added token retrieval from localStorage before making export requests:
 
 ```typescript
-const token = localStorage.getItem('token');
+const token = localStorage.getItem("token");
 if (!token) {
   toast({
     title: "Authentication Error",
@@ -590,7 +590,7 @@ if (!token) {
 ```typescript
 const res = await fetch(url, {
   headers: {
-    'Authorization': `Bearer ${token}`,
+    Authorization: `Bearer ${token}`,
   },
 });
 ```
@@ -638,3 +638,296 @@ const res = await fetch(url, {
 ## Status: ✅ COMPLETED
 
 The CSV export authentication issue has been resolved, enabling users to successfully download CSV files for both TA allocations and term summaries with proper authentication and error handling.
+
+---
+
+# Workday CSV Parser Enhancement & Bulk Import Component Refactoring
+
+## Issue Description
+
+The bulk import functionality was experiencing issues with Workday CSV format validation and had significant code duplication between `SchedulerTable.tsx` and `AcademicCSVImport.tsx` components. Users were encountering "missing field error" when trying to import Workday CSV files, and the codebase had ~400 lines of duplicated bulk import logic.
+
+## Root Cause Analysis
+
+### 1. Header Validation Issues
+
+- **Incorrect Expected Headers**: Frontend validation was looking for internal field names (`"Course"`, `"Course Type"`) instead of actual Workday CSV headers
+- **Actual Workday Format**: Real CSV headers were like `"View Course Section: COSC_O 121-102 - Computer Programming II"`
+- **Missing Course Type Logic**: The validation required `"Course Type"` field when it should always be hardcoded as `"course"`
+
+### 2. Code Duplication Problems
+
+- **~300 lines duplicated** in `SchedulerTable.tsx` for bulk import logic
+- **~100 lines duplicated** in `AcademicCSVImport.tsx` for similar functionality
+- **Maintenance Issues**: Changes needed to be made in multiple places
+- **Inconsistent Behavior**: Slight differences in implementation between components
+
+### 3. Parse-Workday API Mismatch
+
+- **Backend Expected Format**: API expected headers normalized to lowercase with underscores (e.g., `course`, `academic_period`)
+- **Frontend Validation**: Was checking for exact matches of different header names
+- **Header Normalization**: API handles `"View Course Section: ..."` format but frontend didn't account for this
+
+## Changes Made
+
+### 1. Enhanced Workday CSV Parser Logic
+
+#### **Header Validation Improvements**
+
+- **Flexible Pattern Matching**: Replaced exact string matching with regex pattern matching for headers
+- **Removed Course Type Requirement**: Hardcoded `"course"` type as it's always the same in Workday exports
+- **Real Workday Headers**: Updated to match actual Workday CSV export format
+
+```typescript
+// Before (exact matching):
+const expectedHeaders = [
+  "Course",
+  "Course Type",
+  "Academic Period",
+  "Start Date",
+  "End Date",
+  "Description",
+  "Seats",
+  "Status",
+  "Syllabus URL",
+  "Meeting Patterns",
+];
+
+// After (flexible pattern matching):
+const requiredPatterns = [
+  { pattern: /view course section/i, name: "Course information" },
+  { pattern: /academic period/i, name: "Academic Period" },
+  { pattern: /start date/i, name: "Start Date" },
+  { pattern: /end date/i, name: "End Date" },
+  { pattern: /description/i, name: "Description" },
+  { pattern: /seats/i, name: "Seats" },
+  { pattern: /status/i, name: "Status" },
+  { pattern: /meeting patterns/i, name: "Meeting Patterns" },
+];
+```
+
+#### **Comprehensive Debug Logging**
+
+- **File Processing Tracking**: Logs each step of CSV processing with emoji indicators
+- **Header Analysis**: Shows actual vs expected headers with detailed mapping
+- **API Call Monitoring**: Tracks parse-workday and bulk import API calls with request/response data
+- **Error Context**: Enhanced error messages with specific file names and header information
+
+```typescript
+console.log(`🔍 Processing file: ${file.name}`);
+console.log(`📊 Parsed ${csvData.length} rows from ${file.name}`);
+console.log("📋 Sample data (first row):", csvData[0]);
+console.log(`📋 Actual headers in ${file.name}:`, actualHeaders);
+console.log(`🚀 Calling parse-workday API for ${file.name}`);
+console.log(`✅ Parse result for ${file.name}:`, parseResult);
+```
+
+### 2. Reusable Bulk Import Component Architecture
+
+#### **Created BulkImportComponent.tsx**
+
+- **Single Responsibility**: Centralized all bulk import logic in one reusable component
+- **Hook Pattern**: `useBulkImport()` hook for maximum flexibility
+- **Component Pattern**: `BulkImportButton` for simple usage
+- **Configurable Options**: Supports file types, callbacks, and toast settings
+
+```typescript
+// Hook Usage:
+const { handleBulkImport } = useBulkImport({
+  onSuccess: (result) => console.log("Success!", result),
+  showToasts: true,
+});
+
+// Component Usage:
+<BulkImportButton
+  options={{
+    acceptedFileTypes: ".csv,.xlsx",
+    multiple: true,
+    onSuccess: handleBulkImportSuccess,
+    showToasts: true,
+  }}
+>
+  Bulk Import
+</BulkImportButton>;
+```
+
+#### **Component Features**
+
+- **File Format Support**: Handles both CSV and XLSX files with automatic conversion
+- **Error Handling**: Comprehensive error handling with user-friendly messages
+- **Progress Tracking**: Tracks processed files, created records, and errors
+- **Toast Notifications**: Integrated with existing notification system
+- **Type Safety**: Full TypeScript support with proper interfaces
+
+### 3. Code Duplication Elimination
+
+#### **SchedulerTable.tsx Refactoring**
+
+- **Removed ~300 lines**: Eliminated all duplicated bulk import logic
+- **Simple Integration**: Replaced with single `BulkImportButton` component
+- **Maintained Functionality**: Kept refresh callback for data updates
+- **Cleaner Codebase**: Reduced component complexity significantly
+
+```typescript
+// Before (300+ lines of bulk import logic)
+const handleBulkImport = useCallback(async () => {
+  // ... 300+ lines of duplicated code
+}, []);
+
+// After (clean integration)
+<BulkImportButton
+  options={{
+    acceptedFileTypes: ".csv,.xlsx",
+    multiple: true,
+    onSuccess: handleBulkImportSuccess,
+    showToasts: true,
+  }}
+>
+  Bulk Import
+</BulkImportButton>;
+```
+
+#### **AcademicCSVImport.tsx Refactoring**
+
+- **Removed ~100 lines**: Eliminated duplicated import validation and processing
+- **Enhanced UI**: Replaced `CSVImportWrapper` with clean Card-based UI
+- **Better UX**: Added Upload icon and improved visual hierarchy
+- **State Management**: Maintained local state refresh functionality
+
+### 4. Enhanced Toast Notification System
+
+#### **Comprehensive Error Feedback**
+
+- **Import Issues**: Shows count of issues with console reference
+- **Success Messages**: Detailed success information with record counts
+- **Debug Context**: Directs users to console for detailed debugging information
+
+```typescript
+// Error Toast
+toast({
+  title: "Import Issues Detected",
+  description: `${results.errors.length} issues found. Check console for details.`,
+  variant: "destructive",
+});
+
+// Success Toast
+toast({
+  title: "Import Successful",
+  description: `Successfully processed ${results.processed} file(s). Created ${results.coursesCreated} courses, ${results.termsCreated} terms, ${results.offeringsCreated} offerings.`,
+});
+```
+
+### 5. Parser-Backend Integration Fixes
+
+#### **Header Normalization Alignment**
+
+- **Backend Processing**: Parse-workday API normalizes headers to lowercase with underscores
+- **Frontend Validation**: Now validates against patterns that match backend expectations
+- **Course Field Parsing**: Handles `"View Course Section: ..."` format correctly
+
+#### **Data Flow Optimization**
+
+- **Raw Data Passing**: Frontend now passes raw CSV data without normalization
+- **Backend Processing**: All header normalization and parsing handled in backend
+- **Error Propagation**: Better error messages from backend to frontend
+
+## Technical Implementation
+
+### 1. BulkImportComponent Architecture
+
+```typescript
+export interface BulkImportResult {
+  processed: number;
+  coursesCreated: number;
+  termsCreated: number;
+  offeringsCreated: number;
+  errors: string[];
+}
+
+export interface BulkImportOptions {
+  acceptedFileTypes?: string;
+  multiple?: boolean;
+  onSuccess?: (result: BulkImportResult) => void;
+  onError?: (error: string) => void;
+  showToasts?: boolean;
+}
+```
+
+### 2. File Processing Pipeline
+
+1. **File Selection**: User selects CSV/XLSX files
+2. **Format Validation**: Checks file extensions and formats
+3. **Content Parsing**: Converts XLSX to CSV if needed, parses rows
+4. **Header Validation**: Uses flexible pattern matching
+5. **API Processing**: Calls parse-workday API with raw data
+6. **Bulk Import**: Sends parsed data to bulk import API
+7. **Result Aggregation**: Collects results from all files
+8. **User Feedback**: Shows toast notifications and console logs
+
+### 3. Error Handling Strategy
+
+- **File Level**: Individual file errors don't stop batch processing
+- **Validation Level**: Clear messages about missing headers with actual vs expected
+- **API Level**: Proper error propagation from backend with context
+- **User Level**: Toast notifications with console references for debugging
+
+## Expected Behavior After Fix
+
+### 1. Workday CSV Import
+
+- **✅ Header Recognition**: Correctly identifies Workday CSV headers like `"View Course Section: ..."`
+- **✅ Course Type Handling**: Automatically handles course type without requiring CSV field
+- **✅ Flexible Validation**: Accepts variations in header formatting and casing
+- **✅ Debug Information**: Comprehensive console logging for troubleshooting
+
+### 2. Code Maintainability
+
+- **✅ Single Source of Truth**: All bulk import logic in one reusable component
+- **✅ Consistent Behavior**: Same functionality across all components using the service
+- **✅ Easy Updates**: Changes only need to be made in one place
+- **✅ Type Safety**: Full TypeScript support prevents runtime errors
+
+### 3. User Experience
+
+- **✅ Clear Error Messages**: Specific information about what went wrong and where
+- **✅ Progress Feedback**: Real-time updates on import progress and results
+- **✅ Debug Support**: Console logs help users and developers troubleshoot issues
+- **✅ Consistent UI**: Same import experience across different parts of the application
+
+## Files Modified
+
+### 1. New Files Created
+
+- `src/components/csv/BulkImportComponent.tsx` - Reusable bulk import component with hook and button patterns
+- `src/components/csv/index.ts` - Export file for easier component imports
+
+### 2. Files Refactored
+
+- `src/components/scheduler/SchedulerTable.tsx` - Removed ~300 lines of duplicated code, integrated BulkImportButton
+- `src/components/admin/AcademicCSVImport.tsx` - Removed ~100 lines of duplicated code, enhanced UI with Card layout
+
+### 3. Enhanced Functionality
+
+- **Header Validation**: Changed from exact string matching to flexible pattern matching
+- **Debug Logging**: Added comprehensive console logging throughout the import process
+- **Error Handling**: Enhanced error messages with specific context and file information
+- **Toast Notifications**: Improved user feedback with detailed success/error information
+
+## Performance Improvements
+
+- **Code Reduction**: Eliminated ~400 lines of duplicated code across the codebase
+- **Bundle Size**: Reduced JavaScript bundle size by consolidating import logic
+- **Maintainability**: Single point of maintenance for all bulk import functionality
+- **Memory Usage**: Better memory management with proper cleanup in reusable component
+
+## Status: ✅ COMPLETED
+
+The Workday CSV parser enhancement and bulk import component refactoring has been successfully implemented. The system now:
+
+- **Correctly handles Workday CSV format** with flexible header validation
+- **Eliminates code duplication** with a reusable bulk import component
+- **Provides comprehensive debugging** with detailed console logging
+- **Offers consistent user experience** across all import functionality
+- **Maintains type safety** with full TypeScript support
+
+Users can now successfully import Workday CSV files without header validation errors, and developers benefit from a maintainable, reusable codebase with significantly reduced duplication.
