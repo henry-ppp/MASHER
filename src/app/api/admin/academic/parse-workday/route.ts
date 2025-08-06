@@ -75,11 +75,38 @@ export async function POST(request: Request) {
       try {
         const rawRow = csvData[i] as RawWorkdayCSVRow;
         
-        // Normalize headers by removing quotes, trimming whitespace, and converting to lowercase
-        const normalizedRow: RawWorkdayCSVRow = {};
-        for (const [key, value] of Object.entries(rawRow)) {
-          const normalizedKey = key.replace(/^"|"$/g, '').trim().toLowerCase().replace(/\s+/g, '_');
-          normalizedRow[normalizedKey] = value;
+        // Handle both horizontal (traditional) and vertical (key-value) CSV formats
+        let normalizedRow: RawWorkdayCSVRow = {};
+        
+        // Debug logging for first row to see structure
+        if (i === 0) {
+          console.log('🔍 Raw data from CSV:', rawRow);
+          console.log('🔍 Raw keys:', Object.keys(rawRow));
+        }
+        
+        // Detect if this is vertical format (key-value pairs)
+        const keys = Object.keys(rawRow);
+        const isVerticalFormat = keys.length === 2 && keys.some(k => 
+          k.toLowerCase().includes('view course section') ||
+          k.toLowerCase().includes('course') ||
+          k.toLowerCase().includes('academic period')
+        );
+        
+        if (isVerticalFormat) {
+          console.log('📊 Detected VERTICAL format - using direct field mapping');
+          // For vertical format, use the keys directly (they are the field names)
+          normalizedRow = { ...rawRow };
+        } else {
+          console.log('📊 Detected HORIZONTAL format - using header normalization');
+          // Traditional horizontal format - normalize headers
+          for (const [key, value] of Object.entries(rawRow)) {
+            const normalizedKey = key.replace(/^"|"$/g, '').trim().toLowerCase().replace(/\s+/g, '_');
+            normalizedRow[normalizedKey] = value;
+          }
+        }
+        
+        if (i === 0) {
+          console.log('🔄 Final normalized data:', normalizedRow);
         }
         const parsedRow: WorkdayCSVRow = {
           type: '',
@@ -101,13 +128,37 @@ export async function POST(request: Request) {
         };
 
         // Parse Course field to extract subject, number, section, title
-        if (normalizedRow.course) {
-          const courseInfo = parseCourseField(normalizedRow.course);
+        // Handle both vertical and horizontal formats
+        let courseFieldValue = null;
+        
+        // Find the course field by checking for different patterns
+        for (const [key, value] of Object.entries(normalizedRow)) {
+          // For vertical format, check direct field names
+          if (key.toLowerCase().includes('view course section') || 
+              key.toLowerCase() === 'course' ||
+              // For horizontal format, check normalized names  
+              key.includes('view_course_section') || key === 'course') {
+            courseFieldValue = value;
+            console.log(`🎯 Found course field "${key}": "${courseFieldValue}"`);
+            break;
+          }
+        }
+        
+        if (courseFieldValue) {
+          console.log(`🎯 Attempting to parse course field: "${courseFieldValue}"`);
+          const courseInfo = parseCourseField(courseFieldValue);
           if (courseInfo) {
             parsedRow.subject = courseInfo.subject;
             parsedRow.number = courseInfo.number;
             parsedRow.section = courseInfo.section;
             parsedRow.title = courseInfo.title;
+            console.log(`✅ Parsed course info:`, courseInfo);
+          } else {
+            console.log(`❌ Failed to parse course field: "${courseFieldValue}"`);
+            console.log(`🔍 Testing regex patterns:`);
+            console.log(`  Pattern 1 (View Course Section): ${/View Course Section:\s*([A-Z]+)_O\s+(\d+)-(\d+)\s*-\s*(.+)/.test(courseFieldValue)}`);
+            console.log(`  Pattern 2 (With Section): ${/^([A-Z]+)_O\s+(\d+)-(\d+)\s*-\s*(.+)$/.test(courseFieldValue)}`);
+            console.log(`  Pattern 3 (Without Section): ${/^([A-Z]+)_O\s+(\d+)\s*-\s*(.+)$/.test(courseFieldValue)}`);
           }
         } else if (normalizedRow.subject && normalizedRow.number) {
           // Handle pre-parsed format
@@ -115,60 +166,222 @@ export async function POST(request: Request) {
           parsedRow.number = normalizedRow.number;
           parsedRow.section = normalizedRow.section || '';
           parsedRow.title = normalizedRow.title || '';
+          console.log(`✅ Using pre-parsed format:`, { subject: parsedRow.subject, number: parsedRow.number });
+        } else {
+          console.log(`❌ No course information found in row ${i + 1}`);
+          console.log('Available keys:', Object.keys(normalizedRow));
         }
 
         // Parse Start/End Date first (needed for summer term inference)
-        if (normalizedRow['start/end_date']) {
-          const dateInfo = parseStartEndDate(normalizedRow['start/end_date']);
+        // Handle both vertical and horizontal date formats
+        let startEndDateField = null;
+        let startDateField = null;
+        let endDateField = null;
+        
+        for (const [key, value] of Object.entries(normalizedRow)) {
+          const lowerKey = key.toLowerCase();
+          if (lowerKey.includes('start') && lowerKey.includes('end') && lowerKey.includes('date')) {
+            startEndDateField = value;
+          } else if (lowerKey.includes('start') && lowerKey.includes('date')) {
+            startDateField = value;
+          } else if (lowerKey.includes('end') && lowerKey.includes('date')) {
+            endDateField = value;
+          }
+        }
+        
+        if (startEndDateField) {
+          console.log(`🎯 Found combined start/end date: "${startEndDateField}"`);
+          const dateInfo = parseStartEndDate(startEndDateField);
           if (dateInfo) {
             parsedRow.start_date = dateInfo.start_date;
             parsedRow.end_date = dateInfo.end_date;
           }
+        } else if (startDateField || endDateField) {
+          console.log(`🎯 Found separate date fields - Start: "${startDateField}", End: "${endDateField}"`);
+          parsedRow.start_date = startDateField || '';
+          parsedRow.end_date = endDateField || '';
         } else {
-          // Handle separate start and end date fields - keep YYYY-MM-DD format
+          // Fallback to normalized field names
           parsedRow.start_date = normalizedRow['start_date'] || normalizedRow.start_date || '';
           parsedRow.end_date = normalizedRow['end_date'] || normalizedRow.end_date || '';
         }
 
-        // Parse Academic Period with summer term inference
-        if (normalizedRow['academic_period']) {
-          const academicPeriod = parseAcademicPeriod(normalizedRow['academic_period'], parsedRow.start_date, parsedRow.end_date);
+        // Parse Academic Period with summer term inference - handle both formats
+        let academicPeriodValue = null;
+        
+        // Find academic period field in both vertical and horizontal formats
+        console.log(`🔍 Searching for academic period in row ${i + 1}. Available keys:`, Object.keys(normalizedRow));
+        
+        for (const [key, value] of Object.entries(normalizedRow)) {
+          const lowerKey = key.toLowerCase();
+          // Be more specific - avoid matching date fields
+          if (lowerKey === 'academic period' || 
+              lowerKey === 'academic_period' ||
+              (lowerKey.includes('academic') && lowerKey.includes('period')) ||
+              (lowerKey === 'term' && !lowerKey.includes('date'))) {
+            academicPeriodValue = value;
+            console.log(`🎯 Found academic period field "${key}": "${academicPeriodValue}"`);
+            break;
+          }
+        }
+        
+        if (!academicPeriodValue) {
+          console.log(`⚠️ No academic period field found. Checking for alternative patterns...`);
+          // Look for any field that might contain academic period info
+          for (const [key, value] of Object.entries(normalizedRow)) {
+            if (value && (value.includes('Winter Term') || value.includes('Summer Session') || value.includes('Fall Term'))) {
+              academicPeriodValue = value;
+              console.log(`🎯 Found academic period in "${key}": "${academicPeriodValue}"`);
+              break;
+            }
+          }
+        }
+        
+        if (academicPeriodValue) {
+          const academicPeriod = parseAcademicPeriod(academicPeriodValue, parsedRow.start_date, parsedRow.end_date);
           if (academicPeriod) {
             parsedRow.name = academicPeriod.name; // Use the parsed term name instead of full academic period
             parsedRow.code = academicPeriod.termCode;
+            console.log(`✅ Parsed academic period:`, academicPeriod);
           } else {
             // If academic period parsing fails, add error and skip this row
-            errors.push(`Row ${i + 1}: Invalid academic period format: ${normalizedRow['academic_period']}`);
+            console.log(`❌ Failed to parse academic period: "${academicPeriodValue}"`);
+            errors.push(`Row ${i + 1}: Invalid academic period format: ${academicPeriodValue}`);
             continue;
           }
         } else if (normalizedRow.code && normalizedRow.name) {
           // Handle pre-parsed format
           parsedRow.code = normalizedRow.code;
           parsedRow.name = normalizedRow.name;
+          console.log(`✅ Using pre-parsed term:`, { code: parsedRow.code, name: parsedRow.name });
+        } else {
+          console.log(`❌ No academic period found in row ${i + 1}`);
+          console.log('Available keys for academic period:', Object.keys(normalizedRow).filter(k => k.toLowerCase().includes('academic') || k.toLowerCase().includes('period') || k.toLowerCase().includes('term')));
+          
+          // Fallback: create a default term based on dates if available
+          if (parsedRow.start_date) {
+            console.log(`🔧 Creating fallback term from start date: ${parsedRow.start_date}`);
+            const year = parsedRow.start_date.substring(0, 4);
+            const month = parseInt(parsedRow.start_date.substring(5, 7));
+            
+            // Determine term based on start month
+            if (month >= 9 || month <= 12) {
+              // Fall/Winter term
+              const academicYear = month >= 9 ? `${year}-${(parseInt(year) + 1).toString().slice(-2)}` : `${parseInt(year) - 1}-${year.slice(-2)}`;
+              parsedRow.code = `${academicYear}-W1`;
+              parsedRow.name = 'Winter Term 1';
+            } else if (month >= 1 && month <= 4) {
+              // Winter term 2
+              const academicYear = `${parseInt(year) - 1}-${year.slice(-2)}`;
+              parsedRow.code = `${academicYear}-W2`;
+              parsedRow.name = 'Winter Term 2';
+            } else if (month >= 5 && month <= 8) {
+              // Summer term
+              const academicYear = `${parseInt(year) - 1}-${year.slice(-2)}`;
+              parsedRow.code = `${academicYear}-S1`;
+              parsedRow.name = 'Summer Term S1';
+            }
+            
+            console.log(`✅ Created fallback term: ${parsedRow.name} (${parsedRow.code})`);
+          }
         }
 
-        // Map other fields with validation
-        parsedRow.type = normalizedRow['course_type'] || normalizedRow.type || '';
-        parsedRow.description = validateDescription(normalizedRow.description || '');
-        parsedRow.seats = parseSeats(normalizedRow.seats || '').toString(); // Parse seats and convert back to string
-        parsedRow.status = normalizedRow.status || '';
-        parsedRow.syllabus_url = normalizedRow.syllabus_url || '';
-        // Handle Meeting Patterns field (contains multiple days and times)
-        if (normalizedRow['meeting_patterns']) {
+        // Map other fields with validation - handle both vertical and horizontal formats
+        parsedRow.type = 'course'; // Always course for Workday data
+        
+        // Find description field
+        let descriptionValue = '';
+        for (const [key, value] of Object.entries(normalizedRow)) {
+          if (key.toLowerCase().includes('description')) {
+            descriptionValue = value;
+            break;
+          }
+        }
+        parsedRow.description = validateDescription(descriptionValue);
+        
+        // Find seats/capacity field
+        let seatsValue = '';
+        for (const [key, value] of Object.entries(normalizedRow)) {
+          if (key.toLowerCase().includes('seats') || 
+              key.toLowerCase().includes('capacity') ||
+              key.toLowerCase().includes('total section capacity')) {
+            seatsValue = value;
+            console.log(`🎯 Found seats field "${key}": "${seatsValue}"`);
+            break;
+          }
+        }
+        parsedRow.seats = parseSeats(seatsValue).toString();
+        
+        // Find status field
+        let statusValue = '';
+        for (const [key, value] of Object.entries(normalizedRow)) {
+          if (key.toLowerCase().includes('status')) {
+            statusValue = value;
+            break;
+          }
+        }
+        parsedRow.status = statusValue;
+        
+        parsedRow.syllabus_url = ''; // Not typically in Workday exports
+        
+        // Debug: check what fields we found
+        console.log(`📋 Mapped fields for row ${i + 1}:`, {
+          type: parsedRow.type,
+          description: parsedRow.description ? 'Found' : 'Missing',
+          seats: parsedRow.seats,
+          status: parsedRow.status,
+          syllabus_url: parsedRow.syllabus_url ? 'Found' : 'Missing'
+        });
+        
+        // Find Meeting Patterns field
+        let meetingPatternsValue = '';
+        for (const [key, value] of Object.entries(normalizedRow)) {
+          if (key.toLowerCase().includes('meeting patterns') || 
+              key.toLowerCase().includes('meeting_patterns')) {
+            meetingPatternsValue = value;
+            console.log(`🎯 Found meeting patterns field "${key}": "${meetingPatternsValue}"`);
+            break;
+          }
+        }
+        
+        if (meetingPatternsValue) {
           // Parse meeting patterns - this will be handled later in bulk data creation
-          parsedRow.meeting_patterns = normalizedRow['meeting_patterns'];
+          parsedRow.meeting_patterns = meetingPatternsValue;
           parsedRow.day_of_week = ''; // Will be populated from meeting patterns
           parsedRow.start_time = '';
           parsedRow.end_time = '';
         } else {
-          // Handle individual day/time fields
+          // Handle individual day/time fields (fallback)
           parsedRow.day_of_week = normalizedRow['day_of_week'] || normalizedRow.day_of_week || '';
           parsedRow.start_time = normalizedRow['start_time'] || normalizedRow.start_time || '';
           parsedRow.end_time = normalizedRow['end_time'] || normalizedRow.end_time || '';
+          console.log(`📋 Individual time fields:`, {
+            day_of_week: parsedRow.day_of_week,
+            start_time: parsedRow.start_time,
+            end_time: parsedRow.end_time
+          });
         }
+
+        // Debug: show final parsed row before adding to array
+        console.log(`🎯 Final parsed row ${i + 1}:`, {
+          type: parsedRow.type,
+          subject: parsedRow.subject,
+          number: parsedRow.number,
+          section: parsedRow.section,
+          title: parsedRow.title,
+          code: parsedRow.code,
+          name: parsedRow.name,
+          start_date: parsedRow.start_date,
+          end_date: parsedRow.end_date,
+          description: parsedRow.description ? `${parsedRow.description.substring(0, 50)}...` : 'EMPTY',
+          seats: parsedRow.seats,
+          status: parsedRow.status,
+          meeting_patterns: parsedRow.meeting_patterns ? 'Found' : 'Missing'
+        });
 
         parsedCsvData.push(parsedRow);
       } catch (error) {
+        console.error(`❌ Error processing row ${i + 1}:`, error);
         errors.push(`Row ${i + 1}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
@@ -188,11 +401,29 @@ export async function POST(request: Request) {
           continue;
         }
 
-        // Validate required fields
-        if (!row.subject || !row.number || !row.code || !row.name) {
-          errors.push(`Row ${i + 1}: Missing required fields (subject, number, code, or name)`);
+        // Validate required fields - with detailed debugging
+        const missingFields = [];
+        if (!row.subject) missingFields.push('subject');
+        if (!row.number) missingFields.push('number');
+        if (!row.code) missingFields.push('code');
+        if (!row.name) missingFields.push('name');
+        
+        if (missingFields.length > 0) {
+          console.log(`❌ Validation failed for row ${i + 1}:`);
+          console.log('  Missing fields:', missingFields);
+          console.log('  Row data:', {
+            subject: row.subject || 'MISSING',
+            number: row.number || 'MISSING', 
+            code: row.code || 'MISSING',
+            name: row.name || 'MISSING',
+            type: row.type || 'MISSING'
+          });
+          errors.push(`Row ${i + 1}: Missing required fields (${missingFields.join(', ')})`);
           continue;
         }
+        
+        console.log(`✅ Validation passed for row ${i + 1}: ${row.subject} ${row.number} - ${row.name} (${row.code})`);
+        
 
         // We already parsed the academic period in the first loop, so we can use the stored values
         // row.code contains the termCode and row.name contains the term name
@@ -615,6 +846,17 @@ export function parseCourseField(courseField: string): { subject: string; number
       number: withSectionMatch[2],
       section: withSectionMatch[3],
       title: withSectionMatch[4].trim()
+    };
+  }
+
+  // Pattern 3: "ANTH_O 100 - Introduction to Cultural Anthropology" (without section)
+  const withoutSectionMatch = courseField.match(/^([A-Z]+)_O\s+(\d+)\s*-\s*(.+)$/);
+  if (withoutSectionMatch) {
+    return {
+      subject: withoutSectionMatch[1],
+      number: withoutSectionMatch[2],
+      section: '001', // Default section
+      title: withoutSectionMatch[3].trim()
     };
   }
 

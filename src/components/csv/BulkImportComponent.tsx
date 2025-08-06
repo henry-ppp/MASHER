@@ -42,7 +42,7 @@ export function useBulkImport(options: BulkImportOptions = {}) {
     showToasts = true
   } = options;
 
-  // Helper function to parse file content (CSV or XLSX)
+  // Helper function to parse file content (CSV or XLSX) - handles both horizontal and vertical formats
   const parseFileContent = async (file: File): Promise<any[]> => {
     const fileName = file.name.toLowerCase();
     
@@ -66,75 +66,133 @@ export function useBulkImport(options: BulkImportOptions = {}) {
       throw new Error(`Unsupported file format: ${file.name}. Please use CSV or XLSX files.`);
     }
     
-    // Parse CSV (same logic for both CSV and converted XLSX)
+    // Parse CSV lines
     const lines = csvText.split('\n').filter(line => line.trim());
     
     if (lines.length < 2) {
-      throw new Error(`Invalid file format in ${file.name}: must have at least a header and one data row`);
+      throw new Error(`Invalid file format in ${file.name}: must have at least 2 rows of data`);
     }
 
-    // Parse CSV header - handle quoted headers and trim whitespace
-    const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+    // Parse first few lines to detect format
+    const firstRow = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+    const secondRow = lines[1].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
     
-    // Parse data rows
-    const csvData = [];
+    console.log(`🔍 Detecting CSV format for ${file.name}:`);
+    console.log('First row:', firstRow);
+    console.log('Second row:', secondRow);
     
-    for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+    // Detect if this is a vertical (key-value) format
+    // Vertical format characteristics:
+    // - Usually 2 columns
+    // - First column contains field names like "Course", "Academic Period", etc.
+    // - Second column contains the actual values
+    const isVerticalFormat = firstRow.length === 2 && 
+      (firstRow[0].toLowerCase().includes('view course section') ||
+       lines.some(line => {
+         const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+         return cols[0] && (
+           cols[0].toLowerCase().includes('course') ||
+           cols[0].toLowerCase().includes('academic period') ||
+           cols[0].toLowerCase().includes('description') ||
+           cols[0].toLowerCase().includes('status')
+         );
+       }));
+    
+    console.log(`📊 Format detected: ${isVerticalFormat ? 'VERTICAL (key-value)' : 'HORIZONTAL (traditional)'}`);
+    
+    if (isVerticalFormat) {
+      // Parse vertical format: convert key-value pairs to single object
+      const courseData: any = {};
       
-      // Handle cases where values array is shorter than headers
-      while (values.length < headers.length) {
-        values.push('');
+      for (const line of lines) {
+        const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+        if (cols.length >= 2 && cols[0] && cols[1]) {
+          const key = cols[0];
+          const value = cols[1];
+          courseData[key] = value;
+        }
       }
       
-      // Truncate if values array is longer than headers
-      const paddedValues = values.slice(0, headers.length);
+      console.log(`✅ Parsed vertical CSV data:`, courseData);
+      return [courseData]; // Return as single-item array
+      
+    } else {
+      // Parse traditional horizontal format
+      const headers = firstRow;
+      const csvData = [];
+      
+      for (let i = 1; i < lines.length; i++) {
+        const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+        
+        // Handle cases where values array is shorter than headers
+        while (values.length < headers.length) {
+          values.push('');
+        }
+        
+        // Truncate if values array is longer than headers
+        const paddedValues = values.slice(0, headers.length);
 
-      const row: any = {};
-      headers.forEach((header, index) => {
-        row[header] = paddedValues[index] || '';
-      });
+        const row: any = {};
+        headers.forEach((header, index) => {
+          row[header] = paddedValues[index] || '';
+        });
 
-      csvData.push(row);
+        csvData.push(row);
+      }
+      
+      console.log(`✅ Parsed horizontal CSV data (${csvData.length} rows)`);
+      return csvData;
     }
-
-    return csvData;
   };
 
-  // Validate Workday CSV headers
+  // Validate Workday CSV headers - works with both vertical and horizontal formats
   const validateHeaders = (csvData: any[], fileName: string): boolean => {
     if (!csvData || csvData.length === 0) {
       throw new Error(`No valid data found in ${fileName}`);
     }
 
-    // Check for required patterns in headers based on Workday CSV format
-    // Note: Course Type is always "course" and can be hardcoded
+    // Get the field names (keys) from the data
     const actualHeaders = Object.keys(csvData[0] || {});
-    console.log(`📋 Actual headers in ${fileName}:`, actualHeaders);
+    console.log(`📋 Actual field names in ${fileName}:`, actualHeaders);
     
-    // Check for required header patterns (more flexible matching)
+    // For vertical format, we need to be more flexible since field names are the actual keys
+    // Check for required patterns in field names
     const requiredPatterns = [
-      { pattern: /view course section/i, name: 'Course information' },
-      { pattern: /academic period/i, name: 'Academic Period' },
-      { pattern: /start date/i, name: 'Start Date' },
-      { pattern: /end date/i, name: 'End Date' },
+      { pattern: /view course section|course/i, name: 'Course information' },
+      { pattern: /academic period|term/i, name: 'Academic Period or Term' },
+      { pattern: /start.*date|end.*date|date/i, name: 'Date information' }, // More flexible for dates
       { pattern: /description/i, name: 'Description' },
-      { pattern: /seats/i, name: 'Seats' },
+      { pattern: /capacity|seats/i, name: 'Seats/Capacity' }, // More flexible for seats
       { pattern: /status/i, name: 'Status' },
-      { pattern: /meeting patterns/i, name: 'Meeting Patterns' }
+      { pattern: /meeting/i, name: 'Meeting information' }
     ];
     
     const missingPatterns = requiredPatterns.filter(({ pattern }) => 
       !actualHeaders.some(header => pattern.test(header))
     );
     
-    if (missingPatterns.length > 0) {
-      const errorMsg = `${fileName} is missing required headers: ${missingPatterns.map(p => p.name).join(', ')}. Found headers: ${actualHeaders.join(', ')}`;
+    // Be more lenient - if we have course info and some core fields, allow it
+    const hasCourseInfo = actualHeaders.some(h => /view course section|course/i.test(h));
+    const hasAcademicPeriod = actualHeaders.some(h => /academic period|term/i.test(h));
+    const hasStatus = actualHeaders.some(h => /status/i.test(h));
+    
+    const coreFieldsPresent = hasCourseInfo && hasAcademicPeriod && hasStatus;
+    
+    if (!coreFieldsPresent) {
+      const errorMsg = `${fileName} is missing core required fields. Need at least: Course information, Academic Period, and Status. Found fields: ${actualHeaders.join(', ')}`;
       console.error(`❌ ${errorMsg}`);
       throw new Error(errorMsg);
     }
     
-    console.log(`✅ All required header patterns found in ${fileName}`);
+    if (missingPatterns.length > 0) {
+      console.warn(`⚠️ Some optional fields missing in ${fileName}:`, missingPatterns.map(p => p.name));
+    }
+    
+    console.log(`✅ Core required fields found in ${fileName}`);
+    console.log(`📤 Field pattern matches:`, requiredPatterns.map(p => ({
+      pattern: p.name,
+      matched: actualHeaders.find(h => p.pattern.test(h)) || 'NOT FOUND'
+    })));
     return true;
   };
 
