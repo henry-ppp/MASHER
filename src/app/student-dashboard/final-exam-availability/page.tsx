@@ -52,9 +52,11 @@ export default function FinalExamAvailabilityPage() {
   const [unavailableSlots, setUnavailableSlots] = useState<any[]>([]);
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [assignments, setAssignments] = useState<any[]>([]);
+  const [hasAssignments, setHasAssignments] = useState(false);
 
   useEffect(() => {
-    const checkAuth = () => {
+    const checkAuth = async () => {
       const token = localStorage.getItem('token');
       const userData = localStorage.getItem('user');
       if (!token || !userData) {
@@ -83,7 +85,7 @@ export default function FinalExamAvailabilityPage() {
         }
         setUser(userObj);
         setIsAuthenticated(true);
-        loadTerms(userObj.id);
+        await loadTerms(userObj.id);
       } catch (error) {
         router.push('/login');
         return;
@@ -92,6 +94,14 @@ export default function FinalExamAvailabilityPage() {
     checkAuth();
     setIsLoading(false);
   }, [router]);
+
+  // Watch for term selection changes and load eligibility
+  useEffect(() => {
+    if (selectedTerm && user?.id) {
+      checkEligibility(user.id, selectedTerm);
+    }
+  }, [selectedTerm, user?.id]);
+
 
   const loadTerms = async (userId: string) => {
     try {
@@ -104,9 +114,7 @@ export default function FinalExamAvailabilityPage() {
       const data = await response.json();
       if (data.success) {
         setTerms(data.terms);
-        if (data.terms.length > 0) {
-          setSelectedTerm(data.terms[0].id);
-        }
+        // Don't auto-select - let user choose
       }
     } catch (error) {
       console.error('Failed to load eligible terms:', error);
@@ -119,11 +127,33 @@ export default function FinalExamAvailabilityPage() {
       const response = await fetch(`/api/final-exam/check-eligibility?userId=${userId}&termId=${termId}`);
       const data = await response.json();
       setEligibility(data);
+      
+      // Also check for existing assignments
+      await checkExistingAssignments(userId, termId);
     } catch (error) {
       console.error('Failed to check eligibility:', error);
       setEligibility({ eligible: false, reason: 'Failed to check eligibility' });
     } finally {
       setIsCheckingEligibility(false);
+    }
+  };
+
+  const checkExistingAssignments = async (userId: string, termId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/final-exam/assignments?userId=${userId}&termId=${termId}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setAssignments(data.assignments || []);
+        setHasAssignments(data.assignments && data.assignments.length > 0);
+      }
+    } catch (error) {
+      console.error('Failed to check existing assignments:', error);
     }
   };
 
@@ -265,20 +295,69 @@ export default function FinalExamAvailabilityPage() {
   }
 
   const renderEligibilityMessage = () => {
-    if (isCheckingEligibility) {
+    // Show message when no term is selected
+    if (!selectedTerm) {
       return (
-        <div className="flex items-center justify-center p-8">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-cyan-500 mr-3"></div>
-          <span>Checking eligibility...</span>
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 mb-6">
+          <div className="flex items-center justify-center">
+            <div className="text-center">
+              <svg className="w-8 h-8 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <h3 className="text-gray-700 font-medium text-lg">Select a Term</h3>
+              <p className="text-gray-600 text-sm mt-1">Please select a term from the dropdown above to check your eligibility.</p>
+            </div>
+          </div>
         </div>
       );
     }
 
-    if (!eligibility) {
-      return null;
+    // Show loading state when checking eligibility
+    if (isCheckingEligibility || !eligibility) {
+      return (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
+          <div className="flex items-center justify-center">
+            <div className="flex items-center space-x-3">
+              <div className="animate-spin rounded-full h-8 w-8 border-4 border-green-200 border-t-green-600"></div>
+              <div className="text-center">
+                <h3 className="text-green-800 font-medium text-lg">Checking Eligibility</h3>
+                <p className="text-green-600 text-sm mt-1">Please wait while we verify your eligibility for this term...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
     }
 
     if (eligibility.eligible) {
+      // Check if user has existing assignments
+      if (hasAssignments) {
+        return (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+            <div className="flex items-start">
+              <svg className="w-5 h-5 text-yellow-500 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+              <div>
+                <h3 className="text-yellow-800 font-medium">Already Assigned to Final Exams</h3>
+                <p className="text-yellow-700 text-sm mt-1">
+                  You have already been assigned to {assignments.length} final exam{assignments.length > 1 ? 's' : ''} for this term. 
+                  You cannot update your availability once assigned.
+                </p>
+                <div className="mt-3">
+                  <button 
+                    onClick={() => router.push('/student-dashboard/final-exam-assignments')}
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded text-sm font-medium"
+                  >
+                    View My Assignments
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
       return (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
           <div className="flex items-center">
@@ -354,11 +433,14 @@ export default function FinalExamAvailabilityPage() {
                 {terms.length === 0 ? (
                   <option>No terms available</option>
                 ) : (
-                  terms.map(term => (
-                    <option key={term.id} value={term.id}>
-                      {term.name} ({term.code})
-                    </option>
-                  ))
+                  <>
+                    <option value="">Select a term</option>
+                    {terms.map(term => (
+                      <option key={term.id} value={term.id}>
+                        {term.name} ({term.code})
+                      </option>
+                    ))}
+                  </>
                 )}
               </select>
               {selectedTerm && terms.find(t => t.id === selectedTerm) && (
@@ -405,8 +487,8 @@ export default function FinalExamAvailabilityPage() {
             {/* Eligibility Message - Only show if terms are available */}
             {terms.length > 0 && renderEligibilityMessage()}
 
-            {/* Main Content - Only show if eligible */}
-            {eligibility?.eligible && (
+            {/* Main Content - Only show if eligible, not assigned, and not checking */}
+            {eligibility?.eligible && !hasAssignments && !isCheckingEligibility && (
               <div>
                 {/* Title Box */}
                 {selectedTerm && terms.find(t => t.id === selectedTerm) && (

@@ -14,13 +14,29 @@ export async function GET(request: NextRequest) {
     const token = authHeader.substring(7);
     const payload = verifyToken(token);
 
-    if (!payload || (!payload.roles.includes('ta_scheduler') && !payload.roles.includes('super_admin'))) {
-      return NextResponse.json({ error: 'Access denied. TA Scheduler or Super Admin role required.' }, { status: 403 });
+    // Allow students to view their own assignments, or schedulers/admins to view all
+    const isStudent = payload.roles.includes('student') || payload.roles.includes('ta') || payload.roles.includes('grad_student');
+    const isScheduler = payload.roles.includes('ta_scheduler') || payload.roles.includes('super_admin');
+    
+    if (!isStudent && !isScheduler) {
+      return NextResponse.json({ error: 'Access denied. Student, TA, or Scheduler role required.' }, { status: 403 });
     }
-
+    
     const { searchParams } = new URL(request.url);
     const termId = searchParams.get('termId');
     const scheduleId = searchParams.get('scheduleId');
+    const userId = searchParams.get('userId');
+    
+    // If student is requesting, ensure they can only see their own assignments
+    if (isStudent && !isScheduler) {
+      if (userId !== payload.id) {
+        return NextResponse.json({ error: 'Access denied. You can only view your own assignments.' }, { status: 403 });
+      }
+    }
+    
+    console.log('API Debug - userId:', userId, 'scheduleId:', scheduleId, 'termId:', termId);
+    
+    console.log('API Debug - userId:', userId, 'scheduleId:', scheduleId, 'termId:', termId);
 
     // Build query based on filters - simplified to debug
     const assignments = await db
@@ -35,15 +51,35 @@ export async function GET(request: NextRequest) {
         confirmedAt: finalExamAssignments.confirmedAt,
         createdAt: finalExamAssignments.createdAt,
         updatedAt: finalExamAssignments.updatedAt,
-        // TA details only for now
+        // TA details
         taName: users.preferredName,
         taEmail: users.ubcEmail,
+        // Schedule details
+        scheduleStart: finalExamSchedules.start,
+        scheduleEnd: finalExamSchedules.end,
+        scheduleLocation: finalExamSchedules.location,
+        scheduleNotes: finalExamSchedules.notes,
+        // Course details
+        courseCode: courses.subject,
+        courseName: courses.title,
+        offeringSection: courseOfferings.section,
       })
       .from(finalExamAssignments)
       .innerJoin(users, eq(finalExamAssignments.taId, users.id))
-      .where(scheduleId ? eq(finalExamAssignments.scheduleId, scheduleId) : undefined);
+      .innerJoin(finalExamSchedules, eq(finalExamAssignments.scheduleId, finalExamSchedules.id))
+      .innerJoin(courseOfferings, eq(finalExamSchedules.offeringId, courseOfferings.id))
+      .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
+      .where(
+        userId 
+          ? eq(finalExamAssignments.taId, userId)
+          : scheduleId 
+          ? eq(finalExamAssignments.scheduleId, scheduleId)
+          : termId 
+          ? eq(finalExamSchedules.termId, termId)
+          : undefined
+      );
 
-
+    console.log('API Debug - Found assignments:', assignments.length, assignments);
 
     return NextResponse.json({
       success: true,
