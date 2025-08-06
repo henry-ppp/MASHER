@@ -76,7 +76,7 @@ export async function POST(request: Request) {
         // Normalize headers by removing quotes, trimming whitespace, and converting to lowercase
         const normalizedRow: RawWorkdayCSVRow = {};
         for (const [key, value] of Object.entries(rawRow)) {
-          const normalizedKey = key.replace(/^"|"$/g, '').trim().toLowerCase();
+          const normalizedKey = key.replace(/^"|"$/g, '').trim().toLowerCase().replace(/\s+/g, '_');
           normalizedRow[normalizedKey] = value;
         }
         const parsedRow: WorkdayCSVRow = {
@@ -116,27 +116,27 @@ export async function POST(request: Request) {
         }
 
         // Parse Start/End Date first (needed for summer term inference)
-        if (normalizedRow['start/end date']) {
-          const dateInfo = parseStartEndDate(normalizedRow['start/end date']);
+        if (normalizedRow['start/end_date']) {
+          const dateInfo = parseStartEndDate(normalizedRow['start/end_date']);
           if (dateInfo) {
             parsedRow.start_date = dateInfo.start_date;
             parsedRow.end_date = dateInfo.end_date;
           }
         } else {
           // Handle separate start and end date fields
-          parsedRow.start_date = normalizedRow['start date'] || normalizedRow.start_date || '';
-          parsedRow.end_date = normalizedRow['end date'] || normalizedRow.end_date || '';
+          parsedRow.start_date = normalizedRow['start_date'] || normalizedRow.start_date || '';
+          parsedRow.end_date = normalizedRow['end_date'] || normalizedRow.end_date || '';
         }
 
         // Parse Academic Period with summer term inference
-        if (normalizedRow['academic period']) {
-          const academicPeriod = parseAcademicPeriod(normalizedRow['academic period'], parsedRow.start_date, parsedRow.end_date);
+        if (normalizedRow['academic_period']) {
+          const academicPeriod = parseAcademicPeriod(normalizedRow['academic_period'], parsedRow.start_date, parsedRow.end_date);
           if (academicPeriod) {
-            parsedRow.name = normalizedRow['academic period'];
+            parsedRow.name = normalizedRow['academic_period'];
             parsedRow.code = academicPeriod.termCode;
           } else {
             // If academic period parsing fails, add error and skip this row
-            errors.push(`Row ${i + 1}: Invalid academic period format: ${normalizedRow['academic period']}`);
+            errors.push(`Row ${i + 1}: Invalid academic period format: ${normalizedRow['academic_period']}`);
             continue;
           }
         } else if (normalizedRow.code && normalizedRow.name) {
@@ -146,14 +146,14 @@ export async function POST(request: Request) {
         }
 
         // Map other fields with validation
-        parsedRow.type = normalizedRow['course type'] || normalizedRow.type || '';
+        parsedRow.type = normalizedRow['course_type'] || normalizedRow.type || '';
         parsedRow.description = validateDescription(normalizedRow.description || '');
         parsedRow.seats = normalizedRow.seats || '';
         parsedRow.status = normalizedRow.status || '';
         parsedRow.syllabus_url = normalizedRow.syllabus_url || '';
-        parsedRow.day_of_week = normalizedRow['day of week'] || normalizedRow.day_of_week || '';
-        parsedRow.start_time = normalizedRow['start time'] || normalizedRow.start_time || '';
-        parsedRow.end_time = normalizedRow['end time'] || normalizedRow.end_time || '';
+        parsedRow.day_of_week = normalizedRow['day_of_week'] || normalizedRow.day_of_week || '';
+        parsedRow.start_time = normalizedRow['start_time'] || normalizedRow.start_time || '';
+        parsedRow.end_time = normalizedRow['end_time'] || normalizedRow.end_time || '';
 
         parsedCsvData.push(parsedRow);
       } catch (error) {
