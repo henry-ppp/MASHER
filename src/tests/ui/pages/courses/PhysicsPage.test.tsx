@@ -1,4 +1,8 @@
 import { vi } from 'vitest';
+import { render, screen, act } from '@testing-library/react';
+
+// Mock fetch to prevent API calls
+global.fetch = vi.fn();
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/courses/physics',
@@ -12,12 +16,23 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-import { render, screen } from '@testing-library/react';
 import PhysicsPage from '@/app/courses/physics/page';
 
 describe('Physics Course Page', () => {
-  it('renders without crashing', () => {
-    render(<PhysicsPage />);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Mock fetch to never resolve, keeping component in loading state
+    vi.mocked(fetch).mockImplementation(() => 
+      new Promise(() => {
+        // Never resolve - keeps component in loading state
+      })
+    );
+  });
+
+  it('renders without crashing', async () => {
+    await act(async () => {
+      render(<PhysicsPage />);
+    });
     expect(screen.getByText(/loading physics courses/i)).toBeInTheDocument();
   });
 }); 

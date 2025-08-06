@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Sidebar from "@/components/ui/sidebar";
+import Sidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import WeeklyAvailabilityForm from "@/components/ta-application-workflow/weekly-availabilty-form/WeeklyAvailabilityForm";
-import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
 import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
@@ -23,6 +23,7 @@ export default function WeeklyAvailabilityPage() {
     updateWeeklyAvailability,
     saveDraft,
     loadApplication,
+    verifyDatabaseConsistency,
     resetError,
     getCurrentStep
   } = useTAApplicationLocal();
@@ -43,26 +44,10 @@ export default function WeeklyAvailabilityPage() {
       
       // Try to load existing application data
       if (user.id) {
-        // Check if we already have application data in localStorage
-        const existingData = localStorage.getItem('taApplicationData');
-        if (existingData) {
-          try {
-            const parsedData = JSON.parse(existingData);
-            if (parsedData.applicationId) {
-              console.log('✅ Found existing application data with ID:', parsedData.applicationId);
-              return; // Don't call loadApplication if we already have data
-            }
-          } catch (error) {
-            console.log('Failed to parse existing application data');
-          }
-        }
-        
-        // Only try to load existing application data if we don't already have an applicationId
-        if (!formData.applicationId) {
-          loadApplication(user.id).catch(err => {
-            console.log('No existing application found, starting fresh');
-          });
-        }
+        // Always try to load the latest data from the database
+        loadApplication(user.id).catch(err => {
+          console.log('No existing application found, starting fresh');
+        });
       }
     } catch (error) {
       console.error('Failed to load user data from localStorage:', error);
@@ -145,9 +130,52 @@ export default function WeeklyAvailabilityPage() {
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (validateForm()) {
-      router.push("/ta-application/confirmation");
+      // Save data synchronously before navigating to prevent race conditions
+      if (userId) {
+        setIsSaving(true);
+        try {
+          // Force immediate localStorage save to prevent race conditions
+          const dataToSave = JSON.stringify(formData);
+          localStorage.setItem('taApplicationData', dataToSave);
+          console.log("💾 Forced localStorage save before navigation");
+          
+          // Step 1: Save to database
+          const saveResult = await saveDraft(userId);
+          if (!saveResult.success) {
+            console.error("❌ Failed to save before navigation:", saveResult.error);
+            alert(`Failed to save your data: ${saveResult.error}. Please try again.`);
+            return;
+          }
+          
+          // Step 2: Verify database consistency
+          console.log("🔍 Verifying database consistency...");
+          const verifyResult = await verifyDatabaseConsistency(userId, formData);
+          if (!verifyResult.success) {
+            console.error("❌ Database verification failed:", verifyResult.error);
+            alert(`Database verification failed: ${verifyResult.error}. Please try again.`);
+            return;
+          }
+          
+          if (!verifyResult.isConsistent) {
+            console.error("❌ Database inconsistency detected");
+            alert("Database inconsistency detected. Please try again or contact support.");
+            return;
+          }
+          
+          console.log("✅ Database consistency verified, proceeding to next page");
+          router.push("/ta-application/confirmation");
+        } catch (error) {
+          console.error("❌ Error in continue process:", error);
+          alert('Failed to save your data. Please try again.');
+        } finally {
+          setIsSaving(false);
+        }
+      } else {
+        // If no userId, just navigate (shouldn't happen in normal flow)
+        router.push("/ta-application/confirmation");
+      }
     }
   };
 
@@ -155,22 +183,60 @@ export default function WeeklyAvailabilityPage() {
     router.push("/ta-application/previous-experience");
   };
 
+  const handleReturnToConfirmation = async () => {
+    if (userId) {
+      setIsSaving(true);
+      try {
+        // Force immediate localStorage save to prevent race conditions
+        const dataToSave = JSON.stringify(formData);
+        localStorage.setItem('taApplicationData', dataToSave);
+        console.log("💾 Forced localStorage save before returning to confirmation");
+        
+        // Step 1: Save to database
+        const saveResult = await saveDraft(userId);
+        if (!saveResult.success) {
+          console.error("❌ Failed to save before returning to confirmation:", saveResult.error);
+          alert(`Failed to save your data: ${saveResult.error}. Please try again.`);
+          return;
+        }
+        
+        // Step 2: Verify database consistency
+        console.log("🔍 Verifying database consistency before returning to confirmation...");
+        const verifyResult = await verifyDatabaseConsistency(userId, formData);
+        if (!verifyResult.success) {
+          console.error("❌ Database verification failed:", verifyResult.error);
+          alert(`Database verification failed: ${verifyResult.error}. Please try again.`);
+          return;
+        }
+        
+        if (!verifyResult.isConsistent) {
+          console.error("❌ Database inconsistency detected");
+          alert("Database inconsistency detected. Please try again or contact support.");
+          return;
+        }
+        
+        console.log("✅ Database consistency verified, returning to confirmation");
+        router.push("/ta-application/confirmation?fromSection=weekly-availability");
+      } catch (error) {
+        console.error("❌ Error in return to confirmation process:", error);
+        alert('Failed to save your data. Please try again.');
+      } finally {
+        setIsSaving(false);
+      }
+    } else {
+      // If no userId, just navigate (shouldn't happen in normal flow)
+      router.push("/ta-application/confirmation?fromSection=weekly-availability");
+    }
+  };
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-              TA Application - Weekly Availability
-            </h1>
-            <p className="text-gray-600">Step 5: Schedule Your Unavailable Hours</p>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="TA Application - Weekly Availability"
+          subheading="Step 5: Schedule Your Unavailable Hours"
+        />
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
@@ -190,14 +256,14 @@ export default function WeeklyAvailabilityPage() {
                 </div>
               )}
               
-              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
-              
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
                 <WeeklyAvailabilityForm 
                   data={formData.weeklyAvailability} 
                   onChange={handleFormChange}
                 />
               </div>
+
+              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
               
               <div className="mt-8 flex justify-between items-center">
                 <button 
@@ -217,7 +283,7 @@ export default function WeeklyAvailabilityPage() {
                   </button>
                   {fromConfirmation ? (
                     <button
-                      onClick={() => router.push("/ta-application/confirmation")}
+                      onClick={handleReturnToConfirmation}
                       className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
                       disabled={isSaving}
                     >

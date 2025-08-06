@@ -78,6 +78,15 @@ export default function LoginPage() {
       // Store user data in localStorage
       localStorage.setItem('user', JSON.stringify(data.user));
 
+      // Initialize session tracking
+      try {
+        const { initSessionTracker } = await import('@/lib/session-tracker');
+        initSessionTracker(data.token);
+        console.log('Session tracking initialized for user:', data.user.email);
+      } catch (error) {
+        console.warn('Failed to initialize session tracking:', error);
+      }
+
       // Clear session storage to ensure fresh animations on first visit
       sessionStorage.removeItem('hasVisitedInstructor');
       sessionStorage.removeItem('hasVisitedDashboard');

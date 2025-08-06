@@ -3,7 +3,10 @@ import { db } from "@/db/index";
 import { taApplications } from "@/db/schema/taFlow";
 import { applicationData } from "@/db/schema/applicationData";
 import { availabilityBlocks } from "@/db/schema/availability";
+import { documents } from "@/db/schema/documents";
 import { eq } from "drizzle-orm";
+import { unlink } from "fs/promises";
+import path from "path";
 
 export async function DELETE(req: Request) {
   try {
@@ -40,15 +43,36 @@ export async function DELETE(req: Request) {
     }
 
     // Delete in the correct order to respect foreign key constraints
-    // 1. Delete availability blocks
+    // 1. Delete documents and their files
+    const applicationDocuments = await db.query.documents.findMany({
+      where: eq(documents.entityId, applicationId)
+    });
+    
+    // Delete document files from filesystem
+    for (const doc of applicationDocuments) {
+      try {
+        const filePath = path.join(process.cwd(), doc.storageUrl);
+        await unlink(filePath);
+        console.log('🗑️ Deleted document file:', filePath);
+      } catch (error) {
+        console.warn('⚠️ Could not delete document file:', doc.storageUrl, error);
+        // Continue with deletion even if file doesn't exist
+      }
+    }
+    
+    // Delete document records from database
+    await db.delete(documents)
+      .where(eq(documents.entityId, applicationId));
+
+    // 2. Delete availability blocks
     await db.delete(availabilityBlocks)
       .where(eq(availabilityBlocks.applicationId, applicationId));
 
-    // 2. Delete application data
+    // 3. Delete application data
     await db.delete(applicationData)
       .where(eq(applicationData.taApplicationId, applicationId));
 
-    // 3. Delete the TA application
+    // 4. Delete the TA application
     await db.delete(taApplications)
       .where(eq(taApplications.id, applicationId));
 

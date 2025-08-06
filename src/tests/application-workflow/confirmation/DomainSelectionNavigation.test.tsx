@@ -24,7 +24,7 @@ describe("DomainSelectionNavigation", () => {
     const button = screen.getByRole("button", { name: /view domain & term preferences/i });
     await user.click(button);
     
-    expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/domain-selection/computer-science");
+    expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/domain-selection");
   });
 
   it("renders with an icon", () => {

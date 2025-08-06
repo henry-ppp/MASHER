@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import AnalyticsSidebar from "@/components/ui/sidebar";
-import ProfileButton from "@/components/ProfileButton";
+import AnalyticsSidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { 
   User, 
@@ -15,7 +15,6 @@ import {
   CheckCircle,
   Calendar,
   Mail,
-  Phone,
   MapPin,
   Award,
   Star,
@@ -26,6 +25,7 @@ import {
   Eye,
   Download,
   ArrowLeft,
+  ArrowRight,
   TrendingUp,
   CalendarDays,
   Building2,
@@ -206,10 +206,25 @@ export default function ViewApplicationPage() {
     });
   };
 
-  const getCompletionPercentage = (sections: any) => {
-    const totalSections = 5;
-    const completedSections = Object.values(sections).filter(Boolean).length;
-    return Math.round((completedSections / totalSections) * 100);
+  const getCompletionPercentage = (sections: any, status?: string) => {
+    // Use the same logic as the progress bar for consistency
+    const sectionOrder = ['basicInfo', 'academicProfile', 'domainPreferences', 'previousExperience', 'weeklyAvailability'];
+    let completedCount = 0;
+    
+    sectionOrder.forEach(sectionKey => {
+      let completed = sections[sectionKey];
+      
+      // Special handling for weekly availability in draft applications
+      if (sectionKey === 'weeklyAvailability' && status === 'draft') {
+        completed = false; // Always show as incomplete for draft applications
+      }
+      
+      if (completed) {
+        completedCount++;
+      }
+    });
+    
+    return Math.round((completedCount / sectionOrder.length) * 100);
   };
 
   const getProgramLevelDisplay = (programLevel: string) => {
@@ -306,30 +321,25 @@ export default function ViewApplicationPage() {
       <div className="flex h-screen overflow-hidden">
         <AnalyticsSidebar />
         <div className="flex-1 flex flex-col relative">
-          <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={handleBackToList}
-                className={`p-2 rounded-lg ${colorScheme.accentBg} ${colorScheme.accentBorder} border ${colorScheme.accentColor} hover:shadow-md transition-all`}
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div>
-                <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-                  Application Details
-                </h1>
-                <p className="text-gray-600">Submitted on {formatDate(selectedApplication.submittedAt)}</p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <NotificationsButton />
-              <ProfileButton />
-            </div>
-          </header>
+          <UpdateHeader 
+            heading="Application Details"
+            subheading={`Submitted on ${formatDate(selectedApplication.submittedAt)}`}
+          />
           
           <main className="flex-1 overflow-y-auto relative z-10">
             <div className="p-8">
               <div className="max-w-6xl mx-auto">
+                {/* Back Button */}
+                <div className="mb-6">
+                  <button
+                    onClick={handleBackToList}
+                    className={`inline-flex items-center space-x-2 px-4 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back to Applications</span>
+                  </button>
+                </div>
+                
                 {/* Application Header */}
                 <div className={`${colorScheme.cardBg} ${colorScheme.cardBorder} border rounded-2xl p-8 mb-8`}>
                   <div className="flex items-center justify-between mb-6">
@@ -356,7 +366,7 @@ export default function ViewApplicationPage() {
                         <Target className={`w-8 h-8 ${colorScheme.accentColor}`} />
                       </div>
                       <h3 className="font-semibold text-gray-800">Completion</h3>
-                      <p className="text-gray-600">{getCompletionPercentage(selectedApplication.sections)}% Complete</p>
+                      <p className="text-gray-600">{getCompletionPercentage(selectedApplication.sections, selectedApplication.status)}% Complete</p>
                     </div>
                     <div className="text-center">
                       <div className={`w-16 h-16 mx-auto mb-3 rounded-full ${colorScheme.accentBg} flex items-center justify-center`}>
@@ -397,10 +407,7 @@ export default function ViewApplicationPage() {
                               <label className="block text-sm font-medium text-gray-500 mb-1">Email</label>
                               <p className="text-gray-900">{selectedApplication.data.basicInfo.email}</p>
           </div>
-          <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Phone</label>
-                              <p className="text-gray-900">{selectedApplication.data.basicInfo.phone}</p>
-          </div>
+
         </div>
       </div>
 
@@ -412,33 +419,80 @@ export default function ViewApplicationPage() {
                             </div>
                             <h3 className="text-xl font-bold text-gray-800">Academic Profile</h3>
     </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Program Level</label>
-                              <p className="text-lg font-semibold text-gray-900">{getProgramLevelDisplay(selectedApplication.data.academicProfile.programLevel)}</p>
-                            </div>
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Year Standing</label>
-                              <p className="text-gray-900">{selectedApplication.data.academicProfile.yearStanding}</p>
+            <label className="block text-sm font-medium text-gray-500 mb-1">Program Level</label>
+            <p className="text-lg font-semibold text-gray-900">{getProgramLevelDisplay(selectedApplication.data.academicProfile.programLevel)}</p>
           </div>
           <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Major</label>
-                              <p className="text-gray-900">{selectedApplication.data.academicProfile.major}</p>
+            <label className="block text-sm font-medium text-gray-500 mb-1">Year Standing</label>
+            <p className="text-gray-900">{selectedApplication.data.academicProfile.yearStanding}</p>
           </div>
           <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">GPA</label>
-                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.gpa}</p>
+            <label className="block text-sm font-medium text-gray-500 mb-1">Major</label>
+            <p className="text-gray-900">{selectedApplication.data.academicProfile.major}</p>
           </div>
           <div>
-                              <label className="block text-sm font-medium text-gray-500 mb-1">Percentage</label>
-                              <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.percentage}</p>
+            <label className="block text-sm font-medium text-gray-500 mb-1">GPA</label>
+            <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.gpa}</p>
           </div>
-                            {selectedApplication.data.academicProfile.department && (
-                              <div>
-                                <label className="block text-sm font-medium text-gray-500 mb-1">Department</label>
-                                <p className="text-gray-900">{selectedApplication.data.academicProfile.department}</p>
+          <div>
+            <label className="block text-sm font-medium text-gray-500 mb-1">Percentage</label>
+            <p className="text-lg font-semibold text-gray-900">{selectedApplication.data.academicProfile.percentage}</p>
+          </div>
+          {selectedApplication.data.academicProfile.department && (
+            <div>
+              <label className="block text-sm font-medium text-gray-500 mb-1">Department</label>
+              <p className="text-gray-900">{selectedApplication.data.academicProfile.department}</p>
+            </div>
+          )}
         </div>
-                            )}
+        
+        {/* Documents Section */}
+        <div className="pt-4 border-t border-gray-200">
+          <label className="block text-sm font-medium text-gray-500 mb-3">Uploaded Documents</label>
+          <div className="space-y-2">
+            {selectedApplication.data.academicProfile.documents?.resume ? (
+              <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-md">
+                <div className="flex items-center space-x-2">
+                  <FileText className="w-4 h-4 text-green-600" />
+                  <span className="text-sm text-green-700">Resume: {selectedApplication.data.academicProfile.documents.resume.fileName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.open(`/api/ta-application/document/${selectedApplication.data.academicProfile.documents.resume.id}`, '_blank')}
+                  className="text-xs text-blue-600 hover:text-blue-800 underline"
+                >
+                  View
+                </button>
+              </div>
+            ) : (
+              <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
+                <span className="text-sm text-gray-500">No resume uploaded</span>
+              </div>
+            )}
+            {selectedApplication.data.academicProfile.documents?.transcript ? (
+              <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-md">
+                <div className="flex items-center space-x-2">
+                  <FileText className="w-4 h-4 text-green-600" />
+                  <span className="text-sm text-green-700">Transcript: {selectedApplication.data.academicProfile.documents.transcript.fileName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.open(`/api/ta-application/document/${selectedApplication.data.academicProfile.documents.transcript.id}`, '_blank')}
+                  className="text-xs text-blue-600 hover:text-blue-800 underline"
+                >
+                  View
+                </button>
+              </div>
+            ) : (
+              <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
+                <span className="text-sm text-gray-500">No transcript uploaded</span>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -808,18 +862,10 @@ export default function ViewApplicationPage() {
     <div className="flex h-screen overflow-hidden">
       <AnalyticsSidebar />
       <div className="flex-1 flex flex-col relative">
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className={`text-3xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-              My Applications
-            </h1>
-            <p className="text-gray-600 text-lg">Track and manage your TA applications</p>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="My Applications"
+          subheading="Track and manage your TA applications"
+        />
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
@@ -942,42 +988,129 @@ export default function ViewApplicationPage() {
                             </div>
                             <div className="flex items-center justify-between text-sm">
                               <span className="text-gray-500">Completion</span>
-                              <span className="font-medium">{getCompletionPercentage(application.sections)}%</span>
+                              <span className="font-medium">{getCompletionPercentage(application.sections, application.status)}%</span>
                             </div>
                           </div>
 
-                          {/* Progress Bar */}
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${colorScheme.buttonGradient} transition-all duration-300`}
-                              style={{ width: `${getCompletionPercentage(application.sections)}%` }}
-                            ></div>
+                          {/* Dynamic Progress Bar */}
+                          <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div className="flex h-full">
+                              {(() => {
+                                // Define the correct order of sections
+                                const sectionOrder = ['basicInfo', 'academicProfile', 'domainPreferences', 'previousExperience', 'weeklyAvailability'];
+                                
+                                
+                                
+                                return sectionOrder.map((sectionKey, index) => {
+                                  let completed = application.sections[sectionKey];
+                                  
+                                  // Special handling for weekly availability in draft applications
+                                  if (sectionKey === 'weeklyAvailability' && application.status === 'draft') {
+                                    completed = false; // Always show as incomplete for draft applications
+                                  }
+                                  const getSectionDisplayName = (sectionKey: string) => {
+                                    switch (sectionKey) {
+                                      case 'basicInfo': return 'Basic';
+                                      case 'academicProfile': return 'Academic';
+                                      case 'domainPreferences': return 'Domain';
+                                      case 'previousExperience': return 'Previous';
+                                      case 'weeklyAvailability': return 'Weekly';
+                                      default: return sectionKey.replace(/([A-Z])/g, ' $1').trim().split(' ')[0];
+                                    }
+                                  };
+                                  
+
+                                  
+                                  return (
+                                    <div
+                                      key={sectionKey}
+                                      className={`flex-1 transition-all duration-300 ${
+                                        completed 
+                                          ? `bg-gradient-to-r ${colorScheme.buttonGradient}` 
+                                          : 'bg-gray-300'
+                                      } ${index === 0 ? 'rounded-l-full' : ''} ${
+                                        index === sectionOrder.length - 1 ? 'rounded-r-full' : ''
+                                      }`}
+                                      title={`${getSectionDisplayName(sectionKey)}: ${completed ? 'Completed' : 'Incomplete'}`}
+                                    />
+                                  );
+                                });
+                              })()}
+                            </div>
                           </div>
 
                           {/* Sections Status */}
                           <div className="grid grid-cols-5 gap-1">
-                            {Object.entries(application.sections).map(([section, completed]) => (
-                              <div key={section} className="text-center">
-                                <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center ${
-                                  completed ? 'bg-green-100' : 'bg-red-100'
-                                }`}>
-                                  {completed ? (
-                                    <CheckCircle2 className="w-3 h-3 text-green-600" />
-                                  ) : (
-                                    <XCircle className="w-3 h-3 text-red-600" />
-                                  )}
-                                </div>
-                                <p className="text-xs text-gray-500 mt-1 capitalize">
-                                  {section.replace(/([A-Z])/g, ' $1').trim().split(' ')[0]}
-                                </p>
-                              </div>
-                            ))}
+                            {(() => {
+                              // Define the correct order of sections (same as progress bar)
+                              const sectionOrder = ['basicInfo', 'academicProfile', 'domainPreferences', 'previousExperience', 'weeklyAvailability'];
+                              
+
+                              
+                              return sectionOrder.map((sectionKey) => {
+                                let completed = application.sections[sectionKey];
+                                
+                                // Special handling for weekly availability in draft applications
+                                if (sectionKey === 'weeklyAvailability' && application.status === 'draft') {
+                                  completed = false; // Always show as incomplete for draft applications
+                                }
+                                const getSectionDisplayName = (sectionKey: string) => {
+                                  switch (sectionKey) {
+                                    case 'basicInfo': return 'Basic';
+                                    case 'academicProfile': return 'Academic';
+                                    case 'domainPreferences': return 'Domain';
+                                    case 'previousExperience': return 'Previous';
+                                    case 'weeklyAvailability': return 'Weekly';
+                                    default: return sectionKey.replace(/([A-Z])/g, ' $1').trim().split(' ')[0];
+                                  }
+                                };
+                                
+
+                                
+                                return (
+                                  <div key={sectionKey} className="text-center">
+                                    <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center ${
+                                      completed ? 'bg-green-100' : 'bg-red-100'
+                                    }`}>
+                                      {completed ? (
+                                        <CheckCircle2 className="w-3 h-3 text-green-600" />
+                                      ) : (
+                                        <XCircle className="w-3 h-3 text-red-600" />
+                                      )}
+                                    </div>
+                                    <p className="text-xs text-gray-500 mt-1 font-medium">
+                                      {getSectionDisplayName(sectionKey)}
+                                    </p>
+                                  </div>
+                                );
+                              });
+                            })()}
                           </div>
                         </div>
 
                         {/* Footer */}
                         <div className="mt-6 pt-4 border-t border-gray-200">
                           <p className="text-sm text-gray-500">{statusConfig.description}</p>
+                          
+                          {/* Continue Application Button for Drafts */}
+                          {application.status === 'draft' && (
+                            <div className="mt-4">
+                              <button
+                                onClick={() => {
+                                  // Store the application ID in localStorage so the main page knows to continue this draft
+                                  localStorage.setItem('taApplicationData', JSON.stringify({
+                                    applicationId: application.id,
+                                    status: 'draft'
+                                  }));
+                                  router.push('/ta-application/basic-info');
+                                }}
+                                className={`w-full px-4 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium flex items-center justify-center space-x-2`}
+                              >
+                                <span>Continue Application</span>
+                                <ArrowRight className="w-4 h-4" />
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
@@ -985,14 +1118,22 @@ export default function ViewApplicationPage() {
                 </div>
               )}
 
-              {/* Back to Dashboard */}
-              <div className="mt-12 text-center">
-                <button
-                  onClick={handleBackToDashboard}
-                  className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
-                >
-                  Back to Dashboard
-                </button>
+              {/* Action Buttons */}
+              <div className="mt-12 text-center space-y-4">
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button
+                    onClick={() => router.push('/ta-application')}
+                    className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
+                  >
+                    Back to Application
+                  </button>
+                  <button
+                    onClick={handleBackToDashboard}
+                    className={`px-8 py-3 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-lg ${colorScheme.buttonHover} transition-all duration-200 shadow-md font-medium`}
+                  >
+                    Back to Dashboard
+                  </button>
+                </div>
               </div>
             </div>
           </div>

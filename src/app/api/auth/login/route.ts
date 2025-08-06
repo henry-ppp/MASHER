@@ -139,7 +139,7 @@ export async function POST(req: Request): Promise<Response> {
     console.log('Login - User email:', user.ubcEmail);
     console.log('Login - User roles from DB:', userRoles.map(r => r.role));
 
-    // Generate JWT token
+    // Generate JWT token with session tracking
     const token = generateToken({
       id: user.id,
       userId: user.id,
@@ -147,6 +147,10 @@ export async function POST(req: Request): Promise<Response> {
       username: user.username,
       roles: userRoles.map(r => r.role)
     }, rememberMe);
+
+    // Extract session information from the generated token
+    const { verifyToken } = await import("@/lib/auth/jwt");
+    const sessionInfo = verifyToken(token);
 
     const userResponse = {
       user: {
@@ -174,6 +178,9 @@ export async function POST(req: Request): Promise<Response> {
         loginMethod: 'email_or_username',
         rememberMe: !!rememberMe,
         userRoles: userRoles.map(r => r.role),
+        sessionId: sessionInfo.sessionId,
+        loginTime: sessionInfo.loginTime,
+        lastActivity: sessionInfo.lastActivity,
         clientInfo 
       }
     );

@@ -82,10 +82,16 @@ export default function AnalyticsSidebar() {
     ];
 
     const observers: IntersectionObserver[] = [];
+    const timeoutIds: NodeJS.Timeout[] = [];
     let allowIntersectionChanges = false;
 
     // Wait for DOM to be ready
-    setTimeout(() => {
+    const initialTimeout = setTimeout(() => {
+      // Check if document exists (for test environments)
+      if (typeof document === 'undefined') {
+        return;
+      }
+
       let firstFoundSection = '';
       let foundSections: string[] = [];
       
@@ -118,13 +124,20 @@ export default function AnalyticsSidebar() {
       });
 
       // Set instructor-assignment as default immediately
-      const instructorSection = document.getElementById('instructor-assignment');
-      if (instructorSection && !visibleSection) {
-        setVisibleSection('instructor-assignment');
+      if (typeof document !== 'undefined') {
+        const instructorSection = document.getElementById('instructor-assignment');
+        if (instructorSection && !visibleSection) {
+          setVisibleSection('instructor-assignment');
+        }
       }
 
       // After 2 seconds, allow intersection observer to take over
-      setTimeout(() => {
+      const secondaryTimeout = setTimeout(() => {
+        // Check if document exists (for test environments)
+        if (typeof document === 'undefined') {
+          return;
+        }
+
         allowIntersectionChanges = true;
         // Only change if no section is currently intersecting
         if (!visibleSection) {
@@ -134,16 +147,26 @@ export default function AnalyticsSidebar() {
           }
         }
       }, 2000);
+
+      timeoutIds.push(secondaryTimeout);
     }, 100);
 
-    // Cleanup observers on unmount
+    timeoutIds.push(initialTimeout);
+
+    // Cleanup observers and timeouts on unmount
     return () => {
       observers.forEach(observer => observer.disconnect());
+      timeoutIds.forEach(timeoutId => clearTimeout(timeoutId));
     };
   }, [pathname]); // Removed visibleSection from dependencies
 
   // Detect screen size to automatically collapse sidebar on small screens
   useEffect(() => {
+    // Check if window exists (for test environments)
+    if (typeof window === 'undefined') {
+      return;
+    }
+
     const handleResize = () => {
       const mobile = window.innerWidth < 1280; // Tailwind md breakpoint
       setIsMobile(mobile);
