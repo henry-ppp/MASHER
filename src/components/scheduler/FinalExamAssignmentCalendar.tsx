@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { 
   Calendar, ChevronLeft, ChevronRight, Clock, Users, CheckCircle, XCircle, Plus, Eye, 
   AlertTriangle, Zap, Star, Target, BookOpen, MapPin, Timer, UserCheck, Sparkles,
-  ArrowRight, Filter, Search, RotateCcw, RefreshCw, ChevronDown, Calendar as CalendarIcon
+  ArrowRight, Filter, Search, RotateCcw, RefreshCw, ChevronDown, Calendar as CalendarIcon, Trash
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -92,7 +92,7 @@ export default function FinalExamAssignmentCalendar({
   const [isLoadingTAs, setIsLoadingTAs] = useState(false);
   const [selectedTA, setSelectedTA] = useState<string>('');
   const [isAssigning, setIsAssigning] = useState(false);
-  const [viewMode, setViewMode] = useState<'month' | 'day'>('day');
+  const [viewMode, setViewMode] = useState<'month' | 'day'>('month');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'assigned' | 'unassigned'>('all');
   const [hoveredSchedule, setHoveredSchedule] = useState<string | null>(null);
@@ -334,6 +334,36 @@ export default function FinalExamAssignmentCalendar({
     } catch (error) {
       console.error('Error assigning TA:', error);
       alert('Failed to assign TA. Please try again.');
+    } finally {
+      setIsAssigning(false);
+    }
+  };
+
+  // Remove TA assignment
+  const removeTA = async (taId: string) => {
+    if (!selectedSchedule) return;
+
+    setIsAssigning(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/final-exam/assignments/${selectedSchedule.id}/${taId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        alert('TA assignment removed successfully!');
+        // Refresh the TA data to show updated assignments
+        await loadAvailableTAs(selectedSchedule.id);
+      } else {
+        const errorData = await response.json();
+        alert(`Error: ${errorData.error}`);
+      }
+    } catch (error) {
+      console.error('Error removing TA assignment:', error);
+      alert('Failed to remove TA assignment. Please try again.');
     } finally {
       setIsAssigning(false);
     }
@@ -1135,6 +1165,15 @@ export default function FinalExamAssignmentCalendar({
                                 </Badge>
                               </div>
                             </div>
+                            <Button
+                              onClick={() => removeTA(ta.taId)}
+                              disabled={isAssigning}
+                              variant="outline"
+                              size="sm"
+                              className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
+                            >
+                              <Trash className="h-4 w-4" />
+                            </Button>
                           </div>
                         </div>
                       ))}
