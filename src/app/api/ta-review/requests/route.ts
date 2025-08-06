@@ -39,6 +39,7 @@ export async function GET(request: NextRequest) {
       .innerJoin(schema.courseOfferings, eq(schema.taRequests.offeringId, schema.courseOfferings.id))
       .innerJoin(schema.courses, eq(schema.courseOfferings.courseId, schema.courses.id))
       .innerJoin(schema.users, eq(schema.taRequests.requestedBy, schema.users.id))
+      .where(eq(schema.taRequests.status, 'submitted'))
       .orderBy(desc(schema.taRequests.requestedAt));
 
     // Transform the data to match the frontend interface
