@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import ProfileButton from '@/components/ProfileButton';
+import { NotificationsButton } from '@/components/NotificationsButton';
 
 interface UpdateHeaderProps {
   heading: string;
@@ -115,6 +116,7 @@ export default function UpdateHeader({ heading, subheading }: UpdateHeaderProps)
         </div>
         
         <div className="flex items-center gap-2">
+          <NotificationsButton />
           <ProfileButton />
         </div>
       </div>

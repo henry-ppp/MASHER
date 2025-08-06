@@ -168,6 +168,19 @@ export async function POST(req: Request): Promise<Response> {
 
     console.log('Login - Response being sent to frontend:', JSON.stringify(userResponse, null, 2));
 
+    // Check for term reminders if user is an instructor
+    if (userRoles.some(role => role.role === 'instructor')) {
+      try {
+        console.log(`🔔 Checking term reminders for instructor ${user.id}...`);
+        const { notificationService } = await import('@/lib/notifications/notificationService');
+        await notificationService.checkAndSendTermRemindersForUser(user.id);
+        console.log(`✅ Term reminders checked for instructor ${user.id}`);
+      } catch (reminderError) {
+        console.error('❌ Error checking term reminders during login:', reminderError);
+        // Don't fail the login if reminder check fails
+      }
+    }
+
     // Audit log: Successful login
     await withSimpleAuditLog(
       async () => userResponse,
