@@ -48,6 +48,15 @@ interface StudentApplication {
   qualifications: string[];
   relevantCourses: string[];
   teachingExperience: string;
+  // Allocation information
+  allocationId?: string;
+  allocationStatus?: string;
+  assignedHours?: number;
+  dutyName?: string;
+  courseCode?: string;
+  courseName?: string;
+  sectionCode?: string;
+  termCode?: string;
 }
 
 export default function TAReviewPage() {
@@ -527,6 +536,43 @@ export default function TAReviewPage() {
             </div>
             
             <div className="space-y-6">
+              {/* Current Allocation (if status is offered) */}
+              {selectedApplication.status === 'offered' && selectedApplication.allocationId && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <h3 className="text-lg font-medium text-green-900 mb-4">Current Assignment</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-green-700">Course</label>
+                      <p className="mt-1 text-sm text-green-900">
+                        {selectedApplication.courseCode} - {selectedApplication.courseName}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-green-700">Section</label>
+                      <p className="mt-1 text-sm text-green-900">{selectedApplication.sectionCode}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-green-700">Term</label>
+                      <p className="mt-1 text-sm text-green-900">{selectedApplication.termCode}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-green-700">Duty</label>
+                      <p className="mt-1 text-sm text-green-900">{selectedApplication.dutyName || 'General TA Duties'}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-green-700">Assigned Hours</label>
+                      <p className="mt-1 text-sm text-green-900">{selectedApplication.assignedHours} hours/week</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-green-700">Allocation Status</label>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                        {selectedApplication.allocationStatus}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Basic Information */}
               <div>
                 <h3 className="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>

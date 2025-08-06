@@ -44,10 +44,25 @@ export async function GET(request: NextRequest) {
         relevantCourses: schema.applicationData.relevantCourses,
         teachingExperience: schema.applicationData.teachingExperience,
         applicantId: schema.taApplications.applicantId,
+        // Allocation information
+        allocationId: schema.taAllocations.id,
+        allocationStatus: schema.taAllocations.status,
+        assignedHours: schema.taAllocations.assignedHours,
+        dutyName: schema.taAllocations.dutyName,
+        courseSubject: schema.courses.subject,
+        courseNumber: schema.courses.number,
+        courseTitle: schema.courses.title,
+        section: schema.courseOfferings.section,
+        termCode: schema.terms.code,
       })
       .from(schema.taApplications)
       .leftJoin(schema.applicationData, eq(schema.taApplications.id, schema.applicationData.taApplicationId))
       .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
+      .leftJoin(schema.taAllocations, eq(schema.taApplications.id, schema.taAllocations.applicationId))
+      .leftJoin(schema.taRequests, eq(schema.taAllocations.requestId, schema.taRequests.id))
+      .leftJoin(schema.courseOfferings, eq(schema.taRequests.offeringId, schema.courseOfferings.id))
+      .leftJoin(schema.courses, eq(schema.courseOfferings.courseId, schema.courses.id))
+      .leftJoin(schema.terms, eq(schema.courseOfferings.termId, schema.terms.id))
       .orderBy(desc(schema.taApplications.appliedAt));
 
     // Transform the data to match the frontend interface
@@ -73,6 +88,15 @@ export async function GET(request: NextRequest) {
       qualifications: app.qualifications || [],
       relevantCourses: app.relevantCourses || [],
       teachingExperience: app.teachingExperience || 'No teaching experience specified',
+      // Allocation information
+      allocationId: app.allocationId,
+      allocationStatus: app.allocationStatus,
+      assignedHours: app.assignedHours,
+      dutyName: app.dutyName,
+      courseCode: app.courseSubject + ' ' + app.courseNumber,
+      courseName: app.courseTitle,
+      sectionCode: app.section,
+      termCode: app.termCode,
     }));
 
     console.log('Debug: Found applications:', transformedApplications.length);
