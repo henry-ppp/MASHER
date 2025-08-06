@@ -201,14 +201,14 @@ describe('Final Exam API Endpoints', () => {
   });
 
   describe('GET /api/final-exam/check-eligibility', () => {
-    it('should return eligible for valid student with pending application and accepted allocation', async () => {
+    it('should return eligible for valid student with offered application and accepted allocation', async () => {
       const { GET } = await import('@/app/api/final-exam/check-eligibility/route');
       const { db } = await import('@/db/index');
 
       // Mock the term query
       vi.mocked(db.query.terms.findFirst).mockResolvedValue(mockTerm);
       
-      // Mock the first query (TA application check) - returns pending application
+      // Mock the first query (TA application check) - returns offered application
       const taApplicationResult = [{
         applicationId: 'app-123',
         applicationStatus: 'pending',
@@ -246,7 +246,7 @@ describe('Final Exam API Endpoints', () => {
       });
     });
 
-    it('should return not eligible for student without pending application', async () => {
+    it('should return not eligible for student without offered application', async () => {
       const { GET } = await import('@/app/api/final-exam/check-eligibility/route');
       const { db } = await import('@/db/index');
 
@@ -261,7 +261,7 @@ describe('Final Exam API Endpoints', () => {
 
       expect(response.status).toBe(200);
       expect(data.eligible).toBe(false);
-      expect(data.reason).toBe('No pending TA application found for this term');
+      expect(data.reason).toBe('No offered TA application found for this term');
     });
 
     it('should return not eligible for student without accepted allocations', async () => {

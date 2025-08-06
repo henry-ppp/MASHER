@@ -35,21 +35,21 @@ export async function POST(request: NextRequest) {
 
     const userId = payload.id;
 
-    // Verify user has pending TA application for this term
+    // Verify user has offered TA application for this term
     const application = await db
       .select()
       .from(taApplications)
       .where(
         and(
           eq(taApplications.applicantId, userId),
-          eq(taApplications.status, 'pending')
+          eq(taApplications.status, 'offered')
         )
       )
       .limit(1);
 
     if (application.length === 0) {
       return NextResponse.json({ 
-        error: 'No pending TA application found. You must have a pending application to submit availability.' 
+        error: 'No offered TA application found. You must have an offered application to submit availability.' 
       }, { status: 400 });
     }
 

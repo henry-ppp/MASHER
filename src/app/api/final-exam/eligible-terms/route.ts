@@ -33,20 +33,20 @@ export async function GET(request: NextRequest) {
 
     // Check eligibility for each term
     for (const term of allTerms) {
-      // Check if user has a pending TA application for this term
+      // Check if user has an offered TA application for this term
       const application = await db
         .select()
         .from(taApplications)
         .where(
           and(
             eq(taApplications.applicantId, userId),
-            eq(taApplications.status, 'pending')
+            eq(taApplications.status, 'offered')
           )
         )
         .limit(1);
 
       if (application.length === 0) {
-        continue; // No pending application
+        continue; // No offered application
       }
 
       // Check if user has at least one accepted TA allocation for this term
