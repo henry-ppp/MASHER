@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { parseAcademicPeriod, parseDayOfWeek, parseCourseField, parseStartEndDate } from '@/app/api/admin/academic/parse-workday/route';
+import { parseAcademicPeriod, parseDayOfWeek, parseCourseField, parseStartEndDate, inferSummerTermFromDates, validateDescription } from '@/app/api/admin/academic/parse-workday/route';
 
 // Mock JWT verification
 vi.mock('@/lib/auth/jwt', () => ({
@@ -54,26 +54,22 @@ describe('/api/admin/academic/parse-workday', () => {
     it('should parse winter term Workday CSV data correctly', async () => {
       const { POST } = await import('@/app/api/admin/academic/parse-workday/route');
       
-      const workdayCSVData = [
-        {
-          type: 'course',
-          subject: 'COSC',
-          number: '499',
-          title: 'Capstone Project',
-          description: 'Final year project',
-          code: '2025-26 Winter Term 2 (UBC-O)',
-          name: '2025-26 Winter Term 2 (UBC-O)',
-          start_date: '2025-01-06',
-          end_date: '2025-04-11',
-          section: '001',
-          seats: '30',
-          status: 'Active',
-          syllabus_url: 'https://example.com',
-          day_of_week: '1',
-          start_time: '09:00',
-          end_time: '10:30'
-        }
-      ];
+             const workdayCSVData = [
+         {
+           'Course': 'COSC_O 499-201 - Capstone Project',
+           'Course Type': 'course',
+           'Academic Period': '2025-26 Winter Term 2 (UBC-O)',
+           'Start Date': '2025-01-06',
+           'End Date': '2025-04-11',
+           'Description': 'Final year project',
+           'Seats': '30',
+           'Status': 'Active',
+           'Syllabus URL': 'https://example.com',
+           'Day of Week': '1',
+           'Start Time': '09:00',
+           'End Time': '10:30'
+         }
+       ];
 
       const request = new NextRequest('http://localhost/api/admin/academic/parse-workday', {
         method: 'POST',
@@ -107,64 +103,60 @@ describe('/api/admin/academic/parse-workday', () => {
         description: 'Final year project'
       });
 
-      // Verify term record
+      // Verify term record with converted term code
       const termRecord = data.bulkData.find((record: any) => record.type === 'term');
       expect(termRecord).toEqual({
         type: 'term',
-        code: '2025-26 Winter Term 2 (UBC-O)',
+        code: '2025-26-W2', // Converted from "2025-26 Winter Term 2 (UBC-O)"
         name: '2025-26 Winter Term 2 (UBC-O)',
         start_date: '2025-01-06',
         end_date: '2025-04-11'
       });
 
-      // Verify offering record
-      const offeringRecord = data.bulkData.find((record: any) => record.type === 'offering');
-      expect(offeringRecord).toEqual({
-        type: 'offering',
-        course_id: 'COSC-499',
-        term_id: '2025-26 Winter Term 2 (UBC-O)',
-        section: '001',
-        seats: 30,
-        status: 'active', // Now lowercase due to .toLowerCase() in the API
-        start_date: '2025-01-06',
-        end_date: '2025-04-11',
-        syllabus_url: 'https://example.com'
-      });
+             // Verify offering record
+       const offeringRecord = data.bulkData.find((record: any) => record.type === 'offering');
+       expect(offeringRecord).toEqual({
+         type: 'offering',
+         course_id: 'COSC-499',
+         term_id: '2025-26-W2', // Uses converted term code
+         section: '201', // Section from course format
+         seats: 30,
+         status: 'active',
+         start_date: '2025-01-06',
+         end_date: '2025-04-11',
+         syllabus_url: 'https://example.com'
+       });
 
-      // Verify meeting record
-      const meetingRecord = data.bulkData.find((record: any) => record.type === 'meeting');
-      expect(meetingRecord).toEqual({
-        type: 'meeting',
-        offering_id: 'COSC-499-2025-26 Winter Term 2 (UBC-O)-001',
-        day_of_week: 1,
-        start_time: '09:00',
-        end_time: '10:30'
-      });
+       // Verify meeting record
+       const meetingRecord = data.bulkData.find((record: any) => record.type === 'meeting');
+       expect(meetingRecord).toEqual({
+         type: 'meeting',
+         offering_id: 'COSC-499-2025-26-W2-201', // Uses converted term code with section
+         day_of_week: 1,
+         start_time: '09:00',
+         end_time: '10:30'
+       });
     });
 
     it('should parse summer session Workday CSV data correctly', async () => {
       const { POST } = await import('@/app/api/admin/academic/parse-workday/route');
       
-      const workdayCSVData = [
-        {
-          type: 'course',
-          subject: 'MATH',
-          number: '101',
-          title: 'Calculus I',
-          description: 'Introduction to calculus',
-          code: '2025 Summer Session (UBC-O)',
-          name: '2025 Summer Session (UBC-O)',
-          start_date: '2025-05-01',
-          end_date: '2025-08-15',
-          section: '001',
-          seats: '25',
-          status: 'Active',
-          syllabus_url: 'https://example.com/math101',
-          day_of_week: 'Mon',
-          start_time: '10:00',
-          end_time: '11:30'
-        }
-      ];
+             const workdayCSVData = [
+         {
+           'Course': 'MATH_O 101-101 - Calculus I',
+           'Course Type': 'course',
+           'Academic Period': '2025 Summer Session (UBC-O)',
+           'Start Date': '2025-05-01',
+           'End Date': '2025-06-30',
+           'Description': 'Introduction to calculus',
+           'Seats': '25',
+           'Status': 'Active',
+           'Syllabus URL': 'https://example.com/math101',
+           'Day of Week': 'Mon',
+           'Start Time': '10:00',
+           'End Time': '11:30'
+         }
+       ];
 
       const request = new NextRequest('http://localhost/api/admin/academic/parse-workday', {
         method: 'POST',
@@ -182,58 +174,121 @@ describe('/api/admin/academic/parse-workday', () => {
       expect(data.bulkData).toHaveLength(4); // course, term, offering, meeting
       expect(data.errors).toBeUndefined();
 
-      // Verify meeting record with text day of week
-      const meetingRecord = data.bulkData.find((record: any) => record.type === 'meeting');
-      expect(meetingRecord).toEqual({
-        type: 'meeting',
-        offering_id: 'MATH-101-2025 Summer Session (UBC-O)-001',
-        day_of_week: 1, // 'Mon' should be converted to 1
-        start_time: '10:00',
-        end_time: '11:30'
+      // Verify term record with summer term inference
+      const termRecord = data.bulkData.find((record: any) => record.type === 'term');
+      expect(termRecord).toEqual({
+        type: 'term',
+        code: '2024-25-S1', // Converted from "2025 Summer Session (UBC-O)" with S1 inference
+        name: '2025 Summer Session (UBC-O)',
+        start_date: '2025-05-01',
+        end_date: '2025-06-30'
       });
+
+             // Verify meeting record with text day of week
+       const meetingRecord = data.bulkData.find((record: any) => record.type === 'meeting');
+       expect(meetingRecord).toEqual({
+         type: 'meeting',
+         offering_id: 'MATH-101-2024-25-S1-101', // Uses converted term code with section
+         day_of_week: 1, // 'Mon' should be converted to 1
+         start_time: '10:00',
+         end_time: '11:30'
+       });
+    });
+
+    it('should handle full summer course (S1 & S2) correctly', async () => {
+      const { POST } = await import('@/app/api/admin/academic/parse-workday/route');
+      
+             const workdayCSVData = [
+         {
+           'Course': 'PHYS_O 101-101 - Physics I',
+           'Course Type': 'course',
+           'Academic Period': '2025 Summer Session (UBC-O)',
+           'Start Date': '2025-05-01',
+           'End Date': '2025-08-31', // Full summer (May-August)
+           'Description': 'Introduction to physics',
+           'Seats': '30',
+           'Status': 'Active',
+           'Syllabus URL': 'https://example.com/physics101',
+           'Day of Week': 'Monday',
+           'Start Time': '14:00',
+           'End Time': '15:30'
+         }
+       ];
+
+      const request = new NextRequest('http://localhost/api/admin/academic/parse-workday', {
+        method: 'POST',
+        headers: {
+          'authorization': 'Bearer test-token',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ csvData: workdayCSVData }),
+      });
+
+      const response = await POST(request);
+      const data = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(data.bulkData).toHaveLength(7); // 1 course + 2 terms (S1 & S2) + 2 offerings + 2 meetings (one for each offering)
+      expect(data.errors).toBeUndefined();
+
+      // Verify two separate term records for S1 & S2
+      const termRecords = data.bulkData.filter((record: any) => record.type === 'term');
+      expect(termRecords).toHaveLength(2);
+      
+      const s1Term = termRecords.find((term: any) => term.code === '2024-25-S1');
+      const s2Term = termRecords.find((term: any) => term.code === '2024-25-S2');
+      
+      expect(s1Term).toBeDefined();
+      expect(s2Term).toBeDefined();
+      expect(s1Term.name).toBe('2024-25 Summer Term 1');
+      expect(s2Term.name).toBe('2024-25 Summer Term 2');
+
+      // Verify two separate offering records
+      const offeringRecords = data.bulkData.filter((record: any) => record.type === 'offering');
+      expect(offeringRecords).toHaveLength(2);
+      
+      const s1Offering = offeringRecords.find((offering: any) => offering.term_id === '2024-25-S1');
+      const s2Offering = offeringRecords.find((offering: any) => offering.term_id === '2024-25-S2');
+      
+      expect(s1Offering).toBeDefined();
+      expect(s2Offering).toBeDefined();
+      expect(s1Offering.course_id).toBe('PHYS-101');
+      expect(s2Offering.course_id).toBe('PHYS-101');
     });
 
     it('should skip non-course records', async () => {
       const { POST } = await import('@/app/api/admin/academic/parse-workday/route');
       
-      const workdayCSVData = [
-        {
-          type: 'instructor',
-          subject: 'COSC',
-          number: '499',
-          title: 'Capstone Project',
-          description: 'Final year project',
-          code: '2025-26 Winter Term 2 (UBC-O)',
-          name: '2025-26 Winter Term 2 (UBC-O)',
-          start_date: '2025-01-06',
-          end_date: '2025-04-11',
-          section: '001',
-          seats: '30',
-          status: 'Active',
-          syllabus_url: 'https://example.com',
-          day_of_week: '1',
-          start_time: '09:00',
-          end_time: '10:30'
-        },
-        {
-          type: 'course',
-          subject: 'COSC',
-          number: '499',
-          title: 'Capstone Project',
-          description: 'Final year project',
-          code: '2025-26 Winter Term 2 (UBC-O)',
-          name: '2025-26 Winter Term 2 (UBC-O)',
-          start_date: '2025-01-06',
-          end_date: '2025-04-11',
-          section: '001',
-          seats: '30',
-          status: 'Active',
-          syllabus_url: 'https://example.com',
-          day_of_week: '1',
-          start_time: '09:00',
-          end_time: '10:30'
-        }
-      ];
+             const workdayCSVData = [
+         {
+           'Course': 'COSC_O 499-201 - Capstone Project',
+           'Course Type': 'instructor',
+           'Academic Period': '2025-26 Winter Term 2 (UBC-O)',
+           'Start Date': '2025-01-06',
+           'End Date': '2025-04-11',
+           'Description': 'Final year project',
+           'Seats': '30',
+           'Status': 'Active',
+           'Syllabus URL': 'https://example.com',
+           'Day of Week': '1',
+           'Start Time': '09:00',
+           'End Time': '10:30'
+         },
+         {
+           'Course': 'COSC_O 499-201 - Capstone Project',
+           'Course Type': 'course',
+           'Academic Period': '2025-26 Winter Term 2 (UBC-O)',
+           'Start Date': '2025-01-06',
+           'End Date': '2025-04-11',
+           'Description': 'Final year project',
+           'Seats': '30',
+           'Status': 'Active',
+           'Syllabus URL': 'https://example.com',
+           'Day of Week': '1',
+           'Start Time': '09:00',
+           'End Time': '10:30'
+         }
+       ];
 
       const request = new NextRequest('http://localhost/api/admin/academic/parse-workday', {
         method: 'POST',
@@ -258,40 +313,32 @@ describe('/api/admin/academic/parse-workday', () => {
       
       const workdayCSVData = [
         {
-          type: 'course',
-          subject: 'COSC',
-          number: '499',
-          title: 'Capstone Project',
-          description: 'Final year project',
-          code: '2025-26 Winter Term 2 (UBC-O)',
-          name: '2025-26 Winter Term 2 (UBC-O)',
-          start_date: '2025-01-06',
-          end_date: '2025-04-11',
-          section: '001',
-          seats: '30',
-          status: 'Active',
-          syllabus_url: 'https://example.com',
-          day_of_week: '1',
-          start_time: '09:00',
-          end_time: '10:30'
+          'Course': 'View Course Section: COSC_O 499-001 - Capstone Project',
+          'Course Type': 'course',
+          'Academic Period': '2025-26 Winter Term 2 (UBC-O)',
+          'Start Date': '2025-01-06',
+          'End Date': '2025-04-11',
+          'Description': 'Final year project',
+          'Seats': '30',
+          'Status': 'Active',
+          'Syllabus URL': 'https://example.com',
+          'Day of Week': '1',
+          'Start Time': '09:00',
+          'End Time': '10:30'
         },
         {
-          type: 'course',
-          subject: 'COSC',
-          number: '499',
-          title: 'Capstone Project',
-          description: 'Final year project',
-          code: '2025-26 Winter Term 2 (UBC-O)',
-          name: '2025-26 Winter Term 2 (UBC-O)',
-          start_date: '2025-01-06',
-          end_date: '2025-04-11',
-          section: '002',
-          seats: '25',
-          status: 'Active',
-          syllabus_url: 'https://example.com',
-          day_of_week: '2',
-          start_time: '14:00',
-          end_time: '15:30'
+          'Course': 'View Course Section: COSC_O 499-002 - Capstone Project',
+          'Course Type': 'course',
+          'Academic Period': '2025-26 Winter Term 2 (UBC-O)',
+          'Start Date': '2025-01-06',
+          'End Date': '2025-04-11',
+          'Description': 'Final year project',
+          'Seats': '25',
+          'Status': 'Active',
+          'Syllabus URL': 'https://example.com',
+          'Day of Week': '2',
+          'Start Time': '14:00',
+          'End Time': '15:30'
         }
       ];
 
@@ -314,6 +361,16 @@ describe('/api/admin/academic/parse-workday', () => {
       expect(data.summary.offerings).toBe(2); // Two different sections
       expect(data.summary.meetings).toBe(2); // Two different meetings
 
+      // Verify offering records have correct sections
+      const offeringRecords = data.bulkData.filter((record: any) => record.type === 'offering');
+      expect(offeringRecords).toHaveLength(2);
+      
+      const section001Offering = offeringRecords.find((offering: any) => offering.section === '001');
+      const section002Offering = offeringRecords.find((offering: any) => offering.section === '002');
+      
+      expect(section001Offering).toBeDefined();
+      expect(section002Offering).toBeDefined();
+
       // Verify only one course record exists
       const courseRecords = data.bulkData.filter((record: any) => record.type === 'course');
       expect(courseRecords).toHaveLength(1);
@@ -326,26 +383,22 @@ describe('/api/admin/academic/parse-workday', () => {
     it('should handle missing meeting data', async () => {
       const { POST } = await import('@/app/api/admin/academic/parse-workday/route');
       
-      const workdayCSVData = [
-        {
-          type: 'course',
-          subject: 'COSC',
-          number: '499',
-          title: 'Capstone Project',
-          description: 'Final year project',
-          code: '2025-26 Winter Term 2 (UBC-O)',
-          name: '2025-26 Winter Term 2 (UBC-O)',
-          start_date: '2025-01-06',
-          end_date: '2025-04-11',
-          section: '001',
-          seats: '30',
-          status: 'Active',
-          syllabus_url: 'https://example.com',
-          day_of_week: '',
-          start_time: '',
-          end_time: ''
-        }
-      ];
+             const workdayCSVData = [
+         {
+           'Course': 'COSC_O 499-201 - Capstone Project',
+           'Course Type': 'course',
+           'Academic Period': '2025-26 Winter Term 2 (UBC-O)',
+           'Start Date': '2025-01-06',
+           'End Date': '2025-04-11',
+           'Description': 'Final year project',
+           'Seats': '30',
+           'Status': 'Active',
+           'Syllabus URL': 'https://example.com',
+           'Day of Week': '',
+           'Start Time': '',
+           'End Time': ''
+         }
+       ];
 
       const request = new NextRequest('http://localhost/api/admin/academic/parse-workday', {
         method: 'POST',
@@ -371,26 +424,22 @@ describe('/api/admin/academic/parse-workday', () => {
     it('should handle invalid academic period format', async () => {
       const { POST } = await import('@/app/api/admin/academic/parse-workday/route');
       
-      const workdayCSVData = [
-        {
-          type: 'course',
-          subject: 'COSC',
-          number: '499',
-          title: 'Capstone Project',
-          description: 'Final year project',
-          code: 'Invalid Format',
-          name: 'Invalid Format',
-          start_date: '2025-01-06',
-          end_date: '2025-04-11',
-          section: '001',
-          seats: '30',
-          status: 'Active',
-          syllabus_url: 'https://example.com',
-          day_of_week: '1',
-          start_time: '09:00',
-          end_time: '10:30'
-        }
-      ];
+             const workdayCSVData = [
+         {
+           'Course': 'COSC_O 499-201 - Capstone Project',
+           'Course Type': 'course',
+           'Academic Period': 'Invalid Format',
+           'Start Date': '2025-01-06',
+           'End Date': '2025-04-11',
+           'Description': 'Final year project',
+           'Seats': '30',
+           'Status': 'Active',
+           'Syllabus URL': 'https://example.com',
+           'Day of Week': '1',
+           'Start Time': '09:00',
+           'End Time': '10:30'
+         }
+       ];
 
       const request = new NextRequest('http://localhost/api/admin/academic/parse-workday', {
         method: 'POST',
@@ -504,26 +553,22 @@ describe('/api/admin/academic/parse-workday', () => {
     it('should handle missing optional fields gracefully', async () => {
       const { POST } = await import('@/app/api/admin/academic/parse-workday/route');
       
-      const workdayCSVData = [
-        {
-          type: 'course',
-          subject: 'COSC',
-          number: '499',
-          title: 'Capstone Project',
-          description: '',
-          code: '2025-26 Winter Term 2 (UBC-O)',
-          name: '2025-26 Winter Term 2 (UBC-O)',
-          start_date: '2025-01-06',
-          end_date: '2025-04-11',
-          section: '001',
-          seats: '',
-          status: '',
-          syllabus_url: '',
-          day_of_week: '',
-          start_time: '',
-          end_time: ''
-        }
-      ];
+             const workdayCSVData = [
+         {
+           'Course': 'COSC_O 499-201 - Capstone Project',
+           'Course Type': 'course',
+           'Academic Period': '2025-26 Winter Term 2 (UBC-O)',
+           'Start Date': '2025-01-06',
+           'End Date': '2025-04-11',
+           'Description': '',
+           'Seats': '',
+           'Status': '',
+           'Syllabus URL': '',
+           'Day of Week': '',
+           'Start Time': '',
+           'End Time': ''
+         }
+       ];
 
       const request = new NextRequest('http://localhost/api/admin/academic/parse-workday', {
         method: 'POST',
@@ -596,7 +641,7 @@ describe('/api/admin/academic/parse-workday', () => {
       const termRecord = data.bulkData.find((record: any) => record.type === 'term');
       expect(termRecord).toEqual({
         type: 'term',
-        code: '2025-26-WinterTerm2',
+        code: '2025-26-W2', // Converted from "2025-26-W2"
         name: '2025-26-W2',
         start_date: '2026-01-05',
         end_date: '2026-04-09'
@@ -607,7 +652,7 @@ describe('/api/admin/academic/parse-workday', () => {
       expect(offeringRecord).toEqual({
         type: 'offering',
         course_id: 'ANTH-100',
-        term_id: '2025-26-WinterTerm2',
+        term_id: '2025-26-W2',
         section: '001',
         seats: 45,
         status: 'active',
@@ -620,11 +665,71 @@ describe('/api/admin/academic/parse-workday', () => {
       const meetingRecord = data.bulkData.find((record: any) => record.type === 'meeting');
       expect(meetingRecord).toEqual({
         type: 'meeting',
-        offering_id: 'ANTH-100-2025-26-WinterTerm2-001',
+        offering_id: 'ANTH-100-2025-26-W2-001',
         day_of_week: 1,
         start_time: '09:00',
         end_time: '10:30'
       });
+    });
+
+    it('should parse Workday CSV with dash-separated dates', async () => {
+      const { POST } = await import('@/app/api/admin/academic/parse-workday/route');
+      
+             const workdayCSVData = [
+         {
+           'Course': 'COSC_O 310-101 - Software Engineering',
+           'Course Type': 'course',
+           'Academic Period': '2025 Summer Session (UBC-O)',
+           'Start/End Date': '2025-05-12 - 2025-06-19',
+           'Description': 'Software engineering principles',
+           'Seats': '40',
+           'Status': 'Active',
+           'Syllabus URL': 'https://example.com/cosc310',
+           'Day of Week': 'Tuesday',
+           'Start Time': '13:00',
+           'End Time': '14:30'
+         }
+       ];
+
+      const request = new NextRequest('http://localhost/api/admin/academic/parse-workday', {
+        method: 'POST',
+        headers: {
+          'authorization': 'Bearer test-token',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ csvData: workdayCSVData }),
+      });
+
+      const response = await POST(request);
+      const data = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(data.bulkData).toHaveLength(4); // course, term, offering, meeting
+      expect(data.errors).toBeUndefined();
+
+      // Verify term record with S1 inference from dates
+      const termRecord = data.bulkData.find((record: any) => record.type === 'term');
+      expect(termRecord).toEqual({
+        type: 'term',
+        code: '2024-25-S1', // Converted from "2025 Summer Session (UBC-O)" with S1 inference
+        name: '2025 Summer Session (UBC-O)',
+        start_date: '2025-05-12',
+        end_date: '2025-06-19'
+      });
+
+             // Verify offering record
+       const offeringRecord = data.bulkData.find((record: any) => record.type === 'offering');
+       expect(offeringRecord).toEqual({
+         type: 'offering',
+         course_id: 'COSC-310',
+         term_id: '2024-25-S1',
+         section: '101', // Section from course format
+         seats: 40,
+         status: 'active',
+         start_date: '2025-05-12',
+         end_date: '2025-06-19',
+         syllabus_url: 'https://example.com/cosc310'
+       });
     });
   });
 
@@ -635,17 +740,41 @@ describe('/api/admin/academic/parse-workday', () => {
         year: '2025-26',
         term: 'Winter Term 2',
         campus: 'UBC-O',
-        isSummer: false
+        isSummer: false,
+        termCode: '2025-26-W2'
       });
     });
 
-    it('should parse summer session format correctly', () => {
-      const result = parseAcademicPeriod('2025 Summer Session (UBC-O)');
+    it('should parse summer session format correctly with S1 inference', () => {
+      const result = parseAcademicPeriod('2025 Summer Session (UBC-O)', '2025-05-01', '2025-06-30');
       expect(result).toEqual({
-        year: '2025',
-        term: 'Summer Session',
+        year: '2024-25',
+        term: 'Summer Term S1',
         campus: 'UBC-O',
-        isSummer: true
+        isSummer: true,
+        termCode: '2024-25-S1'
+      });
+    });
+
+    it('should parse summer session format correctly with S2 inference', () => {
+      const result = parseAcademicPeriod('2025 Summer Session (UBC-O)', '2025-07-01', '2025-08-31');
+      expect(result).toEqual({
+        year: '2024-25',
+        term: 'Summer Term S2',
+        campus: 'UBC-O',
+        isSummer: true,
+        termCode: '2024-25-S2'
+      });
+    });
+
+    it('should parse summer session format correctly with S1&S2 inference', () => {
+      const result = parseAcademicPeriod('2025 Summer Session (UBC-O)', '2025-05-01', '2025-08-31');
+      expect(result).toEqual({
+        year: '2024-25',
+        term: 'Summer Term S1&S2',
+        campus: 'UBC-O',
+        isSummer: true,
+        termCode: '2024-25-S1&S2'
       });
     });
 
@@ -655,13 +784,105 @@ describe('/api/admin/academic/parse-workday', () => {
         year: '2025-26',
         term: 'Winter Term 2',
         campus: 'UBC-O',
-        isSummer: false
+        isSummer: false,
+        termCode: '2025-26-W2'
+      });
+    });
+
+    it('should parse alternative winter term format correctly', () => {
+      const result = parseAcademicPeriod('2025-26 Winter Term 2');
+      expect(result).toEqual({
+        year: '2025-26',
+        term: 'Winter Term 2',
+        campus: 'UBC-O',
+        isSummer: false,
+        termCode: '2025-26-W2'
       });
     });
 
     it('should return null for invalid format', () => {
       const result = parseAcademicPeriod('Invalid Format');
       expect(result).toBeNull();
+    });
+  });
+
+  describe('inferSummerTermFromDates', () => {
+    it('should infer S1 from May-June dates', () => {
+      const result = inferSummerTermFromDates('2025-05-01', '2025-06-30', '2025');
+      expect(result).toEqual({
+        isSummer: true,
+        termType: 'S1',
+        inferredYear: '2025'
+      });
+    });
+
+    it('should infer S2 from July-August dates', () => {
+      const result = inferSummerTermFromDates('2025-07-01', '2025-08-31', '2025');
+      expect(result).toEqual({
+        isSummer: true,
+        termType: 'S2',
+        inferredYear: '2025'
+      });
+    });
+
+    it('should infer S1&S2 from May-August dates', () => {
+      const result = inferSummerTermFromDates('2025-05-01', '2025-08-31', '2025');
+      expect(result).toEqual({
+        isSummer: true,
+        termType: 'S1&S2',
+        inferredYear: '2025'
+      });
+    });
+
+    it('should return non-summer for winter dates', () => {
+      const result = inferSummerTermFromDates('2025-01-01', '2025-04-30', '2025');
+      expect(result).toEqual({
+        isSummer: false,
+        termType: null,
+        inferredYear: '2025'
+      });
+    });
+
+    it('should handle missing dates', () => {
+      const result = inferSummerTermFromDates('', '', '2025');
+      expect(result).toEqual({
+        isSummer: false,
+        termType: null,
+        inferredYear: '2025'
+      });
+    });
+
+    it('should handle invalid date formats gracefully', () => {
+      const result = inferSummerTermFromDates('invalid-date', 'invalid-date', '2025');
+      expect(result).toEqual({
+        isSummer: false,
+        termType: null,
+        inferredYear: '2025'
+      });
+    });
+  });
+
+  describe('validateDescription', () => {
+    it('should return empty string for null/undefined', () => {
+      expect(validateDescription('')).toBe('');
+      expect(validateDescription(null as any)).toBe('');
+    });
+
+    it('should return description within limit', () => {
+      const shortDesc = 'Short description';
+      expect(validateDescription(shortDesc)).toBe(shortDesc);
+    });
+
+    it('should truncate description exceeding limit', () => {
+      const longDesc = 'A'.repeat(1001);
+      const result = validateDescription(longDesc);
+      expect(result.length).toBe(1000);
+      expect(result).toBe('A'.repeat(1000));
+    });
+
+    it('should handle exact limit', () => {
+      const exactDesc = 'A'.repeat(1000);
+      expect(validateDescription(exactDesc)).toBe(exactDesc);
     });
   });
 
@@ -713,15 +934,15 @@ describe('/api/admin/academic/parse-workday', () => {
       });
     });
 
-    it('should parse simple course format correctly', () => {
-      const result = parseCourseField('COSC_O 310 - Software Engineering');
-      expect(result).toEqual({
-        subject: 'COSC',
-        number: '310',
-        section: null,
-        title: 'Software Engineering'
-      });
-    });
+         it('should parse course format with section correctly', () => {
+       const result = parseCourseField('COSC_O 310-101 - Software Engineering');
+       expect(result).toEqual({
+         subject: 'COSC',
+         number: '310',
+         section: '101',
+         title: 'Software Engineering'
+       });
+     });
 
     it('should handle variations in spacing', () => {
       const result = parseCourseField('View Course Section:  MATH_O  201-002  -  Advanced Calculus');
@@ -741,11 +962,19 @@ describe('/api/admin/academic/parse-workday', () => {
   });
 
   describe('parseStartEndDate', () => {
-    it('should parse combined date format correctly', () => {
+    it('should parse slash-separated date format correctly', () => {
       const result = parseStartEndDate('2026-01-05 / 2026-04-09');
       expect(result).toEqual({
         start_date: '2026-01-05',
         end_date: '2026-04-09'
+      });
+    });
+
+    it('should parse dash-separated date format correctly', () => {
+      const result = parseStartEndDate('2025-05-12 - 2025-06-19');
+      expect(result).toEqual({
+        start_date: '2025-05-12',
+        end_date: '2025-06-19'
       });
     });
 
@@ -757,11 +986,28 @@ describe('/api/admin/academic/parse-workday', () => {
       });
     });
 
+    it('should handle dash format with spacing', () => {
+      const result = parseStartEndDate('2025-05-12  -  2025-06-19');
+      expect(result).toEqual({
+        start_date: '2025-05-12',
+        end_date: '2025-06-19'
+      });
+    });
+
     it('should return null for invalid formats', () => {
       expect(parseStartEndDate('2026-01-05')).toBeNull();
       expect(parseStartEndDate('Invalid Date Format')).toBeNull();
       expect(parseStartEndDate('')).toBeNull();
       expect(parseStartEndDate(null as any)).toBeNull();
+    });
+
+    it('should return null for single date', () => {
+      expect(parseStartEndDate('2026-01-05')).toBeNull();
+    });
+
+    it('should return null for malformed dates', () => {
+      expect(parseStartEndDate('2026-01-05 / invalid')).toBeNull();
+      expect(parseStartEndDate('invalid / 2026-04-09')).toBeNull();
     });
   });
 }); 

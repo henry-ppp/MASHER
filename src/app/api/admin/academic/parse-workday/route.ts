@@ -33,6 +33,14 @@ interface ParsedAcademicPeriod {
   term: string;
   campus: string;
   isSummer: boolean;
+  termCode: string; // New field for the converted term code
+}
+
+// Interface for summer term inference
+interface SummerTermInfo {
+  isSummer: boolean;
+  termType: 'S1' | 'S2' | 'S1&S2' | null;
+  inferredYear: string;
 }
 
 export async function POST(request: Request) {
@@ -64,6 +72,13 @@ export async function POST(request: Request) {
     for (let i = 0; i < csvData.length; i++) {
       try {
         const rawRow = csvData[i] as RawWorkdayCSVRow;
+        
+        // Normalize headers by removing quotes, trimming whitespace, and converting to lowercase
+        const normalizedRow: RawWorkdayCSVRow = {};
+        for (const [key, value] of Object.entries(rawRow)) {
+          const normalizedKey = key.replace(/^"|"$/g, '').trim().toLowerCase();
+          normalizedRow[normalizedKey] = value;
+        }
         const parsedRow: WorkdayCSVRow = {
           type: '',
           subject: '',
@@ -84,47 +99,61 @@ export async function POST(request: Request) {
         };
 
         // Parse Course field to extract subject, number, section, title
-        if (rawRow.Course) {
-          const courseInfo = parseCourseField(rawRow.Course);
+        if (normalizedRow.course) {
+          const courseInfo = parseCourseField(normalizedRow.course);
           if (courseInfo) {
             parsedRow.subject = courseInfo.subject;
             parsedRow.number = courseInfo.number;
             parsedRow.section = courseInfo.section;
             parsedRow.title = courseInfo.title;
           }
+        } else if (normalizedRow.subject && normalizedRow.number) {
+          // Handle pre-parsed format
+          parsedRow.subject = normalizedRow.subject;
+          parsedRow.number = normalizedRow.number;
+          parsedRow.section = normalizedRow.section || '';
+          parsedRow.title = normalizedRow.title || '';
         }
 
-        // Parse Academic Period
-        if (rawRow['Academic Period']) {
-          const academicPeriod = parseAcademicPeriod(rawRow['Academic Period']);
-          if (academicPeriod) {
-            parsedRow.name = rawRow['Academic Period'];
-            parsedRow.code = `${academicPeriod.year}-${academicPeriod.term.replace(/\s+/g, '')}`;
-          }
-        }
-
-        // Parse Start/End Date (handle if combined in one cell)
-        if (rawRow['Start/End Date']) {
-          const dateInfo = parseStartEndDate(rawRow['Start/End Date']);
+        // Parse Start/End Date first (needed for summer term inference)
+        if (normalizedRow['start/end date']) {
+          const dateInfo = parseStartEndDate(normalizedRow['start/end date']);
           if (dateInfo) {
             parsedRow.start_date = dateInfo.start_date;
             parsedRow.end_date = dateInfo.end_date;
           }
         } else {
           // Handle separate start and end date fields
-          parsedRow.start_date = rawRow['Start Date'] || rawRow.start_date || '';
-          parsedRow.end_date = rawRow['End Date'] || rawRow.end_date || '';
+          parsedRow.start_date = normalizedRow['start date'] || normalizedRow.start_date || '';
+          parsedRow.end_date = normalizedRow['end date'] || normalizedRow.end_date || '';
         }
 
-        // Map other fields
-        parsedRow.type = rawRow['Course Type'] || rawRow.type || '';
-        parsedRow.description = rawRow['Description'] || rawRow.description || '';
-        parsedRow.seats = rawRow['Seats'] || rawRow.seats || '';
-        parsedRow.status = rawRow['Status'] || rawRow.status || '';
-        parsedRow.syllabus_url = rawRow['Syllabus URL'] || rawRow.syllabus_url || '';
-        parsedRow.day_of_week = rawRow['Day of Week'] || rawRow.day_of_week || '';
-        parsedRow.start_time = rawRow['Start Time'] || rawRow.start_time || '';
-        parsedRow.end_time = rawRow['End Time'] || rawRow.end_time || '';
+        // Parse Academic Period with summer term inference
+        if (normalizedRow['academic period']) {
+          const academicPeriod = parseAcademicPeriod(normalizedRow['academic period'], parsedRow.start_date, parsedRow.end_date);
+          if (academicPeriod) {
+            parsedRow.name = normalizedRow['academic period'];
+            parsedRow.code = academicPeriod.termCode;
+          } else {
+            // If academic period parsing fails, add error and skip this row
+            errors.push(`Row ${i + 1}: Invalid academic period format: ${normalizedRow['academic period']}`);
+            continue;
+          }
+        } else if (normalizedRow.code && normalizedRow.name) {
+          // Handle pre-parsed format
+          parsedRow.code = normalizedRow.code;
+          parsedRow.name = normalizedRow.name;
+        }
+
+        // Map other fields with validation
+        parsedRow.type = normalizedRow['course type'] || normalizedRow.type || '';
+        parsedRow.description = validateDescription(normalizedRow.description || '');
+        parsedRow.seats = normalizedRow.seats || '';
+        parsedRow.status = normalizedRow.status || '';
+        parsedRow.syllabus_url = normalizedRow.syllabus_url || '';
+        parsedRow.day_of_week = normalizedRow['day of week'] || normalizedRow.day_of_week || '';
+        parsedRow.start_time = normalizedRow['start time'] || normalizedRow.start_time || '';
+        parsedRow.end_time = normalizedRow['end time'] || normalizedRow.end_time || '';
 
         parsedCsvData.push(parsedRow);
       } catch (error) {
@@ -154,7 +183,7 @@ export async function POST(request: Request) {
         }
 
         // Parse academic period to extract term information
-        const academicPeriod = parseAcademicPeriod(row.name);
+        const academicPeriod = parseAcademicPeriod(row.name, row.start_date, row.end_date);
         if (!academicPeriod) {
           errors.push(`Row ${i + 1}: Invalid academic period format: ${row.name}`);
           continue;
@@ -173,40 +202,119 @@ export async function POST(request: Request) {
           processedCourses.add(courseKey);
         }
 
-        // Create term record (only once per unique term)
-        if (!processedTerms.has(row.code)) {
+        // Handle summer terms - create separate offerings for S1 & S2
+        if (academicPeriod.isSummer && academicPeriod.termCode.includes('S1&S2')) {
+          // Create two separate term offerings for full summer course
+          const s1TermCode = academicPeriod.termCode.replace('S1&S2', 'S1');
+          const s2TermCode = academicPeriod.termCode.replace('S1&S2', 'S2');
+          
+          // Create S1 term if not already processed
+          if (!processedTerms.has(s1TermCode)) {
+            bulkData.push({
+              type: 'term',
+              code: s1TermCode,
+              name: `${academicPeriod.year} Summer Term 1`,
+              start_date: row.start_date?.trim() || null,
+              end_date: row.end_date?.trim() || null
+            });
+            processedTerms.add(s1TermCode);
+          }
+
+          // Create S2 term if not already processed
+          if (!processedTerms.has(s2TermCode)) {
+            bulkData.push({
+              type: 'term',
+              code: s2TermCode,
+              name: `${academicPeriod.year} Summer Term 2`,
+              start_date: row.start_date?.trim() || null,
+              end_date: row.end_date?.trim() || null
+            });
+            processedTerms.add(s2TermCode);
+          }
+
+          // Create S1 offering
           bulkData.push({
-            type: 'term',
-            code: row.code?.trim() || null,
-            name: row.name?.trim() || null,
+            type: 'offering',
+            course_id: courseKey,
+            term_id: s1TermCode,
+            section: row.section?.trim() || null,
+            seats: parseInt(row.seats?.toString() || '0') || 0,
+            status: (row.status?.trim() || 'draft').toLowerCase(),
             start_date: row.start_date?.trim() || null,
-            end_date: row.end_date?.trim() || null
+            end_date: row.end_date?.trim() || null,
+            syllabus_url: row.syllabus_url?.trim() || null
           });
-          processedTerms.add(row.code);
-        }
 
-        // Create offering record
-        bulkData.push({
-          type: 'offering',
-          course_id: courseKey,
-          term_id: row.code?.trim(),
-          section: row.section?.trim() || null,
-          seats: parseInt(row.seats?.toString() || '0') || 0,
-          status: (row.status?.trim() || 'draft').toLowerCase(),
-          start_date: row.start_date?.trim() || null,
-          end_date: row.end_date?.trim() || null,
-          syllabus_url: row.syllabus_url?.trim() || null
-        });
-
-        // Create meeting record if meeting data is available
-        if (row.day_of_week?.toString().trim() && row.start_time?.toString().trim() && row.end_time?.toString().trim()) {
+          // Create S2 offering
           bulkData.push({
-            type: 'meeting',
-            offering_id: `${row.subject}-${row.number}-${row.code}-${row.section}`,
-            day_of_week: parseDayOfWeek(row.day_of_week.toString().trim()),
-            start_time: row.start_time.toString().trim(),
-            end_time: row.end_time.toString().trim()
+            type: 'offering',
+            course_id: courseKey,
+            term_id: s2TermCode,
+            section: row.section?.trim() || null,
+            seats: parseInt(row.seats?.toString() || '0') || 0,
+            status: (row.status?.trim() || 'draft').toLowerCase(),
+            start_date: row.start_date?.trim() || null,
+            end_date: row.end_date?.trim() || null,
+            syllabus_url: row.syllabus_url?.trim() || null
           });
+
+          // Create meeting records for both offerings if meeting data is available
+          if (row.day_of_week?.toString().trim() && row.start_time?.toString().trim() && row.end_time?.toString().trim()) {
+            // S1 meeting
+            bulkData.push({
+              type: 'meeting',
+              offering_id: `${row.subject}-${row.number}-${s1TermCode}-${row.section}`,
+              day_of_week: parseDayOfWeek(row.day_of_week.toString().trim()),
+              start_time: row.start_time.toString().trim(),
+              end_time: row.end_time.toString().trim()
+            });
+
+            // S2 meeting
+            bulkData.push({
+              type: 'meeting',
+              offering_id: `${row.subject}-${row.number}-${s2TermCode}-${row.section}`,
+              day_of_week: parseDayOfWeek(row.day_of_week.toString().trim()),
+              start_time: row.start_time.toString().trim(),
+              end_time: row.end_time.toString().trim()
+            });
+          }
+        } else {
+          // Regular term handling (non-S1&S2)
+          // Create term record (only once per unique term)
+          if (!processedTerms.has(row.code)) {
+            bulkData.push({
+              type: 'term',
+              code: row.code?.trim() || null,
+              name: row.name?.trim() || null,
+              start_date: row.start_date?.trim() || null,
+              end_date: row.end_date?.trim() || null
+            });
+            processedTerms.add(row.code);
+          }
+
+          // Create offering record
+          bulkData.push({
+            type: 'offering',
+            course_id: courseKey,
+            term_id: row.code?.trim(),
+            section: row.section?.trim() || null,
+            seats: parseInt(row.seats?.toString() || '0') || 0,
+            status: (row.status?.trim() || 'draft').toLowerCase(),
+            start_date: row.start_date?.trim() || null,
+            end_date: row.end_date?.trim() || null,
+            syllabus_url: row.syllabus_url?.trim() || null
+          });
+
+          // Create meeting record if meeting data is available
+          if (row.day_of_week?.toString().trim() && row.start_time?.toString().trim() && row.end_time?.toString().trim()) {
+            bulkData.push({
+              type: 'meeting',
+              offering_id: `${row.subject}-${row.number}-${row.code}-${row.section}`,
+              day_of_week: parseDayOfWeek(row.day_of_week.toString().trim()),
+              start_time: row.start_time.toString().trim(),
+              end_time: row.end_time.toString().trim()
+            });
+          }
         }
 
       } catch (error) {
@@ -237,55 +345,132 @@ export async function POST(request: Request) {
 /**
  * Parse academic period string to extract year, term, and campus information
  * Handles both winter terms ("2025-26 Winter Term 2 (UBC-O)") and summer sessions ("2025 Summer Session (UBC-O)")
+ * Now includes summer term inference from dates and proper term code conversion
  */
-export function parseAcademicPeriod(academicPeriod: string): ParsedAcademicPeriod | null {
+export function parseAcademicPeriod(academicPeriod: string, startDate?: string, endDate?: string): ParsedAcademicPeriod | null {
   if (!academicPeriod) return null;
 
   // Handle summer session format: "2025 Summer Session (UBC-O)"
   const summerMatch = academicPeriod.match(/^(\d{4})\s+Summer\s+Session\s+\(([^)]+)\)$/);
   if (summerMatch) {
+    const year = summerMatch[1];
+    const campus = summerMatch[2];
+    
+    // Infer summer term type from dates
+    const summerTermInfo = inferSummerTermFromDates(startDate, endDate, year);
+    
     return {
-      year: summerMatch[1],
-      term: 'Summer Session',
-      campus: summerMatch[2],
-      isSummer: true
+      year: `${parseInt(year) - 1}-${year.slice(-2)}`, // Convert to "2024-25" format
+      term: `Summer Term ${summerTermInfo.termType}`,
+      campus: campus,
+      isSummer: true,
+      termCode: `${parseInt(year) - 1}-${year.slice(-2)}-${summerTermInfo.termType}`
     };
   }
 
   // Handle winter term format: "2025-26 Winter Term 2 (UBC-O)"
   const winterMatch = academicPeriod.match(/^(\d{4})-(\d{2})\s+(Winter|Spring|Fall)\s+Term\s+(\d+)\s+\(([^)]+)\)$/);
   if (winterMatch) {
+    const year = `${winterMatch[1]}-${winterMatch[2]}`;
+    const termType = winterMatch[3];
+    const termNumber = winterMatch[4];
+    const campus = winterMatch[5];
+    
     return {
-      year: `${winterMatch[1]}-${winterMatch[2]}`,
-      term: `${winterMatch[3]} Term ${winterMatch[4]}`,
-      campus: winterMatch[5],
-      isSummer: false
+      year: year,
+      term: `${termType} Term ${termNumber}`,
+      campus: campus,
+      isSummer: false,
+      termCode: `${year}-W${termNumber}`
     };
   }
 
   // Handle alternative winter term format: "2025-26 Winter Term 2"
   const altWinterMatch = academicPeriod.match(/^(\d{4})-(\d{2})\s+(Winter|Spring|Fall)\s+Term\s+(\d+)$/);
   if (altWinterMatch) {
+    const year = `${altWinterMatch[1]}-${altWinterMatch[2]}`;
+    const termType = altWinterMatch[3];
+    const termNumber = altWinterMatch[4];
+    
     return {
-      year: `${altWinterMatch[1]}-${altWinterMatch[2]}`,
-      term: `${altWinterMatch[3]} Term ${altWinterMatch[4]}`,
+      year: year,
+      term: `${termType} Term ${termNumber}`,
       campus: 'UBC-O', // Default campus
-      isSummer: false
+      isSummer: false,
+      termCode: `${year}-W${termNumber}`
     };
   }
 
   // Handle shortened winter term format: "2025-26-W2"
   const shortWinterMatch = academicPeriod.match(/^(\d{4})-(\d{2})-W(\d+)$/);
   if (shortWinterMatch) {
+    const year = `${shortWinterMatch[1]}-${shortWinterMatch[2]}`;
+    const termNumber = shortWinterMatch[3];
+    
     return {
-      year: `${shortWinterMatch[1]}-${shortWinterMatch[2]}`,
-      term: `Winter Term ${shortWinterMatch[3]}`,
+      year: year,
+      term: `Winter Term ${termNumber}`,
       campus: 'UBC-O', // Default campus
-      isSummer: false
+      isSummer: false,
+      termCode: `${year}-W${termNumber}`
     };
   }
 
   return null;
+}
+
+/**
+ * Infer summer term type (S1, S2, or S1&S2) from start and end dates
+ * S1: May-June (05-06)
+ * S2: July-August (07-08)
+ * S1&S2: May-August (05-08)
+ */
+export function inferSummerTermFromDates(startDate: string, endDate: string, year: string): SummerTermInfo {
+  if (!startDate || !endDate) {
+    return { isSummer: false, termType: null, inferredYear: year };
+  }
+
+  try {
+    // Parse dates more robustly
+    const start = new Date(startDate + 'T00:00:00');
+    const end = new Date(endDate + 'T00:00:00');
+    
+    // Check if dates are valid
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      return { isSummer: false, termType: null, inferredYear: year };
+    }
+    
+    const startMonth = start.getMonth() + 1; // getMonth() returns 0-11
+    const endMonth = end.getMonth() + 1;
+    
+    // Check if it's a summer course (May-August)
+    if (startMonth >= 5 && startMonth <= 8 && endMonth >= 5 && endMonth <= 8) {
+      if (startMonth === 5 && endMonth === 6) {
+        return { isSummer: true, termType: 'S1', inferredYear: year };
+      } else if (startMonth === 7 && endMonth === 8) {
+        return { isSummer: true, termType: 'S2', inferredYear: year };
+      } else if (startMonth === 5 && endMonth === 8) {
+        return { isSummer: true, termType: 'S1&S2', inferredYear: year };
+      } else {
+        // For other summer date ranges, default to S1
+        return { isSummer: true, termType: 'S1', inferredYear: year };
+      }
+    }
+    
+    return { isSummer: false, termType: null, inferredYear: year };
+  } catch (error) {
+    return { isSummer: false, termType: null, inferredYear: year };
+  }
+}
+
+/**
+ * Validate and truncate description to character limit
+ */
+export function validateDescription(description: string): string {
+  if (!description) return '';
+  
+  const maxLength = 1000; // Adjust this limit as needed
+  return description.length > maxLength ? description.substring(0, maxLength) : description;
 }
 
 /**
@@ -327,7 +512,10 @@ export function parseDayOfWeek(dayOfWeek: string): number | string {
  * Parse Course field to extract subject, number, section, and title
  * Handles formats like:
  * - "View Course Section: ANTH_O 100-001 - Introduction to Cultural Anthropology"
- * - "COSC_O 310 - Software Engineering"
+ * - "ANTH_O 100-001 - Introduction to Cultural Anthropology"
+ * - "COSC_O 499-201 - Capstone Project"
+ * - "MATH_O 101-101 - Calculus I"
+ * - "COSC_O 310-101 - Software Engineering"
  */
 export function parseCourseField(courseField: string): { subject: string; number: string; section: string; title: string } | null {
   if (!courseField) return null;
@@ -343,14 +531,14 @@ export function parseCourseField(courseField: string): { subject: string; number
     };
   }
 
-  // Pattern 2: "COSC_O 310 - Software Engineering" (without section)
-  const simpleMatch = courseField.match(/^([A-Z]+)_O\s+(\d+)\s*-\s*(.+)$/);
-  if (simpleMatch) {
+  // Pattern 2: "ANTH_O 100-001 - Introduction to Cultural Anthropology" (with section)
+  const withSectionMatch = courseField.match(/^([A-Z]+)_O\s+(\d+)-(\d+)\s*-\s*(.+)$/);
+  if (withSectionMatch) {
     return {
-      subject: simpleMatch[1],
-      number: simpleMatch[2],
-      section: null,
-      title: simpleMatch[3].trim()
+      subject: withSectionMatch[1],
+      number: withSectionMatch[2],
+      section: withSectionMatch[3],
+      title: withSectionMatch[4].trim()
     };
   }
 
@@ -359,17 +547,26 @@ export function parseCourseField(courseField: string): { subject: string; number
 
 /**
  * Parse Start/End Date field if they are combined in one cell
- * Handles formats like: "2026-01-05 / 2026-04-09"
+ * Handles formats like: "2026-01-05 / 2026-04-09" and "2025-05-12 - 2025-06-19"
  */
 export function parseStartEndDate(dateField: string): { start_date: string; end_date: string } | null {
   if (!dateField) return null;
 
-  // Pattern: "2026-01-05 / 2026-04-09"
-  const dateMatch = dateField.match(/^(\d{4}-\d{2}-\d{2})\s*\/\s*(\d{4}-\d{2}-\d{2})$/);
-  if (dateMatch) {
+  // Pattern 1: "2026-01-05 / 2026-04-09"
+  const slashMatch = dateField.match(/^(\d{4}-\d{2}-\d{2})\s*\/\s*(\d{4}-\d{2}-\d{2})$/);
+  if (slashMatch) {
     return {
-      start_date: dateMatch[1],
-      end_date: dateMatch[2]
+      start_date: slashMatch[1],
+      end_date: slashMatch[2]
+    };
+  }
+
+  // Pattern 2: "2025-05-12 - 2025-06-19"
+  const dashMatch = dateField.match(/^(\d{4}-\d{2}-\d{2})\s*-\s*(\d{4}-\d{2}-\d{2})$/);
+  if (dashMatch) {
+    return {
+      start_date: dashMatch[1],
+      end_date: dashMatch[2]
     };
   }
 
