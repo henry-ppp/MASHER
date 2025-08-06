@@ -3,11 +3,12 @@ import { notificationService } from '@/lib/notifications/notificationService';
 import { db } from '@/db';
 import { terms, instructors, courseOfferings } from '@/db/schema/academic';
 import { roles, notifications } from '@/db/schema';
+import { termReminderHistory } from '@/db/schema/notifications';
 import { eq, and } from 'drizzle-orm';
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('🧪 Manual test: Triggering term deadline notifications...');
+    console.log('🧪 Manual test: Triggering enhanced term deadline notifications...');
     
     // First, let's check what terms exist in the database
     const allTerms = await db.select().from(terms);
@@ -32,13 +33,21 @@ export async function POST(request: NextRequest) {
     console.log('🎓 Users with instructor role:', instructorRoles.length);
     console.log('🎓 Instructor user IDs:', instructorRoles.map(r => r.userId));
 
-    // Now trigger the term deadline notifications
-    console.log('🔔 Triggering term deadline notifications...');
+    // Check existing term reminder history
+    const existingHistory = await db.select().from(termReminderHistory);
+    console.log('📋 Existing term reminder history:', existingHistory.length);
+
+    // Now trigger the enhanced term deadline notifications
+    console.log('🔔 Triggering enhanced term deadline notifications...');
     await notificationService.createTermDeadlineNotifications();
 
     // Check if notifications were created
     const allNotifications = await db.select().from(notifications);
     console.log('📋 Total notifications in database after trigger:', allNotifications.length);
+    
+    // Check updated term reminder history
+    const updatedHistory = await db.select().from(termReminderHistory);
+    console.log('📋 Updated term reminder history:', updatedHistory.length);
     
     // Show notifications for instructor users
     for (const instructorRole of instructorRoles) {
@@ -50,7 +59,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({
-      message: 'Term deadline notifications triggered successfully',
+      message: 'Enhanced term deadline notifications triggered successfully',
       timestamp: new Date().toISOString(),
       data: {
         termsCount: allTerms.length,
@@ -59,6 +68,8 @@ export async function POST(request: NextRequest) {
         instructorRoleCount: instructorRoles.length,
         instructorUserIds: instructorRoles.map(r => r.userId),
         totalNotificationsAfter: allNotifications.length,
+        existingHistoryCount: existingHistory.length,
+        updatedHistoryCount: updatedHistory.length,
         terms: allTerms.map(t => ({
           code: t.code,
           name: t.name,
@@ -69,7 +80,7 @@ export async function POST(request: NextRequest) {
     }, { status: 200 });
 
   } catch (error) {
-    console.error('Error triggering term deadline notifications:', error);
+    console.error('Error triggering enhanced term deadline notifications:', error);
     return NextResponse.json(
       { 
         error: 'Internal server error',

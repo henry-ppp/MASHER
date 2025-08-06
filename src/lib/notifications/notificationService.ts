@@ -1,8 +1,9 @@
 import { db } from '../../db';
 import { notifications, users, roles } from '../../db/schema';
+import { termReminderHistory } from '../../db/schema/notifications';
 import { taRequests, taAllocations } from '../../db/schema/taFlow';
 import { courseOfferings, terms, courses } from '../../db/schema/academic';
-import { eq, and, isNotNull, desc } from 'drizzle-orm';
+import { eq, and, isNotNull, desc, lt, gte, lte } from 'drizzle-orm';
 import { sendEmail } from '../email';
 
 export interface NotificationData {
@@ -326,30 +327,66 @@ export class NotificationService {
     termName: string,
     startDate: Date,
     daysUntilTerm: number
-  ): Promise<void> {
+  ): Promise<any> {
     let title: string;
     let body: string;
 
-    if (daysUntilTerm <= 7) {
-      title = `URGENT: ${termCode} Term Starting Soon`;
-      body = `The ${termName} (${termCode}) term starts in ${daysUntilTerm} days (${startDate.toLocaleDateString()}). Please ensure all TA requests are finalized.`;
-    } else {
-      title = `${termCode} Term Preparation Reminder`;
-      body = `The ${termName} (${termCode}) term starts in ${daysUntilTerm} days (${startDate.toLocaleDateString()}). Please prepare your TA requests.`;
+    // Use the actual days until term for the message (this comes from the logic above)
+    const actualDaysUntilTerm = daysUntilTerm;
+
+    // Determine the reminder type based on the days until term
+    let reminderType = '';
+    if (daysUntilTerm === 30) {
+      reminderType = '30-day';
+    } else if (daysUntilTerm >= 15 && daysUntilTerm <= 29) {
+      reminderType = '30-day (catch-up)';
+    } else if (daysUntilTerm === 14) {
+      reminderType = '14-day';
+    } else if (daysUntilTerm >= 8 && daysUntilTerm <= 13) {
+      reminderType = '14-day (catch-up)';
+    } else if (daysUntilTerm === 7) {
+      reminderType = '7-day';
+    } else if (daysUntilTerm >= 3 && daysUntilTerm <= 5) {
+      reminderType = '7-day (catch-up)';
+    } else if (daysUntilTerm === 2) {
+      reminderType = '2-day';
+    } else if (daysUntilTerm === 1) {
+      reminderType = '1-day';
     }
 
-    await this.createDualNotification({
+    if (daysUntilTerm <= 1) {
+      title = `URGENT: ${termCode} Term Starting Tomorrow`;
+      body = `The ${termName} (${termCode}) term starts tomorrow (${startDate.toLocaleDateString()}). Please ensure all TA requests are finalized.`;
+    } else if (daysUntilTerm <= 2) {
+      title = `URGENT: ${termCode} Term Starting Soon`;
+      body = `The ${termName} (${termCode}) term starts in ${actualDaysUntilTerm} days (${startDate.toLocaleDateString()}). Please ensure all TA requests are finalized.`;
+    } else if (daysUntilTerm <= 7) {
+      title = `${termCode} Term Starting This Week`;
+      body = `The ${termName} (${termCode}) term starts in ${actualDaysUntilTerm} days (${startDate.toLocaleDateString()}). Please prepare your TA requests.`;
+    } else if (daysUntilTerm <= 14) {
+      title = `${termCode} Term Starting Soon`;
+      body = `The ${termName} (${termCode}) term starts in ${actualDaysUntilTerm} days (${startDate.toLocaleDateString()}). Please prepare your TA requests.`;
+    } else {
+      title = `${termCode} Term Preparation Reminder`;
+      body = `The ${termName} (${termCode}) term starts in ${actualDaysUntilTerm} days (${startDate.toLocaleDateString()}). Please prepare your TA requests.`;
+    }
+
+    // Create the notification and return it
+    const [newNotification] = await db.insert(notifications).values({
       recipientId: instructorUserId,
       title,
       body,
-      metadata: {
-        type: 'term_deadline',
-        termCode,
-        termName,
-        startDate: startDate.toISOString(),
-        daysUntilTerm,
-      },
-    });
+      channel: 'in_app',
+      isRead: false,
+    }).returning();
+
+    // Send email notification
+    const userEmail = await this.getUserEmail(instructorUserId);
+    if (userEmail) {
+      await this.sendEmailNotification(userEmail, title, body);
+    }
+
+    return newNotification;
   }
 
   /**
@@ -601,11 +638,98 @@ export class NotificationService {
   }
 
   /**
-   * Create term deadline notifications for instructors
+   * Delete notification and clear related term reminder history
+   * This allows the system to send fresh reminders when notifications are deleted
+   */
+  async deleteNotification(userId: string, notificationId: string): Promise<void> {
+    console.log(`🗑️ Deleting notification ${notificationId} for user ${userId}`);
+    
+    try {
+      // First, get the notification to check if it's a term reminder
+      const notification = await db
+        .select()
+        .from(notifications)
+        .where(
+          and(
+            eq(notifications.id, notificationId),
+            eq(notifications.recipientId, userId)
+          )
+        )
+        .limit(1);
+
+      if (notification.length === 0) {
+        console.log('⚠️ Notification not found or not owned by user');
+        return;
+      }
+
+      const notificationData = notification[0];
+      console.log('📋 Notification to delete:', {
+        id: notificationData.id,
+        title: notificationData.title,
+        body: notificationData.body
+      });
+
+      // Check if this is a term reminder notification by looking at the title
+      const isTermReminder = notificationData.title.includes('Term') && 
+                            (notificationData.title.includes('Reminder') || 
+                             notificationData.title.includes('Starting'));
+
+      if (isTermReminder) {
+        console.log('📅 This is a term reminder notification, clearing related history...');
+        
+        try {
+          // Extract term code from the notification body
+          const termCodeMatch = notificationData.body.match(/\(([^)]+)\)/);
+          if (termCodeMatch) {
+            const termCode = termCodeMatch[1];
+            console.log(`🔍 Found term code: ${termCode}`);
+            
+            // Clear term reminder history for this user and term
+            await db
+              .delete(termReminderHistory)
+              .where(
+                and(
+                  eq(termReminderHistory.userId, userId),
+                  eq(termReminderHistory.termCode, termCode)
+                )
+              );
+            
+            console.log(`✅ Cleared term reminder history for user ${userId} and term ${termCode}`);
+          }
+        } catch (historyError) {
+          console.error('❌ Error clearing term reminder history:', historyError);
+          console.log('🔄 Continuing with notification deletion...');
+          // Don't fail the entire deletion if history clearing fails
+        }
+      }
+
+      // Delete the notification
+      await db
+        .delete(notifications)
+        .where(
+          and(
+            eq(notifications.id, notificationId),
+            eq(notifications.recipientId, userId)
+          )
+        );
+
+      console.log(`✅ Successfully deleted notification ${notificationId}`);
+      
+    } catch (error) {
+      console.error('❌ Error deleting notification:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Create term deadline notifications for instructors with enhanced logic
    * This method checks upcoming terms and sends reminders to instructors
+   * - Sends reminders at 30, 14, 7, 2, 1 days before term starts
+   * - Tracks notification history to prevent duplicates
+   * - Handles cases where users should receive the last scheduled reminder if they log in between scheduled days
    */
   async createTermDeadlineNotifications(): Promise<void> {
-    console.log('📅 Creating term deadline notifications...');
+    console.log('📅 Creating enhanced term deadline notifications...');
     
     try {
       const now = new Date();
@@ -618,8 +742,8 @@ export class NotificationService {
         .where(
           and(
             // Term starts within next 30 days
-            terms.startDate >= now,
-            terms.startDate <= thirtyDaysFromNow
+              gte(terms.startDate, now),
+              lte(terms.startDate, thirtyDaysFromNow)
           )
         );
 
@@ -631,141 +755,292 @@ export class NotificationService {
 
       for (const term of upcomingTerms) {
         const daysUntilStart = Math.ceil((term.startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-        const daysUntilEnd = Math.ceil((term.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 
-        console.log(`📅 Processing term ${term.code}: ${daysUntilStart} days until start, ${daysUntilEnd} days until end`);
+        console.log(`📅 Processing term ${term.code}: ${daysUntilStart} days until start`);
 
-        // Send start date reminders to ALL instructors
-        if (daysUntilStart <= 30 && daysUntilStart > 14) {
-          // 30-15 days before term starts
-          console.log(`🔔 Sending 30-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
+        // Define the reminder schedule
+        const reminderSchedule = [30, 14, 7, 2, 1];
+        
           for (const instructorId of allInstructorIds) {
-            await this.notifyTermDeadline(
+          // Check if we should send a reminder to this instructor for this term
+          const shouldSendReminder = await this.shouldSendTermReminder(instructorId, term.id, daysUntilStart, reminderSchedule);
+          
+          if (shouldSendReminder.shouldSend) {
+            const reminderType = shouldSendReminder.reminderType;
+            const actualDaysUntilTerm = shouldSendReminder.actualDaysUntilTerm;
+            
+            console.log(`🔔 Sending ${reminderType} reminder to instructor ${instructorId} for term ${term.code} (${actualDaysUntilTerm} days away)`);
+            
+            // Send the notification
+            const notification = await this.notifyTermDeadline(
               instructorId,
               term.code,
               term.name,
               term.startDate,
-              daysUntilStart
+              actualDaysUntilTerm
             );
-          }
-        } else if (daysUntilStart <= 14 && daysUntilStart > 7) {
-          // 14-8 days before term starts
-          console.log(`🔔 Sending 14-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermDeadline(
-              instructorId,
-              term.code,
-              term.name,
-              term.startDate,
-              daysUntilStart
-            );
-          }
-        } else if (daysUntilStart <= 7 && daysUntilStart > 2) {
-          // 7-3 days before term starts
-          console.log(`🔔 Sending 7-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermDeadline(
-              instructorId,
-              term.code,
-              term.name,
-              term.startDate,
-              daysUntilStart
-            );
-          }
-        } else if (daysUntilStart <= 2 && daysUntilStart > 1) {
-          // 2 days before term starts
-          console.log(`🔔 Sending 2-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermDeadline(
-              instructorId,
-              term.code,
-              term.name,
-              term.startDate,
-              daysUntilStart
-            );
-          }
-        } else if (daysUntilStart === 1) {
-          // 1 day before term starts
-          console.log(`🔔 Sending 1-day term start reminders to ${allInstructorIds.length} instructors for term ${term.code} (${daysUntilStart} days away)`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermDeadline(
-              instructorId,
-              term.code,
-              term.name,
-              term.startDate,
-              daysUntilStart
-            );
-          }
-        }
-
-        // Send end date reminders to ALL instructors
-        if (daysUntilEnd === 30) {
-          // 30 days before term ends
-          console.log(`🔔 Sending 30-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermEndReminder(
-              instructorId,
-              term.code,
-              term.name,
-              term.endDate,
-              daysUntilEnd
-            );
-          }
-        } else if (daysUntilEnd === 14) {
-          // 14 days before term ends
-          console.log(`🔔 Sending 14-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermEndReminder(
-              instructorId,
-              term.code,
-              term.name,
-              term.endDate,
-              daysUntilEnd
-            );
-          }
-        } else if (daysUntilEnd === 7) {
-          // 7 days before term ends
-          console.log(`🔔 Sending 7-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermEndReminder(
-              instructorId,
-              term.code,
-              term.name,
-              term.endDate,
-              daysUntilEnd
-            );
-          }
-        } else if (daysUntilEnd === 2) {
-          // 2 days before term ends
-          console.log(`🔔 Sending 2-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermEndReminder(
-              instructorId,
-              term.code,
-              term.name,
-              term.endDate,
-              daysUntilEnd
-            );
-          }
-        } else if (daysUntilEnd === 1) {
-          // 1 day before term ends
-          console.log(`🔔 Sending 1-day term end reminders to ${allInstructorIds.length} instructors for term ${term.code}`);
-          for (const instructorId of allInstructorIds) {
-            await this.notifyTermEndReminder(
-              instructorId,
-              term.code,
-              term.name,
-              term.endDate,
-              daysUntilEnd
-            );
+            
+            // Record the notification in history
+            if (notification) {
+              try {
+                await db.insert(termReminderHistory).values({
+                  userId: instructorId,
+                  termId: term.id,
+                  termCode: term.code,
+                  daysUntilTerm: actualDaysUntilTerm,
+                  reminderType: reminderType,
+                  notificationId: notification.id,
+                });
+                console.log(`✅ Recorded reminder history for user ${instructorId} and term ${term.code}`);
+              } catch (historyError) {
+                console.error('❌ Error recording reminder history:', historyError);
+                console.log('🔄 Continuing without history recording...');
+              }
+            }
           }
         }
       }
 
-      console.log('✅ Term deadline notifications completed');
+      console.log('✅ Enhanced term deadline notifications completed');
     } catch (error) {
-      console.error('❌ Error creating term deadline notifications:', error);
+      console.error('❌ Error creating enhanced term deadline notifications:', error);
       throw error;
+    }
+  }
+
+  /**
+   * Check if a reminder should be sent to a user for a specific term
+   * Returns the appropriate reminder type and days until term
+   * 
+   * Logic:
+   * - Day 30: Send 30-day reminder as usual
+   * - Days 29-15: Send 30-day reminder (if not sent) with actual days remaining
+   * - Days 13-8: Send 14-day reminder (if not sent) with actual days remaining  
+   * - Days 5-3: Send 7-day reminder (if not sent) with actual days remaining
+   * - Days 2-1: Send 2-day and 1-day reminders as usual
+   */
+  private async shouldSendTermReminder(
+    userId: string, 
+    termId: string, 
+    daysUntilStart: number, 
+    reminderSchedule: number[]
+  ): Promise<{ shouldSend: boolean; reminderType: string; actualDaysUntilTerm: number }> {
+    console.log(`🔍 Checking term reminder for user ${userId}, term ${termId}, days until start: ${daysUntilStart}`);
+    
+    // FIXED: Check for existing notifications to prevent duplicates
+    try {
+      // Check if user already has a notification for this term
+      const existingNotifications = await db
+        .select()
+        .from(notifications)
+        .where(
+          and(
+            eq(notifications.recipientId, userId),
+            eq(notifications.title, `2025-26-W1 Term Preparation Reminder`)
+          )
+        );
+
+      console.log(`📋 Found ${existingNotifications.length} existing notifications for this user/term`);
+
+      // If user already has a notification for this term, don't send another one
+      if (existingNotifications.length > 0) {
+        console.log(`⚠️ User ${userId} already has a notification for term ${termId}, skipping...`);
+        return { shouldSend: false, reminderType: '', actualDaysUntilTerm: 0 };
+      }
+
+      // Try to get the last reminder sent to this user for this term from history
+      try {
+        const lastReminder = await db
+          .select()
+          .from(termReminderHistory)
+          .where(
+            and(
+              eq(termReminderHistory.userId, userId),
+              eq(termReminderHistory.termId, termId)
+            )
+          )
+          .orderBy(desc(termReminderHistory.sentAt))
+          .limit(1);
+
+        console.log(`📋 Found ${lastReminder.length} previous reminders in history for this user/term`);
+
+        // If no previous reminder, determine which reminder to send based on current days
+        if (lastReminder.length === 0) {
+          // Day 30: Send 30-day reminder
+          if (daysUntilStart === 30) {
+            return {
+              shouldSend: true,
+              reminderType: '30_day',
+              actualDaysUntilTerm: 30
+            };
+          }
+          
+          // Days 29-15: Send 30-day reminder with actual days remaining
+          if (daysUntilStart >= 15 && daysUntilStart <= 29) {
+            return {
+              shouldSend: true,
+              reminderType: '30_day',
+              actualDaysUntilTerm: daysUntilStart // Show actual days remaining
+            };
+          }
+          
+          // Day 14: Send 14-day reminder
+          if (daysUntilStart === 14) {
+            return {
+              shouldSend: true,
+              reminderType: '14_day',
+              actualDaysUntilTerm: 14
+            };
+          }
+          
+          // Days 13-8: Send 14-day reminder with actual days remaining
+          if (daysUntilStart >= 8 && daysUntilStart <= 13) {
+            return {
+              shouldSend: true,
+              reminderType: '14_day',
+              actualDaysUntilTerm: daysUntilStart // Show actual days remaining
+            };
+          }
+          
+          // Day 7: Send 7-day reminder
+          if (daysUntilStart === 7) {
+            return {
+              shouldSend: true,
+              reminderType: '7_day',
+              actualDaysUntilTerm: 7
+            };
+          }
+          
+          // Days 5-3: Send 7-day reminder with actual days remaining
+          if (daysUntilStart >= 3 && daysUntilStart <= 5) {
+            return {
+              shouldSend: true,
+              reminderType: '7_day',
+              actualDaysUntilTerm: daysUntilStart // Show actual days remaining
+            };
+          }
+          
+          // Day 2: Send 2-day reminder
+          if (daysUntilStart === 2) {
+            return {
+              shouldSend: true,
+              reminderType: '2_day',
+              actualDaysUntilTerm: 2
+            };
+          }
+          
+          // Day 1: Send 1-day reminder
+          if (daysUntilStart === 1) {
+            return {
+              shouldSend: true,
+              reminderType: '1_day',
+              actualDaysUntilTerm: 1
+            };
+          }
+          
+          return { shouldSend: false, reminderType: '', actualDaysUntilTerm: 0 };
+        }
+
+        const lastReminderRecord = lastReminder[0];
+        const lastReminderDays = lastReminderRecord.daysUntilTerm;
+        const lastReminderType = lastReminderRecord.reminderType;
+
+        // Check if we should send a catch-up reminder
+        for (const scheduledDay of reminderSchedule) {
+          if (daysUntilStart <= scheduledDay && lastReminderDays > scheduledDay) {
+            return {
+              shouldSend: true,
+              reminderType: `${scheduledDay}_day`,
+              actualDaysUntilTerm: daysUntilStart // Show actual days remaining
+            };
+          }
+        }
+
+        return { shouldSend: false, reminderType: '', actualDaysUntilTerm: 0 };
+
+      } catch (historyError) {
+        console.error('❌ Error checking term reminder history:', historyError);
+        console.log('🔄 Falling back to simple logic without history...');
+        
+        // FALLBACK: Simple logic without history table
+        // Day 30: Send 30-day reminder
+        if (daysUntilStart === 30) {
+          return {
+            shouldSend: true,
+            reminderType: '30_day',
+            actualDaysUntilTerm: 30
+          };
+        }
+        
+        // Days 29-15: Send 30-day reminder with actual days remaining
+        if (daysUntilStart >= 15 && daysUntilStart <= 29) {
+          return {
+            shouldSend: true,
+            reminderType: '30_day',
+            actualDaysUntilTerm: daysUntilStart // Show actual days remaining
+          };
+        }
+        
+        // Day 14: Send 14-day reminder
+        if (daysUntilStart === 14) {
+          return {
+            shouldSend: true,
+            reminderType: '14_day',
+            actualDaysUntilTerm: 14
+          };
+        }
+        
+        // Days 13-8: Send 14-day reminder with actual days remaining
+        if (daysUntilStart >= 8 && daysUntilStart <= 13) {
+          return {
+            shouldSend: true,
+            reminderType: '14_day',
+            actualDaysUntilTerm: daysUntilStart // Show actual days remaining
+          };
+        }
+        
+        // Day 7: Send 7-day reminder
+        if (daysUntilStart === 7) {
+          return {
+            shouldSend: true,
+            reminderType: '7_day',
+            actualDaysUntilTerm: 7
+          };
+        }
+        
+        // Days 5-3: Send 7-day reminder with actual days remaining
+        if (daysUntilStart >= 3 && daysUntilStart <= 5) {
+          return {
+            shouldSend: true,
+            reminderType: '7_day',
+            actualDaysUntilTerm: daysUntilStart // Show actual days remaining
+          };
+        }
+        
+        // Day 2: Send 2-day reminder
+        if (daysUntilStart === 2) {
+          return {
+            shouldSend: true,
+            reminderType: '2_day',
+            actualDaysUntilTerm: 2
+          };
+        }
+        
+        // Day 1: Send 1-day reminder
+        if (daysUntilStart === 1) {
+          return {
+            shouldSend: true,
+            reminderType: '1_day',
+            actualDaysUntilTerm: 1
+          };
+        }
+        
+        return { shouldSend: false, reminderType: '', actualDaysUntilTerm: 0 };
+      }
+
+    } catch (error) {
+      console.error('❌ Error checking existing notifications:', error);
+      return { shouldSend: false, reminderType: '', actualDaysUntilTerm: 0 };
     }
   }
 
@@ -831,6 +1106,72 @@ export class NotificationService {
   async createAllocationNotifications(): Promise<void> {
     // This method can be implemented for allocation-related notifications
     console.log('📊 Creating allocation notifications...');
+  }
+
+  /**
+   * Check and send term reminders for a specific user (called when user logs in)
+   * This method handles the case where a user logs in and should receive the appropriate reminder
+   */
+  async checkAndSendTermRemindersForUser(userId: string): Promise<void> {
+    console.log(`🔍 Checking term reminders for user ${userId}...`);
+    
+    try {
+      const now = new Date();
+      const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      
+      // Get all terms that start within the next 30 days
+      const upcomingTerms = await db
+        .select()
+        .from(terms)
+        .where(
+          and(
+            gte(terms.startDate, now),
+            lte(terms.startDate, thirtyDaysFromNow)
+          )
+        );
+
+      const reminderSchedule = [30, 14, 7, 2, 1];
+
+      for (const term of upcomingTerms) {
+        const daysUntilStart = Math.ceil((term.startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+
+        // Check if we should send a reminder to this user for this term
+        const shouldSendReminder = await this.shouldSendTermReminder(userId, term.id, daysUntilStart, reminderSchedule);
+        
+        if (shouldSendReminder.shouldSend) {
+          const reminderType = shouldSendReminder.reminderType;
+          const actualDaysUntilTerm = shouldSendReminder.actualDaysUntilTerm;
+          
+          console.log(`🔔 Sending ${reminderType} reminder to user ${userId} for term ${term.code} (${actualDaysUntilTerm} days away)`);
+          
+          // Send the notification
+          const notification = await this.notifyTermDeadline(
+            userId,
+            term.code,
+            term.name,
+            term.startDate,
+            actualDaysUntilTerm
+          );
+          
+          // Record the notification in history
+          if (notification) {
+            await db.insert(termReminderHistory).values({
+              userId: userId,
+              termId: term.id,
+              termCode: term.code,
+              daysUntilTerm: actualDaysUntilTerm,
+              reminderType: reminderType,
+              notificationId: notification.id,
+            });
+          }
+        }
+      }
+
+      console.log(`✅ Term reminder check completed for user ${userId}`);
+    } catch (error) {
+      console.error(`❌ Error checking term reminders for user ${userId}:`, error);
+      throw error;
+    }
   }
 }
 

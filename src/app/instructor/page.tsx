@@ -192,6 +192,36 @@ export default function InstructorDashboard() {
       console.log('Subsequent visit - fast loading');
       setLoading(false);
     }
+
+    // Check for term reminders when instructor dashboard loads
+    const checkTermReminders = async () => {
+      try {
+        console.log('🔔 Checking term reminders for instructor dashboard...');
+        const token = localStorage.getItem('token');
+        if (token) {
+          const response = await fetch('/api/notifications/check-term-reminders', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ userId: userData.id }),
+          });
+
+          if (response.ok) {
+            const result = await response.json();
+            console.log('✅ Term reminders checked:', result);
+          } else {
+            console.warn('⚠️ Could not check term reminders');
+          }
+        }
+      } catch (error) {
+        console.error('❌ Error checking term reminders:', error);
+      }
+    };
+
+    // Check term reminders after a short delay to ensure user is loaded
+    setTimeout(checkTermReminders, 2000);
   }, [router]);
 
   const loadStats = async () => {

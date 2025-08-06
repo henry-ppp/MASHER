@@ -44,10 +44,29 @@ export class NotificationScheduler {
   }
 
   /**
+   * Start daily notification checks (runs every 24 hours)
+   */
+  startDailyChecks(): void {
+    // Run every 24 hours for production
+    const intervalId = setInterval(async () => {
+      console.log('🕐 Running daily term deadline notification checks...');
+      try {
+        await notificationService.createTermDeadlineNotifications();
+        console.log('✅ Daily term deadline notification checks completed');
+      } catch (error) {
+        console.error('❌ Error in daily term deadline notification checks:', error);
+      }
+    }, 24 * 60 * 60 * 1000); // 24 hours
+
+    this.intervals.set('daily', intervalId);
+    console.log('📅 Daily term deadline notification scheduler started (runs every 24 hours)');
+  }
+
+  /**
    * Start weekly notification checks (runs every 7 days)
    */
   startWeeklyChecks(): void {
-    // For testing, run every 1 minute instead of 7 days
+    // Run every 7 days for production
     const intervalId = setInterval(async () => {
       console.log('🕐 Running weekly notification checks...');
       try {
@@ -56,19 +75,19 @@ export class NotificationScheduler {
       } catch (error) {
         console.error('❌ Error in weekly notification checks:', error);
       }
-    }, 1 * 60 * 1000); // 1 minute for testing (change to 7 * 24 * 60 * 60 * 1000 for production)
+    }, 7 * 24 * 60 * 60 * 1000); // 7 days
 
     this.intervals.set('weekly', intervalId);
-    console.log('📅 Weekly notification scheduler started (runs every 1 minute for testing)');
+    console.log('📅 Weekly notification scheduler started (runs every 7 days)');
   }
 
   /**
    * Start all schedulers
    */
   startAll(): void {
-    this.startDailyChecks();
-    this.startHourlyChecks();
-    this.startWeeklyChecks();
+    this.startDailyChecks(); // Term deadline notifications every 24 hours
+    this.startHourlyChecks(); // Other notifications every hour
+    this.startWeeklyChecks(); // Weekly checks every 7 days
     console.log('🚀 All notification schedulers started');
   }
 

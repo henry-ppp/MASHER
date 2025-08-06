@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { Bell, X, Check } from "lucide-react";
+import { Bell, X, Check, Trash2 } from "lucide-react";
 
 interface Notification {
   id: string;
@@ -16,6 +16,7 @@ export function NotificationsButton() {
   const [isLoading, setIsLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [deletingNotifications, setDeletingNotifications] = useState<Set<string>>(new Set());
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -124,6 +125,83 @@ export function NotificationsButton() {
     }
   };
 
+  const deleteNotification = async (notificationId: string) => {
+    try {
+      const token = localStorage.getItem("token");
+      console.log("🔍 Token exists:", !!token);
+
+      if (!token) {
+        console.error("❌ No token found for deletion");
+        return;
+      }
+
+      // Add to deleting state
+      setDeletingNotifications(prev => new Set(prev).add(notificationId));
+
+      console.log("🗑️ Attempting to delete notification:", notificationId);
+      console.log("📊 Current notifications count:", notifications.length);
+
+      const requestBody = JSON.stringify({ notificationId });
+      console.log("📤 Request body:", requestBody);
+
+      const response = await fetch("/api/notifications", {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: requestBody,
+      });
+
+      console.log("📡 Delete response status:", response.status);
+      console.log("📡 Delete response headers:", Object.fromEntries(response.headers.entries()));
+
+      if (response.ok) {
+        const responseData = await response.json();
+        console.log("📥 Response data:", responseData);
+
+        // Remove from local state and update unread status
+        setNotifications(prev => {
+          console.log("🔄 Previous notifications count:", prev.length);
+          const updated = prev.filter(n => n.id !== notificationId);
+          console.log("📊 Updated notifications count:", updated.length);
+          console.log("🗑️ Removed notification ID:", notificationId);
+
+          // Update unread status
+          const hasUnreadRemaining = updated.some(n => !n.isRead);
+          setHasUnread(hasUnreadRemaining);
+          console.log("🔔 Updated unread status:", hasUnreadRemaining);
+
+          return updated;
+        });
+
+        console.log("✅ Notification deleted successfully");
+      } else {
+        let errorData;
+        try {
+          errorData = await response.json();
+        } catch (e) {
+          errorData = { error: "Could not parse error response" };
+        }
+        console.error("❌ Failed to delete notification:", response.status, errorData);
+
+        // Show error to user with more specific details
+        const errorMessage = errorData.details || errorData.error || 'Unknown error';
+        alert(`Failed to delete notification: ${errorMessage}`);
+      }
+    } catch (error) {
+      console.error("❌ Exception during delete:", error);
+      alert(`Error deleting notification: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      // Remove from deleting state
+      setDeletingNotifications(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(notificationId);
+        return newSet;
+      });
+    }
+  };
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -213,14 +291,27 @@ export function NotificationsButton() {
                           <span className="text-xs text-gray-400 capitalize">
                             {notification.channel}
                           </span>
-                          {!notification.isRead && (
+                          <div className="flex items-center space-x-2">
+                            {!notification.isRead && (
+                              <button
+                                onClick={() => markAsRead(notification.id)}
+                                className="text-xs text-blue-600 hover:text-blue-800"
+                              >
+                                Mark as read
+                              </button>
+                            )}
                             <button
-                              onClick={() => markAsRead(notification.id)}
-                              className="text-xs text-blue-600 hover:text-blue-800"
+                              onClick={() => deleteNotification(notification.id)}
+                              disabled={deletingNotifications.has(notification.id)}
+                              className={`text-xs flex items-center ${deletingNotifications.has(notification.id)
+                                ? 'text-gray-400 cursor-not-allowed'
+                                : 'text-red-600 hover:text-red-800'
+                                }`}
                             >
-                              Mark as read
+                              <Trash2 className="w-3 h-3 mr-1" />
+                              {deletingNotifications.has(notification.id) ? 'Deleting...' : 'Delete'}
                             </button>
-                          )}
+                          </div>
                         </div>
                       </div>
                       {!notification.isRead && (
