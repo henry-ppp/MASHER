@@ -118,7 +118,8 @@ export default function CourseHierarchy({
     try {
       const { id, ...offeringData } = offering;
       
-      if (selectedCourse) {
+      // Only set courseId if it's not already provided in the form data
+      if (!offeringData.courseId && selectedCourse) {
         offeringData.courseId = selectedCourse.id;
       }
       
@@ -284,7 +285,10 @@ export default function CourseHierarchy({
 
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Course Hierarchy</h2>
-        <Button onClick={() => onAddCourse({})}>
+        <Button onClick={() => {
+          setSelectedCourse(null);
+          setShowCourseForm(true);
+        }}>
           <Plus className="w-4 h-4 mr-2" />
           Add Course
         </Button>
@@ -551,7 +555,7 @@ export default function CourseHierarchy({
                 setSelectedCourse(null);
               } catch (error) {
                 // Form stays open on error, error is already set by handleAddOffering/handleEditOffering
-                console.log('Form submission failed, keeping form open');
+                console.error('Error in CourseHierarchy onSubmit:', error);
               }
             }}
             courses={courses}

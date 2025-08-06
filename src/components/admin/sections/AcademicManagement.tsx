@@ -451,8 +451,6 @@ export default function AcademicManagement() {
       // Remove any ID from the offering data for new offerings
       const { id, ...offeringData } = offering;
 
-      console.log('Adding new offering with data:', offeringData);
-
       const response = await fetch('/api/admin/offerings', {
         method: 'POST',
         headers: {
@@ -756,34 +754,10 @@ export default function AcademicManagement() {
               setSelectedCourse(null);
               setShowCourseForm(true);
             }}
-            onAddOffering={(course) => {
-               const foundCourse = courses.find(c => c.id === course.id);
-               setSelectedCourse(foundCourse || null);
-               setSelectedOffering(null);
-               setOfferingFormData({ courseId: foundCourse?.id });
-               setShowOfferingForm(true);
-            }}
+            onAddOffering={handleAddOffering}
             onAddMeeting={handleAddMeeting}
-            onEditCourse={(course) => {
-              setSelectedCourse(course as Course);
-              setShowCourseForm(true);
-            }}
-            onEditOffering={(offering) => {
-              setSelectedOffering(offering as any);
-              setSelectedCourse(null); // ensure selectedCourse is not set when editing
-              setOfferingFormData({
-                id: offering.id,
-                courseId: offering.courseId,
-                termId: offering.termId,
-                section: offering.section,
-                seats: offering.seats,
-                status: offering.status,
-                startDate: offering.startDate,
-                endDate: offering.endDate,
-                syllabusUrl: offering.syllabusUrl
-              });
-              setShowOfferingForm(true);
-            }}
+            onEditCourse={handleEditCourse}
+            onEditOffering={handleEditOffering}
             onEditMeeting={handleEditMeeting}
             onDeleteCourse={handleDeleteCourse}
             onDeleteOffering={handleDeleteOffering}
@@ -877,7 +851,7 @@ export default function AcademicManagement() {
                   setSelectedCourse(null);
                 } catch (error) {
                   // Form stays open on error, error is already set by handleAddCourse/handleEditCourse
-                  console.log('Form submission failed, keeping form open');
+                  console.error('Error in CourseForm onSubmit:', error);
                 }
               }}
             />
@@ -914,7 +888,7 @@ export default function AcademicManagement() {
                 setSelectedCourse(null);
               } catch (error) {
                 // Form stays open on error, error is already set by handleAddOffering/handleEditOffering
-                console.log('Form submission failed, keeping form open');
+                console.error('Error in onSubmit:', error);
               }
             }}
             courses={courses}
