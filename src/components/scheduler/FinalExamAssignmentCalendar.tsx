@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/components/ui/use-toast';
+import { Toaster } from '@/components/ui/toaster';
 
 interface ExamSchedule {
   id: string;
@@ -81,6 +83,7 @@ export default function FinalExamAssignmentCalendar({
   examSchedules = [],
   assignments = []
 }: FinalExamAssignmentCalendarProps) {
+  const { toast } = useToast();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date()); // For month view day selection
   const previousViewMode = useRef<'month' | 'day'>('day');
@@ -321,7 +324,11 @@ export default function FinalExamAssignmentCalendar({
 
       if (response.ok) {
         const data = await response.json();
-        alert('TA assigned successfully!');
+        toast({
+          title: "Success!",
+          description: "TA assigned successfully!",
+          variant: "default",
+        });
         setSelectedTA('');
         // Refresh the TA data to show updated assignments
         if (selectedSchedule) {
@@ -329,11 +336,19 @@ export default function FinalExamAssignmentCalendar({
         }
       } else {
         const errorData = await response.json();
-        alert(`Error: ${errorData.error}`);
+        toast({
+          title: "Error",
+          description: errorData.error || "Failed to assign TA",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Error assigning TA:', error);
-      alert('Failed to assign TA. Please try again.');
+      toast({
+        title: "Error",
+        description: "Failed to assign TA. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsAssigning(false);
     }
@@ -354,16 +369,28 @@ export default function FinalExamAssignmentCalendar({
       });
 
       if (response.ok) {
-        alert('TA assignment removed successfully!');
+        toast({
+          title: "Success!",
+          description: "TA assignment removed successfully!",
+          variant: "default",
+        });
         // Refresh the TA data to show updated assignments
         await loadAvailableTAs(selectedSchedule.id);
       } else {
         const errorData = await response.json();
-        alert(`Error: ${errorData.error}`);
+        toast({
+          title: "Error",
+          description: errorData.error || "Failed to remove TA assignment",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Error removing TA assignment:', error);
-      alert('Failed to remove TA assignment. Please try again.');
+      toast({
+        title: "Error",
+        description: "Failed to remove TA assignment. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsAssigning(false);
     }
@@ -928,12 +955,15 @@ export default function FinalExamAssignmentCalendar({
                 {/* Day Background Animation */}
                 {isToday && (
                   <div className="absolute inset-0 pointer-events-none">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-500 to-orange-600 animate-pulse"></div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-500 to-orange-600 animate-pulse">          </div>
+        </div>
+      )}
+      
+      {/* Toast notifications */}
+      <Toaster />
+    </div>
+  );
+})}
         </div>
       </div>
 
@@ -1267,6 +1297,9 @@ export default function FinalExamAssignmentCalendar({
           </div>
         </div>
       )}
+      
+      {/* Toast notifications */}
+      <Toaster />
     </div>
   );
 } 
