@@ -5,6 +5,7 @@ import { applicationData } from "@/db/schema/applicationData";
 import { availabilityBlocks } from "@/db/schema/availability";
 import { terms } from "@/db/schema/academic";
 import { users } from "@/db/schema/users";
+import { documents } from "@/db/schema/documents";
 import { eq, inArray } from "drizzle-orm";
 
 export async function GET(req: Request) {
@@ -39,6 +40,11 @@ export async function GET(req: Request) {
       where: inArray(availabilityBlocks.applicationId, userApplications.map(app => app.id))
     });
 
+    // Get all documents for these applications
+    const allDocuments = await db.query.documents.findMany({
+      where: inArray(documents.entityId, userApplications.map(app => app.id))
+    });
+
     // Get user data
     const user = await db.query.users.findFirst({
       where: eq(users.id, userId)
@@ -55,6 +61,17 @@ export async function GET(req: Request) {
         }
         
         const availabilityData = allAvailabilityBlocks.filter(block => block.applicationId === taApp.id);
+        
+        // Get documents for this application
+        const applicationDocuments = allDocuments.filter(doc => doc.entityId === taApp.id);
+        const resumeDoc = applicationDocuments.find(doc => doc.fileName.startsWith('resume_'));
+        const transcriptDoc = applicationDocuments.find(doc => doc.fileName.startsWith('transcript_'));
+        
+        console.log('🔍 Load all applications - Application ID:', taApp.id);
+        console.log('🔍 Load all applications - All documents:', allDocuments.map(d => ({ id: d.id, entityId: d.entityId, fileName: d.fileName })));
+        console.log('🔍 Load all applications - Application documents:', applicationDocuments.map(d => ({ id: d.id, entityId: d.entityId, fileName: d.fileName })));
+        console.log('🔍 Load all applications - Resume doc:', resumeDoc);
+        console.log('🔍 Load all applications - Transcript doc:', transcriptDoc);
 
         // Transform availability data to the format expected by the frontend (selectedRanges format)
         const availability = {};
@@ -184,6 +201,18 @@ export async function GET(req: Request) {
             gpa: appData?.gpa?.toString() || '',
             percentage: appData?.percentage?.toString() || '',
             department: appData?.department || '',
+            documents: {
+              resume: resumeDoc ? {
+                id: resumeDoc.id,
+                fileName: resumeDoc.fileName,
+                uploadedAt: resumeDoc.uploadedAt?.toISOString() || ''
+              } : undefined,
+              transcript: transcriptDoc ? {
+                id: transcriptDoc.id,
+                fileName: transcriptDoc.fileName,
+                uploadedAt: transcriptDoc.uploadedAt?.toISOString() || ''
+              } : undefined
+            }
           },
           domainPreferences: {
             domains: appData?.preferredDomains || [],
@@ -214,8 +243,12 @@ export async function GET(req: Request) {
           academicProfile: !!(formData.academicProfile.programLevel && formData.academicProfile.major),
           domainPreferences: !!(formData.domainPreferences.preferredTerms.length > 0),
           previousExperience: !!(formData.previousExperience.taSummary),
-          weeklyAvailability: !!(Object.keys(formData.weeklyAvailability.availability).length > 0)
+          // For weekly availability: mark as complete if there are availability blocks
+          // The view-application page will handle the draft vs submitted logic separately
+          weeklyAvailability: !!(availabilityData.length > 0)
         };
+
+
 
         return {
           id: taApp.id,

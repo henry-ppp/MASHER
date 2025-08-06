@@ -5,7 +5,6 @@ interface BasicInfoFormProps {
     firstName: string;
     lastName: string;
     email: string;
-    phone: string;
     studentNumber: string;
   };
   onChange: (data: any) => void;
@@ -83,19 +82,7 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ data, onChange }) => {
             />
           </div>
 
-          <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-500 mb-2">
-              Phone Number <span className="text-gray-400 text-xs">(Auto-filled from profile)</span>
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              value={data.phone}
-              disabled
-              className="block w-full px-3 py-2 border border-gray-200 rounded-md shadow-sm bg-gray-50 text-gray-600 cursor-not-allowed sm:text-sm"
-              placeholder="+1 (555) 123-4567"
-            />
-          </div>
+
 
           <div>
             <label htmlFor="studentNumber" className="block text-sm font-medium text-gray-700 mb-2">
