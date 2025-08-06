@@ -27,10 +27,22 @@ export async function GET(request: NextRequest) {
         email: schema.users.ubcEmail,
         program: schema.applicationData.major,
         gpa: schema.applicationData.gpa,
+        percentage: schema.applicationData.percentage,
+        programLevel: schema.applicationData.programLevel,
+        yearStanding: schema.applicationData.yearStanding,
+        department: schema.applicationData.department,
         status: schema.taApplications.status,
         appliedAt: schema.taApplications.appliedAt,
         preferredCourses: schema.applicationData.preferredCourses,
+        courseDisplayNames: schema.applicationData.courseDisplayNames,
+        preferredDomains: schema.applicationData.preferredDomains,
+        preferredTerms: schema.applicationData.preferredTerms,
+        coursePriorities: schema.applicationData.coursePriorities,
         experience: schema.applicationData.taSummary,
+        skills: schema.applicationData.skills,
+        qualifications: schema.applicationData.qualifications,
+        relevantCourses: schema.applicationData.relevantCourses,
+        teachingExperience: schema.applicationData.teachingExperience,
         applicantId: schema.taApplications.applicantId,
       })
       .from(schema.taApplications)
@@ -46,14 +58,31 @@ export async function GET(request: NextRequest) {
       email: app.email || 'No email available',
       program: app.program || 'Not specified',
       gpa: app.gpa || 0,
+      percentage: app.percentage || 0,
+      programLevel: app.programLevel || 'Not specified',
+      yearStanding: app.yearStanding || 'Not specified',
+      department: app.department || 'Not specified',
       status: app.status,
       appliedAt: app.appliedAt.toISOString(),
-      preferredCourses: app.preferredCourses || [],
+      preferredCourses: app.courseDisplayNames || app.preferredCourses || [],
+      preferredDomains: app.preferredDomains || [],
+      preferredTerms: app.preferredTerms || [],
+      coursePriorities: app.coursePriorities || [],
       experience: app.experience || 'No experience specified',
+      skills: app.skills || [],
+      qualifications: app.qualifications || [],
+      relevantCourses: app.relevantCourses || [],
+      teachingExperience: app.teachingExperience || 'No teaching experience specified',
     }));
 
     console.log('Debug: Found applications:', transformedApplications.length);
     console.log('Debug: Raw applications:', applications.length);
+    console.log('Debug: Sample application data:', transformedApplications.slice(0, 2).map(app => ({
+      id: app.id,
+      studentName: app.studentName,
+      preferredCourses: app.preferredCourses,
+      courseDisplayNames: applications.find(a => a.id === app.id)?.courseDisplayNames
+    })));
 
     return NextResponse.json(transformedApplications);
 

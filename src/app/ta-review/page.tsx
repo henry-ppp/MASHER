@@ -7,15 +7,11 @@ import Header from '@/components/Header';
 import { 
   Users, 
   FileText, 
-  Clock, 
   CheckCircle, 
-  XCircle, 
-  AlertCircle,
+  XCircle,
   Eye,
   UserCheck,
-  UserX,
-  Calendar,
-  BookOpen
+  UserX
 } from 'lucide-react';
 
 interface TARequest {
@@ -37,24 +33,41 @@ interface StudentApplication {
   email: string;
   program: string;
   gpa: number;
+  percentage: number;
+  programLevel: string;
+  yearStanding: string;
+  department: string;
   status: 'pending' | 'interview' | 'offered' | 'rejected' | 'withdrawn';
   appliedAt: string;
   preferredCourses: string[];
+  preferredDomains: string[];
+  preferredTerms: string[];
+  coursePriorities: string[];
   experience: string;
+  skills: string[];
+  qualifications: string[];
+  relevantCourses: string[];
+  teachingExperience: string;
 }
 
 export default function TAReviewPage() {
-  const [activeTab, setActiveTab] = useState<'requests' | 'applications'>('requests');
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<'requests' | 'applications'>('requests');
   const [taRequests, setTaRequests] = useState<TARequest[]>([]);
   const [studentApplications, setStudentApplications] = useState<StudentApplication[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [loadingApplications, setLoadingApplications] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
-  const router = useRouter();
+  
+  // Modal states
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [showApplicationModal, setShowApplicationModal] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<TARequest | null>(null);
+  const [selectedApplication, setSelectedApplication] = useState<StudentApplication | null>(null);
 
-  // Authorization check
+  // Check authorization
   useEffect(() => {
     const userData = JSON.parse(localStorage.getItem("user") || "{}");
     if (!userData?.roles?.includes("ta_scheduler") && !userData?.roles?.includes("admin") && !userData?.roles?.includes("super_admin")) {
@@ -129,95 +142,47 @@ export default function TAReviewPage() {
     }
   }, [loading]);
 
-  // Update TA request status
-  const updateRequestStatus = async (requestId: string, status: string) => {
-    setUpdatingStatus(requestId);
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch('/api/ta-review/requests', {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ requestId, status }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update request status');
-      }
-
-      // Refresh the data
-      await fetchTARequests();
-    } catch (error) {
-      console.error('Error updating request status:', error);
-    } finally {
-      setUpdatingStatus(null);
-    }
+  // View request details
+  const viewRequestDetails = (request: TARequest) => {
+    setSelectedRequest(request);
+    setShowRequestModal(true);
   };
 
-  // Update application status
-  const updateApplicationStatus = async (applicationId: string, status: string) => {
-    setUpdatingStatus(applicationId);
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch('/api/ta-review/applications', {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ applicationId, status }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update application status');
-      }
-
-      // Refresh the data
-      await fetchStudentApplications();
-    } catch (error) {
-      console.error('Error updating application status:', error);
-    } finally {
-      setUpdatingStatus(null);
-    }
+  // View application details
+  const viewApplicationDetails = (application: StudentApplication) => {
+    setSelectedApplication(application);
+    setShowApplicationModal(true);
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'offered':
+      case 'submitted':
+        return <FileText className="w-4 h-4 text-blue-600" />;
       case 'filled':
         return <CheckCircle className="w-4 h-4 text-green-600" />;
-      case 'rejected':
       case 'cancelled':
         return <XCircle className="w-4 h-4 text-red-600" />;
-      case 'interview':
-        return <AlertCircle className="w-4 h-4 text-yellow-600" />;
       default:
-        return <Clock className="w-4 h-4 text-blue-600" />;
+        return <FileText className="w-4 h-4 text-gray-600" />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'offered':
+      case 'submitted':
+        return 'bg-blue-100 text-blue-800 border-blue-200';
       case 'filled':
         return 'bg-green-100 text-green-800 border-green-200';
-      case 'rejected':
       case 'cancelled':
         return 'bg-red-100 text-red-800 border-red-200';
-      case 'interview':
+      case 'pending':
         return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'offered':
+        return 'bg-green-100 text-green-800 border-green-200';
+      case 'rejected':
+        return 'bg-red-100 text-red-800 border-red-200';
       default:
-        return 'bg-blue-100 text-blue-800 border-blue-200';
+        return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
@@ -227,8 +192,10 @@ export default function TAReviewPage() {
         return 'bg-red-100 text-red-800 border-red-200';
       case 'medium':
         return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      default:
+      case 'low':
         return 'bg-green-100 text-green-800 border-green-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
@@ -372,29 +339,12 @@ export default function TAReviewPage() {
                               {new Date(request.submittedAt).toLocaleDateString()}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                              <div className="flex items-center gap-2">
-                                <button className="text-orange-600 hover:text-orange-900">
-                                  <Eye className="w-4 h-4" />
-                                </button>
-                                {request.status === 'submitted' && (
-                                  <>
-                                    <button 
-                                      className="text-green-600 hover:text-green-900 disabled:opacity-50"
-                                      disabled={updatingStatus === request.id}
-                                      onClick={() => updateRequestStatus(request.id, 'filled')}
-                                    >
-                                      <CheckCircle className="w-4 h-4" />
-                                    </button>
-                                    <button 
-                                      className="text-red-600 hover:text-red-900 disabled:opacity-50"
-                                      disabled={updatingStatus === request.id}
-                                      onClick={() => updateRequestStatus(request.id, 'cancelled')}
-                                    >
-                                      <XCircle className="w-4 h-4" />
-                                    </button>
-                                  </>
-                                )}
-                              </div>
+                              <button 
+                                className="text-orange-600 hover:text-orange-900"
+                                onClick={() => viewRequestDetails(request)}
+                              >
+                                <Eye className="w-4 h-4" />
+                              </button>
                             </td>
                           </tr>
                         ))}
@@ -485,29 +435,12 @@ export default function TAReviewPage() {
                               {new Date(application.appliedAt).toLocaleDateString()}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                              <div className="flex items-center gap-2">
-                                <button className="text-orange-600 hover:text-orange-900">
-                                  <Eye className="w-4 h-4" />
-                                </button>
-                                {application.status === 'pending' && (
-                                  <>
-                                    <button 
-                                      className="text-green-600 hover:text-green-900 disabled:opacity-50"
-                                      disabled={updatingStatus === application.id}
-                                      onClick={() => updateApplicationStatus(application.id, 'offered')}
-                                    >
-                                      <UserCheck className="w-4 h-4" />
-                                    </button>
-                                    <button 
-                                      className="text-red-600 hover:text-red-900 disabled:opacity-50"
-                                      disabled={updatingStatus === application.id}
-                                      onClick={() => updateApplicationStatus(application.id, 'rejected')}
-                                    >
-                                      <UserX className="w-4 h-4" />
-                                    </button>
-                                  </>
-                                )}
-                              </div>
+                              <button 
+                                className="text-orange-600 hover:text-orange-900"
+                                onClick={() => viewApplicationDetails(application)}
+                              >
+                                <Eye className="w-4 h-4" />
+                              </button>
                             </td>
                           </tr>
                         ))}
@@ -520,6 +453,255 @@ export default function TAReviewPage() {
           )}
         </main>
       </div>
+
+      {/* TA Request Details Modal */}
+      {showRequestModal && selectedRequest && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold text-gray-900">TA Request Details</h2>
+              <button 
+                onClick={() => setShowRequestModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <XCircle className="w-6 h-6" />
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Course Code</label>
+                  <p className="mt-1 text-sm text-gray-900">{selectedRequest.courseCode}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Course Title</label>
+                  <p className="mt-1 text-sm text-gray-900">{selectedRequest.courseTitle}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Instructor</label>
+                  <p className="mt-1 text-sm text-gray-900">{selectedRequest.instructor}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Requested TAs</label>
+                  <p className="mt-1 text-sm text-gray-900">{selectedRequest.requestedTAs}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Hours Per Week</label>
+                  <p className="mt-1 text-sm text-gray-900">{selectedRequest.hoursPerWeek}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Status</label>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(selectedRequest.status)}`}>
+                    {selectedRequest.status.replace('_', ' ').charAt(0).toUpperCase() + selectedRequest.status.replace('_', ' ').slice(1)}
+                  </span>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Priority</label>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(selectedRequest.priority)}`}>
+                    {selectedRequest.priority.charAt(0).toUpperCase() + selectedRequest.priority.slice(1)}
+                  </span>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Submitted At</label>
+                  <p className="mt-1 text-sm text-gray-900">{new Date(selectedRequest.submittedAt).toLocaleDateString()}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Student Application Details Modal */}
+      {showApplicationModal && selectedApplication && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-semibold text-gray-900">Student Application Details</h2>
+              <button 
+                onClick={() => setShowApplicationModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <XCircle className="w-6 h-6" />
+              </button>
+            </div>
+            
+            <div className="space-y-6">
+              {/* Basic Information */}
+              <div>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Student Name</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.studentName}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Student Number</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.studentNumber}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Email</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.email}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Status</label>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(selectedApplication.status)}`}>
+                      {selectedApplication.status.charAt(0).toUpperCase() + selectedApplication.status.slice(1)}
+                    </span>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Applied At</label>
+                    <p className="mt-1 text-sm text-gray-900">{new Date(selectedApplication.appliedAt).toLocaleDateString()}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Academic Profile */}
+              <div>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Academic Profile</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Program</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.program}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Department</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.department}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Program Level</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.programLevel}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Year Standing</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.yearStanding}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">GPA</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.gpa}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Percentage</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.percentage}%</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Course Preferences */}
+              <div>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Course Preferences</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Courses</label>
+                    {selectedApplication.preferredCourses.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedApplication.preferredCourses.map((course, index) => (
+                          <span key={index} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                            {course}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No preferred courses specified</p>
+                    )}
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Domains</label>
+                    {selectedApplication.preferredDomains.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedApplication.preferredDomains.map((domain, index) => (
+                          <span key={index} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                            {domain}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No preferred domains specified</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Terms</label>
+                    {selectedApplication.preferredTerms.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedApplication.preferredTerms.map((term, index) => (
+                          <span key={index} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                            {term}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No preferred terms specified</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Experience & Skills */}
+              <div>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Experience & Skills</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Skills</label>
+                    {selectedApplication.skills.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedApplication.skills.map((skill, index) => (
+                          <span key={index} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No skills specified</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Qualifications</label>
+                    {selectedApplication.qualifications.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedApplication.qualifications.map((qualification, index) => (
+                          <span key={index} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 border border-indigo-200">
+                            {qualification}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No qualifications specified</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Relevant Courses</label>
+                    {selectedApplication.relevantCourses.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedApplication.relevantCourses.map((course, index) => (
+                          <span key={index} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-pink-100 text-pink-800 border border-pink-200">
+                            {course}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No relevant courses specified</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Teaching Experience</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.teachingExperience}</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Experience Summary</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedApplication.experience}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 } 
