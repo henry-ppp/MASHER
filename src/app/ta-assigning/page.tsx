@@ -10,9 +10,17 @@ import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
 import { NotificationsButton } from "@/components/NotificationsButton";
-import { useRouter } from "next/navigation";
+import ProfileButton from "@/components/ProfileButton";
+import { useRouter, useSearchParams } from "next/navigation";
 import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
-import { ChevronLeft, Calendar as CalendarIcon, BookOpen, Users, Clock, ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronLeft, Calendar as CalendarIcon, BookOpen, Users, Clock, ChevronDown, ChevronUp, User } from "lucide-react";
+import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 // Define view states for better navigation
 type ViewState = 'terms' | 'courses' | 'calendar' | 'assign';
@@ -42,6 +50,8 @@ export default function TASchedulingPage() {
   // Modal states
   const [showAssignTAModal, setShowAssignTAModal] = useState(false);
   const [showNoInstructorModal, setShowNoInstructorModal] = useState(false);
+  const [showInstructorDialog, setShowInstructorDialog] = useState(false);
+  const [selectedCourseForInstructor, setSelectedCourseForInstructor] = useState<any>(null);
   const [clickedCourse, setClickedCourse] = useState<any>(null);
   const [selectedApplicant, setSelectedApplicant] = useState<any>(null);
   const [availableApplicants, setAvailableApplicants] = useState<any[]>([]);
@@ -56,6 +66,7 @@ export default function TASchedulingPage() {
   const [loadingDetails, setLoadingDetails] = useState(false);
 
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Authorization check
   useEffect(() => {
@@ -67,6 +78,21 @@ export default function TASchedulingPage() {
     setUser(userData);
     setAuthLoading(false);
   }, [router]);
+
+  // Handle URL parameters for direct course navigation
+  useEffect(() => {
+    if (!authLoading) {
+      const courseId = searchParams.get('courseId');
+      const termCode = searchParams.get('termCode');
+      
+      if (courseId && termCode) {
+        // We'll handle the navigation after terms are loaded
+        // Store the target course info for later use
+        localStorage.setItem('targetCourseId', courseId);
+        localStorage.setItem('targetTermCode', termCode);
+      }
+    }
+  }, [authLoading, searchParams]);
 
   // Fetch terms when component mounts
   useEffect(() => {
@@ -123,8 +149,27 @@ export default function TASchedulingPage() {
         pastTermsCount: data.pastTerms?.length,
         totalTermsCount: (data.recentTerms?.length || 0) + (data.pastTerms?.length || 0)
       });
-
-      // NO AUTO-SELECTION - let user choose what they want
+      
+      // Handle automatic navigation if URL parameters are provided
+      const targetCourseId = localStorage.getItem('targetCourseId');
+      const targetTermCode = localStorage.getItem('targetTermCode');
+      
+      if (targetCourseId && targetTermCode) {
+        // Find the target term
+        const targetTerm = [...(data.recentTerms || []), ...(data.pastTerms || [])]
+          .find(term => term.code === targetTermCode);
+        
+        if (targetTerm) {
+          // Automatically select the term and navigate to courses
+          setSelectedTerm(targetTerm);
+          setCurrentView('courses');
+          
+          // Clear the stored parameters
+          localStorage.removeItem('targetCourseId');
+          localStorage.removeItem('targetTermCode');
+        }
+      }
+      
       setLoadingTerms(false);
     } catch (err: any) {
       setError(err.message);
@@ -211,6 +256,21 @@ export default function TASchedulingPage() {
       setCourses(data.courses || []);
       setSummary(data.summary);
       setCurrentView('courses');
+      
+      // Handle automatic course selection if URL parameters were provided
+      const targetCourseId = searchParams.get('courseId');
+      if (targetCourseId && data.courses) {
+        const targetCourse = data.courses.find((course: any) => course.id === targetCourseId);
+        if (targetCourse) {
+          // Automatically select the course and navigate to calendar view
+          setSelectedCourse(targetCourse);
+          setCurrentView('calendar');
+          
+          // Clear URL parameters by navigating to clean URL
+          router.replace('/ta-assigning');
+        }
+      }
+      
       setLoadingCourses(false);
     } catch (err: any) {
       setError(err.message);
@@ -333,6 +393,22 @@ export default function TASchedulingPage() {
     }
   };
 
+  // Handle instructor assignment button click
+  const handleAssignInstructor = (course: any) => {
+    setSelectedCourseForInstructor(course);
+    setShowInstructorDialog(true);
+  };
+
+  // Handle instructor assignment completion
+  const handleInstructorAssigned = () => {
+    setShowInstructorDialog(false);
+    setSelectedCourseForInstructor(null);
+    // Refresh the courses data to show updated instructor status
+    if (selectedTerm) {
+      fetchCourses();
+    }
+  };
+
   const fetchCourseDetails = async (courseId: string) => {
     try {
       setLoadingDetails(true);
@@ -386,46 +462,39 @@ export default function TASchedulingPage() {
     </div>
   );
 
-  // Breadcrumb component
-  const Breadcrumb = () => {
-    const breadcrumbs = [];
-
+  // Get header content based on current view
+  const getHeaderContent = () => {
     if (currentView === 'terms') {
-      breadcrumbs.push({ name: 'Terms', active: true });
+      return {
+        heading: '',
+        subheading: '',
+        breadcrumbs: []
+      };
     } else if (currentView === 'courses') {
-      breadcrumbs.push(
-        { name: 'Terms', active: false, onClick: handleBackToTerms },
-        { name: selectedTerm?.name || 'Courses', active: true }
-      );
+      return {
+        heading: '',
+        subheading: '',
+        breadcrumbs: [
+          { name: 'Terms', active: false, onClick: handleBackToTerms },
+          { name: selectedTerm?.name || 'Courses', active: true }
+        ]
+      };
     } else if (currentView === 'calendar') {
-      breadcrumbs.push(
-        { name: 'Terms', active: false, onClick: handleBackToTerms },
-        { name: selectedTerm?.name || 'Courses', active: false, onClick: handleBackToCourses },
-        { name: selectedCourse?.code || 'Course', active: true }
-      );
+      return {
+        heading: '',
+        subheading: '',
+        breadcrumbs: [
+          { name: 'Terms', active: false, onClick: handleBackToTerms },
+          { name: selectedTerm?.name || 'Courses', active: false, onClick: handleBackToCourses },
+          { name: selectedCourse?.code || 'Course', active: true }
+        ]
+      };
     }
-
-    return (
-      <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-6">
-        {breadcrumbs.map((crumb, index) => (
-          <div key={index} className="flex items-center">
-            {index > 0 && <ChevronLeft className="w-4 h-4 mx-2" />}
-            {crumb.onClick ? (
-              <button
-                onClick={crumb.onClick}
-                className="hover:text-orange-600 transition-colors"
-              >
-                {crumb.name}
-              </button>
-            ) : (
-              <span className={crumb.active ? 'text-gray-900 font-medium' : ''}>
-                {crumb.name}
-              </span>
-            )}
-          </div>
-        ))}
-      </nav>
-    );
+    return {
+      heading: '',
+      subheading: '',
+      breadcrumbs: []
+    };
   };
 
   // Auth loading
@@ -448,22 +517,18 @@ export default function TASchedulingPage() {
     );
   }
 
+  const headerContent = getHeaderContent();
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
         {/* Header */}
         <UpdateHeader 
-          heading={
-            currentView === 'terms' ? 'Select Term' :
-            currentView === 'courses' ? 'Select Course' :
-            currentView === 'calendar' ? `${selectedCourse?.code} Calendar` : 'TA Assigning'
-          }
-          subheading={
-            currentView === 'terms' ? 'Select a term to assign TAs to courses' :
-            currentView === 'courses' ? `Select a course in ${selectedTerm?.name} to assign TAs to its sections` :
-            currentView === 'calendar' ? `Calendar view for ${selectedCourse?.code} - ${selectedCourse?.title}` : ''
-          }
+          heading={headerContent.heading}
+          subheading={headerContent.subheading}
+          breadcrumbs={headerContent.breadcrumbs}
+          showBreadcrumbsOnly={true}
         />
         
         {/* Main Content */}
@@ -682,9 +747,23 @@ export default function TASchedulingPage() {
                             )}
                           </p>
                           {!course.hasInstructor && (
-                            <p className="text-xs text-red-500 mt-1">
-                              No instructor assigned
-                            </p>
+                            <div className="flex items-center justify-between mt-2">
+                              <p className="text-xs text-red-500">
+                                No instructor assigned
+                              </p>
+                                                             <Button
+                                 variant="outline"
+                                 size="sm"
+                                 onClick={(e) => {
+                                   e.stopPropagation();
+                                   handleAssignInstructor(course);
+                                 }}
+                                 className="bg-blue-600 text-white border-blue-600 hover:bg-blue-700 text-xs"
+                               >
+                                 <User className="h-3 w-3 mr-1" />
+                                 Assign
+                               </Button>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -697,7 +776,7 @@ export default function TASchedulingPage() {
             {/* Calendar View */}
             {currentView === 'calendar' && selectedCourse && (
               <div>
-                <CalendarWithEvents courseId={selectedCourse.id} />
+                <CalendarWithEvents courseId={selectedCourse.id} termCode={selectedTerm?.code} />
               </div>
             )}
           </div>
@@ -908,6 +987,24 @@ export default function TASchedulingPage() {
           />
         </div>
       )}
+
+      {/* Instructor Assignment Dialog */}
+      <Dialog open={showInstructorDialog} onOpenChange={setShowInstructorDialog}>
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Assign Instructor to {selectedCourseForInstructor?.code}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4">
+            <InstructorAssignment 
+              courseId={selectedCourseForInstructor?.id}
+              termCode={selectedTerm?.code}
+              onInstructorAssigned={handleInstructorAssigned}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 } 

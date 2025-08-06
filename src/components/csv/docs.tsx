@@ -9,11 +9,13 @@ import DocsModal from './DocsModal';
 interface DocsProps {
   courseId: string;
   courseCode?: string;
+  termName?: string;
+  currentTermCode?: string;
   children?: React.ReactNode;
   className?: string;
 }
 
-const Docs: React.FC<DocsProps> = ({ courseId, courseCode, children, className }) => {
+const Docs: React.FC<DocsProps> = ({ courseId, courseCode, termName, currentTermCode, children, className }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const defaultStyles = "px-4 py-2 bg-white text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-100 transition";
@@ -35,6 +37,8 @@ const Docs: React.FC<DocsProps> = ({ courseId, courseCode, children, className }
         <DocsModal 
           courseId={courseId} 
           courseCode={courseCode}
+          termName={termName}
+          currentTermCode={currentTermCode}
           onClose={() => setIsOpen(false)}
         />
       </DialogContent>

@@ -1,13 +1,16 @@
 "use client"
 
 import { CSVImportWrapper } from "./CSVImport"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import CourseForm from './sections/forms/CourseForm'
 import CourseOfferingForm from './sections/forms/CourseOfferingForm'
 import CourseMeetingForm from './sections/forms/CourseMeetingForm'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { BulkImportButton } from '@/components/csv/BulkImportComponent'
 import { toast } from 'sonner'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Upload } from 'lucide-react'
 
 const VALID_TYPES = ["course", "term", "offering", "meeting"] as const
 const VALID_STATUSES = ["draft", "open", "closed", "archived"] as const
@@ -72,114 +75,48 @@ export function AcademicCSVImport() {
     fetchData()
   }, [])
 
-  const handleImport = async (data: any[]) => {
-    // Validate data format
-    const invalidRows = data.filter((row) => {
-      if (!VALID_TYPES.includes(row.type as AcademicType)) {
-        return true
+  // Handle successful bulk import - refresh local data
+  const handleBulkImportSuccess = useCallback(async (result: any) => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      // Refresh local state with new data if anything was created
+      if (result.coursesCreated > 0) {
+        const coursesRes = await fetch('/api/admin/courses', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (coursesRes.ok) {
+          const newCourses = await coursesRes.json();
+          setCourses(newCourses);
+        }
       }
 
-      // For the new format, each row should have both course and offering info
-      return !row.subject || !row.number || !row.title || !row.code || !row.name || !row.section || !row.seats
-    })
-
-    if (invalidRows.length > 0) {
-      const errorMessages = invalidRows.map((row) => {
-        return `row (${row.subject || ''}-${row.number || ''}-${row.section || ''})`
-      })
-      throw new Error(`Invalid data found in rows: ${errorMessages.join(", ")}`)
-    }
-
-    // Process each row
-    for (const row of data) {
-      try {
-        const token = localStorage.getItem('token')
-        if (!token) throw new Error('Not authenticated')
-
-        // First, create or find the course
-        let course = courses.find(c => c.subject === row.subject && c.number === row.number)
-        if (!course) {
-          const courseResponse = await fetch('/api/admin/courses', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              subject: row.subject,
-              number: row.number,
-              title: row.title,
-              description: row.description
-            })
-          })
-
-          if (!courseResponse.ok) {
-            const error = await courseResponse.json()
-            throw new Error(error.message || 'Failed to create course')
-          }
-
-          course = await courseResponse.json()
-          setCourses(prev => [...prev, course])
+      if (result.termsCreated > 0) {
+        const termsRes = await fetch('/api/admin/terms', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (termsRes.ok) {
+          const newTerms = await termsRes.json();
+          setTerms(newTerms);
         }
-
-        // Then, create or find the term
-        let term = terms.find(t => t.code === row.code)
-        if (!term) {
-          const termResponse = await fetch('/api/admin/terms', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              code: row.code,
-              name: row.name,
-              startDate: row.start_date,
-              endDate: row.end_date
-            })
-          })
-
-          if (!termResponse.ok) {
-            const error = await termResponse.json()
-            throw new Error(error.message || 'Failed to create term')
-          }
-
-          term = await termResponse.json()
-          setTerms(prev => [...prev, term])
-        }
-
-        // Finally, create the offering
-        const offeringResponse = await fetch('/api/admin/offerings', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            courseId: course.id,
-            termId: term.id,
-            section: row.section,
-            seats: parseInt(row.seats),
-            status: row.status || 'draft',
-            startDate: row.start_date,
-            endDate: row.end_date,
-            syllabusUrl: row.syllabus_url
-          })
-        })
-
-        if (!offeringResponse.ok) {
-          const error = await offeringResponse.json()
-          throw new Error(error.message || 'Failed to create offering')
-        }
-
-        const newOffering = await offeringResponse.json()
-        setOfferings(prev => [...prev, newOffering])
-        toast.success(`Created offering ${row.subject}-${row.number}-${row.section}`)
-      } catch (error) {
-        toast.error(`Failed to process row ${row.subject}-${row.number}-${row.section}: ${error instanceof Error ? error.message : 'Unknown error'}`)
       }
+
+      if (result.offeringsCreated > 0) {
+        const offeringsRes = await fetch('/api/admin/offerings', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (offeringsRes.ok) {
+          const newOfferings = await offeringsRes.json();
+          setOfferings(newOfferings);
+        }
+      }
+
+      toast.success(`Successfully imported ${result.coursesCreated} courses, ${result.termsCreated} terms, and ${result.offeringsCreated} offerings`);
+    } catch (error) {
+      console.error('Error refreshing data after import:', error);
     }
-  }
+  }, []);
 
   const handleUndo = async (importId: string) => {
     // Get the token from localStorage
@@ -360,13 +297,36 @@ export function AcademicCSVImport() {
         </div>
       ) : (
         <>
-          <CSVImportWrapper
-            title="Import Academic Data"
-            description="Import courses, terms, offerings, and meetings from a CSV file."
-            onImport={handleImport}
-            onUndo={handleUndo}
-            templateUrl="/templates/academic.csv"
-          />
+          <Card>
+            <CardHeader>
+              <CardTitle>Import Academic Data</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Import courses, terms, offerings, and meetings from a Workday CSV or XLSX file.
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-4">
+                <BulkImportButton 
+                  options={{
+                    acceptedFileTypes: '.csv,.xlsx',
+                    multiple: true,
+                    onSuccess: handleBulkImportSuccess,
+                    showToasts: true
+                  }}
+                  className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+                >
+                  <Upload className="w-4 h-4" />
+                  Import Files
+                </BulkImportButton>
+                
+                <Button variant="outline" asChild>
+                  <a href="/templates/academic.csv" download>
+                    Download Template
+                  </a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
 
           <Dialog open={showCourseForm} onOpenChange={setShowCourseForm}>
             <DialogContent>

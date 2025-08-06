@@ -903,7 +903,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['computer-science', 'mathematics'],
-    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredTerms: ['2025-26-W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1', '2'],
     courseDisplayNames: ['CPSC 110', 'CPSC 121'],
@@ -939,7 +939,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['mathematics', 'statistics'],
-    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredTerms: ['2025-26-W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1', '2'],
     courseDisplayNames: ['MATH 100', 'MATH 101'],
@@ -975,7 +975,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['computer-science'],
-    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredTerms: ['2025-26-W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1'],
     courseDisplayNames: ['CPSC 110'],
@@ -1011,7 +1011,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['physics'],
-    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredTerms: ['2025-26-W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1', '2'],
     courseDisplayNames: ['PHYS 101', 'PHYS 102'],
@@ -1047,7 +1047,7 @@ export const testApplicationData = [
     
     // Domain & Course Preferences
     preferredDomains: ['statistics', 'mathematics'],
-    preferredTerms: ['2025W1'], // Single term - matches termId
+    preferredTerms: ['2025-26-W1'], // Single term - matches termId
     preferredCourses: [], // Will be set dynamically
     coursePriorities: ['1', '2'],
     courseDisplayNames: ['STAT 200', 'STAT 251'],
@@ -1456,11 +1456,17 @@ export function linkRelatedData(
   applicationData: any[]
 ) {
   // Link offerings to courses and terms
-  const linkedOfferings = offerings.map((offering, index) => ({
-    ...offering,
-    courseId: courses[index % courses.length].id,
-    termId: terms[index % terms.length].id
-  }));
+  const linkedOfferings = offerings.map((offering, index) => {
+    // Use the same term as TA applications (2025-26-W1) for consistency
+    const term2025W1 = terms.find(term => term.code === '2025-26-W1');
+    const termId = term2025W1?.id || terms[index % terms.length].id;
+    
+    return {
+      ...offering,
+      courseId: courses[index % courses.length].id,
+      termId: termId
+    };
+  });
 
   // Link meetings to offerings
   const linkedMeetings = meetings.map((meeting, index) => ({
@@ -1486,8 +1492,8 @@ export function linkRelatedData(
 
   // Link applicationData to applications and terms
   const linkedApplicationData = applicationData.map((appData, index) => {
-    // Find the 2025W1 term for all TAs since they all prefer 2025W1
-    const term2025W1 = terms.find(term => term.code === '2025W1');
+    // Find the 2025-26-W1 term for all TAs since they all prefer 2025-26-W1
+    const term2025W1 = terms.find(term => term.code === '2025-26-W1');
     const termId = term2025W1?.id || terms[index % terms.length].id;
     
     return {

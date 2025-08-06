@@ -13,6 +13,9 @@ interface TACardProps {
   isAvailableForPeriod?: boolean;
   requiredStart?: Date | string | null;
   requiredEnd?: Date | string | null;
+  sectionMeetings?: any[]; // Add section meetings prop
+  mode?: 'real' | 'loading' | 'mock'; // Add calendar mode prop
+  debug?: boolean; // Add debug prop
 }
 
 const TACard: React.FC<TACardProps> = ({
@@ -22,7 +25,10 @@ const TACard: React.FC<TACardProps> = ({
   onViewDetails,
   isAvailableForPeriod = true,
   requiredStart,
-  requiredEnd
+  requiredEnd,
+  sectionMeetings = [],
+  mode,
+  debug
 }) => {
   const [showAvailability, setShowAvailability] = useState(false);
   const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -47,6 +53,8 @@ const TACard: React.FC<TACardProps> = ({
             : 'border-gray-200 bg-gray-100 text-gray-400 opacity-60'
       }`}
       onClick={() => isAvailableForPeriod && onSelect(ta.id)}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
       title={isAvailableForPeriod ? undefined : 'TA is not available for the required time'}
     >
       <div className="flex justify-between items-start">
@@ -80,18 +88,12 @@ const TACard: React.FC<TACardProps> = ({
         <div className="flex items-center gap-1">
           <button
             className="calendar-button p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
-            onMouseEnter={handleEnter}
-            onMouseLeave={handleLeave}
-            onClick={e => {
-              e.stopPropagation();
-              setShowAvailability(!showAvailability);
-            }}
             title="View availability"
             // Always allow hover/click for calendar
             disabled={false}
             aria-disabled={false}
           >
-            <Calendar className="w-3 h-3" />
+            {/* <Calendar className="w-3 h-3" /> */}
           </button>
           <button
             onClick={e => {
@@ -116,6 +118,9 @@ const TACard: React.FC<TACardProps> = ({
         requiredStart={requiredStart}
         requiredEnd={requiredEnd}
         isAvailableForPeriod={isAvailableForPeriod}
+        sectionMeetings={sectionMeetings}
+        mode={mode}
+        debug={debug}
       />
     </div>
   );
