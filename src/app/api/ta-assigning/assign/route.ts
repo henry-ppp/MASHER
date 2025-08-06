@@ -46,8 +46,8 @@ export async function POST(request: NextRequest) {
     });
 
     if (!taRequest) {
-      // Calculate total hours from all assignments
-      const totalHours = assignments.reduce((sum, assignment) => sum + assignment.hoursPerWeek, 0);
+      // Calculate total hours from all assignments (rounded to integers)
+      const totalHours = assignments.reduce((sum, assignment) => sum + Math.round(assignment.hoursPerWeek), 0);
       
       // Create a new TA request for this offering
       const [newRequest] = await db
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
             applicationId: taApplication.id,
             requestId: taRequest.id,
             dutyName: dutyName,
-            assignedHours: hoursPerWeek,
+            assignedHours: Math.round(hoursPerWeek), // Round to nearest integer
             useCourseMeetingTime: useCourseMeetingTime ?? true,
             status: 'accepted',
             assignedBy: payload.userId,

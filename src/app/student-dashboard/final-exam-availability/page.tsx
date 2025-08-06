@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AnalyticsSidebar from '@/components/ui/sidebar';
 import ProfileButton from '@/components/ProfileButton';
+import FinalExamCalendar from '@/components/calendar/FinalExamCalendar';
 
 interface Term {
   id: string;
@@ -48,6 +49,9 @@ export default function FinalExamAvailabilityPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isCheckingEligibility, setIsCheckingEligibility] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [unavailableSlots, setUnavailableSlots] = useState<any[]>([]);
+  const [isConfirmed, setIsConfirmed] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     const checkAuth = () => {
@@ -91,14 +95,21 @@ export default function FinalExamAvailabilityPage() {
 
   const loadTerms = async (userId: string) => {
     try {
-      const response = await fetch(`/api/final-exam/terms?userId=${userId}`);
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/final-exam/eligible-terms', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
       const data = await response.json();
-      if (data.success && data.terms.length > 0) {
+      if (data.success) {
         setTerms(data.terms);
-        setSelectedTerm(data.terms[0].id);
+        if (data.terms.length > 0) {
+          setSelectedTerm(data.terms[0].id);
+        }
       }
     } catch (error) {
-      console.error('Failed to load terms:', error);
+      console.error('Failed to load eligible terms:', error);
     }
   };
 
@@ -116,11 +127,129 @@ export default function FinalExamAvailabilityPage() {
     }
   };
 
+  // Helper function to merge continuous slots into ranges
+  const mergeContiguousSlots = (slots: any[]) => {
+    if (slots.length === 0) return [];
+
+    // Sort slots by date and time
+    const sortedSlots = [...slots].sort((a, b) => a.start.getTime() - b.start.getTime());
+    
+    const mergedRanges = [];
+    let currentGroup = null;
+    
+    for (const slot of sortedSlots) {
+      const slotDate = slot.start.toDateString();
+      const slotHour = slot.start.getHours();
+      
+      if (currentGroup && 
+          currentGroup.date === slotDate && 
+          currentGroup.endHour === slotHour) {
+        // Extend current group
+        currentGroup.endHour = slot.end.getHours();
+        currentGroup.endTime = slot.end;
+        currentGroup.slots.push(slot);
+      } else {
+        // Start new group
+        currentGroup = {
+          date: slotDate,
+          startTime: slot.start,
+          endTime: slot.end,
+          startHour: slotHour,
+          endHour: slot.end.getHours(),
+          slots: [slot],
+          reason: slot.reason || ''
+        };
+        mergedRanges.push(currentGroup);
+      }
+    }
+    
+    // Convert groups to range format with local time preserved
+    return mergedRanges.map(group => ({
+      start: group.startTime,
+      end: group.endTime,
+      reason: group.reason
+    }));
+  };
+
+  const saveAvailability = async () => {
+    if (!selectedTerm || !isConfirmed) {
+      alert('Please confirm your final availability before saving.');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const token = localStorage.getItem('token');
+      
+      // Merge continuous slots into ranges before saving
+      const mergedRanges = mergeContiguousSlots(unavailableSlots);
+      
+      // Convert dates to local time strings to preserve timezone
+      const rangesWithLocalTime = mergedRanges.map(range => {
+        const startDate = new Date(range.start);
+        const endDate = new Date(range.end);
+        
+        // Format as local time string (YYYY-MM-DD HH:MM:SS)
+        const startLocal = startDate.getFullYear() + '-' + 
+          String(startDate.getMonth() + 1).padStart(2, '0') + '-' +
+          String(startDate.getDate()).padStart(2, '0') + ' ' +
+          String(startDate.getHours()).padStart(2, '0') + ':' +
+          String(startDate.getMinutes()).padStart(2, '0') + ':' +
+          String(startDate.getSeconds()).padStart(2, '0');
+          
+        const endLocal = endDate.getFullYear() + '-' + 
+          String(endDate.getMonth() + 1).padStart(2, '0') + '-' +
+          String(endDate.getDate()).padStart(2, '0') + ' ' +
+          String(endDate.getHours()).padStart(2, '0') + ':' +
+          String(endDate.getMinutes()).padStart(2, '0') + ':' +
+          String(endDate.getSeconds()).padStart(2, '0');
+        
+        return {
+          start: startLocal,
+          end: endLocal,
+          reason: range.reason
+        };
+      });
+      
+      const response = await fetch('/api/final-exam/save-availability', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          termId: selectedTerm,
+          unavailableSlots: rangesWithLocalTime
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        alert(`Success! ${data.message}`);
+        console.log(`Saved ${mergedRanges.length} time ranges (merged from ${unavailableSlots.length} individual slots)`);
+        
+        // Clear localStorage since data is now saved to database
+        const examPeriodStart = new Date(terms.find(t => t.id === selectedTerm)!.examPeriodStart);
+        const examPeriodEnd = new Date(terms.find(t => t.id === selectedTerm)!.examPeriodEnd);
+        const localStorageKey = `finalExamAvailability_${examPeriodStart.toISOString().split('T')[0]}_${examPeriodEnd.toISOString().split('T')[0]}`;
+        localStorage.removeItem(localStorageKey);
+      } else {
+        const errorData = await response.json();
+        alert(`Error: ${errorData.error}`);
+      }
+    } catch (error) {
+      console.error('Error saving availability:', error);
+      alert('Failed to save availability. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   useEffect(() => {
-    if (user && selectedTerm) {
+    if (user && selectedTerm && terms.length > 0) {
       checkEligibility(user.id, selectedTerm);
     }
-  }, [user, selectedTerm]);
+  }, [user, selectedTerm, terms]);
 
   if (isLoading) {
     return (
@@ -158,16 +287,6 @@ export default function FinalExamAvailabilityPage() {
             </svg>
             <span className="text-green-800 font-medium">You are eligible to submit final exam unavailability for this term.</span>
           </div>
-          {eligibility.application && (
-            <p className="text-green-700 text-sm mt-1">
-              Application Status: <span className="font-medium">{eligibility.application.status}</span>
-            </p>
-          )}
-          {eligibility.allocations && eligibility.allocations.length > 0 && (
-            <p className="text-green-700 text-sm">
-              Allocations: <span className="font-medium">{eligibility.allocations.length} accepted allocation(s)</span>
-            </p>
-          )}
         </div>
       );
     }
@@ -217,8 +336,8 @@ export default function FinalExamAvailabilityPage() {
           </div>
         </header>
         {/* Page Content */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow p-8 mt-8">
+        <div className="flex-1 overflow-y-auto px-8">
+          <div className="max-w-full mx-auto bg-white rounded-2xl shadow p-12 mt-8">
             <p className="text-gray-700 mb-6">
               Please indicate when you are <b>NOT available</b> during the final exam period. Most exams will be scheduled on weekdays between 8:00 AM and 9:00 PM. Your availability will help us assign invigilation duties appropriately.
             </p>
@@ -227,13 +346,13 @@ export default function FinalExamAvailabilityPage() {
             <div className="flex flex-wrap items-center gap-4 mb-6">
               <label className="text-gray-700 font-medium">Select Term:</label>
               <select
-                className="border rounded px-3 py-2 bg-white"
-                value={selectedTerm}
+                className={`border rounded px-3 py-2 ${terms.length === 0 ? 'bg-gray-100 text-gray-500' : 'bg-white'}`}
+                value={selectedTerm || ''}
                 onChange={e => setSelectedTerm(e.target.value)}
                 disabled={terms.length === 0}
               >
                 {terms.length === 0 ? (
-                  <option>Loading terms...</option>
+                  <option>No terms available</option>
                 ) : (
                   terms.map(term => (
                     <option key={term.id} value={term.id}>
@@ -248,52 +367,102 @@ export default function FinalExamAvailabilityPage() {
                 </span>
               )}
             </div>
+            
+            {/* No Terms Available Message */}
+            {terms.length === 0 && (
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                <div className="flex items-start">
+                  <svg className="w-5 h-5 text-yellow-500 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  <div>
+                    <h3 className="text-yellow-800 font-medium">No Terms Available for Final Exam Availability</h3>
+                    <p className="text-yellow-700 text-sm mt-1">
+                      You are not eligible to submit final exam availability for any current or future terms.
+                    </p>
+                    <div className="mt-3 text-sm text-yellow-700">
+                      <p><strong>Requirements:</strong></p>
+                      <ul className="list-disc list-inside mt-1 space-y-1">
+                        <li>Must be a graduate student</li>
+                        <li>Must have a <strong>pending</strong> TA application for the term</li>
+                        <li>Must have at least one <strong>accepted</strong> TA allocation for the term</li>
+                        <li>Term must have an upcoming exam period</li>
+                      </ul>
+                    </div>
+                    <div className="mt-4">
+                      <button 
+                        onClick={() => router.push('/ta-application')}
+                        className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded text-sm font-medium"
+                      >
+                        Apply for TA Position
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
-            {/* Eligibility Message */}
-            {renderEligibilityMessage()}
+            {/* Eligibility Message - Only show if terms are available */}
+            {terms.length > 0 && renderEligibilityMessage()}
 
             {/* Main Content - Only show if eligible */}
             {eligibility?.eligible && (
               <div>
-                <div className="flex items-center gap-4 mb-4">
-                  <button className="border rounded px-3 py-2 bg-gray-50 hover:bg-gray-100">Clear All</button>
-                  <button className="border rounded px-3 py-2 bg-gray-50 hover:bg-gray-100">Mark All as Available</button>
-                </div>
-                <div className="flex items-center gap-4 mb-2">
-                  <span className="flex items-center gap-2">
-                    <span className="w-4 h-4 bg-red-500 rounded inline-block"></span>
-                    <span className="text-gray-700">Not Available</span>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <span className="w-4 h-4 bg-green-200 rounded inline-block border border-green-400"></span>
-                    <span className="text-gray-700">Available</span>
-                  </span>
-                </div>
-                <div className="flex gap-8">
-                  {/* Calendar grid placeholder */}
-                  <div className="flex-1">
-                    <div className="bg-gray-50 rounded-lg p-4 min-h-[300px] flex items-center justify-center text-gray-400">
-                      Calendar component will be implemented here
+                {/* Title Box */}
+                {selectedTerm && terms.find(t => t.id === selectedTerm) && (
+                  <div className="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 rounded-3xl shadow-2xl p-8 text-white mb-8">
+                    <div className="flex justify-between items-center">
+                      {/* Left side - Title (vertically centered) */}
+                      <div className="flex items-center">
+                        <h2 className="text-4xl font-bold text-white">
+                          Final Exam Availability
+                        </h2>
+                      </div>
+                      {/* Right side - Term and Date */}
+                      <div className="text-right">
+                        <div className="mb-2">
+                          <span className="bg-emerald-500/20 text-emerald-100 px-4 py-2 rounded-full text-sm font-medium border border-emerald-400/30">
+                            {terms.find(t => t.id === selectedTerm)!.name}
+                          </span>
+                        </div>
+                        <p className="text-emerald-100 text-lg font-medium">
+                          {new Date(terms.find(t => t.id === selectedTerm)!.examPeriodStart).toLocaleDateString('en-US', { 
+                            month: 'long', 
+                            day: 'numeric',
+                            year: 'numeric' 
+                          })} - {new Date(terms.find(t => t.id === selectedTerm)!.examPeriodEnd).toLocaleDateString('en-US', { 
+                            month: 'long', 
+                            day: 'numeric',
+                            year: 'numeric' 
+                          })}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  {/* Summary Panel */}
-                  <div className="w-72 bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <h2 className="font-semibold mb-2">Summary</h2>
-                    <p className="text-gray-600 text-sm">No unavailability slots selected yet.</p>
-                    <div className="text-gray-700 text-sm mt-2">0 of 72 hours not available</div>
-                  </div>
-                </div>
+                )}
+                
+                <FinalExamCalendar
+                  examPeriodStart={new Date(terms.find(t => t.id === selectedTerm)!.examPeriodStart)}
+                  examPeriodEnd={new Date(terms.find(t => t.id === selectedTerm)!.examPeriodEnd)}
+                  onAvailabilityChange={(slots) => {
+                    setUnavailableSlots(slots);
+                  }}
+                  existingUnavailability={[]}
+                />
                 <div className="flex items-center gap-3 mt-8">
                   <button
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded shadow disabled:bg-gray-300"
-                    disabled={true}
+                    onClick={saveAvailability}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2 rounded shadow disabled:bg-gray-300"
+                    disabled={!isConfirmed || isSaving}
                   >
-                    Save Availability
+                    {isSaving ? 'Saving...' : 'Save Availability'}
                   </button>
                   <label className="flex items-center gap-2 text-gray-700">
                     <input
                       type="checkbox"
-                      disabled={true}
+                      checked={isConfirmed}
+                      onChange={(e) => setIsConfirmed(e.target.checked)}
+                      disabled={isSaving}
                     />
                     I confirm this is my final availability for the exam period.
                   </label>
