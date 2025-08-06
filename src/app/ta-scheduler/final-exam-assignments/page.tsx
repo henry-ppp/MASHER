@@ -183,11 +183,11 @@ export default function FinalExamAssignmentsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50 text-gray-800">
+    <div className="flex h-screen bg-gray-50 text-gray-800 overflow-hidden">
       <AnalyticsSidebar />
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
-        <main className="p-8">
+        <main className="flex-1 overflow-y-auto p-8">
           <div className="max-w-7xl mx-auto">
             {/* Header */}
             <div className="mb-8">

@@ -202,6 +202,40 @@ export default function FinalExamScheduleManager({ terms }: FinalExamScheduleMan
     }
   };
 
+  const handleRemoveSchedule = async (offeringId: string) => {
+    if (!confirm('Are you sure you want to remove this final exam schedule?')) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      const schedule = schedules.find(s => s.offeringId === offeringId);
+      
+      if (!schedule) {
+        alert('Schedule not found');
+        return;
+      }
+
+      const response = await fetch(`/api/final-exam/submissions/${schedule.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        loadSchedules(selectedTerm);
+        setSelectedOffering('');
+      } else {
+        alert('Failed to remove schedule: ' + data.error);
+      }
+    } catch (error) {
+      console.error('Failed to remove schedule:', error);
+      alert('Failed to remove schedule');
+    }
+  };
+
   const getSchedulesForDate = (date: Date) => {
     const dateStr = date.toISOString().split('T')[0];
     return schedules.filter(schedule => 
@@ -260,6 +294,24 @@ export default function FinalExamScheduleManager({ terms }: FinalExamScheduleMan
                 <div
                   key={index}
                   onClick={() => handleDateClick(date)}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'copy';
+                    e.currentTarget.classList.add('bg-orange-100', 'border-orange-400');
+                  }}
+                  onDragLeave={(e) => {
+                    e.currentTarget.classList.remove('bg-orange-100', 'border-orange-400');
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.currentTarget.classList.remove('bg-orange-100', 'border-orange-400');
+                    const offeringId = e.dataTransfer.getData('text/plain');
+                    if (offeringId) {
+                      setSelectedDate(date);
+                      setSelectedOffering(offeringId);
+                      setShowCreateModal(true);
+                    }
+                  }}
                   className={`
                     min-h-[120px] p-2 border border-gray-200 cursor-pointer
                     hover:bg-orange-50 hover:border-orange-300 transition-colors
@@ -340,6 +392,61 @@ export default function FinalExamScheduleManager({ terms }: FinalExamScheduleMan
       {/* Calendar */}
       {renderCalendar()}
 
+      {/* Course Offerings Drag Area */}
+      {selectedTerm && (
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <BookOpen className="h-5 w-5 mr-2 text-gray-500" />
+            Course Offerings - Drag to Schedule
+          </h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {offerings.map((offering) => {
+              const hasSchedule = schedules.some(schedule => schedule.offeringId === offering.id);
+              
+              return (
+                <div
+                  key={offering.id}
+                  draggable={!hasSchedule}
+                  onDragStart={(e) => {
+                    if (!hasSchedule) {
+                      e.dataTransfer.setData('text/plain', offering.id);
+                      e.dataTransfer.effectAllowed = 'copy';
+                    }
+                  }}
+                  className={`p-3 rounded-lg border-2 transition-all ${
+                    hasSchedule
+                      ? 'border-gray-200 bg-gray-100 cursor-not-allowed'
+                      : 'border-blue-200 bg-blue-50 hover:border-blue-300 hover:bg-blue-100 cursor-grab active:cursor-grabbing'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="font-medium text-sm text-gray-900">
+                      {offering.courseCode}
+                    </div>
+                    {hasSchedule && (
+                      <div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                        Scheduled
+                      </div>
+                    )}
+                  </div>
+                  <div className="text-xs text-gray-600 truncate mb-1">
+                    {offering.courseName}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {offering.instructorName}
+                  </div>
+                  {!hasSchedule && (
+                    <div className="text-xs text-blue-600 mt-2 font-medium">
+                      Drag to calendar date
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
              {/* Enhanced Create Schedule Modal */}
        {showCreateModal && selectedDate && (
          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -373,6 +480,7 @@ export default function FinalExamScheduleManager({ terms }: FinalExamScheduleMan
                  <div className="space-y-2">
                    {offerings.map((offering) => {
                      const hasSchedule = schedules.some(schedule => schedule.offeringId === offering.id);
+                     const schedule = schedules.find(s => s.offeringId === offering.id);
                      
                      return (
                        <div
@@ -380,7 +488,7 @@ export default function FinalExamScheduleManager({ terms }: FinalExamScheduleMan
                          onClick={() => !hasSchedule && setSelectedOffering(offering.id)}
                          className={`p-3 rounded-lg border-2 transition-all ${
                            hasSchedule
-                             ? 'border-gray-200 bg-gray-100 cursor-not-allowed'
+                             ? 'border-gray-200 bg-gray-100'
                              : selectedOffering === offering.id
                              ? 'border-orange-500 bg-orange-50 cursor-pointer'
                              : 'border-gray-200 hover:border-gray-300 cursor-pointer'
@@ -391,8 +499,19 @@ export default function FinalExamScheduleManager({ terms }: FinalExamScheduleMan
                              {offering.courseCode}
                            </div>
                            {hasSchedule && (
-                             <div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                               Scheduled
+                             <div className="flex items-center space-x-2">
+                               <div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                                 Scheduled
+                               </div>
+                               <button
+                                 onClick={(e) => {
+                                   e.stopPropagation();
+                                   handleRemoveSchedule(offering.id);
+                                 }}
+                                 className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full hover:bg-red-200 transition-colors"
+                               >
+                                 Remove
+                               </button>
                              </div>
                            )}
                          </div>
@@ -402,9 +521,9 @@ export default function FinalExamScheduleManager({ terms }: FinalExamScheduleMan
                          <div className="text-xs text-gray-500 mt-1">
                            Instructor: {offering.instructorName}
                          </div>
-                         {hasSchedule && (
+                         {hasSchedule && schedule && (
                            <div className="text-xs text-gray-400 mt-1">
-                             Final exam already scheduled
+                             Final exam scheduled for {new Date(schedule.start).toLocaleDateString()} at {new Date(schedule.start).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                            </div>
                          )}
                        </div>
