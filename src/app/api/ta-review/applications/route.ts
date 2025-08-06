@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Access denied. TA Scheduler role required.' }, { status: 403 });
     }
 
-    // Fetch TA applications with related data
+    // First, fetch TA applications with basic data (no allocations to avoid duplicates)
     const applications = await db
       .select({
         id: schema.taApplications.id,
@@ -44,7 +44,16 @@ export async function GET(request: NextRequest) {
         relevantCourses: schema.applicationData.relevantCourses,
         teachingExperience: schema.applicationData.teachingExperience,
         applicantId: schema.taApplications.applicantId,
-        // Allocation information
+      })
+      .from(schema.taApplications)
+      .leftJoin(schema.applicationData, eq(schema.taApplications.id, schema.applicationData.taApplicationId))
+      .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
+      .orderBy(desc(schema.taApplications.appliedAt));
+
+    // Then, fetch allocation data separately for each application
+    const allocationData = await db
+      .select({
+        applicationId: schema.taAllocations.applicationId,
         allocationId: schema.taAllocations.id,
         allocationStatus: schema.taAllocations.status,
         assignedHours: schema.taAllocations.assignedHours,
@@ -55,57 +64,68 @@ export async function GET(request: NextRequest) {
         section: schema.courseOfferings.section,
         termCode: schema.terms.code,
       })
-      .from(schema.taApplications)
-      .leftJoin(schema.applicationData, eq(schema.taApplications.id, schema.applicationData.taApplicationId))
-      .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
-      .leftJoin(schema.taAllocations, eq(schema.taApplications.id, schema.taAllocations.applicationId))
+      .from(schema.taAllocations)
       .leftJoin(schema.taRequests, eq(schema.taAllocations.requestId, schema.taRequests.id))
       .leftJoin(schema.courseOfferings, eq(schema.taRequests.offeringId, schema.courseOfferings.id))
       .leftJoin(schema.courses, eq(schema.courseOfferings.courseId, schema.courses.id))
-      .leftJoin(schema.terms, eq(schema.courseOfferings.termId, schema.terms.id))
-      .orderBy(desc(schema.taApplications.appliedAt));
+      .leftJoin(schema.terms, eq(schema.courseOfferings.termId, schema.terms.id));
+
+    // Group allocations by application ID
+    const allocationsByApplication = allocationData.reduce((acc, allocation) => {
+      if (!acc[allocation.applicationId]) {
+        acc[allocation.applicationId] = [];
+      }
+      acc[allocation.applicationId].push({
+        allocationId: allocation.allocationId,
+        allocationStatus: allocation.allocationStatus,
+        assignedHours: allocation.assignedHours,
+        dutyName: allocation.dutyName,
+        courseCode: allocation.courseSubject + ' ' + allocation.courseNumber,
+        courseName: allocation.courseTitle,
+        sectionCode: allocation.section,
+        termCode: allocation.termCode,
+      });
+      return acc;
+    }, {} as Record<string, any[]>);
 
     // Transform the data to match the frontend interface
-    const transformedApplications = applications.map(app => ({
-      id: app.id,
-      studentName: app.studentName || 'Unknown Student',
-      studentNumber: app.studentNumber || 'N/A',
-      email: app.email || 'No email available',
-      program: app.program || 'Not specified',
-      gpa: app.gpa || 0,
-      percentage: app.percentage || 0,
-      programLevel: app.programLevel || 'Not specified',
-      yearStanding: app.yearStanding || 'Not specified',
-      department: app.department || 'Not specified',
-      status: app.status,
-      appliedAt: app.appliedAt.toISOString(),
-      preferredCourses: app.courseDisplayNames || app.preferredCourses || [],
-      preferredDomains: app.preferredDomains || [],
-      preferredTerms: app.preferredTerms || [],
-      coursePriorities: app.coursePriorities || [],
-      experience: app.experience || 'No experience specified',
-      skills: app.skills || [],
-      qualifications: app.qualifications || [],
-      relevantCourses: app.relevantCourses || [],
-      teachingExperience: app.teachingExperience || 'No teaching experience specified',
-      // Allocation information
-      allocationId: app.allocationId,
-      allocationStatus: app.allocationStatus,
-      assignedHours: app.assignedHours,
-      dutyName: app.dutyName,
-      courseCode: app.courseSubject + ' ' + app.courseNumber,
-      courseName: app.courseTitle,
-      sectionCode: app.section,
-      termCode: app.termCode,
-    }));
+    const transformedApplications = applications.map(app => {
+      const allocations = allocationsByApplication[app.id] || [];
+      
+      return {
+        id: app.id,
+        studentName: app.studentName || 'Unknown Student',
+        studentNumber: app.studentNumber || 'N/A',
+        email: app.email || 'No email available',
+        program: app.program || 'Not specified',
+        gpa: app.gpa || 0,
+        percentage: app.percentage || 0,
+        programLevel: app.programLevel || 'Not specified',
+        yearStanding: app.yearStanding || 'Not specified',
+        department: app.department || 'Not specified',
+        status: app.status,
+        appliedAt: app.appliedAt.toISOString(),
+        preferredCourses: app.courseDisplayNames || app.preferredCourses || [],
+        preferredDomains: app.preferredDomains || [],
+        preferredTerms: app.preferredTerms || [],
+        coursePriorities: app.coursePriorities || [],
+        experience: app.experience || 'No experience specified',
+        skills: app.skills || [],
+        qualifications: app.qualifications || [],
+        relevantCourses: app.relevantCourses || [],
+        teachingExperience: app.teachingExperience || 'No teaching experience specified',
+        // Allocation information - now an array of all allocations
+        allocations: allocations,
+      };
+    });
 
     console.log('Debug: Found applications:', transformedApplications.length);
     console.log('Debug: Raw applications:', applications.length);
     console.log('Debug: Sample application data:', transformedApplications.slice(0, 2).map(app => ({
       id: app.id,
       studentName: app.studentName,
+      allocationsCount: app.allocations.length,
       preferredCourses: app.preferredCourses,
-      courseDisplayNames: applications.find(a => a.id === app.id)?.courseDisplayNames
     })));
 
     return NextResponse.json(transformedApplications);
