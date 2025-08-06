@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { finalExamSchedules, finalExamUnavailability, courseOfferings, users, taAllocations, taApplications } from '@/db/schema';
-import { eq, and, sql, or, not, overlaps } from 'drizzle-orm';
+import { eq, and, sql, or, not } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
 
 export async function GET(request: NextRequest) {
@@ -42,25 +42,27 @@ export async function GET(request: NextRequest) {
 
     const examSchedule = schedule[0];
 
-    // Get all TAs with allocations for this term
-    const tasWithAllocations = await db
+    // Get all TAs who have submitted unavailability for this term
+    const tasWithUnavailability = await db
       .select({
         taId: users.id,
         taName: users.preferredName,
         taEmail: users.ubcEmail,
-        allocationId: taAllocations.id,
-        allocationStatus: taAllocations.status,
-        applicationId: taApplications.id,
-        applicationStatus: taApplications.status,
+        allocationId: finalExamUnavailability.taAllocationId,
+        applicationId: finalExamUnavailability.taApplicationId,
       })
       .from(users)
-      .innerJoin(taApplications, eq(users.id, taApplications.applicantId))
-      .innerJoin(taAllocations, eq(taApplications.id, taAllocations.applicationId))
-      .where(and(
-        eq(taApplications.termId, examSchedule.termId),
-        eq(taApplications.status, 'pending'),
-        eq(taAllocations.status, 'accepted')
-      ));
+      .innerJoin(finalExamUnavailability, eq(users.id, finalExamUnavailability.userId))
+      .where(eq(finalExamUnavailability.termId, examSchedule.termId))
+      .groupBy(users.id, users.preferredName, users.ubcEmail, finalExamUnavailability.taAllocationId, finalExamUnavailability.taApplicationId);
+
+    console.log('TAs with unavailability found:', tasWithUnavailability.length);
+    console.log('Exam schedule:', {
+      id: examSchedule.id,
+      start: examSchedule.start,
+      end: examSchedule.end,
+      termId: examSchedule.termId
+    });
 
     // Get unavailability for all TAs in this term
     const unavailability = await db
@@ -71,6 +73,9 @@ export async function GET(request: NextRequest) {
       })
       .from(finalExamUnavailability)
       .where(eq(finalExamUnavailability.termId, examSchedule.termId));
+
+    console.log('Unavailability records found:', unavailability.length);
+    console.log('Unavailability data:', unavailability);
 
     // Group unavailability by user
     const unavailabilityByUser = unavailability.reduce((acc, slot) => {
@@ -85,7 +90,7 @@ export async function GET(request: NextRequest) {
     }, {} as Record<string, Array<{ start: Date; end: Date }>>);
 
     // Check each TA for conflicts
-    const availableTAs = tasWithAllocations.map(ta => {
+    const availableTAs = tasWithUnavailability.map(ta => {
       const userUnavailability = unavailabilityByUser[ta.taId] || [];
       
       // Check if any unavailability overlaps with the exam schedule
@@ -115,6 +120,15 @@ export async function GET(request: NextRequest) {
       };
     });
 
+    const finalAvailableTAs = availableTAs.filter(ta => ta.isAvailable);
+    const finalUnavailableTAs = availableTAs.filter(ta => !ta.isAvailable);
+
+    console.log('Final results:', {
+      totalTAs: availableTAs.length,
+      availableTAs: finalAvailableTAs.length,
+      unavailableTAs: finalUnavailableTAs.length
+    });
+
     return NextResponse.json({
       success: true,
       examSchedule: {
@@ -123,8 +137,8 @@ export async function GET(request: NextRequest) {
         end: examSchedule.end.toISOString(),
         termId: examSchedule.termId,
       },
-      availableTAs: availableTAs.filter(ta => ta.isAvailable),
-      unavailableTAs: availableTAs.filter(ta => !ta.isAvailable),
+      availableTAs: finalAvailableTAs,
+      unavailableTAs: finalUnavailableTAs,
       totalTAs: availableTAs.length,
     });
 

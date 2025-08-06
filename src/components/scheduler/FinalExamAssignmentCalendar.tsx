@@ -1022,17 +1022,31 @@ export default function FinalExamAssignmentCalendar({
                       </div>
                     </div>
                   ) : availableTAs.length === 0 ? (
-                    <div className="text-center py-12 bg-gradient-to-br from-red-50 to-red-100 rounded-2xl border border-red-200">
-                      <AlertTriangle className="h-16 w-16 text-red-400 mx-auto mb-4" />
-                      <h5 className="text-xl font-bold text-red-700 mb-2">No Available TAs</h5>
-                      <p className="text-red-600 mb-4">All TAs have scheduling conflicts</p>
-                      <Button 
-                        variant="outline" 
-                        className="border-red-300 text-red-700 hover:bg-red-50"
-                        onClick={() => setShowAssignmentModal(false)}
-                      >
-                        Review Conflicts
-                      </Button>
+                    <div className="text-center py-12 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl border border-orange-200">
+                      <AlertTriangle className="h-16 w-16 text-orange-400 mx-auto mb-4" />
+                      <h5 className="text-xl font-bold text-orange-700 mb-2">No Available TAs</h5>
+                      <p className="text-orange-600 mb-4">
+                        {unavailableTAs.length > 0 
+                          ? `All ${unavailableTAs.length} TAs have scheduling conflicts for this exam time`
+                          : 'No qualified TAs found for this course'
+                        }
+                      </p>
+                      <div className="flex justify-center">
+                        {unavailableTAs.length > 0 && (
+                          <Button 
+                            className="bg-orange-500 text-white hover:bg-orange-600"
+                            onClick={() => {
+                              // Scroll to conflicts section or expand it
+                              const conflictsSection = document.querySelector('[data-section="conflicts"]');
+                              if (conflictsSection) {
+                                conflictsSection.scrollIntoView({ behavior: 'smooth' });
+                              }
+                            }}
+                          >
+                            Review Conflicts
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   ) : (
                     <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
@@ -1085,7 +1099,7 @@ export default function FinalExamAssignmentCalendar({
 
                 {/* Conflicted TAs */}
                 {unavailableTAs.length > 0 && (
-                  <div>
+                  <div data-section="conflicts">
                     <div className="flex items-center space-x-3 mb-6">
                       <AlertTriangle className="h-6 w-6 text-red-600" />
                       <h4 className="text-xl font-bold text-gray-900">Unavailable TAs</h4>
