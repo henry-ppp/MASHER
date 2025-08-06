@@ -84,7 +84,7 @@ export default function TASchedulerSummaryCards({ term, filters = {} }: { term?:
                     aria-label={item.label}
                 >
                     <CardContent className="flex flex-col items-center justify-center py-8">
-                        <div className="text-4xl font-extrabold text-blue-700">
+                        <div className="text-4xl font-extrabold text-orange-600">
                             {item.value}
                         </div>
                         <div className="text-base text-gray-600 mt-2 text-center font-medium">

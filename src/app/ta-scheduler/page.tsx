@@ -168,11 +168,11 @@ export default function TASchedulerPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50 text-gray-800">
+    <div className="flex h-screen bg-gray-50 text-gray-800">
       <AnalyticsSidebar />
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
-        <main className="p-8">
+        <main className="flex-1 overflow-y-auto p-8">
           <section className="mb-6">
             <h2 className="text-xl font-semibold mb-4">
               {selectedTermName ? `${selectedTermName} Summary` : 'All Terms Summary'}
