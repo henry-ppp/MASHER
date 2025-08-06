@@ -19,7 +19,25 @@ Object.defineProperty(window, 'localStorage', {
 });
 
 // Mock child components to focus on page-level testing
-vi.mock('@/components/ui/sidebar', () => ({
+vi.mock('@/components/scheduler/Header', () => ({
+  default: () => <div data-testid="header">Header Component</div>,
+}));
+
+vi.mock('@/components/scheduler/StatCard', () => ({
+  default: ({ title, value }: { title: string; value: string }) => (
+    <div data-testid={`stat-card-${title}`}>StatCard: {title} - {value}</div>
+  ),
+}));
+
+vi.mock('@/components/scheduler/SchedulerFilters', () => ({
+  default: () => <div data-testid="scheduler-filters">SchedulerFilters Component</div>,
+}));
+
+vi.mock('@/components/scheduler/SchedulerTable', () => ({
+  default: () => <div data-testid="scheduler-table">SchedulerTable Component</div>,
+}));
+
+vi.mock('@/components/ui/updateSidebar', () => ({
   default: () => <div data-testid="analytics-sidebar">AnalyticsSidebar Component</div>,
 }));
 

@@ -15,7 +15,7 @@ vi.mock('@/components/ui/use-toast', () => ({
 }));
 
 // Mock the sidebar component
-vi.mock('@/components/ui/sidebar', () => ({
+vi.mock('@/components/ui/updateSidebar', () => ({
   default: () => <div data-testid="sidebar">Sidebar</div>,
 }));
 

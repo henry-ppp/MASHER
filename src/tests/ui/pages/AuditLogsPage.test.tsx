@@ -18,7 +18,7 @@ vi.mock('@/components/admin/sections/AuditLogs', () => ({
 }));
 
 // Mock the Sidebar component
-vi.mock('@/components/ui/sidebar', () => ({
+vi.mock('@/components/ui/updateSidebar', () => ({
   default: vi.fn(() => <div data-testid="sidebar">Sidebar</div>),
 }));
 

@@ -1,6 +1,7 @@
 "use client";
 
-import Sidebar from "@/components/ui/sidebar";
+import Sidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import Calendar from "@/components/scheduler/ta-assigning/Calendar";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
@@ -8,7 +9,6 @@ import TAPanel from "@/components/scheduler/ta-assigning/TAPanel";
 import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
-import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { useRouter } from "next/navigation";
 import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
@@ -453,48 +453,18 @@ export default function TASchedulingPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
         {/* Header */}
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-              {currentView === 'terms' && 'Select Term'}
-              {currentView === 'courses' && 'Select Course'}
-              {currentView === 'calendar' && `${selectedCourse?.code} Calendar`}
-            </h1>
-            <p className="text-gray-600">
-              {currentView === 'terms' && 'Select a term to assign TAs to courses'}
-              {currentView === 'courses' && `Select a course in ${selectedTerm?.name} to assign TAs to its sections`}
-              {currentView === 'calendar' && `Calendar view for ${selectedCourse?.code} - ${selectedCourse?.title}`}
-            </p>
-            {/* Breadcrumb info in header */}
-            {currentView === 'courses' && (
-              <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
-                <button onClick={handleBackToTerms} className="hover:text-orange-600 transition-colors">
-                  Terms
-                </button>
-                <ChevronLeft className="w-4 h-4" />
-                <span className="text-gray-900 font-medium">{selectedTerm?.name}</span>
-              </div>
-            )}
-            {currentView === 'calendar' && (
-              <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
-                <button onClick={handleBackToTerms} className="hover:text-orange-600 transition-colors">
-                  Terms
-                </button>
-                <ChevronLeft className="w-4 h-4" />
-                <button onClick={handleBackToCourses} className="hover:text-orange-600 transition-colors">
-                  {selectedTerm?.name}
-                </button>
-                <ChevronLeft className="w-4 h-4" />
-                <span className="text-gray-900 font-medium">{selectedCourse?.code}</span>
-              </div>
-            )}
-          </div>
-          <div className="flex items-center space-x-4">
-            {/* Assign TA button removed */}
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading={
+            currentView === 'terms' ? 'Select Term' :
+            currentView === 'courses' ? 'Select Course' :
+            currentView === 'calendar' ? `${selectedCourse?.code} Calendar` : 'TA Assigning'
+          }
+          subheading={
+            currentView === 'terms' ? 'Select a term to assign TAs to courses' :
+            currentView === 'courses' ? `Select a course in ${selectedTerm?.name} to assign TAs to its sections` :
+            currentView === 'calendar' ? `Calendar view for ${selectedCourse?.code} - ${selectedCourse?.title}` : ''
+          }
+        />
         
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto relative z-10">

@@ -2,6 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import Typography from '@mui/material/Typography';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import {
   Table,
   TableBody,
@@ -85,6 +90,8 @@ export default function AcademicManagement() {
   const [meetings, setMeetings] = useState<CourseMeetingWithRelations[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [userRoles, setUserRoles] = useState<string[]>([]);
   const [meetingFormData, setMeetingFormData] = useState<Partial<CourseMeeting>>({
     offeringId: '',
     dayOfWeek: undefined,
@@ -158,6 +165,78 @@ export default function AcademicManagement() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Get current user roles
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    setUserRoles(user.roles || []);
+  }, []);
+
+  // Get role-based color classes
+  const getRoleBasedColors = () => {
+    if (userRoles.includes('super_admin')) {
+      return {
+        bg: 'bg-purple-50',
+        border: 'border-purple-200',
+        title: 'text-purple-900',
+        text: 'text-purple-700',
+        button: 'bg-purple-600 hover:bg-purple-700 text-white',
+        buttonOutline: 'border-purple-600 text-purple-600 hover:bg-purple-50',
+        header: 'text-purple-900',
+        tableHeader: 'bg-purple-50 text-purple-900',
+        tableRow: 'hover:bg-purple-50',
+        code: 'text-purple-600',
+        badge: 'bg-purple-100 text-purple-800',
+        gradient: 'from-purple-600 to-purple-700'
+      };
+    } else if (userRoles.includes('admin')) {
+      return {
+        bg: 'bg-pink-50',
+        border: 'border-pink-200',
+        title: 'text-pink-900',
+        text: 'text-pink-700',
+        button: 'bg-pink-600 hover:bg-pink-700 text-white',
+        buttonOutline: 'border-pink-600 text-pink-600 hover:bg-pink-50',
+        header: 'text-pink-900',
+        tableHeader: 'bg-pink-50 text-pink-900',
+        tableRow: 'hover:bg-pink-50',
+        code: 'text-pink-600',
+        badge: 'bg-pink-100 text-pink-800',
+        gradient: 'from-pink-600 to-pink-700'
+      };
+    } else if (userRoles.includes('ta_scheduler')) {
+      return {
+        bg: 'bg-orange-50',
+        border: 'border-orange-200',
+        title: 'text-orange-900',
+        text: 'text-orange-700',
+        button: 'bg-orange-600 hover:bg-orange-700 text-white',
+        buttonOutline: 'border-orange-600 text-orange-600 hover:bg-orange-50',
+        header: 'text-orange-900',
+        tableHeader: 'bg-orange-50 text-orange-900',
+        tableRow: 'hover:bg-orange-50',
+        code: 'text-orange-600',
+        badge: 'bg-orange-100 text-orange-800',
+        gradient: 'from-orange-600 to-orange-700'
+      };
+    } else {
+      // Default fallback
+      return {
+        bg: 'bg-blue-50',
+        border: 'border-blue-200',
+        title: 'text-blue-900',
+        text: 'text-blue-700',
+        button: 'bg-blue-600 hover:bg-blue-700 text-white',
+        buttonOutline: 'border-blue-600 text-blue-600 hover:bg-blue-50',
+        header: 'text-blue-900',
+        tableHeader: 'bg-blue-50 text-blue-900',
+        tableRow: 'hover:bg-blue-50',
+        code: 'text-blue-600',
+        badge: 'bg-blue-100 text-blue-800',
+        gradient: 'from-blue-600 to-blue-700'
+      };
+    }
+  };
 
   const handleAddCourse = async (course: Partial<Course>) => {
     // Remove frontend duplicate check - let backend handle it
@@ -563,8 +642,58 @@ export default function AcademicManagement() {
     );
   }
 
+  const roleColors = getRoleBasedColors();
+
   return (
-    <div className="space-y-8">
+    <div>
+      <Accordion 
+        expanded={isExpanded}
+        onChange={(event, expanded) => setIsExpanded(expanded)}
+        sx={{ 
+          boxShadow: 'none', 
+          border: 'none', 
+          backgroundColor: isExpanded ? 'transparent' : 'rgba(0,0,0,0.02)', 
+          marginLeft: '-16px',
+          borderRadius: isExpanded ? '0' : '8px',
+          overflow: 'hidden'
+        }}
+        className={!isExpanded ? roleColors.bg : ''}
+      >
+        <AccordionSummary
+          expandIcon={<ArrowDropDownIcon sx={{ color: '#1f2937' }} />}
+          aria-controls="academic-content"
+          id="academic-header"
+          sx={{
+            backgroundColor: 'transparent',
+            borderRadius: '0',
+            padding: '8px 16px',
+            '&:hover': { backgroundColor: 'transparent' },
+            '& .MuiAccordionSummary-content': {
+              margin: '0',
+              alignItems: 'flex-start',
+              gap: '12px',
+              paddingLeft: '0'
+            }
+          }}
+        >
+          {isExpanded && <div className={roleColors.bg + " absolute inset-0 rounded-t-lg"}></div>}
+          <div className="relative z-10 flex items-start">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-4">
+                <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: '#1f2937' }}>
+                  Academic Management
+                </Typography>
+                <span className="text-gray-400">|</span>
+                <Typography component="div" sx={{ fontSize: '0.875rem', color: '#6b7280' }}>
+                  Manage courses, offerings, and meetings
+                </Typography>
+              </div>
+            </div>
+          </div>
+        </AccordionSummary>
+        
+        <AccordionDetails sx={{ padding: '0', backgroundColor: 'white' }}>
+          <div className="space-y-8 p-6 rounded-b-lg">
 
       <Tabs defaultValue="hierarchy">
         <TabsList>
@@ -817,6 +946,9 @@ export default function AcademicManagement() {
         cancelText="Cancel"
         variant="destructive"
       />
+          </div>
+        </AccordionDetails>
+      </Accordion>
     </div>
   );
 } 

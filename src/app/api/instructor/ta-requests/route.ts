@@ -72,6 +72,7 @@ export async function POST(request: NextRequest) {
       numberOfTAs,
       totalHours,
       requiredSkills,
+      status = 'submitted', // Default to submitted, not draft
       additionalRequirements,
       preferredSchedule,
       priority,
@@ -134,46 +135,51 @@ export async function POST(request: NextRequest) {
           throw new Error('You are not assigned to this course offering');
         }
 
-        // Check for existing active request
-        const existingRequest = await db
-          .select()
-          .from(taRequests)
-          .where(
-            and(
-              eq(taRequests.offeringId, offeringId),
-              eq(taRequests.requestedBy, payload.userId),
-              eq(taRequests.isDeleted, false),
-              eq(taRequests.status, 'draft')
-            )
-          );
+    // Check for existing active request (only if creating a draft)
+    if (status === 'draft') {
+      const existingRequest = await db
+        .select()
+        .from(taRequests)
+        .where(
+          and(
+            eq(taRequests.offeringId, offeringId),
+            eq(taRequests.requestedBy, payload.userId),
+            eq(taRequests.isDeleted, false),
+            eq(taRequests.status, 'draft')
+          )
+        );
 
-        if (existingRequest.length > 0) {
-          throw new Error('You already have a draft request for this course offering');
-        }
+      if (existingRequest.length > 0) {
+        return NextResponse.json(
+          { error: 'You already have a draft request for this course offering' },
+          { status: 409 }
+        );
+      }
+    }
 
-        // Create new TA request
-        const [newRequest] = await db
-          .insert(taRequests)
-          .values({
-            offeringId,
-            requestedBy: payload.userId,
-            status: 'draft',
-            numberOfTAs,
-            totalHours,
-            requiredSkills,
-            requestedAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .returning({
-            id: taRequests.id,
-            offeringId: taRequests.offeringId,
-            status: taRequests.status,
-            numberOfTAs: taRequests.numberOfTAs,
-            totalHours: taRequests.totalHours,
-            requiredSkills: taRequests.requiredSkills,
-            requestedAt: taRequests.requestedAt,
-            updatedAt: taRequests.updatedAt,
-          });
+    // Create new TA request
+    const [newRequest] = await db
+      .insert(taRequests)
+      .values({
+        offeringId,
+        requestedBy: payload.userId,
+        status: status, // Use the status from request body (defaults to 'submitted')
+        numberOfTAs,
+        totalHours,
+        requiredSkills,
+        requestedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .returning({
+        id: taRequests.id,
+        offeringId: taRequests.offeringId,
+        status: taRequests.status,
+        numberOfTAs: taRequests.numberOfTAs,
+        totalHours: taRequests.totalHours,
+        requiredSkills: taRequests.requiredSkills,
+        requestedAt: taRequests.requestedAt,
+        updatedAt: taRequests.updatedAt,
+      });
 
         return newRequest;
       },

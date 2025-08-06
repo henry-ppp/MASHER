@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Sidebar from "@/components/ui/sidebar";
+import Sidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import ApplicationPreferencesForm from "@/components/ta-application-workflow/applications-preferences/ApplicationPreferencesForm";
-import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
 import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
@@ -167,18 +167,10 @@ export default function DomainSelectionPage() {
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-              TA Application - Term & Course Preferences
-            </h1>
-            <p className="text-gray-600">Step 3: Domain & Course Selection</p>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="TA Application - Term & Course Preferences"
+          subheading="Step 3: Domain & Course Selection"
+        />
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">

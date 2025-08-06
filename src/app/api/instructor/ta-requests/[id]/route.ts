@@ -294,10 +294,13 @@ export async function DELETE(
 
         const currentRequest = existingRequest[0];
 
-        // Only allow deletion of draft or cancelled requests
-        if (currentRequest.status !== 'draft' && currentRequest.status !== 'cancelled') {
-          throw new Error('Can only delete draft or cancelled requests');
-        }
+    // Only allow deletion of draft, submitted, partially_filled, or cancelled requests
+    if (currentRequest.status !== 'draft' && currentRequest.status !== 'submitted' && currentRequest.status !== 'partially_filled' && currentRequest.status !== 'cancelled') {
+      return NextResponse.json(
+        { error: 'Can only delete draft, submitted, partially_filled, or cancelled requests' },
+        { status: 400 }
+      );
+    }
 
         // Soft delete the request
         await db

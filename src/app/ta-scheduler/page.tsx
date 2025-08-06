@@ -1,9 +1,9 @@
 "use client";
-import Header from '@/components/Header';
+import UpdateHeader from '@/components/ui/updateHeader';
 import TASchedulerSummaryCards from '@/components/scheduler/TASchedulerSummaryCards';
 import SchedulerFilters from '@/components/scheduler/SchedulerFilters';
 import SchedulerTable from '@/components/scheduler/SchedulerTable';
-import AnalyticsSidebar from '@/components/ui/sidebar';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Filters, CourseData } from '@/types/ta-scheduler';
@@ -171,7 +171,10 @@ export default function TASchedulerPage() {
     <div className="flex h-screen bg-gray-50 text-gray-800">
       <AnalyticsSidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
+        <UpdateHeader 
+          heading="TA Scheduler Dashboard"
+          subheading="Manage TA assignments and course scheduling"
+        />
         <main className="flex-1 overflow-y-auto p-8">
           <section className="mb-6">
             <h2 className="text-xl font-semibold mb-4">

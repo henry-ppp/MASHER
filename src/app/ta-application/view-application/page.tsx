@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import AnalyticsSidebar from "@/components/ui/sidebar";
-import ProfileButton from "@/components/ProfileButton";
+import AnalyticsSidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { 
   User, 
@@ -306,26 +306,10 @@ export default function ViewApplicationPage() {
       <div className="flex h-screen overflow-hidden">
         <AnalyticsSidebar />
         <div className="flex-1 flex flex-col relative">
-          <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={handleBackToList}
-                className={`p-2 rounded-lg ${colorScheme.accentBg} ${colorScheme.accentBorder} border ${colorScheme.accentColor} hover:shadow-md transition-all`}
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div>
-                <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-                  Application Details
-                </h1>
-                <p className="text-gray-600">Submitted on {formatDate(selectedApplication.submittedAt)}</p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <NotificationsButton />
-              <ProfileButton />
-            </div>
-          </header>
+          <UpdateHeader 
+            heading="Application Details"
+            subheading={`Submitted on ${formatDate(selectedApplication.submittedAt)}`}
+          />
           
           <main className="flex-1 overflow-y-auto relative z-10">
             <div className="p-8">
@@ -808,18 +792,10 @@ export default function ViewApplicationPage() {
     <div className="flex h-screen overflow-hidden">
       <AnalyticsSidebar />
       <div className="flex-1 flex flex-col relative">
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className={`text-3xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-              My Applications
-            </h1>
-            <p className="text-gray-600 text-lg">Track and manage your TA applications</p>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="My Applications"
+          subheading="Track and manage your TA applications"
+        />
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">

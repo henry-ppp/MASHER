@@ -3,8 +3,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Sidebar from "@/components/ui/sidebar";
-import ProfileButton from "@/components/ProfileButton";
+import Sidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 
@@ -145,18 +145,10 @@ export default function TAApplicationPage() {
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
         <div className="flex-1 flex flex-col relative">
-          <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-            <div>
-              <h1 className={`text-3xl font-bold bg-gradient-to-r ${colorScheme.titleGradient} bg-clip-text text-transparent`}>
-                TA Application
-              </h1>
-              <p className="text-gray-600 text-lg">Complete your Teaching Assistant application</p>
-            </div>
-            <div className="flex items-center space-x-4">
-              <NotificationsButton />
-              <ProfileButton />
-            </div>
-          </header>
+          <UpdateHeader 
+            heading="TA Application"
+            subheading="Complete your Teaching Assistant application"
+          />
           <main className="flex-1 flex items-center justify-center">
             <div className="text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
@@ -172,18 +164,10 @@ export default function TAApplicationPage() {
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className={`text-3xl font-bold bg-gradient-to-r ${colorScheme.titleGradient} bg-clip-text text-transparent`}>
-              TA Application
-            </h1>
-            <p className="text-gray-600 text-lg">Complete your Teaching Assistant application</p>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="TA Application"
+          subheading="Complete your Teaching Assistant application"
+        />
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">

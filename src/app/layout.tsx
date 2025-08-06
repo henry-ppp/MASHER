@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster"
-import SessionInitializer from "@/components/SessionInitializer";
+import { GlobalLogoutModalProvider } from "@/components/ui/GlobalLogoutModal";
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -24,9 +24,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <SessionInitializer />
-        {children}
-        <Toaster />
+        <GlobalLogoutModalProvider>
+          {children}
+          <Toaster />
+        </GlobalLogoutModalProvider>
       </body>
     </html>
   );

@@ -4,8 +4,8 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import Sidebar from '@/components/ui/sidebar';
-import ProfileIcon from '@/components/ProfileButton';
+import Sidebar from '@/components/ui/updateSidebar';
+import UpdateHeader from '@/components/ui/updateHeader';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -199,9 +199,10 @@ export default function StatisticsPage() {
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-auto">
-          <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center">
-            <h1 className="text-2xl font-bold">Statistics Courses</h1>
-          </header>
+          <UpdateHeader 
+            heading="Statistics Courses"
+            subheading="Master the science of data analysis"
+          />
           <main className="flex-1 p-6 flex items-center justify-center">
             <Card className="max-w-md">
               <CardHeader>
@@ -230,13 +231,10 @@ export default function StatisticsPage() {
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-auto">
-        <header className="bg-white border-b border-[#dfdfdf] p-4 flex justify-between items-center flex-shrink-0">
-          <div>
-            <h1 className="text-2xl font-bold">Statistics Courses</h1>
-            <p className="text-gray-600">Master the art of data analysis</p>
-          </div>
-          <ProfileIcon />
-        </header>
+        <UpdateHeader 
+          heading="Statistics Courses"
+          subheading="Master the art of data analysis"
+        />
         
         <main className="flex-1 overflow-y-auto relative">
           <DataVisualizationAnimation />
