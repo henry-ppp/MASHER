@@ -228,13 +228,8 @@ export default function TAReviewPage() {
     <div className="flex min-h-screen bg-gray-50 text-gray-800">
       <AnalyticsSidebar />
       <div className="flex-1 flex flex-col">
-        <Header />
+        <Header title="TA Review" />
         <main className="p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">TA Review</h1>
-            <p className="text-gray-600">Review instructor-submitted TA needs and manage student applications</p>
-          </div>
-
           {/* Tab Navigation */}
           <div className="mb-6">
             <div className="border-b border-gray-200">
