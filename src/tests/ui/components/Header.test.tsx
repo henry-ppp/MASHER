@@ -20,7 +20,7 @@ describe('Header', () => {
     expect(header).toBeInTheDocument();
 
     // Check if the title is rendered correctly
-    expect(screen.getByRole('heading', { name: /TA Scheduler Dashboard/i, level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Analytics/i, level: 1 })).toBeInTheDocument();
 
     // Check if the child components are rendered
     expect(screen.getByTestId('profile-button')).toBeInTheDocument();
@@ -37,7 +37,7 @@ describe('Header', () => {
     render(<Header />);
     
     const heading = screen.getByRole('heading', { level: 1 });
-    expect(heading).toHaveTextContent('TA Scheduler Dashboard');
+    expect(heading).toHaveTextContent('Analytics');
     expect(heading).toHaveClass('text-2xl', 'font-bold');
   });
 }); 

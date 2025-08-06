@@ -24,6 +24,6 @@ describe('Dashboard Page', () => {
       </GlobalLogoutModalProvider>
     );
     // Check for a unique loading message to avoid multiple matches
-    expect(screen.getByText(/loading your workspace/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading authorization/i)).toBeInTheDocument();
   });
 }); 
