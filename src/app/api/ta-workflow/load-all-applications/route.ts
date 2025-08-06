@@ -8,6 +8,26 @@ import { users } from "@/db/schema/users";
 import { documents } from "@/db/schema/documents";
 import { eq, inArray } from "drizzle-orm";
 
+// Map database status to frontend status
+function mapDatabaseStatusToFrontend(dbStatus: string | null): 'draft' | 'submitted' | 'reviewed' | 'accepted' | 'rejected' {
+  if (!dbStatus) return 'draft';
+  
+  switch (dbStatus) {
+    case 'pending':
+      return 'submitted';
+    case 'interview':
+      return 'reviewed';
+    case 'offered':
+      return 'accepted';
+    case 'rejected':
+      return 'rejected';
+    case 'withdrawn':
+      return 'rejected';
+    default:
+      return 'draft';
+  }
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -232,7 +252,7 @@ export async function GET(req: Request) {
             availability: availability
           },
           availabilityBlocks: availabilityData, // Add raw availability blocks data
-          status: appData?.status || 'draft',
+          status: mapDatabaseStatusToFrontend(taApp.status),
           submittedAt: appData?.submittedAt?.toISOString(),
           applicationId: taApp.id,
         };
@@ -252,7 +272,7 @@ export async function GET(req: Request) {
 
         return {
           id: taApp.id,
-          status: appData?.status || 'draft',
+          status: mapDatabaseStatusToFrontend(taApp.status),
           submittedAt: appData?.submittedAt?.toISOString() || taApp.appliedAt?.toISOString() || new Date().toISOString(),
           term: appData?.preferredTerms?.[0] || 'Unknown Term',
           sections: sections,

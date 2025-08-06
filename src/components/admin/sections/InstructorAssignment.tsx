@@ -317,6 +317,11 @@ export default function InstructorAssignment() {
       setSelectedInstructor('');
       setSelectedOffering('');
       await fetchData();
+      
+      // Call the callback if provided
+      if (onInstructorAssigned) {
+        onInstructorAssigned();
+      }
     } catch (error) {
       console.error('Error assigning instructor:', error);
       toast({

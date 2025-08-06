@@ -43,6 +43,7 @@ interface EventInfoSidebarProps {
   externalEditMode?: boolean;
   onExternalEditEnd?: () => void;
   temporaryEvent?: CalendarEvent | null;
+  loading?: boolean;
 }
 
 // Helper to detect if selectedEvent is a section/meeting (from backend)
@@ -72,7 +73,8 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   externalEditEvent,
   externalEditMode,
   onExternalEditEnd,
-  temporaryEvent
+  temporaryEvent,
+  loading = false
 }) => {
   const [mode, setMode] = useState<'list' | 'add' | 'view' | 'edit'>('list');
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
@@ -133,76 +135,93 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   // Determine if user can see scheduled events
   const canSeeScheduledEvents = userRoles.includes('ta') || userRoles.includes('instructor') || userRoles.includes('admin');
 
+  // Loading component
+  const LoadingView = () => (
+    <div className="flex items-center justify-center min-h-[400px]">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
+        <p className="text-gray-600">Loading schedule...</p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 lg:p-6 w-full">
-      {/* Only show the top bar in list mode */}
-      {mode === 'list' && (
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-          <h2 className="text-xl font-semibold text-gray-800">Schedule</h2>
-        </div>
-      )}
-
-      {/* Responsive card container for event/section lists */}
-      {mode === 'list' ? (
-        <div className="flex flex-wrap gap-6 justify-start items-stretch w-full">
-          <EventListView
-            events={canSeeScheduledEvents ? events : []}
-            allCourseMeetings={allCourseMeetings}
-            onEventClick={handleEventClick}
-            onDeleteEvent={onDeleteEvent}
-            onEditEvent={handleEditEvent}
-            onAddEventClick={canSeeScheduledEvents ? handleAddEventClick : undefined}
-            onEditSection={handleEditSection}
-            onDeleteSection={handleDeleteSection}
-          />
-        </div>
-      ) : mode === 'add' ? (
+      {/* Show loading state */}
+      {loading ? (
+        <LoadingView />
+      ) : (
         <>
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
-            <BackToListButton onClick={handleBackToList} />
-          </div>
-          <EventDetails
-            onSave={handleSaveEvent}
-            onCancel={handleCancelAdd}
-            preFilledDates={slotDates}
-            preFilledEvent={temporaryEvent}
-            onTitleChange={onTitleChange}
-          />
-        </>
-      ) : mode === 'edit' ? (
-        <>
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
-            <BackToListButton onClick={handleBackToList} />
-          </div>
-          <EventDetails
-            onSave={handleSaveEvent}
-            onCancel={handleCancelAdd}
-            preFilledEvent={editingEvent}
-            onTitleChange={onTitleChange}
-          />
-        </>
-      ) : selectedEvent && mode === 'view' ? (
-        <>
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
-            <h2 className="text-xl font-semibold text-gray-800">Details</h2>
-            <BackToListButton onClick={handleBackToList} />
-          </div>
-          {isSectionMeeting(selectedEvent) ? (
-            <SectionDetails meeting={selectedEvent} onEdit={handleEditSection} onDelete={handleDeleteSection} />
-          ) : (
-            <EventDetails
-              preFilledEvent={Array.isArray(selectedEvent) ? null : selectedEvent}
-              readOnly
-              onSave={() => {}}
-              onCancel={() => {}}
-              onEdit={handleEditEvent}
-              onDelete={onDeleteEvent}
-            />
+          {/* Only show the top bar in list mode */}
+          {mode === 'list' && (
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+              <h2 className="text-xl font-semibold text-gray-800">Schedule</h2>
+            </div>
           )}
+
+          {/* Responsive card container for event/section lists */}
+          {mode === 'list' ? (
+            <div className="flex flex-wrap gap-6 justify-start items-stretch w-full">
+              <EventListView
+                events={canSeeScheduledEvents ? events : []}
+                allCourseMeetings={allCourseMeetings}
+                onEventClick={handleEventClick}
+                onDeleteEvent={onDeleteEvent}
+                onEditEvent={handleEditEvent}
+                onAddEventClick={canSeeScheduledEvents ? handleAddEventClick : undefined}
+                onEditSection={handleEditSection}
+                onDeleteSection={handleDeleteSection}
+              />
+            </div>
+          ) : mode === 'add' ? (
+            <>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+                <h2 className="text-xl font-semibold text-gray-800">Details</h2>
+                <BackToListButton onClick={handleBackToList} />
+              </div>
+              <EventDetails
+                onSave={handleSaveEvent}
+                onCancel={handleCancelAdd}
+                preFilledDates={slotDates}
+                preFilledEvent={temporaryEvent}
+                onTitleChange={onTitleChange}
+              />
+            </>
+          ) : mode === 'edit' ? (
+            <>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+                <h2 className="text-xl font-semibold text-gray-800">Details</h2>
+                <BackToListButton onClick={handleBackToList} />
+              </div>
+              <EventDetails
+                onSave={handleSaveEvent}
+                onCancel={handleCancelAdd}
+                preFilledEvent={editingEvent}
+                onTitleChange={onTitleChange}
+              />
+            </>
+          ) : selectedEvent && mode === 'view' ? (
+            <>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3 sm:gap-0">
+                <h2 className="text-xl font-semibold text-gray-800">Details</h2>
+                <BackToListButton onClick={handleBackToList} />
+              </div>
+              {isSectionMeeting(selectedEvent) ? (
+                <SectionDetails meeting={selectedEvent} onEdit={handleEditSection} onDelete={handleDeleteSection} />
+              ) : (
+                <EventDetails
+                  preFilledEvent={Array.isArray(selectedEvent) ? null : selectedEvent}
+                  readOnly
+                  onSave={() => {}}
+                  onCancel={() => {}}
+                  onEdit={handleEditEvent}
+                  onDelete={onDeleteEvent}
+                />
+              )}
+            </>
+          ) : null}
         </>
-      ) : null}
+      )}
     </div>
   );
 };

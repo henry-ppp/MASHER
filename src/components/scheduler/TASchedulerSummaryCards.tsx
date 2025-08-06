@@ -27,6 +27,8 @@ export default function TASchedulerSummaryCards({ term, filters = {} }: { term?:
                   params.append('status_assigned', String(filters.status.assigned));
                   params.append('status_partiallyAssigned', String(filters.status.partiallyAssigned));
                   params.append('status_unassigned', String(filters.status.unassigned));
+                  params.append('status_instructorNotAssigned', String(filters.status.instructorNotAssigned));
+                  params.append('status_pendingTARequest', String(filters.status.pendingTARequest));
                   params.append('status_conflicts', String(filters.status.conflicts));
                 }
                 if (filters.conflict !== undefined) {

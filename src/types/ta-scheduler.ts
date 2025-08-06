@@ -7,10 +7,12 @@ export interface CourseData {
   tasAssigned: number;
   tasWithHeavyLoad: number;
   avgSectionsPerTA: number;
-  courseStatus: 'Assigned' | 'Partially Assigned' | 'Unassigned' | 'Conflicts';
+  courseStatus: 'Assigned' | 'Partially Assigned' | 'Over Assigned' | 'Unassigned' | 'Conflicts' | 'Instructor not assigned' | 'Pending TA request';
   offeringId?: string;
   totalHoursRequested?: number;
   totalHoursAssigned?: number;
+  instructorAssigned?: boolean;
+  hasTARequest?: boolean;
 }
 
 export interface Filters {
@@ -21,7 +23,10 @@ export interface Filters {
   status: {
     assigned: boolean;
     partiallyAssigned: boolean;
+    overAssigned: boolean;
     unassigned: boolean;
+    instructorNotAssigned: boolean;
+    pendingTARequest: boolean;
     conflicts: boolean;
   };
 }

@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import { CheckCircle, Calendar } from 'lucide-react';
 import { TAData } from './types';
 import AvailabilityCalendar from './AvailabilityCalendar';
+import { useToast } from '@/components/ui/use-toast';
 
 interface TACardProps {
   ta: TAData;
@@ -13,6 +14,9 @@ interface TACardProps {
   isAvailableForPeriod?: boolean;
   requiredStart?: Date | string | null;
   requiredEnd?: Date | string | null;
+  sectionMeetings?: any[]; // Add section meetings prop
+  mode?: 'real' | 'loading' | 'mock'; // Add calendar mode prop
+  debug?: boolean; // Add debug prop
 }
 
 const TACard: React.FC<TACardProps> = ({
@@ -22,10 +26,14 @@ const TACard: React.FC<TACardProps> = ({
   onViewDetails,
   isAvailableForPeriod = true,
   requiredStart,
-  requiredEnd
+  requiredEnd,
+  sectionMeetings = [],
+  mode,
+  debug
 }) => {
   const [showAvailability, setShowAvailability] = useState(false);
   const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
+  const { toast } = useToast();
 
   // Handlers to keep calendar open when hovering over button or calendar
   const handleEnter = () => {
@@ -34,6 +42,21 @@ const TACard: React.FC<TACardProps> = ({
   };
   const handleLeave = () => {
     hoverTimeout.current = setTimeout(() => setShowAvailability(false), 80);
+  };
+
+  // Handle card click with conflict message
+  const handleCardClick = () => {
+    if (isAvailableForPeriod) {
+      onSelect(ta.id);
+    } else {
+      // Show clear message about time conflict
+      toast({
+        title: "Time Conflict - TA Not Selectable",
+        description: `${ta.name} is not available for the required meeting time. To assign this TA, please set the meeting time to flexible in the duty settings.`,
+        variant: "destructive",
+        className: "border-red-200 bg-red-50 text-red-800",
+      });
+    }
   };
 
   return (
@@ -46,7 +69,9 @@ const TACard: React.FC<TACardProps> = ({
             ? 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
             : 'border-gray-200 bg-gray-100 text-gray-400 opacity-60'
       }`}
-      onClick={() => isAvailableForPeriod && onSelect(ta.id)}
+      onClick={handleCardClick}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
       title={isAvailableForPeriod ? undefined : 'TA is not available for the required time'}
     >
       <div className="flex justify-between items-start">
@@ -80,18 +105,12 @@ const TACard: React.FC<TACardProps> = ({
         <div className="flex items-center gap-1">
           <button
             className="calendar-button p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
-            onMouseEnter={handleEnter}
-            onMouseLeave={handleLeave}
-            onClick={e => {
-              e.stopPropagation();
-              setShowAvailability(!showAvailability);
-            }}
             title="View availability"
             // Always allow hover/click for calendar
             disabled={false}
             aria-disabled={false}
           >
-            <Calendar className="w-3 h-3" />
+            {/* <Calendar className="w-3 h-3" /> */}
           </button>
           <button
             onClick={e => {
@@ -116,6 +135,9 @@ const TACard: React.FC<TACardProps> = ({
         requiredStart={requiredStart}
         requiredEnd={requiredEnd}
         isAvailableForPeriod={isAvailableForPeriod}
+        sectionMeetings={sectionMeetings}
+        mode={mode}
+        debug={debug}
       />
     </div>
   );

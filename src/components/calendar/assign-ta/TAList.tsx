@@ -18,6 +18,7 @@ interface TAListProps {
   requiredEnd?: Date | string | null;
   dayOfWeek?: number; // Add day of week for availability checking
   sectionDays?: number[]; // Add all section days for comprehensive availability checking
+  sectionMeetings?: any[]; // Add section meetings prop
 }
 
 const TAList: React.FC<TAListProps> = ({
@@ -31,7 +32,8 @@ const TAList: React.FC<TAListProps> = ({
   requiredStart,
   requiredEnd,
   dayOfWeek,
-  sectionDays
+  sectionDays,
+  sectionMeetings = []
 }) => {
   // State to store availability blocks for each TA
   const [availabilityMap, setAvailabilityMap] = React.useState<Record<string, AvailabilityBlock[]>>({});
@@ -189,6 +191,7 @@ const TAList: React.FC<TAListProps> = ({
                 onSelect={isAvailable ? onSelectTA : () => {}}
                 onViewDetails={onViewTADetail}
                 isAvailableForPeriod={isAvailable}
+                sectionMeetings={sectionMeetings}
               />
             );
           })

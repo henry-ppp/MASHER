@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { courses, documents } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { writeFile, mkdir, unlink } from 'fs/promises';
+import { writeFile, mkdir, unlink, access } from 'fs/promises';
 import path from 'path';
 import { validateFileContent, validateXSS } from '@/lib/xss-validator';
 
@@ -59,10 +59,24 @@ export async function POST(
     await mkdir(courseDataDir, { recursive: true });
 
     // Generate unique filename
-    const timestamp = Date.now();
     const originalName = file.name.replace(/\.csv$/i, '');
-    const filename = `${originalName}_${timestamp}.csv`;
-    const filePath = path.join(courseDataDir, filename);
+    let filename = `${originalName}.csv`;
+    let filePath = path.join(courseDataDir, filename);
+    let counter = 1;
+    
+    // Check if file already exists and generate unique name if needed
+    while (true) {
+      try {
+        await access(filePath);
+        // File exists, try with counter
+        filename = `${originalName} (${counter}).csv`;
+        filePath = path.join(courseDataDir, filename);
+        counter++;
+      } catch {
+        // File doesn't exist, we can use this name
+        break;
+      }
+    }
 
     // Convert file to buffer and validate content
     const bytes = await file.arrayBuffer();

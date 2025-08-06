@@ -57,6 +57,7 @@ const defaultFilters: Filters = {
   status: {
     assigned: true,
     partiallyAssigned: true,
+    overAssigned: true,
     unassigned: true,
     conflicts: true,
   }
@@ -129,6 +130,7 @@ describe('SchedulerFilters', () => {
     expect(screen.getByText('Status:')).toBeInTheDocument();
     expect(screen.getByText('Assigned')).toBeInTheDocument();
     expect(screen.getByText('Partially Assigned')).toBeInTheDocument();
+    expect(screen.getByText('Over Assigned')).toBeInTheDocument();
     expect(screen.getByText('Unassigned')).toBeInTheDocument();
     expect(screen.getByText('Conflicts')).toBeInTheDocument();
   });
@@ -272,6 +274,22 @@ describe('SchedulerFilters', () => {
 
     const assignedCheckbox = screen.getByLabelText('Assigned');
     fireEvent.click(assignedCheckbox);
+
+    expect(mockSetFilters).toHaveBeenCalled();
+  });
+
+  it('should call setFilters when Over Assigned checkbox is clicked', () => {
+    const mockSetFilters = vi.fn();
+    render(
+      <SchedulerFilters 
+        filters={defaultFilters} 
+        setFilters={mockSetFilters} 
+        courseData={mockCourseData} 
+      />
+    );
+
+    const overAssignedCheckbox = screen.getByLabelText('Over Assigned');
+    fireEvent.click(overAssignedCheckbox);
 
     expect(mockSetFilters).toHaveBeenCalled();
   });

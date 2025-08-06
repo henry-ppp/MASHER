@@ -4,6 +4,26 @@ import { taApplications } from "@/db/schema/taFlow";
 import { applicationData } from "@/db/schema/applicationData";
 import { eq, inArray } from "drizzle-orm";
 
+// Map database status to frontend status
+function mapDatabaseStatusToFrontend(dbStatus: string | null): 'draft' | 'submitted' | 'reviewed' | 'accepted' | 'rejected' {
+  if (!dbStatus) return 'draft';
+  
+  switch (dbStatus) {
+    case 'pending':
+      return 'submitted';
+    case 'interview':
+      return 'reviewed';
+    case 'offered':
+      return 'accepted';
+    case 'rejected':
+      return 'rejected';
+    case 'withdrawn':
+      return 'rejected';
+    default:
+      return 'draft';
+  }
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -47,13 +67,17 @@ export async function GET(req: Request) {
       where: inArray(applicationData.taApplicationId, allUserApplications.map(app => app.id))
     });
 
-    const anySubmittedApplication = allApplicationData.some(app => app.status === 'submitted');
+    const anySubmittedApplication = allUserApplications.some(app => 
+      mapDatabaseStatusToFrontend(app.status) === 'submitted' || 
+      mapDatabaseStatusToFrontend(app.status) === 'reviewed' || 
+      mapDatabaseStatusToFrontend(app.status) === 'accepted'
+    );
 
     console.log('🔍 Found application data:', appData ? appData.id : 'NO');
-    console.log('🔍 Application data status:', appData?.status);
+    console.log('🔍 TA Application status:', taApplication?.status);
     console.log('🔍 Any submitted application found:', anySubmittedApplication ? 'YES' : 'NO');
-    console.log('🔍 All application data:', allApplicationData.map(app => ({ id: app.id, status: app.status })));
-    console.log('🔍 Most recent application status:', appData?.status);
+    console.log('🔍 All TA applications:', allUserApplications.map(app => ({ id: app.id, status: app.status })));
+    console.log('🔍 Most recent application status:', mapDatabaseStatusToFrontend(taApplication?.status));
 
     if (!appData) {
       // TA application exists but no application data - this is an orphaned/invalid application
@@ -66,15 +90,16 @@ export async function GET(req: Request) {
       });
     }
 
-    // Check the status from application_data table
+    // Check the status from ta_applications table
+    const mappedStatus = mapDatabaseStatusToFrontend(taApplication.status);
     const hasSubmittedApplication = anySubmittedApplication; // True if ANY application is submitted
-    const hasDraftApplication = appData.status === 'draft';
+    const hasDraftApplication = mappedStatus === 'draft';
 
     console.log('✅ Returning:', {
       hasSubmittedApplication,
       hasDraftApplication,
       applicationId: taApplication.id,
-      applicationStatus: appData.status
+      applicationStatus: mappedStatus
     });
 
     return NextResponse.json({ 
@@ -82,7 +107,7 @@ export async function GET(req: Request) {
       hasSubmittedApplication,
       hasDraftApplication,
       applicationId: taApplication.id,
-      applicationStatus: appData.status
+      applicationStatus: mappedStatus
     });
   } catch (error: any) {
     console.error("Check submitted application failed:", error);
