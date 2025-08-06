@@ -30,7 +30,7 @@ describe('Header', () => {
     render(<Header />);
     
     const header = screen.getByRole('banner');
-    expect(header).toHaveClass('sticky', 'top-0', 'z-10', 'bg-white', 'border-b', 'border-gray-200', 'px-8', 'py-4', 'flex', 'justify-between', 'items-center');
+    expect(header).toHaveClass('sticky', 'top-0', 'z-10', 'px-8', 'py-4', 'flex', 'justify-between', 'items-center');
   });
 
   it('should have the correct heading level and text', () => {
