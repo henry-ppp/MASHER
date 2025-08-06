@@ -1,287 +1,270 @@
-# Audit Logging Implementation Roadmap
+# Audit System TODO - JWT-Based Session Tracking
 
-## 🎯 **Phase 1: Authentication & Security (COMPLETED ✅)**
+## Overview
 
-### **1.1 Authentication APIs** `src/app/api/auth/`
+Implement JWT-based session tracking to replace the current simple audit log counting for active users. This will provide more accurate active user counts by tracking actual session states rather than just counting unique actors from audit logs.
 
-**Priority: CRITICAL** - Security-sensitive operations
+## Problem Statement
 
-#### **Login/Logout Tracking**
+Current active users calculation only counts unique actors from audit logs, which doesn't account for:
 
-- [x] `login/route.ts` - Track successful/failed login attempts
+- Users who close tabs without logging out
+- Users who lose connection
+- Users who are inactive but still have valid sessions
+- Token timeouts and expiration
 
-  - Action: "LOGIN*SUCCESS" / "LOGIN_FAILED*\*" (7 different failure types)
-  - Target: "user_authentication"
-  - Details: IP address, user agent, success/failure reason
+## Proposed Solution: JWT-Based Session Tracking
 
-- [x] `logout/route.ts` - Track logout events
-  - Action: "LOGOUT*SUCCESS" / "LOGOUT_FAILED*\*" (5 different failure types)
-  - Target: "user_session"
-  - Details: JWT token validation, session termination
+### 1. Enhanced JWT Tokens (`src/lib/auth/jwt.ts`)
 
-#### **Account Management**
+**Status**: Needs implementation
 
-- [x] `register/route.ts` - Track new user registrations
-
-  - Action: "REGISTER*SUCCESS" / "REGISTER_FAILED*\*" (3 critical failure types)
-  - Target: "user_registration"
-  - Details: Registration method, email verification status
-
-- [x] `send-otp/route.ts` - Track OTP sending
-
-  - Action: "OTP_SENT"
-  - Target: "otp_verification" / "password_reset"
-  - Details: Email verification, password reset requests
-
-- [x] `verify-otp/route.ts` - Track OTP verification
-
-  - Action: "OTP_VERIFIED" / "OTP_FAILED" / "OTP_EXPIRED"
-  - Target: "otp_verification"
-  - Details: Verification method, success/failure
-
-- [x] `forgot-password/route.ts` - Track password reset requests
-
-  - Action: "OTP_SENT" (password reset flow)
-  - Target: "password_reset"
-  - Details: Reset method, email sent
-
-- [x] `reset-password/route.ts` - Track password changes
-  - Action: "PASSWORD_RESET_COMPLETE"
-  - Target: "user_password"
-  - Details: Reset method, success/failure
-
-### **1.2 User Profile Management**
-
-- [ ] `profile/route.ts` - Track profile updates
-  - Action: "PROFILE_UPDATE"
-  - Target: "user_profile"
-  - Details: Fields changed, before/after states
-
----
-
-## 🎯 **Phase 2: Core Business Logic (HIGH PRIORITY - NEXT FOCUS)**
-
-### **2.1 TA Assignment System** `src/app/api/ta-assigning/`
-
-**Priority: CRITICAL** - Explicitly mentioned in FR8.3 requirements (assignments)
-
-- [ ] `assign/route.ts` - Track TA assignments
-
-  - Action: "TA_ASSIGNMENT_CREATE" / "TA_ASSIGNMENT_UPDATE" / "TA_ASSIGNMENT_REMOVE"
-  - Target: "ta_assignment"
-  - Details: Assignment criteria, workload distribution, course context
-
-- [ ] `[courseId]/route.ts` - Track course-specific assignments
-  - Action: "TA_COURSE_ASSIGNMENT_VIEW" / "TA_COURSE_ASSIGNMENT_MODIFY"
-  - Target: "ta_course_assignment"
-  - Details: Course-specific assignment changes, TA workload
-
-### **2.2 TA Workflow** `src/app/api/ta-workflow/`
-
-**Priority: HIGH** - Core application functionality
-
-- [ ] `check-submitted-application/route.ts`
-
-  - Action: "TA_APPLICATION_CHECK"
-  - Target: "ta_application"
-  - Details: Application status, reviewer
-
-- [ ] `submit-application/route.ts`
-  - Action: "TA_APPLICATION_SUBMIT"
-  - Target: "ta_application"
-  - Details: Application data, submission timestamp
-
-### **2.3 Course Management** `src/app/api/courses/`
-
-**Priority: MEDIUM** - Academic data integrity (lower priority than assignments)
-
-- [ ] `available/route.ts` - Track course availability checks
-  - Action: "COURSE_AVAILABILITY_CHECK"
-  - Target: "course_availability"
-  - Details: Search criteria, results count
-
-### **2.4 Calendar Operations** `src/app/api/calendar/`
-
-**Priority: LOW** - Scheduling data (not mentioned in core requirements)
-
-- [ ] `events/route.ts` - Track event creation/modification
-
-  - Action: "CALENDAR_EVENT_CREATE" / "CALENDAR_EVENT_UPDATE"
-  - Target: "calendar_event"
-  - Details: Event type, participants, scheduling conflicts
-
-- [ ] `meetings/route.ts` - Track meeting operations
-  - Action: "MEETING_CREATE" / "MEETING_UPDATE" / "MEETING_DELETE"
-  - Target: "meeting"
-  - Details: Meeting type, attendees, duration
-
----
-
-## 🎯 **Phase 3: Administrative Functions (LOW PRIORITY)**
-
-### **3.1 Admin Operations** `src/app/api/admin/`
-
-**Priority: LOW** - Administrative oversight (not core requirements)
-
-- [ ] `users/route.ts` - Track user management
-
-  - Action: "USER_UPDATE" / "USER_DELETE" / "USER_ROLE_CHANGE"
-  - Target: "user_management"
-  - Details: Role changes, permission updates
-
-- [ ] `courses/route.ts` - Track course administration
-
-  - Action: "COURSE_CREATE" / "COURSE_UPDATE" / "COURSE_DELETE"
-  - Target: "course_administration"
-  - Details: Course data, enrollment limits
-
-- [ ] `instructors/route.ts` - Track instructor assignments
-  - Action: "INSTRUCTOR_ASSIGN" / "INSTRUCTOR_REMOVE"
-  - Target: "instructor_assignment"
-  - Details: Course assignments, workload changes
-
-### **3.2 Profile Management** `src/app/api/profile/`
-
-**Priority: LOW** - User data changes (not core requirements)
-
-- [ ] `route.ts` - Track profile updates
-  - Action: "PROFILE_UPDATE"
-  - Target: "user_profile"
-  - Details: Fields changed, before/after states
-
----
-
-## 🎯 **Phase 4: Data Export & Import (LOWEST PRIORITY)**
-
-### **4.1 Export Operations** `src/app/api/export-csv/`
-
-**Priority: LOWEST** - Data access tracking (not core requirements)
-
-- [ ] `all/route.ts` - Track data exports
-  - Action: "DATA_EXPORT"
-  - Target: "data_export"
-  - Details: Export type, record count, export format
-
-### **4.2 Seed Operations** `src/app/api/seed/`
-
-**Priority: LOWEST** - Development operations (not production requirements)
-
-- [ ] `route.ts` - Track database seeding
-  - Action: "DATABASE_SEED"
-  - Target: "database_seed"
-  - Details: Seed type, record count, environment
-
----
-
-## 🎯 **Phase 5: Advanced Features (FUTURE)**
-
-### **5.1 Performance Monitoring**
-
-- [ ] Track API response times
-- [ ] Monitor database query performance
-- [ ] Log system resource usage
-
-### **5.2 Security Enhancements**
-
-- [ ] Track suspicious activity patterns
-- [ ] Monitor failed authentication attempts
-- [ ] Log data access patterns
-
-### **5.3 Compliance & Reporting**
-
-- [ ] Generate audit reports
-- [ ] Export audit logs for compliance
-- [ ] Create audit dashboards
-
----
-
-## 🛠 **Implementation Guidelines**
-
-### **Wrapper Function Usage:**
+Add session tracking fields to JWT payload:
 
 ```typescript
-// For simple operations
-await withSimpleAuditLog(
-  () => performOperation(),
-  user,
-  "OPERATION_NAME",
-  "target_entity"
-);
-
-// For operations with before/after states
-await withDbAuditLog(
-  () => performOperation(),
-  user,
-  "OPERATION_NAME",
-  "target_entity",
-  beforeState,
-  afterState
-);
+export interface TokenPayload {
+  id: string;
+  userId: string;
+  email: string;
+  username: string;
+  roles: string[];
+  sessionId: string; // Unique session identifier
+  loginTime: number; // Unix timestamp when user logged in
+  lastActivity: number; // Unix timestamp of last activity
+  rememberMe: boolean; // Whether this is a "remember me" session
+}
 ```
 
-### **Action Naming Convention:**
+New utility functions needed:
 
-- Use UPPERCASE with underscores
-- Be specific: `USER_LOGIN_SUCCESS` not just `LOGIN`
-- Include entity: `COURSE_CREATE` not just `CREATE`
+- `updateTokenActivity(token: string): string` - Updates last activity time
+- `isTokenExpired(token: string): boolean` - Checks if token has expired
+- `getTokenAge(token: string): number` - Gets token age in seconds
+- `getLastActivity(token: string): number` - Gets last activity timestamp
 
-### **Target Naming Convention:**
+### 2. JWT-Based Session Service (`src/lib/session-service.ts`)
 
-- Use lowercase with underscores
-- Be specific: `user_authentication` not just `user`
-- Include context: `ta_assignment_course_123`
+**Status**: Needs implementation
 
-### **Testing Strategy:**
+Replace database sessions with JWT-based tracking:
 
-1. **Unit Tests** - Test wrapper functions in isolation
-2. **Integration Tests** - Test audit logging with real API calls
-3. **End-to-End Tests** - Verify audit logs appear in admin interface
+```typescript
+export class SessionService {
+  // Get active users count based on recent audit activity
+  static async getActiveUsersCount(
+    timeWindowMinutes: number = 30
+  ): Promise<number>;
 
----
+  // Get active users count within a specific time range
+  static async getActiveUsersCountInRange(
+    startDate: Date,
+    endDate: Date
+  ): Promise<number>;
 
-## 📊 **Progress Tracking**
+  // Get active users count based on login/logout patterns
+  static async getActiveUsersFromLoginPatterns(
+    timeWindowMinutes: number = 30
+  ): Promise<number>;
 
-### **Phase 1: Authentication & Security (COMPLETED ✅)**
+  // Validate if a JWT token represents an active session
+  static isSessionActive(
+    token: string,
+    maxInactivityMinutes: number = 30
+  ): boolean;
 
-- [x] Login/Logout (2 endpoints) - **COMPLETED**
-- [x] Account Management (6 endpoints) - **COMPLETED**
-- [ ] Profile Management (1 endpoint) - **MOVED TO PHASE 3**
-      **Total: 8/8 endpoints completed**
+  // Get session information from JWT token
+  static getSessionInfo(token: string);
 
-### **Phase 2: Core Business Logic (NEXT FOCUS)**
+  // Get active sessions count from audit logs with JWT validation
+  static async getActiveUsersCountWithJWTValidation(
+    timeWindowMinutes: number = 30
+  ): Promise<number>;
+}
+```
 
-- [ ] TA Assignment System (2 endpoints) - **CRITICAL PRIORITY**
-- [ ] TA Workflow (2 endpoints) - **HIGH PRIORITY**
-- [ ] Course Management (1 endpoint) - **MEDIUM PRIORITY**
-- [ ] Calendar Operations (2 endpoints) - **LOW PRIORITY**
-      **Total: 0/7 endpoints completed**
+### 3. Updated Audit Stats API (`src/app/api/audit/stats/route.ts`)
 
-### **Phase 3: Administrative Functions**
+**Status**: Needs implementation
 
-- [ ] Admin Operations (3 endpoints) - **LOW PRIORITY**
-- [ ] Profile Management (1 endpoint) - **LOW PRIORITY**
-      **Total: 0/4 endpoints completed**
+Update the active users calculation to use JWT-based session tracking:
 
-### **Phase 4: Data Operations**
+- Import `SessionService`
+- Replace current active users calculation with JWT-based methods
+- Add support for filter time ranges
+- Handle cases where no filters are applied (default to 30 minutes)
 
-- [ ] Export Operations (1 endpoint) - **LOWEST PRIORITY**
-- [ ] Seed Operations (1 endpoint) - **LOWEST PRIORITY**
-      **Total: 0/2 endpoints completed**
+### 4. Tab Close Tracking (`src/app/api/auth/logout/beacon/route.ts`)
 
-**Overall Progress: 8/21 endpoints completed (38%)**
+**Status**: Needs implementation
 
----
+Create beacon endpoint for handling tab close events:
 
-## 🚀 **Next Steps**
+- Accept POST requests with JWT token
+- Log `TAB_CLOSE` audit events
+- Handle invalid tokens gracefully
+- Extract client information (user agent, IP, timestamp)
 
-1. **✅ Phase 1 COMPLETED** - Authentication & Security audit logging implemented
-2. **🎯 Focus on Phase 2** - TA Assignment System (CRITICAL - explicitly mentioned in FR8.3)
-3. **Implement one endpoint at a time** - Start with `/api/ta-assigning/assign`
-4. **Update this roadmap** - Mark completed items and add new discoveries
-5. **Create integration tests** - Ensure audit logs are properly generated
-6. **Monitor performance** - Ensure audit logging doesn't impact user experience
+### 5. Client-Side Session Tracker (`src/lib/session-tracker.ts`)
 
----
+**Status**: Needs implementation
 
-**Last Updated:** 2025-07-28
-**Status:** Phase 1 completed, ready for Phase 2 (TA Assignment System)
+Create client-side utility for tracking session events:
+
+```typescript
+export class SessionTracker {
+  private token: string | null = null;
+  private beaconUrl: string = "/api/auth/logout/beacon";
+
+  // Initialize session tracking with JWT token
+  init(token: string): void;
+
+  // Set up event listeners for various session events
+  private setupEventListeners(): void;
+
+  // Handle tab close and page unload
+  private handleTabClose(event: Event): void;
+
+  // Handle visibility change (tab switching)
+  private handleVisibilityChange(): void;
+
+  // Handle online/offline status
+  private handleOnline(): void;
+  private handleOffline(): void;
+
+  // Fallback for browsers without sendBeacon support
+  private sendFallbackRequest(data: string): void;
+
+  // Clean up event listeners
+  destroy(): void;
+
+  // Update token when refreshed
+  updateToken(token: string): void;
+}
+```
+
+## Implementation Steps
+
+### Phase 1: JWT Enhancement
+
+1. Update `src/lib/auth/jwt.ts` with new TokenPayload interface
+2. Add utility functions for token management
+3. Update token generation to include session tracking fields
+
+### Phase 2: Session Service
+
+1. Create `src/lib/session-service.ts`
+2. Implement all session tracking methods
+3. Add JWT validation functions
+
+### Phase 3: API Updates
+
+1. Update `src/app/api/audit/stats/route.ts`
+2. Import and use SessionService
+3. Update active users calculation logic
+
+### Phase 4: Tab Close Tracking
+
+1. Create `src/app/api/auth/logout/beacon/route.ts`
+2. Implement beacon endpoint for tab close events
+3. Add audit logging for session termination
+
+### Phase 5: Client Integration
+
+1. Create `src/lib/session-tracker.ts`
+2. Implement client-side session tracking
+3. Add event listeners for various session events
+4. Integrate with login/logout flows
+
+## Benefits
+
+### Performance
+
+- No database queries for session validation
+- JWT tokens are stateless and self-contained
+- Beacon requests are non-blocking
+
+### Accuracy
+
+- Tracks actual user activity through audit logs
+- Handles tab close, connection loss, and timeouts
+- Respects filter time ranges for dynamic stats
+
+### Scalability
+
+- No database session table to maintain
+- JWT tokens handle session state
+- Beacon API for reliable tab close tracking
+
+### Flexibility
+
+- Multiple calculation methods for different use cases
+- Easy to adjust time windows and activity thresholds
+- Extensible for additional session events
+
+## Session Termination Scenarios Handled
+
+1. **Manual Logout** - User clicks logout button
+2. **Tab Close** - User closes browser tab/window
+3. **Connection Loss** - User loses internet connection
+4. **Token Timeout** - JWT token expires
+5. **User Inactivity** - User hasn't performed actions recently
+
+## Files to Create/Modify
+
+### New Files
+
+- `src/lib/session-service.ts`
+- `src/app/api/auth/logout/beacon/route.ts`
+- `src/lib/session-tracker.ts`
+
+### Modified Files
+
+- `src/lib/auth/jwt.ts` - Add session tracking fields and utilities
+- `src/app/api/audit/stats/route.ts` - Update active users calculation
+- Login/logout components - Integrate session tracker
+
+### Integration Points
+
+- Login flow - Initialize session tracker
+- Logout flow - Clean up session tracker
+- Token refresh - Update session tracker token
+- Audit stats - Use new session service methods
+
+## Testing Considerations
+
+1. **Unit Tests**
+
+   - JWT utility functions
+   - Session service methods
+   - Session tracker functionality
+
+2. **Integration Tests**
+
+   - Beacon endpoint functionality
+   - Audit stats API with new calculations
+   - Client-side session tracking
+
+3. **Manual Testing**
+   - Tab close scenarios
+   - Connection loss scenarios
+   - Token expiration scenarios
+   - Filter application with different time ranges
+
+## Future Enhancements
+
+1. **Session Analytics**
+
+   - Session duration tracking
+   - User behavior patterns
+   - Peak usage analysis
+
+2. **Advanced Session Management**
+
+   - Multiple device sessions
+   - Session conflict resolution
+   - Forced logout capabilities
+
+3. **Real-time Updates**
+   - WebSocket integration for live session updates
+   - Real-time active user count
+   - Session state synchronization

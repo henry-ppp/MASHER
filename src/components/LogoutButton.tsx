@@ -50,6 +50,15 @@ export default function LogoutButton() {
       hasVisitedDashboard: sessionStorage.getItem('hasVisitedDashboard')
     });
     
+    // Destroy session tracking
+    try {
+      const { destroySessionTracker } = await import('@/lib/session-tracker');
+      destroySessionTracker();
+      console.log('Session tracking destroyed');
+    } catch (error) {
+      console.warn('Failed to destroy session tracking:', error);
+    }
+
     // Clear JWT and user data from localStorage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
