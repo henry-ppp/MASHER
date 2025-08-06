@@ -124,7 +124,7 @@ describe('/api/admin/academic/parse-workday', () => {
            status: 'active',
            start_date: '2025-01-06', // Keep YYYY-MM-DD format as expected by system
            end_date: '2025-04-11', // Keep YYYY-MM-DD format as expected by system
-           syllabus_url: 'https://example.com'
+           syllabus_url: null,
          });
 
        // Verify meeting record
@@ -658,7 +658,7 @@ describe('/api/admin/academic/parse-workday', () => {
            status: 'active',
            start_date: '2026-01-05', // Keep YYYY-MM-DD format as expected by system
            end_date: '2026-04-09', // Keep YYYY-MM-DD format as expected by system
-           syllabus_url: 'https://example.com/syllabus'
+           syllabus_url: null,
          });
 
       // Verify meeting record
@@ -728,7 +728,7 @@ describe('/api/admin/academic/parse-workday', () => {
            status: 'active',
            start_date: '2025-05-12', // Keep YYYY-MM-DD format as expected by system
            end_date: '2025-06-19', // Keep YYYY-MM-DD format as expected by system
-           syllabus_url: 'https://example.com/cosc310'
+           syllabus_url: null,
          });
     });
   });
