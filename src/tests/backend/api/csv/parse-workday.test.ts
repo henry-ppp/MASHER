@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { parseAcademicPeriod, parseDayOfWeek, parseCourseField, parseStartEndDate, inferSummerTermFromDates, validateDescription } from '@/app/api/admin/academic/parse-workday/route';
+import { parseAcademicPeriod, parseDayOfWeek, parseCourseField, parseStartEndDate, inferSummerTermFromDates, validateDescription, parseSeats } from '@/app/api/admin/academic/parse-workday/route';
 
 // Mock JWT verification
 vi.mock('@/lib/auth/jwt', () => ({
@@ -120,7 +120,7 @@ describe('/api/admin/academic/parse-workday', () => {
            course_id: 'COSC-499',
            term_id: '2025-26-W2', // Uses converted term code
            section: '201', // Section from course format
-           seats: 30,
+           seats: 30, // Parsed from "15 of 30"
            status: 'active',
            start_date: '2025-01-06', // Keep YYYY-MM-DD format as expected by system
            end_date: '2025-04-11', // Keep YYYY-MM-DD format as expected by system
@@ -148,9 +148,9 @@ describe('/api/admin/academic/parse-workday', () => {
            'Academic Period': '2025 Summer Session (UBC-O)',
            'Start Date': '2025-05-01',
            'End Date': '2025-06-30',
-           'Description': 'Introduction to calculus',
-           'Seats': '25',
-           'Status': 'Active',
+                     'Description': 'Introduction to calculus',
+          'Seats': '10 of 25',
+          'Status': 'Active',
            'Syllabus URL': 'https://example.com/math101',
            'Day of Week': 'Mon',
            'Start Time': '10:00',
@@ -319,7 +319,7 @@ describe('/api/admin/academic/parse-workday', () => {
           'Start Date': '2025-01-06',
           'End Date': '2025-04-11',
           'Description': 'Final year project',
-          'Seats': '30',
+          'Seats': '15 of 30',
           'Status': 'Active',
           'Syllabus URL': 'https://example.com',
           'Day of Week': '1',
@@ -1041,6 +1041,37 @@ describe('/api/admin/academic/parse-workday', () => {
     it('should parse full summer term name correctly', () => {
       const result = parseAcademicPeriod('2025 Summer Session (UBC-O)', '2025-05-01', '2025-08-31');
       expect(result?.name).toBe('Summer Term S1&S2');
+    });
+  });
+
+  describe('parseSeats', () => {
+    it('should parse "X of Y" format correctly', () => {
+      expect(parseSeats('39 of 60')).toBe(60);
+      expect(parseSeats('0 of 150')).toBe(150);
+      expect(parseSeats('25 of 30')).toBe(30);
+    });
+
+    it('should handle direct number format', () => {
+      expect(parseSeats('60')).toBe(60);
+      expect(parseSeats('150')).toBe(150);
+      expect(parseSeats('0')).toBe(0);
+    });
+
+    it('should handle variations in spacing', () => {
+      expect(parseSeats('39  of  60')).toBe(60);
+      expect(parseSeats('0   of   150')).toBe(150);
+    });
+
+    it('should return 0 for invalid formats', () => {
+      expect(parseSeats('Invalid')).toBe(0);
+      expect(parseSeats('')).toBe(0);
+      expect(parseSeats('of 60')).toBe(0);
+      expect(parseSeats('39 of')).toBe(0);
+    });
+
+    it('should handle null/undefined values', () => {
+      expect(parseSeats(null as any)).toBe(0);
+      expect(parseSeats(undefined as any)).toBe(0);
     });
   });
 }); 

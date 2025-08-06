@@ -149,7 +149,7 @@ export async function POST(request: Request) {
         // Map other fields with validation
         parsedRow.type = normalizedRow['course_type'] || normalizedRow.type || '';
         parsedRow.description = validateDescription(normalizedRow.description || '');
-        parsedRow.seats = normalizedRow.seats || '';
+        parsedRow.seats = parseSeats(normalizedRow.seats || '').toString(); // Parse seats and convert back to string
         parsedRow.status = normalizedRow.status || '';
         parsedRow.syllabus_url = normalizedRow.syllabus_url || '';
         parsedRow.day_of_week = normalizedRow['day_of_week'] || normalizedRow.day_of_week || '';
@@ -476,6 +476,30 @@ export function validateDescription(description: string): string {
   
   const maxLength = 1000; // Adjust this limit as needed
   return description.length > maxLength ? description.substring(0, maxLength) : description;
+}
+
+/**
+ * Parse seats from Workday format like "39 of 60" or "0 of 150"
+ * Always returns the total capacity (second number)
+ */
+export function parseSeats(seatsField: string): number {
+  if (!seatsField) return 0;
+  
+  const trimmedField = seatsField.trim();
+  
+  // Pattern: "39 of 60" or "0 of 150" - extract the second number
+  const match = trimmedField.match(/^\d+\s+of\s+(\d+)$/);
+  if (match) {
+    return parseInt(match[1], 10);
+  }
+  
+  // If it's just a number (and nothing else), use it directly
+  const directNumberMatch = trimmedField.match(/^\d+$/);
+  if (directNumberMatch) {
+    return parseInt(trimmedField, 10);
+  }
+  
+  return 0;
 }
 
 /**
