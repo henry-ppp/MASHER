@@ -20,6 +20,7 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const termId = searchParams.get('termId');
+    const scheduleId = searchParams.get('scheduleId');
 
     // Build query based on filters
     let query = db
@@ -53,7 +54,9 @@ export async function GET(request: NextRequest) {
       .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
       .innerJoin(users, eq(finalExamAssignments.taId, users.id));
 
-    if (termId) {
+    if (scheduleId) {
+      query = query.where(eq(finalExamAssignments.scheduleId, scheduleId));
+    } else if (termId) {
       query = query.where(eq(finalExamSchedules.termId, termId));
     }
 

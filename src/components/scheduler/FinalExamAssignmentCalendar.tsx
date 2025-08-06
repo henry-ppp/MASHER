@@ -88,6 +88,7 @@ export default function FinalExamAssignmentCalendar({
   const [showAssignmentModal, setShowAssignmentModal] = useState(false);
   const [availableTAs, setAvailableTAs] = useState<AvailableTA[]>([]);
   const [unavailableTAs, setUnavailableTAs] = useState<AvailableTA[]>([]);
+  const [assignedTAs, setAssignedTAs] = useState<AvailableTA[]>([]);
   const [isLoadingTAs, setIsLoadingTAs] = useState(false);
   const [selectedTA, setSelectedTA] = useState<string>('');
   const [isAssigning, setIsAssigning] = useState(false);
@@ -260,15 +261,18 @@ export default function FinalExamAssignmentCalendar({
         const data = await response.json();
         setAvailableTAs(data.availableTAs || []);
         setUnavailableTAs(data.unavailableTAs || []);
+        setAssignedTAs(data.assignedTAs || []);
       } else {
         console.error('Failed to load available TAs');
         setAvailableTAs([]);
         setUnavailableTAs([]);
+        setAssignedTAs([]);
       }
     } catch (error) {
       console.error('Error loading available TAs:', error);
       setAvailableTAs([]);
       setUnavailableTAs([]);
+      setAssignedTAs([]);
     } finally {
       setIsLoadingTAs(false);
     }
@@ -318,11 +322,11 @@ export default function FinalExamAssignmentCalendar({
       if (response.ok) {
         const data = await response.json();
         alert('TA assigned successfully!');
-        setShowAssignmentModal(false);
-        setSelectedSchedule(null);
         setSelectedTA('');
-        // Refresh the page to show updated assignments
-        window.location.reload();
+        // Refresh the TA data to show updated assignments
+        if (selectedSchedule) {
+          await loadAvailableTAs(selectedSchedule.id);
+        }
       } else {
         const errorData = await response.json();
         alert(`Error: ${errorData.error}`);
@@ -1096,6 +1100,47 @@ export default function FinalExamAssignmentCalendar({
                     </div>
                   )}
                 </div>
+
+                {/* Assigned TAs */}
+                {assignedTAs.length > 0 && (
+                  <div>
+                    <div className="flex items-center space-x-3 mb-6">
+                      <CheckCircle className="h-6 w-6 text-green-600" />
+                      <h4 className="text-xl font-bold text-gray-900">Assigned TAs</h4>
+                      <Badge className="bg-green-500">
+                        {assignedTAs.length} assigned
+                      </Badge>
+                    </div>
+                    
+                    <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
+                      {assignedTAs.map((ta, index) => (
+                        <div
+                          key={ta.taId}
+                          className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl border border-green-200 p-4"
+                          style={{ animationDelay: `${index * 100}ms` }}
+                        >
+                          <div className="flex items-center space-x-4">
+                            <div className="p-3 bg-green-100 rounded-full">
+                              <CheckCircle className="h-5 w-5 text-green-600" />
+                            </div>
+                            <div className="flex-1">
+                              <h5 className="font-bold text-green-900">{ta.taName}</h5>
+                              <p className="text-sm text-green-700">{ta.taEmail}</p>
+                              <div className="flex items-center gap-2 mt-2">
+                                <Badge className="bg-green-200 text-green-800 text-xs">
+                                  ✓ Assigned
+                                </Badge>
+                                <Badge className="bg-blue-100 text-blue-700 text-xs">
+                                  Confirmed
+                                </Badge>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Conflicted TAs */}
                 {unavailableTAs.length > 0 && (

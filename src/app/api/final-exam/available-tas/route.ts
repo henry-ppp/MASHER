@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { finalExamSchedules, finalExamUnavailability, courseOfferings, users, taAllocations, taApplications } from '@/db/schema';
+import { finalExamSchedules, finalExamUnavailability, finalExamAssignments, courseOfferings, users, taAllocations, taApplications } from '@/db/schema';
 import { eq, and, sql, or, not } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
 
@@ -77,6 +77,23 @@ export async function GET(request: NextRequest) {
     console.log('Unavailability records found:', unavailability.length);
     console.log('Unavailability data:', unavailability);
 
+    // Get existing assignments for this specific schedule
+    const existingAssignments = await db
+      .select({
+        taId: finalExamAssignments.taId,
+        taName: users.preferredName,
+        taEmail: users.ubcEmail,
+        allocationId: finalExamAssignments.taAllocationId,
+        status: finalExamAssignments.status,
+        assignedAt: finalExamAssignments.assignedAt,
+      })
+      .from(finalExamAssignments)
+      .innerJoin(users, eq(finalExamAssignments.taId, users.id))
+      .where(eq(finalExamAssignments.scheduleId, scheduleId));
+
+    console.log('Existing assignments found:', existingAssignments.length);
+    const assignedTaIds = existingAssignments.map(assignment => assignment.taId);
+
     // Group unavailability by user
     const unavailabilityByUser = unavailability.reduce((acc, slot) => {
       if (!acc[slot.userId]) {
@@ -89,9 +106,12 @@ export async function GET(request: NextRequest) {
       return acc;
     }, {} as Record<string, Array<{ start: Date; end: Date }>>);
 
-    // Check each TA for conflicts
-    const availableTAs = tasWithUnavailability.map(ta => {
+    // Check each TA for conflicts and assignment status
+    const allTAs = tasWithUnavailability.map(ta => {
       const userUnavailability = unavailabilityByUser[ta.taId] || [];
+      
+      // Check if TA is already assigned to this specific schedule
+      const isAlreadyAssigned = assignedTaIds.includes(ta.taId);
       
       // Check if any unavailability overlaps with the exam schedule
       const hasConflict = userUnavailability.some(slot => {
@@ -106,7 +126,8 @@ export async function GET(request: NextRequest) {
 
       return {
         ...ta,
-        isAvailable: !hasConflict,
+        isAvailable: !hasConflict && !isAlreadyAssigned,
+        isAssigned: isAlreadyAssigned,
         conflicts: hasConflict ? userUnavailability.filter(slot => {
           const slotStart = new Date(slot.start);
           const slotEnd = new Date(slot.end);
@@ -120,13 +141,22 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    const finalAvailableTAs = availableTAs.filter(ta => ta.isAvailable);
-    const finalUnavailableTAs = availableTAs.filter(ta => !ta.isAvailable);
+    const finalAvailableTAs = allTAs.filter(ta => ta.isAvailable);
+    const finalUnavailableTAs = allTAs.filter(ta => !ta.isAvailable && !ta.isAssigned);
+    const finalAssignedTAs = existingAssignments.map(assignment => ({
+      taId: assignment.taId,
+      taName: assignment.taName,
+      taEmail: assignment.taEmail,
+      allocationId: assignment.allocationId,
+      status: assignment.status,
+      assignedAt: assignment.assignedAt?.toISOString(),
+    }));
 
     console.log('Final results:', {
-      totalTAs: availableTAs.length,
+      totalTAs: allTAs.length,
       availableTAs: finalAvailableTAs.length,
-      unavailableTAs: finalUnavailableTAs.length
+      unavailableTAs: finalUnavailableTAs.length,
+      assignedTAs: finalAssignedTAs.length
     });
 
     return NextResponse.json({
@@ -139,7 +169,8 @@ export async function GET(request: NextRequest) {
       },
       availableTAs: finalAvailableTAs,
       unavailableTAs: finalUnavailableTAs,
-      totalTAs: availableTAs.length,
+      assignedTAs: finalAssignedTAs,
+      totalTAs: allTAs.length,
     });
 
   } catch (error) {
