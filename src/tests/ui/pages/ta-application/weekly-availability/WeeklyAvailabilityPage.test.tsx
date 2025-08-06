@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import WeeklyAvailabilityPage from '@/app/ta-application/weekly-availability/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Mock next/navigation to avoid context errors
 vi.mock('next/navigation', () => ({
@@ -46,7 +47,11 @@ describe('TA Application Weekly Availability Page', () => {
   });
 
   it('renders the Weekly Availability page', () => {
-    render(<WeeklyAvailabilityPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <WeeklyAvailabilityPage />
+      </GlobalLogoutModalProvider>
+    );
     // Check for the main heading
     expect(screen.getByRole('heading', { name: /ta application - weekly availability/i, level: 1 })).toBeInTheDocument();
   });

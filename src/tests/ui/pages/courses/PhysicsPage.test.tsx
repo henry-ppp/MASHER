@@ -17,6 +17,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 import PhysicsPage from '@/app/courses/physics/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 describe('Physics Course Page', () => {
   beforeEach(() => {
@@ -31,7 +32,11 @@ describe('Physics Course Page', () => {
 
   it('renders without crashing', async () => {
     await act(async () => {
-      render(<PhysicsPage />);
+      render(
+        <GlobalLogoutModalProvider>
+          <PhysicsPage />
+        </GlobalLogoutModalProvider>
+      );
     });
     expect(screen.getByText(/loading physics courses/i)).toBeInTheDocument();
   });

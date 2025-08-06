@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import AcademicProfilePage from '@/app/ta-application/academic-profile/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Mock next/navigation to avoid context errors
 vi.mock('next/navigation', () => ({
@@ -46,7 +47,11 @@ describe('TA Application Academic Profile Page', () => {
   });
 
   it('renders the Academic Profile page', () => {
-    render(<AcademicProfilePage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <AcademicProfilePage />
+      </GlobalLogoutModalProvider>
+    );
     // Check for the unique heading
     expect(screen.getByRole('heading', { name: /ta application - academic profile/i, level: 1 })).toBeInTheDocument();
   });
