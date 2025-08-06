@@ -15,6 +15,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
   const [isCoursesExpanded, setIsCoursesExpanded] = useState(false);
   const [isAdminExpanded, setIsAdminExpanded] = useState(false);
   const [isSchedulerExpanded, setIsSchedulerExpanded] = useState(false);
+  const [isFinalExamExpanded, setIsFinalExamExpanded] = useState(false);
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [visibleSection, setVisibleSection] = useState<string>('');
   const pathname = usePathname();
@@ -104,7 +105,8 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
   useEffect(() => {
     const isOnCoursesPage = pathname === '/courses' || pathname.startsWith('/courses/');
     const isOnAdminPage = pathname === '/admin';
-    const isOnSchedulerPage = pathname === '/ta-scheduler/manage-courses-instructors';
+    const isOnSchedulerPage = pathname === '/ta-scheduler/manage-courses-instructors' || pathname === '/ta-scheduler/final-exam-assignments';
+    const isOnFinalExamPage = pathname.startsWith('/student-dashboard/final-exam');
     
     if (isOnCoursesPage) {
       setIsCoursesExpanded(true);
@@ -122,6 +124,12 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
       setIsSchedulerExpanded(true);
     } else {
       setIsSchedulerExpanded(false);
+    }
+    
+    if (isOnFinalExamPage) {
+      setIsFinalExamExpanded(true);
+    } else {
+      setIsFinalExamExpanded(false);
     }
   }, [pathname]);
 
@@ -1078,6 +1086,22 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
               </div>
               <span className="font-medium">TA Review</span>
             </Link>
+
+            <Link 
+              href="/ta-scheduler/final-exam-assignments"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                pathname === '/ta-scheduler/final-exam-assignments' 
+                  ? `${theme.active} text-white shadow-lg` 
+                  : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+              }`}
+            >
+              <div className={`p-1.5 rounded-lg ${pathname === '/ta-scheduler/final-exam-assignments' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <span className="font-medium">Final Exam Assignments</span>
+            </Link>
             <div>
               <button 
                 onClick={() => {
@@ -1152,6 +1176,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
                   >
                     Deadline Management
                   </Link>
+
                 </div>
               )}
             </div>
@@ -1257,21 +1282,70 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
               </div>
               <span className="font-medium">TA Application</span>
             </Link>
-            <Link 
-              href="/student-dashboard/final-exam-availability"
-              className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
-                pathname.startsWith('/student-dashboard/final-exam-availability') 
-                  ? `${theme.active} text-white shadow-lg` 
-                  : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
-              }`}
-            >
-              <div className={`p-1.5 rounded-lg ${pathname.startsWith('/student-dashboard/final-exam-availability') ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            {/* Final Exam Assignments Dropdown */}
+            <div className="space-y-2">
+              <button
+                onClick={() => setIsFinalExamExpanded(!isFinalExamExpanded)}
+                className={`flex items-center justify-between w-full px-4 py-3 rounded-xl transition-all duration-300 group ${
+                  pathname.startsWith('/student-dashboard/final-exam') 
+                    ? `${theme.active} text-white shadow-lg` 
+                    : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`p-1.5 rounded-lg ${pathname.startsWith('/student-dashboard/final-exam') ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <span className="font-medium">Final Exam Assignments</span>
+                </div>
+                <svg 
+                  className={`w-4 h-4 transition-transform duration-300 ${isFinalExamExpanded ? 'rotate-180' : ''}`} 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
-              </div>
-              <span className="font-medium">Final Exam Availability</span>
-            </Link>
+              </button>
+              
+              {isFinalExamExpanded && (
+                <div className="ml-6 space-y-2">
+                  <Link 
+                    href="/student-dashboard/final-exam-availability"
+                    className={`flex items-center gap-3 px-4 py-2 rounded-lg transition-all duration-300 group text-sm ${
+                      pathname === '/student-dashboard/final-exam-availability' 
+                        ? `${theme.active} text-white shadow-md` 
+                        : `text-white/80 ${theme.hover} hover:shadow-md hover:scale-[1.01]`
+                    }`}
+                  >
+                    <div className={`p-1 rounded-md ${pathname === '/student-dashboard/final-exam-availability' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                    </div>
+                    <span className="font-medium">Apply</span>
+                  </Link>
+                  
+                  <Link 
+                    href="/student-dashboard/final-exam-assignments"
+                    className={`flex items-center gap-3 px-4 py-2 rounded-lg transition-all duration-300 group text-sm ${
+                      pathname === '/student-dashboard/final-exam-assignments' 
+                        ? `${theme.active} text-white shadow-md` 
+                        : `text-white/80 ${theme.hover} hover:shadow-md hover:scale-[1.01]`
+                    }`}
+                  >
+                    <div className={`p-1 rounded-md ${pathname === '/student-dashboard/final-exam-assignments' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      </svg>
+                    </div>
+                    <span className="font-medium">View My Assignments</span>
+                  </Link>
+                </div>
+              )}
+            </div>
           </>
         ) : userRoles.includes('student') ? (
           /* Regular user navigation - show Dashboard and TA Application */

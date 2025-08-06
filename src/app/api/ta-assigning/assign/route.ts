@@ -135,28 +135,23 @@ export async function POST(request: NextRequest) {
     for (const assignment of assignments) {
       const { dutyName, hoursPerWeek, useCourseMeetingTime, meetingStart, meetingEnd } = assignment;
       
-      try {
-        // Create the TA allocation
-        const [newAllocation] = await db
-          .insert(schema.taAllocations)
-          .values({
-            applicationId: taApplication.id,
-            requestId: taRequest.id,
-            dutyName: dutyName,
-            assignedHours: hoursPerWeek,
-            useCourseMeetingTime: useCourseMeetingTime ?? true,
-            status: 'accepted',
-            assignedBy: payload.userId,
-            conflictChecked: true,
-            assignedAt: new Date(),
-          })
-          .returning();
-        
-        createdAllocations.push(newAllocation);
-      } catch (allocationError) {
-        console.error('Error creating allocation:', allocationError);
-        throw allocationError;
-      }
+      // Create the TA allocation
+      const [newAllocation] = await db
+        .insert(schema.taAllocations)
+        .values({
+          applicationId: taApplication.id,
+          requestId: taRequest.id,
+          dutyName: dutyName,
+          assignedHours: hoursPerWeek,
+          useCourseMeetingTime: useCourseMeetingTime ?? true,
+          status: 'accepted',
+          assignedBy: payload.userId,
+          conflictChecked: true,
+          assignedAt: new Date(),
+        })
+        .returning();
+      
+      createdAllocations.push(newAllocation);
     }
 
     // Get additional information for audit logging

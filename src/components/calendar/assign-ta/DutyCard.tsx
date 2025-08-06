@@ -58,18 +58,18 @@ const DutyCard: React.FC<DutyCardProps> = ({
           <label className="block text-xs font-medium text-gray-700 mb-1">Hours per Week</label>
           <input
             type="number"
-            step="0.5"
+            step="1"
             min="0"
             value={hoursInput}
             onChange={e => {
               setHoursInput(e.target.value);
-              const val = parseFloat(e.target.value);
+              const val = parseInt(e.target.value);
               if (!isNaN(val)) {
                 onUpdate(duty.id, { hoursPerWeek: val });
               }
             }}
             onBlur={() => {
-              const val = parseFloat(hoursInput);
+              const val = parseInt(hoursInput);
               if (isNaN(val)) {
                 setHoursInput(duty.hoursPerWeek.toString());
               }
