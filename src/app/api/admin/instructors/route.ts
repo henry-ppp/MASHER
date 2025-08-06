@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { instructors, users, courseOfferings, courses, terms, roles } from '@/db/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, gte } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
 import { withSimpleAuditLog } from '@/utils/withAuditLog';
 
@@ -18,6 +18,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
+    const currentDate = new Date();
+    
     const instructorAssignments = await db
       .select({
         instructorId: instructors.id,
@@ -45,6 +47,7 @@ export async function GET(request: NextRequest) {
       .innerJoin(courseOfferings, eq(instructors.courseOfferingId, courseOfferings.id))
       .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
       .innerJoin(terms, eq(courseOfferings.termId, terms.id))
+      .where(gte(terms.endDate, currentDate)) // Only show assignments for non-ended terms
       .orderBy(desc(instructors.id));
 
     return NextResponse.json(instructorAssignments);

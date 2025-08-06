@@ -230,26 +230,41 @@ export default function CourseHierarchy({
     });
   };
 
-  const filteredCourses = courses.filter((course) => {
-    const searchLower = searchQuery.toLowerCase();
-    const courseMatch = 
-      course.subject.toLowerCase().includes(searchLower) ||
-      course.number.toLowerCase().includes(searchLower) ||
-      course.title.toLowerCase().includes(searchLower) ||
-      (course.description?.toLowerCase().includes(searchLower) ?? false);
+  const filteredCourses = courses
+    .filter((course) => {
+      const searchLower = searchQuery.toLowerCase();
+      const courseMatch = 
+        course.subject.toLowerCase().includes(searchLower) ||
+        course.number.toLowerCase().includes(searchLower) ||
+        course.title.toLowerCase().includes(searchLower) ||
+        (course.description?.toLowerCase().includes(searchLower) ?? false);
 
-    if (courseMatch) return true;
+      if (courseMatch) return true;
 
-    // If no direct course match, check offerings
-    return course.offerings.some((offering) => {
-      const term = offering.term;
-      return (
-        offering.section.toLowerCase().includes(searchLower) ||
-        (term?.code.toLowerCase().includes(searchLower) ?? false) ||
-        (term?.name.toLowerCase().includes(searchLower) ?? false)
-      );
+      // If no direct course match, check offerings
+      return course.offerings.some((offering) => {
+        const term = offering.term;
+        return (
+          offering.section.toLowerCase().includes(searchLower) ||
+          (term?.code.toLowerCase().includes(searchLower) ?? false) ||
+          (term?.name.toLowerCase().includes(searchLower) ?? false)
+        );
+      });
+    })
+    .sort((a, b) => {
+      // First, sort by whether courses have offerings (courses with offerings first)
+      const aHasOfferings = a.offerings.length > 0;
+      const bHasOfferings = b.offerings.length > 0;
+      
+      if (aHasOfferings && !bHasOfferings) return -1;
+      if (!aHasOfferings && bHasOfferings) return 1;
+      
+      // If both have offerings or both don't have offerings, sort by subject and number
+      if (a.subject !== b.subject) {
+        return a.subject.localeCompare(b.subject);
+      }
+      return a.number.localeCompare(b.number);
     });
-  });
 
   let tagColor = 'bg-blue-100 text-blue-800 border border-blue-200';
   if (typeof window !== 'undefined') {

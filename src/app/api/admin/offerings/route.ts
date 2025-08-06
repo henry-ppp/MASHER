@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db';
 import { courseOfferings, courses, terms, courseMeetings } from '@/db/schema/academic';
-import { eq } from 'drizzle-orm';
+import { eq, gte } from 'drizzle-orm';
 import { withCreateAuditLog, withUpdateAuditLog, withDeleteAuditLog } from '@/utils/withAuditLog';
 
 function getTokenFromHeader(request: Request) {
@@ -15,20 +15,25 @@ function getTokenFromHeader(request: Request) {
 
 export async function GET() {
   try {
+    const currentDate = new Date();
+    
     // Get all offerings that aren't deleted
     const offerings = await db.select().from(courseOfferings).where(eq(courseOfferings.isDeleted, false));
     
-    // Get all courses and terms
+    // Get all courses and terms that haven't ended yet
     const coursesData = await db.select().from(courses);
-    const termsData = await db.select().from(terms);
+    const termsData = await db
+      .select()
+      .from(terms)
+      .where(gte(terms.endDate, currentDate));
 
-    // Map the data to include related course and term
+    // Map the data to include related course and term, but only for non-ended terms
     const offeringsWithRelations = offerings.map(offering => {
       const course = coursesData.find(c => c.id === offering.courseId);
       const term = termsData.find(t => t.id === offering.termId);
 
       if (!course || !term) {
-        console.error('Missing related data:', { offering, course, term });
+        // If term is not found in termsData, it means the term has ended
         return null;
       }
 

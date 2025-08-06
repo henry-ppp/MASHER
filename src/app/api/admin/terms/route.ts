@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
 import { db } from '@/db';
 import { terms } from '@/db/schema/academic';
-import { eq } from 'drizzle-orm';
+import { eq, gte } from 'drizzle-orm';
 import { withUpdateAuditLog, withDeleteAuditLog, UserContext } from '@/utils/withAuditLog';
 
 function getTokenFromHeader(request: Request) {
@@ -23,7 +23,15 @@ export async function GET(request: Request) {
     if (!payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
-    const termsData = await db.select().from(terms);
+    const currentDate = new Date();
+    
+    // Get only terms that haven't ended yet (end date is in the future or today)
+    const termsData = await db
+      .select()
+      .from(terms)
+      .where(gte(terms.endDate, currentDate))
+      .orderBy(terms.startDate);
+      
     // Convert dates to ISO strings
     const formattedTerms = termsData.map(term => ({
       ...term,
