@@ -132,20 +132,33 @@ export async function POST(request: Request) {
         let courseFieldValue = null;
         
         // Find the course field by checking for different patterns
+        // PRIORITY: "View Course Section" field first (contains section numbers)
         for (const [key, value] of Object.entries(normalizedRow)) {
           // For vertical format, check direct field names
-          if (key.toLowerCase().includes('view course section') || 
-              key.toLowerCase() === 'course' ||
-              // For horizontal format, check normalized names  
-              key.includes('view_course_section') || key === 'course') {
-            courseFieldValue = value;
-            console.log(`🎯 Found course field "${key}": "${courseFieldValue}"`);
+          if (key.toLowerCase().includes('view course section')) {
+            courseFieldValue = value || key; // Use key if value is empty (like in the header)
+            console.log(`🎯 Found "View Course Section" field "${key}": "${courseFieldValue}"`);
             break;
+          }
+        }
+        
+        // FALLBACK: If no "View Course Section" found, look for "Course" field
+        if (!courseFieldValue) {
+          for (const [key, value] of Object.entries(normalizedRow)) {
+            if (key.toLowerCase() === 'course' ||
+                // For horizontal format, check normalized names  
+                key.includes('view_course_section') || key === 'course') {
+              courseFieldValue = value;
+              console.log(`🎯 Found "Course" field "${key}": "${courseFieldValue}"`);
+              break;
+            }
           }
         }
         
         if (courseFieldValue) {
           console.log(`🎯 Attempting to parse course field: "${courseFieldValue}"`);
+          console.log(`🔍 Course field type: ${typeof courseFieldValue}, length: ${courseFieldValue.length}`);
+          
           const courseInfo = parseCourseField(courseFieldValue);
           if (courseInfo) {
             parsedRow.subject = courseInfo.subject;
@@ -159,6 +172,12 @@ export async function POST(request: Request) {
             console.log(`  Pattern 1 (View Course Section): ${/View Course Section:\s*([A-Z]+)_O\s+(\d+)-(\d+)\s*-\s*(.+)/.test(courseFieldValue)}`);
             console.log(`  Pattern 2 (With Section): ${/^([A-Z]+)_O\s+(\d+)-(\d+)\s*-\s*(.+)$/.test(courseFieldValue)}`);
             console.log(`  Pattern 3 (Without Section): ${/^([A-Z]+)_O\s+(\d+)\s*-\s*(.+)$/.test(courseFieldValue)}`);
+            
+            // Show the actual regex matches for debugging
+            const viewSectionTest = courseFieldValue.match(/View Course Section:\s*([A-Z]+)_O\s+(\d+)-(\d+)\s*-\s*(.+)/);
+            if (viewSectionTest) {
+              console.log(`🔍 View Course Section match found:`, viewSectionTest);
+            }
           }
         } else if (normalizedRow.subject && normalizedRow.number) {
           // Handle pre-parsed format
@@ -837,6 +856,8 @@ export function parseCourseField(courseField: string): { subject: string; number
       title: viewSectionMatch[4].trim()
     };
   }
+
+
 
   // Pattern 2: "ANTH_O 100-001 - Introduction to Cultural Anthropology" (with section)
   const withSectionMatch = courseField.match(/^([A-Z]+)_O\s+(\d+)-(\d+)\s*-\s*(.+)$/);
