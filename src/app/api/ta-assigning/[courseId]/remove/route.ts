@@ -108,11 +108,24 @@ export async function DELETE(
 
     console.log('✅ Deleted allocation with ID:', allocationData.allocationId);
 
-    // Update the application status to pending
-    await db
-      .update(schema.taApplications)
-      .set({ status: 'pending' })
-      .where(eq(schema.taApplications.id, allocationData.applicationId));
+    // Check if the TA has any other accepted allocations before updating application status
+    const remainingAcceptedAllocations = await db
+      .select({
+        allocationId: schema.taAllocations.id,
+      })
+      .from(schema.taAllocations)
+      .where(and(
+        eq(schema.taAllocations.applicationId, allocationData.applicationId),
+        eq(schema.taAllocations.status, 'accepted')
+      ));
+
+    // Only update application status to pending if they have no other accepted allocations
+    if (remainingAcceptedAllocations.length === 0) {
+      await db
+        .update(schema.taApplications)
+        .set({ status: 'pending' })
+        .where(eq(schema.taApplications.id, allocationData.applicationId));
+    }
 
     // Update the TA request to decrement numberOfTAs
     let newRequestStatus = taRequest.status;

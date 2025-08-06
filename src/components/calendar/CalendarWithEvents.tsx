@@ -358,11 +358,25 @@ const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
     
     setLoadingMeetings(true);
     
+    // Get user info for TA filtering
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+    const userRoles = userData.roles || [];
+    const userId = userData.id;
+    const isStudent = userRoles.includes('student') || userRoles.includes('grad_student');
+    const canViewAllTAs = userRoles.includes('ta_scheduler') || userRoles.includes('admin') || userRoles.includes('super_admin');
+    
+    // For students, only show meetings for courses they're assigned to
+    // For schedulers/admins, show all meetings
+    // For others (instructors), show all meetings
+    const shouldFilterByTA = isStudent && userId && !canViewAllTAs;
+    
     // If we have a specific courseId, fetch meetings for that course
     if (selectedCourseId) {
-      const url = activeFilters.taId 
-        ? `/api/calendar/meetings?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
-        : `/api/calendar/meetings?courseId=${selectedCourseId}`;
+      const url = shouldFilterByTA 
+        ? `/api/calendar/meetings?courseId=${selectedCourseId}&taId=${userId}`
+        : activeFilters.taId 
+          ? `/api/calendar/meetings?courseId=${selectedCourseId}&taId=${activeFilters.taId}`
+          : `/api/calendar/meetings?courseId=${selectedCourseId}`;
       
       fetch(url)
         .then(res => res.json())
@@ -389,9 +403,11 @@ const CalendarWithEvents: React.FC<CalendarWithEventsProps> = ({
         });
     } else if (activeFilters.termId) {
       // If we have a termId but no courseId (or empty courseId), fetch all meetings for that term
-      const url = activeFilters.taId 
-        ? `/api/calendar/meetings?termId=${activeFilters.termId}&taId=${activeFilters.taId}`
-        : `/api/calendar/meetings?termId=${activeFilters.termId}`;
+      const url = shouldFilterByTA 
+        ? `/api/calendar/meetings?termId=${activeFilters.termId}&taId=${userId}`
+        : activeFilters.taId 
+          ? `/api/calendar/meetings?termId=${activeFilters.termId}&taId=${activeFilters.taId}`
+          : `/api/calendar/meetings?termId=${activeFilters.termId}`;
       
       fetch(url)
         .then(res => res.json())

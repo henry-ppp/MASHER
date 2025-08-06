@@ -198,7 +198,9 @@ const SchedulerFilters = ({
             <option value="">All Courses</option>
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
-                {course.code}
+                {course.code} - {course.name}
+                {course.assignedHours && ` (${course.assignedHours}h)`}
+                {course.allocationStatus && ` [${course.allocationStatus}]`}
               </option>
             ))}
           </select>

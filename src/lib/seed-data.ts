@@ -1073,7 +1073,7 @@ export const testTAAllocations = [
     id: uuidv4(),
     applicationId: '', // Will be set dynamically
     requestId: '', // Will be set dynamically
-    assignedHours: 10,
+    assignedHours: 6,
     status: 'accepted',
     assignedBy: '', // Will be set dynamically (scheduler ID)
     conflictChecked: true,
