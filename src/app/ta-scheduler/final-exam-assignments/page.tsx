@@ -1,0 +1,325 @@
+"use client";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import AnalyticsSidebar from '@/components/ui/sidebar';
+import Header from '@/components/Header';
+import FinalExamAssignmentsTable from '@/components/scheduler/FinalExamAssignmentsTable';
+import FinalExamFilters from '@/components/scheduler/FinalExamFilters';
+import FinalExamScheduleManager from '@/components/scheduler/FinalExamScheduleManager';
+
+interface FinalExamSubmission {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  termId: string;
+  termName: string;
+  examPeriodStart: string;
+  examPeriodEnd: string;
+  unavailableSlots: Array<{
+    start: string;
+    end: string;
+    reason?: string;
+  }>;
+  isConfirmed: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface Filters {
+  term: string;
+  status: 'all' | 'confirmed' | 'pending';
+  search: string;
+}
+
+export default function FinalExamAssignmentsPage() {
+  const [submissions, setSubmissions] = useState<FinalExamSubmission[]>([]);
+  const [filteredSubmissions, setFilteredSubmissions] = useState<FinalExamSubmission[]>([]);
+  const [terms, setTerms] = useState<Array<{ id: string; name: string }>>([]);
+  const [filters, setFilters] = useState<Filters>({
+    term: '',
+    status: 'all',
+    search: ''
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<'submissions' | 'schedules'>('submissions');
+  const router = useRouter();
+
+  // Authorization check
+  useEffect(() => {
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+    if (!userData?.roles?.includes("ta_scheduler") && !userData?.roles?.includes("super_admin")) {
+      router.push("/login");
+      return;
+    }
+    setUser(userData);
+    setLoading(false);
+  }, [router]);
+
+  // Fetch terms with offerings
+  useEffect(() => {
+    const fetchTermsWithOfferings = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch('/api/final-exam/terms-with-offerings', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          setTerms(data.terms || []);
+        } else {
+          console.error('Failed to fetch terms with offerings:', response.status, response.statusText);
+        }
+      } catch (error) {
+        console.error('Error fetching terms with offerings:', error);
+      }
+    };
+
+    if (!loading) {
+      fetchTermsWithOfferings();
+    }
+  }, [loading]);
+
+  // Fetch final exam submissions
+  useEffect(() => {
+    const fetchSubmissions = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        const token = localStorage.getItem('token');
+        if (!token) {
+          throw new Error('Authentication required');
+        }
+        
+        const response = await fetch('/api/final-exam/submissions', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+        
+        if (!response.ok) {
+          if (response.status === 401) {
+            throw new Error('Authentication failed. Please log in again.');
+          } else if (response.status === 403) {
+            throw new Error('Access denied. TA Scheduler role required.');
+          } else {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        
+        setSubmissions(data.submissions || []);
+      } catch (err) {
+        console.error('Error fetching submissions:', err);
+        setError(err instanceof Error ? err.message : 'Failed to fetch submissions');
+        setSubmissions([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (!loading) {
+      fetchSubmissions();
+    }
+  }, [loading]);
+
+  // Apply filters
+  useEffect(() => {
+    let filtered = [...submissions];
+
+    // Filter by term
+    if (filters.term) {
+      filtered = filtered.filter(submission => submission.termId === filters.term);
+    }
+
+    // Filter by status
+    if (filters.status !== 'all') {
+      filtered = filtered.filter(submission => {
+        if (filters.status === 'confirmed') return submission.isConfirmed;
+        if (filters.status === 'pending') return !submission.isConfirmed;
+        return true;
+      });
+    }
+
+    // Filter by search
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      filtered = filtered.filter(submission =>
+        submission.userName.toLowerCase().includes(searchLower) ||
+        submission.userEmail.toLowerCase().includes(searchLower) ||
+        submission.termName.toLowerCase().includes(searchLower)
+      );
+    }
+
+    setFilteredSubmissions(filtered);
+  }, [submissions, filters]);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen">
+        <AnalyticsSidebar />
+        <div className="flex-1 flex items-center justify-center bg-gray-50">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading final exam assignments...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen bg-gray-50 text-gray-800">
+      <AnalyticsSidebar />
+      <div className="flex-1 flex flex-col">
+        <Header />
+        <main className="p-8">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                Final Exam Assignments
+              </h1>
+              <p className="text-gray-600">
+                View and manage final exam availability submissions from graduate students
+              </p>
+            </div>
+
+            {/* Enhanced Toggle Switch */}
+            <div className="mb-8">
+              <div className="flex items-center justify-center">
+                <div className="relative bg-white rounded-2xl p-2 shadow-inner w-full max-w-7xl">
+                  <div className="relative flex items-center bg-gray-100 rounded-xl p-1">
+                    {/* Sliding Background */}
+                    <div 
+                      className={`absolute top-1 bottom-1 rounded-lg transition-all duration-300 ease-out ${
+                        activeTab === 'submissions' 
+                          ? 'left-1 w-[calc(50%-4px)] bg-gradient-to-r from-orange-500 to-orange-600' 
+                          : 'left-[calc(50%+2px)] w-[calc(50%-4px)] bg-gradient-to-r from-orange-500 to-orange-600'
+                      }`}
+                    />
+                    
+                    {/* Student Submissions Button */}
+                    <button
+                      onClick={() => setActiveTab('submissions')}
+                      className={`relative flex-1 flex items-center justify-center gap-3 px-6 py-4 text-sm font-semibold rounded-lg transition-all duration-300 ease-out z-10 ${
+                        activeTab === 'submissions'
+                          ? 'text-white'
+                          : 'text-gray-600 hover:text-gray-800'
+                      }`}
+                    >
+                      <div className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        activeTab === 'submissions' ? 'bg-white' : 'bg-orange-400'
+                      }`} />
+                      <span>Student Submissions</span>
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold transition-all duration-300 ${
+                        activeTab === 'submissions' 
+                          ? 'bg-white/20 text-white' 
+                          : 'bg-orange-100 text-orange-700'
+                      }`}>
+                        {submissions.length}
+                      </span>
+                    </button>
+
+                    {/* Exam Schedules Button */}
+                    <button
+                      onClick={() => setActiveTab('schedules')}
+                      className={`relative flex-1 flex items-center justify-center gap-3 px-6 py-4 text-sm font-semibold rounded-lg transition-all duration-300 ease-out z-10 ${
+                        activeTab === 'schedules'
+                          ? 'text-white'
+                          : 'text-gray-600 hover:text-gray-800'
+                      }`}
+                    >
+                      <div className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        activeTab === 'schedules' ? 'bg-white' : 'bg-orange-400'
+                      }`} />
+                      <span>Exam Schedules</span>
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold transition-all duration-300 ${
+                        activeTab === 'schedules' 
+                          ? 'bg-white/20 text-white' 
+                          : 'bg-orange-100 text-orange-700'
+                      }`}>
+                        Active
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Subtle Description */}
+              <div className="mt-4 text-center">
+                <p className="text-sm text-gray-600">
+                  {activeTab === 'submissions' 
+                    ? 'View and manage student final exam availability submissions' 
+                    : 'Set and manage final exam schedules for course offerings'
+                  }
+                </p>
+              </div>
+            </div>
+
+            {activeTab === 'submissions' ? (
+              <>
+                {/* Filters */}
+                <FinalExamFilters
+                  filters={filters}
+                  setFilters={setFilters}
+                  terms={terms}
+                  submissionCount={filteredSubmissions.length}
+                  totalCount={submissions.length}
+                />
+
+                {/* Error Message */}
+                {error && (
+                  <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <div className="flex">
+                      <div className="flex-shrink-0">
+                        <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div className="ml-3">
+                        <h3 className="text-sm font-medium text-red-800">
+                          Error loading submissions
+                        </h3>
+                        <div className="mt-2 text-sm text-red-700">
+                          {error}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Table */}
+                <FinalExamAssignmentsTable
+                  submissions={filteredSubmissions}
+                  isLoading={isLoading}
+                  onRefresh={() => {
+                    // Trigger a refresh by updating loading state
+                    setLoading(true);
+                    setTimeout(() => setLoading(false), 100);
+                  }}
+                />
+              </>
+            ) : (
+              <FinalExamScheduleManager terms={terms} />
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+} 
