@@ -90,7 +90,7 @@ export async function POST() {
       applicantId: taUsers[index % taUsers.length].users.id,
       cvUrl: application.cvUrl,
       coverLetter: application.coverLetter,
-      status: application.status as 'pending' | 'interview' | 'offered' | 'rejected' | 'withdrawn',
+      status: application.status as 'pending' | 'offered' | 'rejected' | 'withdrawn',
       reviewedBy: application.reviewedBy ? facultyUsers[index % facultyUsers.length].users.id : null,
       reviewedAt: application.reviewedAt,
       appliedAt: application.appliedAt,
