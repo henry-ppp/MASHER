@@ -19,6 +19,22 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Access denied. Instructor role required.' }, { status: 403 });
     }
 
+    // Get term filter from query parameters
+    const { searchParams } = new URL(request.url);
+    const termId = searchParams.get('termId');
+
+    // Build where conditions
+    const whereConditions = [
+      eq(instructors.userId, payload.userId),
+      eq(taAllocations.status, 'accepted'), // Only finalized assignments
+      eq(courseOfferings.isDeleted, false)
+    ];
+
+    // Add term filter if provided
+    if (termId) {
+      whereConditions.push(eq(terms.id, termId));
+    }
+
     // Get instructor's courses with finalized TA assignments
     const instructorAssignments = await db
       .select({
@@ -73,13 +89,7 @@ export async function GET(request: NextRequest) {
       .leftJoin(taApplications, eq(taAllocations.applicationId, taApplications.id))
       .leftJoin(users, eq(taApplications.applicantId, users.id))
       .leftJoin(applicationData, eq(taApplications.id, applicationData.taApplicationId))
-      .where(
-        and(
-          eq(instructors.userId, payload.userId),
-          eq(taAllocations.status, 'accepted'), // Only finalized assignments
-          eq(courseOfferings.isDeleted, false)
-        )
-      )
+      .where(and(...whereConditions))
       .orderBy(desc(terms.startDate), courses.subject, courses.number);
 
     // Group assignments by course

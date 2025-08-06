@@ -5,7 +5,7 @@ import Sidebar from '@/components/ui/sidebar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   Users, 
   Clock, 
@@ -17,6 +17,14 @@ import {
   ChevronDown,
   ChevronRight
 } from 'lucide-react';
+
+interface Term {
+  id: string;
+  code: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+}
 
 interface TA {
   id: string;
@@ -72,16 +80,41 @@ interface TAAssignmentsData {
 
 export default function InstructorTAAssignmentsPage() {
   const [assignments, setAssignments] = useState<TAAssignmentsData | null>(null);
+  const [terms, setTerms] = useState<Term[]>([]);
+  const [currentTerm, setCurrentTerm] = useState<Term | null>(null);
+  const [selectedTermId, setSelectedTermId] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
   const [expandedTAs, setExpandedTAs] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    fetchAssignments();
+    fetchTerms();
   }, []);
 
-  const fetchAssignments = async () => {
+  useEffect(() => {
+    if (currentTerm) {
+      setSelectedTermId(currentTerm.id);
+      fetchAssignments(currentTerm.id);
+    }
+  }, [currentTerm]);
+
+  const fetchTerms = async () => {
+    try {
+      const response = await fetch('/api/terms');
+      if (!response.ok) {
+        throw new Error('Failed to fetch terms');
+      }
+      const data = await response.json();
+      setTerms(data.terms);
+      setCurrentTerm(data.currentTerm);
+    } catch (error: any) {
+      console.error('Error fetching terms:', error);
+      setError(error.message);
+    }
+  };
+
+  const fetchAssignments = async (termId: string) => {
     try {
       setLoading(true);
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
@@ -91,7 +124,7 @@ export default function InstructorTAAssignmentsPage() {
         return;
       }
 
-      const response = await fetch('/api/instructor/ta-assignments', {
+      const response = await fetch(`/api/instructor/ta-assignments?termId=${termId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -110,6 +143,11 @@ export default function InstructorTAAssignmentsPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleTermChange = (termId: string) => {
+    setSelectedTermId(termId);
+    fetchAssignments(termId);
   };
 
   const toggleCourseExpansion = (courseId: string) => {
@@ -136,7 +174,7 @@ export default function InstructorTAAssignmentsPage() {
     return ta.assignments.reduce((sum, assignment) => sum + assignment.assignedHours, 0);
   };
 
-  if (loading) {
+  if (loading && !assignments) {
     return (
       <div className="flex min-h-screen bg-gray-50">
         <Sidebar />
@@ -157,7 +195,7 @@ export default function InstructorTAAssignmentsPage() {
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <p className="text-red-600 mb-4">{error}</p>
-            <Button onClick={fetchAssignments}>Try Again</Button>
+            <Button onClick={() => fetchTerms()}>Try Again</Button>
           </div>
         </div>
       </div>
@@ -169,8 +207,29 @@ export default function InstructorTAAssignmentsPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col">
         <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <h1 className="text-2xl font-bold text-gray-900">TA Assignments</h1>
-          <p className="text-gray-600 mt-1">View finalized TA assignments for your courses</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">TA Assignments</h1>
+              <p className="text-gray-600 mt-1">View finalized TA assignments for your courses</p>
+            </div>
+            
+            {/* Term Selector */}
+            <div className="flex items-center space-x-3">
+              <label className="text-sm font-medium text-gray-700">Term:</label>
+              <Select value={selectedTermId} onValueChange={handleTermChange}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="Select term" />
+                </SelectTrigger>
+                <SelectContent>
+                  {terms.map((term) => (
+                    <SelectItem key={term.id} value={term.id}>
+                      {term.code}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </div>
 
         <main className="flex-1 p-6">
@@ -219,7 +278,12 @@ export default function InstructorTAAssignmentsPage() {
                       <div className="text-center py-8">
                         <BookOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                         <h3 className="text-lg font-medium text-gray-900 mb-2">No TA Assignments</h3>
-                        <p className="text-gray-600">You don't have any finalized TA assignments yet.</p>
+                        <p className="text-gray-600">
+                          {selectedTermId 
+                            ? 'You don\'t have any finalized TA assignments for the selected term.'
+                            : 'You don\'t have any finalized TA assignments yet.'
+                          }
+                        </p>
                       </div>
                     </CardContent>
                   </Card>
