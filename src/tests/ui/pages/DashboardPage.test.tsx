@@ -14,10 +14,15 @@ vi.mock('next/navigation', () => ({
 
 import { render, screen } from '@testing-library/react';
 import DashboardPage from '@/app/dashboard/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 describe('Dashboard Page', () => {
   it('renders without crashing', () => {
-    render(<DashboardPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <DashboardPage />
+      </GlobalLogoutModalProvider>
+    );
     // Check for a unique loading message to avoid multiple matches
     expect(screen.getByText(/loading your workspace/i)).toBeInTheDocument();
   });

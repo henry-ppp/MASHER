@@ -17,6 +17,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 import MathPage from '@/app/courses/math/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 describe('Math Course Page', () => {
   beforeEach(() => {
@@ -31,7 +32,11 @@ describe('Math Course Page', () => {
 
   it('renders without crashing', async () => {
     await act(async () => {
-      render(<MathPage />);
+      render(
+        <GlobalLogoutModalProvider>
+          <MathPage />
+        </GlobalLogoutModalProvider>
+      );
     });
     expect(screen.getByText(/loading mathematics courses/i)).toBeInTheDocument();
   });

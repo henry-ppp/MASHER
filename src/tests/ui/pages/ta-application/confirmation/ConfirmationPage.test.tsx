@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import ConfirmationPage from '@/app/ta-application/confirmation/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Mock next/navigation to avoid context errors
 vi.mock('next/navigation', () => ({
@@ -43,7 +44,11 @@ describe('TA Application Confirmation Page', () => {
 
   it('renders the Confirmation page', async () => {
     await act(async () => {
-      render(<ConfirmationPage />);
+      render(
+        <GlobalLogoutModalProvider>
+          <ConfirmationPage />
+        </GlobalLogoutModalProvider>
+      );
     });
     // Check that there is one element with the text 'confirmation' in the header
     expect(screen.getByText(/TA Application - Confirmation/i)).toBeInTheDocument();

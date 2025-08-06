@@ -17,6 +17,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 import StatisticsPage from '@/app/courses/statistics/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 describe('Statistics Course Page', () => {
   beforeEach(() => {
@@ -31,7 +32,11 @@ describe('Statistics Course Page', () => {
 
   it('renders without crashing', async () => {
     await act(async () => {
-      render(<StatisticsPage />);
+      render(
+        <GlobalLogoutModalProvider>
+          <StatisticsPage />
+        </GlobalLogoutModalProvider>
+      );
     });
     expect(screen.getByText(/loading statistics courses/i)).toBeInTheDocument();
   });

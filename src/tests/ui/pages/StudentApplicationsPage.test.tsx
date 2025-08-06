@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ApplicationsPage from '@/app/student-dashboard/applications/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Create a push spy to use in tests
 const push = vi.fn();
@@ -22,7 +23,11 @@ describe('Student Applications Page (integration)', () => {
   });
 
   it('renders the sidebar and applications list', async () => {
-    render(<ApplicationsPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <ApplicationsPage />
+      </GlobalLogoutModalProvider>
+    );
     await waitFor(() => {
       expect(screen.getByText('Applications')).toBeInTheDocument();
       expect(screen.getByText('Recent Applications')).toBeInTheDocument();
@@ -32,7 +37,11 @@ describe('Student Applications Page (integration)', () => {
   });
 
   it('shows sidebar details when a term is selected', async () => {
-    render(<ApplicationsPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <ApplicationsPage />
+      </GlobalLogoutModalProvider>
+    );
     await waitFor(() => {
       expect(screen.getByText('2025W1')).toBeInTheDocument();
     });
@@ -43,7 +52,11 @@ describe('Student Applications Page (integration)', () => {
   });
 
   it('shows assignment summary modal when small view button is clicked', async () => {
-    render(<ApplicationsPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <ApplicationsPage />
+      </GlobalLogoutModalProvider>
+    );
     await waitFor(() => {
       expect(screen.getByText('2025W1')).toBeInTheDocument();
     });
