@@ -109,23 +109,23 @@ describe('/api/admin/academic/parse-workday', () => {
         type: 'term',
         code: '2025-26-W2', // Converted from "2025-26 Winter Term 2 (UBC-O)"
         name: 'Winter Term 2', // Parsed term name
-        start_date: '2025-01-06',
-        end_date: '2025-04-11'
+        start_date: '2025-01-06', // Keep YYYY-MM-DD format as expected by system
+        end_date: '2025-04-11' // Keep YYYY-MM-DD format as expected by system
       });
 
              // Verify offering record
        const offeringRecord = data.bulkData.find((record: any) => record.type === 'offering');
-       expect(offeringRecord).toEqual({
-         type: 'offering',
-         course_id: 'COSC-499',
-         term_id: '2025-26-W2', // Uses converted term code
-         section: '201', // Section from course format
-         seats: 30,
-         status: 'active',
-         start_date: '2025-01-06',
-         end_date: '2025-04-11',
-         syllabus_url: 'https://example.com'
-       });
+                               expect(offeringRecord).toEqual({
+           type: 'offering',
+           course_id: 'COSC-499',
+           term_id: '2025-26-W2', // Uses converted term code
+           section: '201', // Section from course format
+           seats: 30,
+           status: 'active',
+           start_date: '2025-01-06', // Keep YYYY-MM-DD format as expected by system
+           end_date: '2025-04-11', // Keep YYYY-MM-DD format as expected by system
+           syllabus_url: 'https://example.com'
+         });
 
        // Verify meeting record
        const meetingRecord = data.bulkData.find((record: any) => record.type === 'meeting');
@@ -180,8 +180,8 @@ describe('/api/admin/academic/parse-workday', () => {
         type: 'term',
         code: '2024-25-S1', // Converted from "2025 Summer Session (UBC-O)" with S1 inference
         name: 'Summer Term S1', // Parsed term name
-        start_date: '2025-05-01',
-        end_date: '2025-06-30'
+        start_date: '2025-05-01', // Keep YYYY-MM-DD format as expected by system
+        end_date: '2025-06-30' // Keep YYYY-MM-DD format as expected by system
       });
 
              // Verify meeting record with text day of week
@@ -637,29 +637,29 @@ describe('/api/admin/academic/parse-workday', () => {
         description: 'Introduction to cultural anthropology concepts'
       });
 
-      // Verify term record
-      const termRecord = data.bulkData.find((record: any) => record.type === 'term');
-      expect(termRecord).toEqual({
-        type: 'term',
-        code: '2025-26-W2', // Converted from "2025-26-W2"
-        name: 'Winter Term 2', // Parsed term name
-        start_date: '2026-01-05',
-        end_date: '2026-04-09'
-      });
+                             // Verify term record
+         const termRecord = data.bulkData.find((record: any) => record.type === 'term');
+         expect(termRecord).toEqual({
+           type: 'term',
+           code: '2025-26-W2', // Converted from "2025-26-W2"
+           name: 'Winter Term 2', // Parsed term name
+           start_date: '2026-01-05', // Keep YYYY-MM-DD format as expected by system
+           end_date: '2026-04-09' // Keep YYYY-MM-DD format as expected by system
+         });
 
       // Verify offering record
       const offeringRecord = data.bulkData.find((record: any) => record.type === 'offering');
-      expect(offeringRecord).toEqual({
-        type: 'offering',
-        course_id: 'ANTH-100',
-        term_id: '2025-26-W2',
-        section: '001',
-        seats: 45,
-        status: 'active',
-        start_date: '2026-01-05',
-        end_date: '2026-04-09',
-        syllabus_url: 'https://example.com/syllabus'
-      });
+                            expect(offeringRecord).toEqual({
+           type: 'offering',
+           course_id: 'ANTH-100',
+           term_id: '2025-26-W2',
+           section: '001',
+           seats: 45,
+           status: 'active',
+           start_date: '2026-01-05', // Keep YYYY-MM-DD format as expected by system
+           end_date: '2026-04-09', // Keep YYYY-MM-DD format as expected by system
+           syllabus_url: 'https://example.com/syllabus'
+         });
 
       // Verify meeting record
       const meetingRecord = data.bulkData.find((record: any) => record.type === 'meeting');
@@ -713,23 +713,23 @@ describe('/api/admin/academic/parse-workday', () => {
         type: 'term',
         code: '2024-25-S1', // Converted from "2025 Summer Session (UBC-O)" with S1 inference
         name: 'Summer Term S1', // Parsed term name
-        start_date: '2025-05-12',
-        end_date: '2025-06-19'
+        start_date: '2025-05-12', // Keep YYYY-MM-DD format as expected by system
+        end_date: '2025-06-19' // Keep YYYY-MM-DD format as expected by system
       });
 
              // Verify offering record
        const offeringRecord = data.bulkData.find((record: any) => record.type === 'offering');
-       expect(offeringRecord).toEqual({
-         type: 'offering',
-         course_id: 'COSC-310',
-         term_id: '2024-25-S1',
-         section: '101', // Section from course format
-         seats: 40,
-         status: 'active',
-         start_date: '2025-05-12',
-         end_date: '2025-06-19',
-         syllabus_url: 'https://example.com/cosc310'
-       });
+                               expect(offeringRecord).toEqual({
+           type: 'offering',
+           course_id: 'COSC-310',
+           term_id: '2024-25-S1',
+           section: '101', // Section from course format
+           seats: 40,
+           status: 'active',
+           start_date: '2025-05-12', // Keep YYYY-MM-DD format as expected by system
+           end_date: '2025-06-19', // Keep YYYY-MM-DD format as expected by system
+           syllabus_url: 'https://example.com/cosc310'
+         });
     });
   });
 
@@ -971,32 +971,32 @@ describe('/api/admin/academic/parse-workday', () => {
     it('should parse slash-separated date format correctly', () => {
       const result = parseStartEndDate('2026-01-05 / 2026-04-09');
       expect(result).toEqual({
-        start_date: '2026-01-05',
-        end_date: '2026-04-09'
+        start_date: '2026-01-05', // Keep YYYY-MM-DD format as expected by system
+        end_date: '2026-04-09' // Keep YYYY-MM-DD format as expected by system
       });
     });
 
     it('should parse dash-separated date format correctly', () => {
       const result = parseStartEndDate('2025-05-12 - 2025-06-19');
       expect(result).toEqual({
-        start_date: '2025-05-12',
-        end_date: '2025-06-19'
+        start_date: '2025-05-12', // Keep YYYY-MM-DD format as expected by system
+        end_date: '2025-06-19' // Keep YYYY-MM-DD format as expected by system
       });
     });
 
     it('should handle variations in spacing', () => {
       const result = parseStartEndDate('2026-01-05  /  2026-04-09');
       expect(result).toEqual({
-        start_date: '2026-01-05',
-        end_date: '2026-04-09'
+        start_date: '2026-01-05', // Keep YYYY-MM-DD format as expected by system
+        end_date: '2026-04-09' // Keep YYYY-MM-DD format as expected by system
       });
     });
 
     it('should handle dash format with spacing', () => {
       const result = parseStartEndDate('2025-05-12  -  2025-06-19');
       expect(result).toEqual({
-        start_date: '2025-05-12',
-        end_date: '2025-06-19'
+        start_date: '2025-05-12', // Keep YYYY-MM-DD format as expected by system
+        end_date: '2025-06-19' // Keep YYYY-MM-DD format as expected by system
       });
     });
 

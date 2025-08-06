@@ -124,7 +124,7 @@ export async function POST(request: Request) {
             parsedRow.end_date = dateInfo.end_date;
           }
         } else {
-          // Handle separate start and end date fields
+          // Handle separate start and end date fields - keep YYYY-MM-DD format
           parsedRow.start_date = normalizedRow['start_date'] || normalizedRow.start_date || '';
           parsedRow.end_date = normalizedRow['end_date'] || normalizedRow.end_date || '';
         }
@@ -553,6 +553,7 @@ export function parseCourseField(courseField: string): { subject: string; number
 /**
  * Parse Start/End Date field if they are combined in one cell
  * Handles formats like: "2026-01-05 / 2026-04-09" and "2025-05-12 - 2025-06-19"
+ * Keeps the YYYY-MM-DD format as expected by the system
  */
 export function parseStartEndDate(dateField: string): { start_date: string; end_date: string } | null {
   if (!dateField) return null;
