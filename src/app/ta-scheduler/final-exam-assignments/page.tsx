@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import FinalExamAssignmentsTable from '@/components/scheduler/FinalExamAssignmentsTable';
 import FinalExamFilters from '@/components/scheduler/FinalExamFilters';
 import FinalExamScheduleManager from '@/components/scheduler/FinalExamScheduleManager';
+import FinalExamAssignmentCalendar from '@/components/scheduler/FinalExamAssignmentCalendar';
 
 interface FinalExamSubmission {
   id: string;
@@ -34,7 +35,15 @@ interface Filters {
 export default function FinalExamAssignmentsPage() {
   const [submissions, setSubmissions] = useState<FinalExamSubmission[]>([]);
   const [filteredSubmissions, setFilteredSubmissions] = useState<FinalExamSubmission[]>([]);
-  const [terms, setTerms] = useState<Array<{ id: string; name: string }>>([]);
+  const [terms, setTerms] = useState<Array<{ 
+    id: string; 
+    name: string; 
+    code: string;
+    startDate: string;
+    endDate: string;
+    examPeriodStart: string;
+    examPeriodEnd: string;
+  }>>([]);
   const [filters, setFilters] = useState<Filters>({
     term: '',
     search: ''
@@ -44,6 +53,10 @@ export default function FinalExamAssignmentsPage() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<'assign-ta' | 'submissions' | 'schedules'>('assign-ta');
+  const [examSchedules, setExamSchedules] = useState<any[]>([]);
+  const [assignments, setAssignments] = useState<any[]>([]);
+  const [isLoadingCalendar, setIsLoadingCalendar] = useState(false);
+  const [selectedTerm, setSelectedTerm] = useState<string>('');
   const router = useRouter();
 
   // Authorization check
@@ -134,6 +147,59 @@ export default function FinalExamAssignmentsPage() {
       fetchSubmissions();
     }
   }, [loading]);
+
+  // Fetch exam schedules and assignments for calendar
+  useEffect(() => {
+    const fetchCalendarData = async () => {
+      if (!selectedTerm || activeTab !== 'assign-ta') return;
+
+      setIsLoadingCalendar(true);
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          throw new Error('Authentication required');
+        }
+
+        // Fetch exam schedules
+        const schedulesResponse = await fetch(`/api/final-exam/schedules?termId=${selectedTerm}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (schedulesResponse.ok) {
+          const schedulesData = await schedulesResponse.json();
+          // Process schedules to ensure they have the date field
+          const processedSchedules = (schedulesData.schedules || []).map((schedule: any) => ({
+            ...schedule,
+            date: schedule.date || schedule.start.split('T')[0]
+          }));
+          setExamSchedules(processedSchedules);
+        }
+
+        // Fetch TA assignments
+        const assignmentsResponse = await fetch(`/api/final-exam/assignments?termId=${selectedTerm}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (assignmentsResponse.ok) {
+          const assignmentsData = await assignmentsResponse.json();
+          setAssignments(assignmentsData.assignments || []);
+        }
+
+      } catch (error) {
+        console.error('Error fetching calendar data:', error);
+      } finally {
+        setIsLoadingCalendar(false);
+      }
+    };
+
+    fetchCalendarData();
+  }, [selectedTerm, activeTab]);
 
   // Apply filters
   useEffect(() => {
@@ -289,11 +355,60 @@ export default function FinalExamAssignmentsPage() {
             </div>
 
             {activeTab === 'assign-ta' ? (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-                <div className="text-center">
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">Assign TA to Final Exams</h3>
-                  <p className="text-gray-600">This feature is coming soon. You will be able to assign TAs to invigilate final exams.</p>
+              <div>
+                {/* Term Selector for Assign TA */}
+                <div className="bg-white rounded-lg shadow-sm border-2 border-orange-300 p-6 mb-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-medium text-gray-900">Select Term for Assignment</h3>
+                      <p className="text-sm text-gray-600">Choose a term to view scheduled exams and assign TAs</p>
+                    </div>
+                    <div className="flex items-center space-x-4">
+                      <div className="relative">
+                        <select
+                          value={selectedTerm}
+                          onChange={(e) => setSelectedTerm(e.target.value)}
+                          className="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 appearance-none cursor-pointer transition-all duration-200 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 shadow-sm w-64"
+                        >
+                          <option value="" className="text-gray-500">Select Term</option>
+                          {terms.map((term) => (
+                            <option key={term.id} value={term.id}>
+                              {term.name}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
+
+                {!selectedTerm ? (
+                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                    <div className="text-center">
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">Select a Term</h3>
+                      <p className="text-gray-600">Please select a term from the dropdown above to view the assignment calendar.</p>
+                    </div>
+                  </div>
+                ) : isLoadingCalendar ? (
+                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                    <div className="flex items-center justify-center">
+                      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-600"></div>
+                      <span className="ml-3 text-gray-600">Loading assignment calendar...</span>
+                    </div>
+                  </div>
+                ) : (
+                  <FinalExamAssignmentCalendar
+                    termId={selectedTerm}
+                    term={terms.find(t => t.id === selectedTerm) || null}
+                    examSchedules={examSchedules}
+                    assignments={assignments}
+                  />
+                )}
               </div>
             ) : activeTab === 'submissions' ? (
               <>
