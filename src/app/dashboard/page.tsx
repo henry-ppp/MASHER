@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '@/components/ui/updateSidebar';
 import UpdateHeader from '@/components/ui/updateHeader';
-import Calendar from '@/components/Calendar';
 import TaskToday from '@/components/ui/task-today';
 import CalendarWithEvents from '@/components/calendar/CalendarWithEvents';
 import {
