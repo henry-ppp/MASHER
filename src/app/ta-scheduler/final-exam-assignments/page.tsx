@@ -149,36 +149,35 @@ export default function FinalExamAssignmentsPage() {
   }, [loading]);
 
   // Fetch exam schedules and assignments for calendar
-  useEffect(() => {
-    const fetchCalendarData = async () => {
-      if (!selectedTerm || activeTab !== 'assign-ta') return;
+  const fetchCalendarData = async () => {
+    if (!selectedTerm || activeTab !== 'assign-ta') return;
 
-      setIsLoadingCalendar(true);
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) {
-          throw new Error('Authentication required');
-        }
+    setIsLoadingCalendar(true);
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('Authentication required');
+      }
 
-        // Fetch exam schedules
-        const schedulesResponse = await fetch(`/api/final-exam/schedules?termId=${selectedTerm}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        });
+      // Fetch exam schedules
+      const schedulesResponse = await fetch(`/api/final-exam/schedules?termId=${selectedTerm}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
 
-        if (schedulesResponse.ok) {
-          const schedulesData = await schedulesResponse.json();
-          // Process schedules to ensure they have the date field
-          const processedSchedules = (schedulesData.schedules || []).map((schedule: any) => ({
-            ...schedule,
-            date: schedule.date || schedule.start.split('T')[0]
-          }));
-          setExamSchedules(processedSchedules);
-        }
+      if (schedulesResponse.ok) {
+        const schedulesData = await schedulesResponse.json();
+        // Process schedules to ensure they have the date field
+        const processedSchedules = (schedulesData.schedules || []).map((schedule: any) => ({
+          ...schedule,
+          date: schedule.date || schedule.start.split('T')[0]
+        }));
+        setExamSchedules(processedSchedules);
+      }
 
-        // Fetch TA assignments
+              // Fetch TA assignments
         const assignmentsResponse = await fetch(`/api/final-exam/assignments?termId=${selectedTerm}`, {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -191,13 +190,41 @@ export default function FinalExamAssignmentsPage() {
           setAssignments(assignmentsData.assignments || []);
         }
 
-      } catch (error) {
-        console.error('Error fetching calendar data:', error);
-      } finally {
-        setIsLoadingCalendar(false);
-      }
-    };
+    } catch (error) {
+      console.error('Error fetching calendar data:', error);
+    } finally {
+      setIsLoadingCalendar(false);
+    }
+  };
 
+  // Refresh only assignments data (for background updates)
+  const refreshAssignments = async () => {
+    if (!selectedTerm) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('Authentication required');
+      }
+
+      // Fetch only TA assignments
+      const assignmentsResponse = await fetch(`/api/final-exam/assignments?termId=${selectedTerm}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (assignmentsResponse.ok) {
+        const assignmentsData = await assignmentsResponse.json();
+        setAssignments(assignmentsData.assignments || []);
+      }
+    } catch (error) {
+      console.error('Error refreshing assignments:', error);
+    }
+  };
+
+  useEffect(() => {
     fetchCalendarData();
   }, [selectedTerm, activeTab]);
 
@@ -407,6 +434,7 @@ export default function FinalExamAssignmentsPage() {
                     term={terms.find(t => t.id === selectedTerm) || null}
                     examSchedules={examSchedules}
                     assignments={assignments}
+                    onAssignmentChange={refreshAssignments}
                   />
                 )}
               </div>

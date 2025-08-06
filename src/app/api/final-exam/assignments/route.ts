@@ -22,8 +22,8 @@ export async function GET(request: NextRequest) {
     const termId = searchParams.get('termId');
     const scheduleId = searchParams.get('scheduleId');
 
-    // Build query based on filters
-    let query = db
+    // Build query based on filters - simplified to debug
+    const assignments = await db
       .select({
         id: finalExamAssignments.id,
         scheduleId: finalExamAssignments.scheduleId,
@@ -35,39 +35,20 @@ export async function GET(request: NextRequest) {
         confirmedAt: finalExamAssignments.confirmedAt,
         createdAt: finalExamAssignments.createdAt,
         updatedAt: finalExamAssignments.updatedAt,
-        // Schedule details
-        scheduleStart: finalExamSchedules.start,
-        scheduleEnd: finalExamSchedules.end,
-        scheduleLocation: finalExamSchedules.location,
-        scheduleNotes: finalExamSchedules.notes,
-        // Course details
-        courseCode: courses.code,
-        courseName: courses.name,
-        offeringSection: courseOfferings.section,
-        // TA details
+        // TA details only for now
         taName: users.preferredName,
         taEmail: users.ubcEmail,
       })
       .from(finalExamAssignments)
-      .innerJoin(finalExamSchedules, eq(finalExamAssignments.scheduleId, finalExamSchedules.id))
-      .innerJoin(courseOfferings, eq(finalExamSchedules.offeringId, courseOfferings.id))
-      .innerJoin(courses, eq(courseOfferings.courseId, courses.id))
-      .innerJoin(users, eq(finalExamAssignments.taId, users.id));
+      .innerJoin(users, eq(finalExamAssignments.taId, users.id))
+      .where(scheduleId ? eq(finalExamAssignments.scheduleId, scheduleId) : undefined);
 
-    if (scheduleId) {
-      query = query.where(eq(finalExamAssignments.scheduleId, scheduleId));
-    } else if (termId) {
-      query = query.where(eq(finalExamSchedules.termId, termId));
-    }
 
-    const assignments = await query;
 
     return NextResponse.json({
       success: true,
       assignments: assignments.map(assignment => ({
         ...assignment,
-        scheduleStart: assignment.scheduleStart.toISOString(),
-        scheduleEnd: assignment.scheduleEnd.toISOString(),
         assignedAt: assignment.assignedAt?.toISOString(),
         confirmedAt: assignment.confirmedAt?.toISOString(),
         createdAt: assignment.createdAt?.toISOString(),
@@ -77,6 +58,10 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error('Error fetching TA assignments:', error);
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack trace'
+    });
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

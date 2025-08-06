@@ -59,6 +59,7 @@ interface FinalExamAssignmentCalendarProps {
   term: Term | null;
   examSchedules: ExamSchedule[];
   assignments: TAAssignment[];
+  onAssignmentChange?: () => void;
 }
 
 const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -81,9 +82,12 @@ export default function FinalExamAssignmentCalendar({
   termId,
   term,
   examSchedules = [],
-  assignments = []
+  assignments = [],
+  onAssignmentChange
 }: FinalExamAssignmentCalendarProps) {
   const { toast } = useToast();
+  
+
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date()); // For month view day selection
   const previousViewMode = useRef<'month' | 'day'>('day');
@@ -247,6 +251,15 @@ export default function FinalExamAssignmentCalendar({
     setSelectedSchedule(schedule);
     setShowAssignmentModal(true);
     await loadAvailableTAs(schedule.id);
+  };
+
+  // Handle modal close with refresh
+  const handleModalClose = () => {
+    setShowAssignmentModal(false);
+    setSelectedSchedule(null);
+    setSelectedTA('');
+    // Refresh assignments data when modal closes
+    onAssignmentChange?.();
   };
 
   // Enhanced TA loading with conflict detection and analytics
@@ -989,7 +1002,7 @@ export default function FinalExamAssignmentCalendar({
                   </div>
                 </div>
                 <button
-                  onClick={() => setShowAssignmentModal(false)}
+                  onClick={handleModalClose}
                   className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                 >
                   <XCircle className="h-6 w-6 text-gray-400 hover:text-gray-600" />
@@ -1268,7 +1281,7 @@ export default function FinalExamAssignmentCalendar({
                 
                 <div className="flex space-x-4">
                   <Button
-                    onClick={() => setShowAssignmentModal(false)}
+                    onClick={handleModalClose}
                     variant="outline"
                     className="px-6 py-3 hover:bg-gray-50"
                   >
