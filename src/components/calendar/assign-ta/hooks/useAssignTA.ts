@@ -41,7 +41,7 @@ export const useAssignTA = (
     {
       id: Date.now().toString(),
       name: '',
-      hoursPerWeek: totalSectionHours,
+      hoursPerWeek: Math.ceil(totalSectionHours),
       useSectionTime: true,
       meetingStart: sectionMeetings[0]?.startTime || new Date(),
       meetingEnd: sectionMeetings[0]?.endTime || new Date()
@@ -248,7 +248,7 @@ export const useAssignTA = (
         return {
           ...duty,
           useSectionTime,
-          hoursPerWeek: calculatedHours,
+          hoursPerWeek: useSectionTime ? Math.ceil(calculatedHours) : calculatedHours,
           meetingStart: useSectionTime ? firstMeetingWithTime?.startTime : duty.meetingStart,
           meetingEnd: useSectionTime ? firstMeetingWithTime?.endTime : duty.meetingEnd
         };
@@ -307,7 +307,7 @@ export const useAssignTA = (
       {
         id: Date.now().toString(),
         name: 'New Duty',
-        hoursPerWeek: calculatedHours || 0,
+        hoursPerWeek: Math.ceil(calculatedHours) || 0,
         useSectionTime: true,
         meetingStart: firstMeetingWithTime?.startTime || new Date(),
         meetingEnd: firstMeetingWithTime?.endTime || new Date()
