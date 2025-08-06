@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import ViewApplicationPage from '@/app/ta-application/view-application/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Mock next/navigation to avoid context errors
 vi.mock('next/navigation', () => ({
@@ -50,7 +51,11 @@ describe('TA Application View Application Page', () => {
   });
 
   it('renders the View Application page', async () => {
-    render(<ViewApplicationPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <ViewApplicationPage />
+      </GlobalLogoutModalProvider>
+    );
     // Wait for the component to load and render the main content
     await waitFor(() => {
       expect(screen.getByText(/my applications/i)).toBeInTheDocument();

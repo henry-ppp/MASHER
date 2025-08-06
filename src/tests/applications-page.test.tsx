@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import ApplicationsPage from '@/app/student-dashboard/applications/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Create a push spy to use in tests
 const push = vi.fn();
@@ -17,7 +18,11 @@ describe('ApplicationsPage', () => {
   });
 
   it('redirects to login if not authenticated', async () => {
-    render(<ApplicationsPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <ApplicationsPage />
+      </GlobalLogoutModalProvider>
+    );
     await waitFor(() => {
       expect(screen.queryByText('Applications')).not.toBeInTheDocument();
     });
@@ -26,7 +31,11 @@ describe('ApplicationsPage', () => {
   it('renders for authenticated TA/student', async () => {
     localStorage.setItem('token', 'test-token');
     localStorage.setItem('user', JSON.stringify({ id: '1', roles: ['student'] }));
-    render(<ApplicationsPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <ApplicationsPage />
+      </GlobalLogoutModalProvider>
+    );
     await waitFor(() => {
       expect(screen.getByText('Applications')).toBeInTheDocument();
     });
@@ -35,7 +44,11 @@ describe('ApplicationsPage', () => {
   it('redirects non-TA roles to their dashboards', async () => {
     localStorage.setItem('token', 'test-token');
     localStorage.setItem('user', JSON.stringify({ id: '1', roles: ['admin'] }));
-    render(<ApplicationsPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <ApplicationsPage />
+      </GlobalLogoutModalProvider>
+    );
     await waitFor(() => {
       expect(push).toHaveBeenCalled();
     });

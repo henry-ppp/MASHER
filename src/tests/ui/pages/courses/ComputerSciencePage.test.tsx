@@ -17,6 +17,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 import ComputerSciencePage from '@/app/courses/computer-science/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 describe('Computer Science Course Page', () => {
   beforeEach(() => {
@@ -31,7 +32,11 @@ describe('Computer Science Course Page', () => {
 
   it('renders without crashing', async () => {
     await act(async () => {
-      render(<ComputerSciencePage />);
+      render(
+        <GlobalLogoutModalProvider>
+          <ComputerSciencePage />
+        </GlobalLogoutModalProvider>
+      );
     });
     // The component should show loading state initially
     expect(screen.getByText(/loading computer science courses/i)).toBeInTheDocument();

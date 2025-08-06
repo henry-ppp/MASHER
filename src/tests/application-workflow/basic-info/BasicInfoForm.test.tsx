@@ -29,7 +29,6 @@ describe("BasicInfoForm", () => {
     firstName: "",
     lastName: "",
     email: "",
-    phone: "",
     studentNumber: "",
   };
 
@@ -38,7 +37,6 @@ describe("BasicInfoForm", () => {
     expect(screen.getByLabelText(/First Name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Last Name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Phone Number/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Student Number/i)).toBeInTheDocument();
   });
 
@@ -47,7 +45,6 @@ describe("BasicInfoForm", () => {
       firstName: "John",
       lastName: "Doe",
       email: "john.doe@ubc.ca",
-      phone: "(604) 555-0123",
       studentNumber: "12345678",
     };
     render(<BasicInfoForm data={data} onChange={() => {}} />);
@@ -55,7 +52,6 @@ describe("BasicInfoForm", () => {
     expect(screen.getByDisplayValue("John")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Doe")).toBeInTheDocument();
     expect(screen.getByDisplayValue("john.doe@ubc.ca")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("(604) 555-0123")).toBeInTheDocument();
     expect(screen.getByDisplayValue("12345678")).toBeInTheDocument();
   });
 
@@ -78,7 +74,6 @@ describe("BasicInfoForm", () => {
       firstName: "Jane",
       lastName: "Smith",
       email: "jane.smith@ubc.ca",
-      phone: "(604) 555-9999",
       studentNumber: "12345678",
     };
     render(<BasicInfoForm data={data} onChange={handleChange} />);
@@ -91,7 +86,6 @@ describe("BasicInfoForm", () => {
       firstName: "Jane",
       lastName: "Smith",
       email: "jane.smith@ubc.ca",
-      phone: "(604) 555-9999",
       studentNumber: "87654321",
     });
   });
@@ -103,7 +97,6 @@ describe("BasicInfoForm", () => {
     expect(screen.getByLabelText(/First Name/i)).toBeDisabled();
     expect(screen.getByLabelText(/Last Name/i)).toBeDisabled();
     expect(screen.getByLabelText(/Email Address/i)).toBeDisabled();
-    expect(screen.getByLabelText(/Phone Number/i)).toBeDisabled();
     
     // Only student number should be enabled
     expect(screen.getByLabelText(/Student Number/i)).toBeEnabled();

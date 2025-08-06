@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import SuccessPage from '@/app/ta-application/success/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Mock next/navigation to avoid context errors
 vi.mock('next/navigation', () => ({
@@ -42,7 +43,11 @@ describe('TA Application Success Page', () => {
   });
 
   it('renders the Success page', () => {
-    render(<SuccessPage />);
+    render(
+      <GlobalLogoutModalProvider>
+        <SuccessPage />
+      </GlobalLogoutModalProvider>
+    );
     // Check that there are two elements with the text 'success'
     const successes = screen.getAllByText(/success/i);
     expect(successes).toHaveLength(2);

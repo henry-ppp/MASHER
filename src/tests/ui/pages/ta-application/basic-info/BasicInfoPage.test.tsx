@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import BasicInfoPage from '@/app/ta-application/basic-info/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Mock next/navigation to avoid context errors
 vi.mock('next/navigation', () => ({
@@ -56,7 +57,11 @@ describe('TA Application Basic Info Page', () => {
 
   it('renders the Basic Info page', async () => {
     await act(async () => {
-      render(<BasicInfoPage />);
+      render(
+        <GlobalLogoutModalProvider>
+          <BasicInfoPage />
+        </GlobalLogoutModalProvider>
+      );
     });
     // Check for the unique heading
     expect(screen.getByRole('heading', { name: /ta application - basic information/i, level: 1 })).toBeInTheDocument();

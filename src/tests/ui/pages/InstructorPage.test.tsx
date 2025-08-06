@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import InstructorDashboard from '@/app/instructor/page';
+import { GlobalLogoutModalProvider } from '@/components/ui/GlobalLogoutModal';
 
 // Mock next/navigation to avoid context errors
 vi.mock('next/navigation', () => ({
@@ -10,10 +11,14 @@ vi.mock('next/navigation', () => ({
 
 describe('Instructor Page', () => {
   it('renders the instructor loading animation', () => {
-    render(<InstructorDashboard />);
-    // Check for the unique loading message
-    expect(screen.getByText(/preparing your workspace/i)).toBeInTheDocument();
-    // Check for the heading
-    expect(screen.getByRole('heading', { name: /instructor dashboard/i })).toBeInTheDocument();
+    render(
+      <GlobalLogoutModalProvider>
+        <InstructorDashboard />
+      </GlobalLogoutModalProvider>
+    );
+    // Check for the main heading
+    expect(screen.getByRole('heading', { name: /ta request management/i })).toBeInTheDocument();
+    // Check for the subheading
+    expect(screen.getByText(/manage teaching assistant requests for your courses/i)).toBeInTheDocument();
   });
 }); 
