@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
       })
       .from(schema.taApplications)
       .leftJoin(schema.applicationData, eq(schema.taApplications.id, schema.applicationData.taApplicationId))
-      .innerJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
+      .leftJoin(schema.users, eq(schema.taApplications.applicantId, schema.users.id))
       .orderBy(desc(schema.taApplications.appliedAt));
 
     // Transform the data to match the frontend interface
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
       id: app.id,
       studentName: app.studentName || 'Unknown Student',
       studentNumber: app.studentNumber || 'N/A',
-      email: app.email,
+      email: app.email || 'No email available',
       program: app.program || 'Not specified',
       gpa: app.gpa || 0,
       status: app.status,
@@ -51,6 +51,9 @@ export async function GET(request: NextRequest) {
       preferredCourses: app.preferredCourses || [],
       experience: app.experience || 'No experience specified',
     }));
+
+    console.log('Debug: Found applications:', transformedApplications.length);
+    console.log('Debug: Raw applications:', applications.length);
 
     return NextResponse.json(transformedApplications);
 
