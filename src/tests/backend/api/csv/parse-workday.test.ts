@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { parseAcademicPeriod, parseDayOfWeek, parseCourseField, parseStartEndDate, inferSummerTermFromDates, validateDescription, parseSeats } from '@/app/api/admin/academic/parse-workday/route';
+import { parseAcademicPeriod, parseDayOfWeek, parseCourseField, parseStartEndDate, inferSummerTermFromDates, validateDescription, parseSeats, parseMeetingPatterns } from '@/app/api/admin/academic/parse-workday/route';
 
 // Mock JWT verification
 vi.mock('@/lib/auth/jwt', () => ({
@@ -1072,6 +1072,106 @@ describe('/api/admin/academic/parse-workday', () => {
     it('should handle null/undefined values', () => {
       expect(parseSeats(null as any)).toBe(0);
       expect(parseSeats(undefined as any)).toBe(0);
+    });
+  });
+
+  describe('parseMeetingPatterns', () => {
+    it('should parse meeting patterns with single day correctly', () => {
+      const result = parseMeetingPatterns('UBCO | Library (LIB) | Floor: 3 | Room: 305 | Mon | 11:00 a.m. - 12:30 p.m. | 2026-01-05 - 2026-02-11');
+      expect(result).toEqual([
+        {
+          day_of_week: 1, // Monday
+          start_time: '11:00',
+          end_time: '12:30'
+        }
+      ]);
+    });
+
+    it('should parse meeting patterns with multiple days correctly', () => {
+      const result = parseMeetingPatterns('UBCO | Library (LIB) | Floor: 3 | Room: 305 | Mon Wed | 11:00 a.m. - 12:30 p.m. | 2026-01-05 - 2026-02-11');
+      expect(result).toEqual([
+        {
+          day_of_week: 1, // Monday
+          start_time: '11:00',
+          end_time: '12:30'
+        },
+        {
+          day_of_week: 3, // Wednesday
+          start_time: '11:00',
+          end_time: '12:30'
+        }
+      ]);
+    });
+
+    it('should parse meeting patterns with three days correctly', () => {
+      const result = parseMeetingPatterns('UBCO | Charles E. Fipke Centre for Innovative Research (FIP) | Floor: 1 | Room: 121 | Mon Wed Thu | 12:30 p.m. - 3:00 p.m. | 2025-05-12 - 2025-06-19');
+      expect(result).toEqual([
+        {
+          day_of_week: 1, // Monday
+          start_time: '12:30',
+          end_time: '15:00'
+        },
+        {
+          day_of_week: 3, // Wednesday
+          start_time: '12:30',
+          end_time: '15:00'
+        },
+        {
+          day_of_week: 4, // Thursday
+          start_time: '12:30',
+          end_time: '15:00'
+        }
+      ]);
+    });
+
+    it('should handle 12-hour time conversion correctly', () => {
+      const result = parseMeetingPatterns('Location | Mon Wed | 12:30 p.m. - 2:00 p.m. | 2025-09-02 - 2025-11-05');
+      expect(result).toEqual([
+        {
+          day_of_week: 1, // Monday
+          start_time: '12:30',
+          end_time: '14:00'
+        },
+        {
+          day_of_week: 3, // Wednesday
+          start_time: '12:30',
+          end_time: '14:00'
+        }
+      ]);
+    });
+
+    it('should handle midnight times correctly', () => {
+      const result = parseMeetingPatterns('Location | Mon | 12:00 a.m. - 1:00 a.m. | 2025-01-01 - 2025-01-31');
+      expect(result).toEqual([
+        {
+          day_of_week: 1, // Monday
+          start_time: '00:00',
+          end_time: '01:00'
+        }
+      ]);
+    });
+
+    it('should handle noon times correctly', () => {
+      const result = parseMeetingPatterns('Location | Fri | 12:00 p.m. - 1:00 p.m. | 2025-01-01 - 2025-01-31');
+      expect(result).toEqual([
+        {
+          day_of_week: 5, // Friday
+          start_time: '12:00',
+          end_time: '13:00'
+        }
+      ]);
+    });
+
+    it('should return empty array for invalid formats', () => {
+      expect(parseMeetingPatterns('Invalid format')).toEqual([]);
+      expect(parseMeetingPatterns('No time info | Mon Wed')).toEqual([]);
+      expect(parseMeetingPatterns('No days | 11:00 a.m. - 12:30 p.m.')).toEqual([]);
+      expect(parseMeetingPatterns('')).toEqual([]);
+    });
+
+    it('should handle null/undefined values', () => {
+      expect(parseMeetingPatterns(null as any)).toEqual([]);
+      expect(parseMeetingPatterns(undefined as any)).toEqual([]);
     });
   });
 }); 

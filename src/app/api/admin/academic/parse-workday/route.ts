@@ -25,6 +25,7 @@ interface WorkdayCSVRow {
   day_of_week: string;
   start_time: string;
   end_time: string;
+  meeting_patterns?: string; // Optional field for Meeting Patterns
 }
 
 // Interface for parsed academic period
@@ -152,9 +153,19 @@ export async function POST(request: Request) {
         parsedRow.seats = parseSeats(normalizedRow.seats || '').toString(); // Parse seats and convert back to string
         parsedRow.status = normalizedRow.status || '';
         parsedRow.syllabus_url = normalizedRow.syllabus_url || '';
-        parsedRow.day_of_week = normalizedRow['day_of_week'] || normalizedRow.day_of_week || '';
-        parsedRow.start_time = normalizedRow['start_time'] || normalizedRow.start_time || '';
-        parsedRow.end_time = normalizedRow['end_time'] || normalizedRow.end_time || '';
+        // Handle Meeting Patterns field (contains multiple days and times)
+        if (normalizedRow['meeting_patterns']) {
+          // Parse meeting patterns - this will be handled later in bulk data creation
+          parsedRow.meeting_patterns = normalizedRow['meeting_patterns'];
+          parsedRow.day_of_week = ''; // Will be populated from meeting patterns
+          parsedRow.start_time = '';
+          parsedRow.end_time = '';
+        } else {
+          // Handle individual day/time fields
+          parsedRow.day_of_week = normalizedRow['day_of_week'] || normalizedRow.day_of_week || '';
+          parsedRow.start_time = normalizedRow['start_time'] || normalizedRow.start_time || '';
+          parsedRow.end_time = normalizedRow['end_time'] || normalizedRow.end_time || '';
+        }
 
         parsedCsvData.push(parsedRow);
       } catch (error) {
@@ -259,8 +270,31 @@ export async function POST(request: Request) {
             syllabus_url: row.syllabus_url?.trim() || null
           });
 
-          // Create meeting records for both offerings if meeting data is available
-          if (row.day_of_week?.toString().trim() && row.start_time?.toString().trim() && row.end_time?.toString().trim()) {
+          // Create meeting records for both offerings
+          if (row.meeting_patterns) {
+            // Parse meeting patterns and create multiple meeting records for each term
+            const meetingInfos = parseMeetingPatterns(row.meeting_patterns);
+            for (const meetingInfo of meetingInfos) {
+              // S1 meeting
+              bulkData.push({
+                type: 'meeting',
+                offering_id: `${row.subject}-${row.number}-${s1TermCode}-${row.section}`,
+                day_of_week: meetingInfo.day_of_week,
+                start_time: meetingInfo.start_time,
+                end_time: meetingInfo.end_time
+              });
+
+              // S2 meeting
+              bulkData.push({
+                type: 'meeting',
+                offering_id: `${row.subject}-${row.number}-${s2TermCode}-${row.section}`,
+                day_of_week: meetingInfo.day_of_week,
+                start_time: meetingInfo.start_time,
+                end_time: meetingInfo.end_time
+              });
+            }
+          } else if (row.day_of_week?.toString().trim() && row.start_time?.toString().trim() && row.end_time?.toString().trim()) {
+            // Handle individual day/time fields
             // S1 meeting
             bulkData.push({
               type: 'meeting',
@@ -306,8 +340,21 @@ export async function POST(request: Request) {
             syllabus_url: row.syllabus_url?.trim() || null
           });
 
-          // Create meeting record if meeting data is available
-          if (row.day_of_week?.toString().trim() && row.start_time?.toString().trim() && row.end_time?.toString().trim()) {
+          // Create meeting records
+          if (row.meeting_patterns) {
+            // Parse meeting patterns and create multiple meeting records
+            const meetingInfos = parseMeetingPatterns(row.meeting_patterns);
+            for (const meetingInfo of meetingInfos) {
+              bulkData.push({
+                type: 'meeting',
+                offering_id: `${row.subject}-${row.number}-${row.code}-${row.section}`,
+                day_of_week: meetingInfo.day_of_week,
+                start_time: meetingInfo.start_time,
+                end_time: meetingInfo.end_time
+              });
+            }
+          } else if (row.day_of_week?.toString().trim() && row.start_time?.toString().trim() && row.end_time?.toString().trim()) {
+            // Handle individual day/time fields
             bulkData.push({
               type: 'meeting',
               offering_id: `${row.subject}-${row.number}-${row.code}-${row.section}`,
@@ -601,4 +648,81 @@ export function parseStartEndDate(dateField: string): { start_date: string; end_
   }
 
   return null;
+}
+
+/**
+ * Parse Meeting Patterns field from Workday format
+ * Example: "UBCO | Library (LIB) | Floor: 3 | Room: 305 | Mon Wed | 11:00 a.m. - 12:30 p.m. | 2026-01-05 - 2026-02-11"
+ * Returns array of meeting info for each day
+ */
+export function parseMeetingPatterns(meetingField: string): Array<{
+  day_of_week: number;
+  start_time: string;
+  end_time: string;
+}> {
+  if (!meetingField) return [];
+  
+  try {
+    // Split by | and find the relevant parts
+    const parts = meetingField.split('|').map(part => part.trim());
+    
+    // Find days part (contains day abbreviations)
+    let daysStr = '';
+    let timeStr = '';
+    
+    for (const part of parts) {
+      // Look for days pattern (contains day abbreviations like "Mon Wed")
+      if (/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/i.test(part) && !part.includes('.m.')) {
+        daysStr = part;
+      }
+      // Look for time pattern (contains a.m. or p.m.)
+      else if (part.includes('a.m.') || part.includes('p.m.')) {
+        timeStr = part;
+      }
+    }
+    
+    if (!daysStr || !timeStr) return [];
+    
+    // Parse days
+    const dayAbbreviations = daysStr.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/gi) || [];
+    const days = dayAbbreviations.map(day => {
+      const dayNum = parseDayOfWeek(day);
+      return typeof dayNum === 'number' ? dayNum : 0;
+    }).filter(day => day > 0);
+    
+    // Parse time range
+    const timeMatch = timeStr.match(/(\d{1,2}):(\d{2})\s*(a\.m\.|p\.m\.)\s*-\s*(\d{1,2}):(\d{2})\s*(a\.m\.|p\.m\.)/i);
+    if (!timeMatch) return [];
+    
+    const [, startHour, startMin, startPeriod, endHour, endMin, endPeriod] = timeMatch;
+    
+    // Convert to 24-hour format
+    const start24Hour = convertTo24Hour(parseInt(startHour), parseInt(startMin), startPeriod);
+    const end24Hour = convertTo24Hour(parseInt(endHour), parseInt(endMin), endPeriod);
+    
+    // Create meeting records for each day
+    return days.map(day => ({
+      day_of_week: day,
+      start_time: start24Hour,
+      end_time: end24Hour
+    }));
+    
+  } catch (error) {
+    return [];
+  }
+}
+
+/**
+ * Convert 12-hour time to 24-hour format
+ */
+function convertTo24Hour(hour: number, minute: number, period: string): string {
+  let hour24 = hour;
+  
+  if (period.toLowerCase().includes('p.m.') && hour !== 12) {
+    hour24 += 12;
+  } else if (period.toLowerCase().includes('a.m.') && hour === 12) {
+    hour24 = 0;
+  }
+  
+  return `${hour24.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
 } 
