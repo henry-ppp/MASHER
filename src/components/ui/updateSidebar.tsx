@@ -105,7 +105,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
   useEffect(() => {
     const isOnCoursesPage = pathname === '/courses' || pathname.startsWith('/courses/');
     const isOnAdminPage = pathname === '/admin';
-    const isOnSchedulerPage = pathname === '/ta-scheduler/manage-courses-instructors';
+    const isOnSchedulerPage = pathname === '/ta-scheduler/manage-courses-instructors' || pathname === '/ta-scheduler/final-exam-assignments';
     const isOnFinalExamPage = pathname.startsWith('/student-dashboard/final-exam');
     
     if (isOnCoursesPage) {
@@ -999,6 +999,22 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
               </div>
               <span className="font-medium">Assign TAs</span>
             </Link>
+
+            <Link 
+              href="/ta-scheduler/final-exam-assignments"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                pathname === '/ta-scheduler/final-exam-assignments' 
+                  ? `${theme.active} text-white shadow-lg` 
+                  : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+              }`}
+            >
+              <div className={`p-1.5 rounded-lg ${pathname === '/ta-scheduler/final-exam-assignments' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <span className="font-medium">Final Exam Assignments</span>
+            </Link>
             <div>
               <button 
                 onClick={() => {
@@ -1073,6 +1089,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
                   >
                     Deadline Management
                   </Link>
+
                 </div>
               )}
             </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AnalyticsSidebar from '@/components/ui/updateSidebar';
 import UpdateHeader from '@/components/ui/updateHeader';
+import FinalExamCalendar from '@/components/calendar/FinalExamCalendar';
 
 interface Term {
   id: string;

@@ -1,8 +1,8 @@
 "use client";
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import AnalyticsSidebar from '@/components/ui/sidebar';
-import Header from '@/components/Header';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
+import UpdateHeader from '@/components/ui/updateHeader';
 import FinalExamAssignmentsTable from '@/components/scheduler/FinalExamAssignmentsTable';
 import FinalExamFilters from '@/components/scheduler/FinalExamFilters';
 import FinalExamScheduleManager from '@/components/scheduler/FinalExamScheduleManager';
@@ -254,12 +254,22 @@ export default function FinalExamAssignmentsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen">
+      <div className="flex h-screen bg-gray-50">
+        {/* Sidebar */}
         <AnalyticsSidebar />
-        <div className="flex-1 flex items-center justify-center bg-gray-50">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading final exam assignments...</p>
+        {/* Main Content Area */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Header */}
+          <UpdateHeader 
+            heading="Final Exam Assignments"
+            subheading="View and manage final exam availability submissions from graduate students"
+          />
+          {/* Page Content */}
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-600 mx-auto mb-4"></div>
+              <p className="text-gray-600">Loading final exam assignments...</p>
+            </div>
           </div>
         </div>
       </div>
@@ -268,20 +278,18 @@ export default function FinalExamAssignmentsPage() {
 
   return (
     <div className="flex h-screen bg-gray-50 text-gray-800 overflow-hidden">
+      {/* Sidebar */}
       <AnalyticsSidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-y-auto p-8">
-          <div className="max-w-7xl mx-auto">
-            {/* Header */}
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                Final Exam Assignments
-              </h1>
-              <p className="text-gray-600">
-                View and manage final exam availability submissions from graduate students
-              </p>
-            </div>
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Header */}
+        <UpdateHeader 
+          heading="Final Exam Assignments"
+          subheading="View and manage final exam availability submissions from graduate students"
+        />
+        {/* Page Content */}
+        <div className="flex-1 overflow-y-auto px-8">
+          <div className="max-w-full mx-auto bg-white rounded-2xl shadow p-12 mt-8">
 
             {/* Enhanced Toggle Switch */}
             <div className="mb-8">
@@ -485,7 +493,7 @@ export default function FinalExamAssignmentsPage() {
               <FinalExamScheduleManager terms={terms} />
             )}
           </div>
-        </main>
+        </div>
       </div>
     </div>
   );

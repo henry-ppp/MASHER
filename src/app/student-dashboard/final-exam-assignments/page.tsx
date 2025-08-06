@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import AnalyticsSidebar from '@/components/ui/sidebar';
-import Header from '@/components/Header';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
+import UpdateHeader from '@/components/ui/updateHeader';
 
 interface Assignment {
   id: string;
@@ -30,7 +30,7 @@ export default function FinalExamAssignmentsPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    const checkAuth = () => {
+    const checkAuth = async () => {
       const token = localStorage.getItem('token');
       const userData = localStorage.getItem('user');
       if (!token || !userData) {
@@ -59,13 +59,14 @@ export default function FinalExamAssignmentsPage() {
         }
         setUser(userObj);
         setIsAuthenticated(true);
-        loadAssignments(userObj.id);
+        await loadAssignments(userObj.id);
       } catch (error) {
         router.push('/login');
         return;
       }
     };
     checkAuth();
+    setIsLoading(false);
   }, [router]);
 
   const loadAssignments = async (userId: string) => {
@@ -140,18 +141,18 @@ export default function FinalExamAssignmentsPage() {
 
   return (
     <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
       <AnalyticsSidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-y-auto p-8">
-          <div className="max-w-6xl mx-auto">
-            {/* Header */}
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">My Final Exam Assignments</h1>
-              <p className="text-gray-600">
-                View and manage your final exam invigilation assignments
-              </p>
-            </div>
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Header */}
+        <UpdateHeader 
+          heading="My Final Exam Assignments"
+          subheading="View and manage your final exam invigilation assignments"
+        />
+        {/* Page Content */}
+        <div className="flex-1 overflow-y-auto px-8">
+          <div className="max-w-full mx-auto bg-white rounded-2xl shadow p-12 mt-8">
 
             {/* Content */}
             {assignments.length === 0 ? (
@@ -256,7 +257,7 @@ export default function FinalExamAssignmentsPage() {
               </div>
             )}
           </div>
-        </main>
+        </div>
       </div>
     </div>
   );
