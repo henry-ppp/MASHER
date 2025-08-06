@@ -47,14 +47,14 @@ describe('TASchedulerPage', () => {
 
     // Check if the main page container is rendered
     expect(screen.getByTestId('analytics-sidebar')).toBeInTheDocument();
-    expect(screen.getByText('Loading scheduler dashboard...')).toBeInTheDocument();
+    expect(screen.getByText('Loading analytics...')).toBeInTheDocument();
   });
 
   it('should render the loading state initially', () => {
     render(<TASchedulerPage />);
 
     // Check that the loading state is displayed
-    expect(screen.getByText('Loading scheduler dashboard...')).toBeInTheDocument();
+    expect(screen.getByText('Loading analytics...')).toBeInTheDocument();
     expect(screen.getByTestId('analytics-sidebar')).toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe('TASchedulerPage', () => {
     expect(sidebar).toBeInTheDocument();
     
     // Check for the loading container
-    const loadingContainer = screen.getByText('Loading scheduler dashboard...').closest('.flex-1');
+    const loadingContainer = screen.getByText('Loading analytics...').closest('.flex-1');
     expect(loadingContainer).toBeInTheDocument();
   });
 
@@ -81,7 +81,7 @@ describe('TASchedulerPage', () => {
   it('should display loading message', () => {
     render(<TASchedulerPage />);
 
-    expect(screen.getByText('Loading scheduler dashboard...')).toBeInTheDocument();
+    expect(screen.getByText('Loading analytics...')).toBeInTheDocument();
   });
 
   it('should maintain proper component hierarchy', () => {
@@ -89,7 +89,7 @@ describe('TASchedulerPage', () => {
 
     // Verify the overall page structure
     const sidebar = screen.getByTestId('analytics-sidebar');
-    const loadingText = screen.getByText('Loading scheduler dashboard...');
+    const loadingText = screen.getByText('Loading analytics...');
 
     expect(sidebar).toBeInTheDocument();
     expect(loadingText).toBeInTheDocument();

@@ -660,6 +660,22 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
                   </div>
                   <span className="font-medium">Analytics</span>
                 </Link>
+
+                <Link 
+                  href="/admin/ended-sessions"
+                  className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    pathname === '/admin/ended-sessions' 
+                      ? `${theme.active} text-white shadow-lg` 
+                      : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
+                  }`}
+                >
+                  <div className={`p-1.5 rounded-lg ${pathname === '/admin/ended-sessions' ? 'bg-white/20' : 'bg-white/10 group-hover:bg-white/20'} transition-all duration-300`}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <span className="font-medium">Archived Data</span>
+                </Link>
               </>
             )}
           </nav>
@@ -835,6 +851,16 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
                   >
                     Deadline Management
                   </Link>
+                  <Link 
+                    href="/admin/ended-sessions"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-all duration-300 ${
+                      pathname === '/admin/ended-sessions' 
+                        ? `bg-white/30 backdrop-blur-sm border border-white/30 text-white font-medium shadow-sm` 
+                        : 'text-white/80 hover:text-white hover:bg-white/20 hover:backdrop-blur-sm'
+                    }`}
+                  >
+                    Archived Data
+                  </Link>
                 </div>
               )}
             </div>
@@ -983,6 +1009,16 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
                     }`}
                   >
                     Deadline Management
+                  </Link>
+                  <Link 
+                    href="/admin/ended-sessions"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-all duration-300 ${
+                      pathname === '/admin/ended-sessions' 
+                        ? `bg-white/30 backdrop-blur-sm border border-white/30 text-white font-medium shadow-sm` 
+                        : 'text-white/80 hover:text-white hover:bg-white/20 hover:backdrop-blur-sm'
+                    }`}
+                  >
+                    Archived Data
                   </Link>
                 </div>
               )}
@@ -1175,6 +1211,16 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
                     }`}
                   >
                     Deadline Management
+                  </Link>
+                  <Link 
+                    href="/admin/ended-sessions"
+                    className={`block px-3 py-2 text-sm rounded-lg transition-all duration-300 ${
+                      pathname === '/admin/ended-sessions' 
+                        ? `bg-white/30 backdrop-blur-sm border border-white/30 text-white font-medium shadow-sm` 
+                        : 'text-white/80 hover:text-white hover:bg-white/20 hover:backdrop-blur-sm'
+                    }`}
+                  >
+                    Archived Data
                   </Link>
 
                 </div>

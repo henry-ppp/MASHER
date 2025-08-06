@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { courses, terms, courseOfferings } from '@/db/schema/academic';
 import { offeringStatusEnum } from '@/db/schema/enums';
 import type { InferModel } from 'drizzle-orm';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 type Course = InferModel<typeof courses>;
 type Term = InferModel<typeof terms>;
@@ -15,7 +15,7 @@ type OfferingStatus = typeof offeringStatusEnum.enumValues[number];
 interface CourseOfferingFormProps {
   formData: Partial<CourseOffering>;
   setFormData: (data: Partial<CourseOffering>) => void;
-  onSubmit: (data: Partial<CourseOffering>) => void;
+  onSubmit: (data: Partial<CourseOffering>) => Promise<void>;
   courses: Course[];
   terms: Term[];
   lockCourse?: boolean;
@@ -37,45 +37,63 @@ export default function CourseOfferingForm({
 }: CourseOfferingFormProps) {
   const [validationError, setValidationError] = useState<string | null>(null);
 
+  // Ensure courseId is set when course is locked
+  useEffect(() => {
+    if (lockCourse && lockedCourseId && !formData.courseId) {
+      setFormData({ ...formData, courseId: lockedCourseId });
+    }
+  }, [lockCourse, lockedCourseId, formData.courseId, setFormData]);
+
   const validateForm = (): boolean => {
     setValidationError(null);
 
+    // If course is locked, ensure courseId is set for validation
+    const dataToValidate = { ...formData };
+    if (lockCourse && lockedCourseId && !dataToValidate.courseId) {
+      dataToValidate.courseId = lockedCourseId;
+    }
+
     // Validate required fields
-    if (!formData.courseId) {
+    if (!dataToValidate.courseId) {
       setValidationError('Course is required');
       return false;
     }
-    if (!formData.termId) {
+    if (!dataToValidate.termId) {
       setValidationError('Term is required');
       return false;
     }
-    if (!formData.section) {
+    if (!dataToValidate.section) {
       setValidationError('Section is required');
       return false;
     }
-    if (formData.seats === undefined || formData.seats === null) {
+    if (dataToValidate.seats === undefined || dataToValidate.seats === null) {
       setValidationError('Seats is required');
       return false;
     }
-    if (!formData.startDate) {
+    if (!dataToValidate.startDate) {
       setValidationError('Start date is required');
       return false;
     }
-    if (!formData.endDate) {
+    if (!dataToValidate.endDate) {
       setValidationError('End date is required');
       return false;
     }
 
-    // Validate seats is not negative
-    if (formData.seats < 0) {
-      setValidationError('Seats cannot be negative');
+    // Validate seats is within valid range and is a valid option
+    const validSeats = [30, 60, 90, 120, 150, 180, 220, 300, 350, 400];
+    if (dataToValidate.seats < 0 || dataToValidate.seats > 400) {
+      setValidationError('Seats must be between 0 and 400');
+      return false;
+    }
+    if (!validSeats.includes(dataToValidate.seats)) {
+      setValidationError('Please select a valid number of seats from the dropdown');
       return false;
     }
 
     // Validate start date is not after end date
-    if (formData.startDate && formData.endDate) {
-      const startDate = new Date(formData.startDate);
-      const endDate = new Date(formData.endDate);
+    if (dataToValidate.startDate && dataToValidate.endDate) {
+      const startDate = new Date(dataToValidate.startDate);
+      const endDate = new Date(dataToValidate.endDate);
       if (startDate > endDate) {
         setValidationError('Start date cannot be after end date');
         return false;
@@ -84,10 +102,10 @@ export default function CourseOfferingForm({
 
     // Check for duplicate sections (same course, term, section combination)
     const duplicateOffering = existingOfferings.find(offering => 
-      offering.courseId === formData.courseId &&
-      offering.termId === formData.termId &&
-      offering.section === formData.section &&
-      offering.id !== formData.id // Exclude current offering when editing
+      offering.courseId === dataToValidate.courseId &&
+      offering.termId === dataToValidate.termId &&
+      offering.section === dataToValidate.section &&
+      offering.id !== dataToValidate.id // Exclude current offering when editing
     );
 
     if (duplicateOffering) {
@@ -98,20 +116,30 @@ export default function CourseOfferingForm({
     return true;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // If course is locked, ensure courseId is set
+    const submitData = { ...formData };
+    if (lockCourse && lockedCourseId && !submitData.courseId) {
+      submitData.courseId = lockedCourseId;
+    }
     
     if (!validateForm()) {
       return;
     }
     
-    const submitData = { ...formData };
     // Remove ID for new offerings
-    if (!formData.id) {
+    if (!submitData.id) {
       delete submitData.id;
     }
-    console.log('Form data before submission:', submitData);
-    onSubmit(submitData);
+    
+    try {
+      await onSubmit(submitData);
+    } catch (error) {
+      console.error('Error in onSubmit:', error);
+      throw error;
+    }
   };
 
   return (
@@ -133,14 +161,14 @@ export default function CourseOfferingForm({
       <div className="space-y-2">
         <Label htmlFor="courseId" className="block text-sm font-medium text-gray-700">Course</Label>
         <div className="relative rounded-md shadow-sm">
-          <Select
-            value={lockCourse ? lockedCourseId : formData.courseId}
-            onValueChange={(value) => {
-              if (!lockCourse) setFormData({ ...formData, courseId: value });
-            }}
-            disabled={lockCourse}
-          >
-            <SelectTrigger className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out" disabled={lockCourse}>
+                      <Select
+              value={lockCourse ? lockedCourseId || '' : formData.courseId || ''}
+              onValueChange={(value) => {
+                if (!lockCourse) setFormData({ ...formData, courseId: value });
+              }}
+              disabled={lockCourse}
+            >
+            <SelectTrigger disabled={lockCourse}>
               <SelectValue placeholder="Select a course" />
             </SelectTrigger>
             <SelectContent>
@@ -159,10 +187,16 @@ export default function CourseOfferingForm({
           <Select
             value={formData.termId || ''}
             onValueChange={(value) => {
-              setFormData({ ...formData, termId: value });
+              const selectedTerm = terms.find(term => term.id === value);
+              setFormData({ 
+                ...formData, 
+                termId: value,
+                startDate: selectedTerm?.startDate ? new Date(selectedTerm.startDate).toISOString().split('T')[0] : '',
+                endDate: selectedTerm?.endDate ? new Date(selectedTerm.endDate).toISOString().split('T')[0] : ''
+              });
             }}
           >
-            <SelectTrigger className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out">
+            <SelectTrigger>
               <SelectValue placeholder="Select a term" />
             </SelectTrigger>
             <SelectContent>
@@ -192,44 +226,53 @@ export default function CourseOfferingForm({
         <div className="space-y-2">
           <Label htmlFor="seats" className="block text-sm font-medium text-gray-700">Seats</Label>
           <div className="relative rounded-md shadow-sm">
-            <Input
-              id="seats"
-              type="number"
-              min="0"
-              value={formData.seats || ''}
-              onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) || 0 })}
-              placeholder="e.g., 30"
-              required
-              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
-            />
+            <Select
+              value={formData.seats?.toString() || ''}
+              onValueChange={(value) => setFormData({ ...formData, seats: parseInt(value) || 0 })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select number of seats" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="30">30 seats</SelectItem>
+                <SelectItem value="60">60 seats</SelectItem>
+                <SelectItem value="90">90 seats</SelectItem>
+                <SelectItem value="120">120 seats</SelectItem>
+                <SelectItem value="150">150 seats</SelectItem>
+                <SelectItem value="180">180 seats</SelectItem>
+                <SelectItem value="220">220 seats</SelectItem>
+                <SelectItem value="300">300 seats</SelectItem>
+                <SelectItem value="350">350 seats</SelectItem>
+                <SelectItem value="400">400 seats</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="startDate" className="block text-sm font-medium text-gray-700">Start Date</Label>
+          <Label htmlFor="startDate" className="block text-sm font-medium text-gray-700">Start Date (Term Start)</Label>
           <div className="relative rounded-md shadow-sm">
             <Input
               id="startDate"
               type="date"
               value={formData.startDate || ''}
-              onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+              readOnly
               required
-              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
+              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-gray-50 text-gray-600 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
             />
           </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="endDate" className="block text-sm font-medium text-gray-700">End Date</Label>
+          <Label htmlFor="endDate" className="block text-sm font-medium text-gray-700">End Date (Term End)</Label>
           <div className="relative rounded-md shadow-sm">
             <Input
               id="endDate"
               type="date"
-              min={formData.startDate || undefined}
               value={formData.endDate || ''}
-              onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+              readOnly
               required
-              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
+              className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-gray-50 text-gray-600 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
             />
           </div>
         </div>
@@ -241,7 +284,7 @@ export default function CourseOfferingForm({
             value={formData.status || 'draft'}
             onValueChange={(value) => setFormData({ ...formData, status: value as CourseOffering['status'] })}
           >
-            <SelectTrigger className="block w-full pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out">
+            <SelectTrigger>
               <SelectValue placeholder="Select a status" />
             </SelectTrigger>
             <SelectContent>

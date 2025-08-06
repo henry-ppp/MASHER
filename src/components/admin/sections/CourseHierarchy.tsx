@@ -118,7 +118,8 @@ export default function CourseHierarchy({
     try {
       const { id, ...offeringData } = offering;
       
-      if (selectedCourse) {
+      // Only set courseId if it's not already provided in the form data
+      if (!offeringData.courseId && selectedCourse) {
         offeringData.courseId = selectedCourse.id;
       }
       
@@ -230,26 +231,41 @@ export default function CourseHierarchy({
     });
   };
 
-  const filteredCourses = courses.filter((course) => {
-    const searchLower = searchQuery.toLowerCase();
-    const courseMatch = 
-      course.subject.toLowerCase().includes(searchLower) ||
-      course.number.toLowerCase().includes(searchLower) ||
-      course.title.toLowerCase().includes(searchLower) ||
-      (course.description?.toLowerCase().includes(searchLower) ?? false);
+  const filteredCourses = courses
+    .filter((course) => {
+      const searchLower = searchQuery.toLowerCase();
+      const courseMatch = 
+        course.subject.toLowerCase().includes(searchLower) ||
+        course.number.toLowerCase().includes(searchLower) ||
+        course.title.toLowerCase().includes(searchLower) ||
+        (course.description?.toLowerCase().includes(searchLower) ?? false);
 
-    if (courseMatch) return true;
+      if (courseMatch) return true;
 
-    // If no direct course match, check offerings
-    return course.offerings.some((offering) => {
-      const term = offering.term;
-      return (
-        offering.section.toLowerCase().includes(searchLower) ||
-        (term?.code.toLowerCase().includes(searchLower) ?? false) ||
-        (term?.name.toLowerCase().includes(searchLower) ?? false)
-      );
+      // If no direct course match, check offerings
+      return course.offerings.some((offering) => {
+        const term = offering.term;
+        return (
+          offering.section.toLowerCase().includes(searchLower) ||
+          (term?.code.toLowerCase().includes(searchLower) ?? false) ||
+          (term?.name.toLowerCase().includes(searchLower) ?? false)
+        );
+      });
+    })
+    .sort((a, b) => {
+      // First, sort by whether courses have offerings (courses with offerings first)
+      const aHasOfferings = a.offerings.length > 0;
+      const bHasOfferings = b.offerings.length > 0;
+      
+      if (aHasOfferings && !bHasOfferings) return -1;
+      if (!aHasOfferings && bHasOfferings) return 1;
+      
+      // If both have offerings or both don't have offerings, sort by subject and number
+      if (a.subject !== b.subject) {
+        return a.subject.localeCompare(b.subject);
+      }
+      return a.number.localeCompare(b.number);
     });
-  });
 
   let tagColor = 'bg-blue-100 text-blue-800 border border-blue-200';
   if (typeof window !== 'undefined') {
@@ -269,7 +285,10 @@ export default function CourseHierarchy({
 
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Course Hierarchy</h2>
-        <Button onClick={() => onAddCourse({})}>
+        <Button onClick={() => {
+          setSelectedCourse(null);
+          setShowCourseForm(true);
+        }}>
           <Plus className="w-4 h-4 mr-2" />
           Add Course
         </Button>
@@ -536,7 +555,7 @@ export default function CourseHierarchy({
                 setSelectedCourse(null);
               } catch (error) {
                 // Form stays open on error, error is already set by handleAddOffering/handleEditOffering
-                console.log('Form submission failed, keeping form open');
+                console.error('Error in CourseHierarchy onSubmit:', error);
               }
             }}
             courses={courses}

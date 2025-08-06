@@ -191,9 +191,19 @@ export default function InstructorAssignment() {
       courseGroup.offerings.sort((a, b) => a.section.localeCompare(b.section));
     });
 
-    // Sort courses by subject and number
+    // Sort courses by whether they have offerings first, then by subject and number
     return Array.from(courseMap.values()).sort((a, b) => {
-      if (a.subject !== b.subject) return a.subject.localeCompare(b.subject);
+      // First, sort by whether courses have offerings (courses with offerings first)
+      const aHasOfferings = a.offerings.length > 0;
+      const bHasOfferings = b.offerings.length > 0;
+      
+      if (aHasOfferings && !bHasOfferings) return -1;
+      if (!aHasOfferings && bHasOfferings) return 1;
+      
+      // If both have offerings or both don't have offerings, sort by subject and number
+      if (a.subject !== b.subject) {
+        return a.subject.localeCompare(b.subject);
+      }
       return a.number.localeCompare(b.number);
     });
   };
