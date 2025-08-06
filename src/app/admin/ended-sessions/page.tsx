@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, Search, Clock, Users, BookOpen } from "lucide-react";
 import Sidebar from '@/components/ui/updateSidebar';
 import UpdateHeader from '@/components/ui/updateHeader';
+import HistoricalInstructorAssignments from '@/components/admin/sections/HistoricalInstructorAssignments';
+import HistoricalCourseHierarchy from '@/components/admin/sections/HistoricalCourseHierarchy';
 
 interface Term {
   id: string;
@@ -295,6 +297,16 @@ export default function EndedSessionsPage() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Historical Course Hierarchy */}
+            <div className="mt-8">
+              <HistoricalCourseHierarchy />
+            </div>
+
+            {/* Historical Instructor Assignments */}
+            <div className="mt-8">
+              <HistoricalInstructorAssignments />
+            </div>
           </div>
         </main>
       </div>
