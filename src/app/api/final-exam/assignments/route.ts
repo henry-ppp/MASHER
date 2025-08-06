@@ -14,6 +14,11 @@ export async function GET(request: NextRequest) {
     const token = authHeader.substring(7);
     const payload = verifyToken(token);
 
+    // If token invalid
+    if (!payload) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     // Allow students to view their own assignments, or schedulers/admins to view all
     const isStudent = payload.roles.includes('student') || payload.roles.includes('ta') || payload.roles.includes('grad_student');
     const isScheduler = payload.roles.includes('ta_scheduler') || payload.roles.includes('super_admin');
