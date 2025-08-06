@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/db';
 import { eq, and } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
+import { notificationService } from '../../../../../lib/notifications/notificationService';
 
 export async function DELETE(
   request: NextRequest,
@@ -90,7 +91,7 @@ export async function DELETE(
 
     const allocationData = allocation[0];
 
-    // Get current allocation count BEFORE deleting
+    // Get current allocation count BEFORE updating
     const currentAllocations = await db
       .select({
         allocationStatus: schema.taAllocations.status,
@@ -100,6 +101,11 @@ export async function DELETE(
 
     const acceptedAllocations = currentAllocations.filter(a => a.allocationStatus === 'accepted');
     const currentAcceptedCount = acceptedAllocations.length;
+
+    // Get course information for notifications
+    const course = await db.query.courses.findFirst({
+      where: eq(schema.courses.id, offering.courseId),
+    });
     
     // ACTUALLY DELETE the allocation record
     await db

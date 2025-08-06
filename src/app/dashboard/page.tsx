@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Sidebar from "@/components/ui/sidebar";
+import Sidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
-import { NotificationsButton } from "@/components/NotificationsButton";
-import ProfileButton from "@/components/ProfileButton";
 import { useRouter } from "next/navigation";
 
 // Filter component for scheduler dashboard
@@ -279,20 +278,10 @@ export default function DashboardPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
         {/* Header */}
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-              Dashboard
-            </h1>
-              <p className="text-gray-600">
-              View course schedules and manage your academic activities
-              </p>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-          <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="Dashboard"
+          subheading="View course schedules and manage your academic activities"
+        />
         
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto relative z-10">

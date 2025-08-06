@@ -3,14 +3,28 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Sidebar from "@/components/ui/sidebar";
+import Sidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import BasicInfoForm from "@/components/ta-application-workflow/basic-info/BasicInfoForm";
-import ProfileButton from "@/components/ProfileButton";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import ApplicationTimeline from "@/components/ta-application-workflow/ApplicationTimeline";
 import ValidationErrorDisplay from "@/components/ta-application-workflow/ValidationErrorDisplay";
 import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
 import { validateBasicInfo } from "@/lib/ta-workflow/validation";
+
+// Simple validation function for localStorage data
+const validateFormData = (data: any): boolean => {
+  return (
+    data &&
+    typeof data === 'object' &&
+    data.basicInfo &&
+    data.academicProfile &&
+    data.domainPreferences &&
+    data.previousExperience &&
+    data.weeklyAvailability &&
+    data.applicationId
+  );
+};
 
 export default function BasicInfoPage() {
   const router = useRouter();
@@ -24,6 +38,7 @@ export default function BasicInfoPage() {
     updateBasicInfo,
     saveDraft,
     loadApplication,
+    verifyDatabaseConsistency,
     resetError,
     getCurrentStep
   } = useTAApplicationLocal();
@@ -36,6 +51,7 @@ export default function BasicInfoPage() {
   const [userInfo, setUserInfo] = useState<any>(null);
   const [isLoadingUserInfo, setIsLoadingUserInfo] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoadingApplication, setIsLoadingApplication] = useState(true);
 
   // Load user info and roles
   useEffect(() => {
@@ -46,8 +62,33 @@ export default function BasicInfoPage() {
       
       if (user.id) {
         loadUserProfile(user.id);
-        loadApplication(user.id).catch(err => {
+        
+        // Check if we're continuing a draft application
+        const taApplicationData = localStorage.getItem('taApplicationData');
+        let applicationId: string | undefined;
+        
+        if (taApplicationData) {
+          try {
+            const parsedData = JSON.parse(taApplicationData);
+            if (parsedData.applicationId && parsedData.status === 'draft' && validateFormData(parsedData)) {
+              console.log('✅ Found valid existing application data with ID:', parsedData.applicationId);
+              setIsLoadingApplication(false); // Set loading to false since we have valid data
+              return; // Don't call loadApplication if we already have valid data
+            } else if (parsedData.applicationId && parsedData.status === 'draft') {
+              applicationId = parsedData.applicationId;
+              console.log('Continuing draft application:', applicationId);
+            }
+          } catch (error) {
+            console.error('Failed to parse taApplicationData:', error);
+          }
+        }
+        
+        setIsLoadingApplication(true);
+        loadApplication(user.id, applicationId).then(() => {
+          setIsLoadingApplication(false);
+        }).catch(err => {
           console.log('No existing application found, starting fresh');
+          setIsLoadingApplication(false);
         });
       }
     } catch (error) {
@@ -100,7 +141,6 @@ export default function BasicInfoPage() {
         firstName: userInfo.legalFirst || formData.basicInfo.firstName,
         lastName: userInfo.legalLast || formData.basicInfo.lastName,
         email: userInfo.ubcEmail || formData.basicInfo.email,
-        phone: userInfo.phone || formData.basicInfo.phone,
         studentNumber: extractedStudentNumber || formData.basicInfo.studentNumber,
       };
       
@@ -188,9 +228,52 @@ export default function BasicInfoPage() {
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (validateForm()) {
-      router.push("/ta-application/academic-profile");
+      // Save data synchronously before navigating to prevent race conditions
+      if (userId) {
+        setIsSaving(true);
+        try {
+          // Force immediate localStorage save to prevent race conditions
+          const dataToSave = JSON.stringify(formData);
+          localStorage.setItem('taApplicationData', dataToSave);
+          console.log("💾 Forced localStorage save before navigation");
+          
+          // Step 1: Save to database
+          const saveResult = await saveDraft(userId);
+          if (!saveResult.success) {
+            console.error("❌ Failed to save before navigation:", saveResult.error);
+            alert(`Failed to save your data: ${saveResult.error}. Please try again.`);
+            return;
+          }
+          
+          // Step 2: Verify database consistency
+          console.log("🔍 Verifying database consistency...");
+          const verifyResult = await verifyDatabaseConsistency(userId, formData);
+          if (!verifyResult.success) {
+            console.error("❌ Database verification failed:", verifyResult.error);
+            alert(`Database verification failed: ${verifyResult.error}. Please try again.`);
+            return;
+          }
+          
+          if (!verifyResult.isConsistent) {
+            console.error("❌ Database inconsistency detected");
+            alert("Database inconsistency detected. Please try again or contact support.");
+            return;
+          }
+          
+          console.log("✅ Database consistency verified, proceeding to next page");
+          router.push("/ta-application/academic-profile");
+        } catch (error) {
+          console.error("❌ Error in continue process:", error);
+          alert('Failed to save your data. Please try again.');
+        } finally {
+          setIsSaving(false);
+        }
+      } else {
+        // If no userId, just navigate (shouldn't happen in normal flow)
+        router.push("/ta-application/academic-profile");
+      }
     }
   };
 
@@ -198,22 +281,60 @@ export default function BasicInfoPage() {
     router.push("/ta-application");
   };
 
+  const handleReturnToConfirmation = async () => {
+    if (userId) {
+      setIsSaving(true);
+      try {
+        // Force immediate localStorage save to prevent race conditions
+        const dataToSave = JSON.stringify(formData);
+        localStorage.setItem('taApplicationData', dataToSave);
+        console.log("💾 Forced localStorage save before returning to confirmation");
+        
+        // Step 1: Save to database
+        const saveResult = await saveDraft(userId);
+        if (!saveResult.success) {
+          console.error("❌ Failed to save before returning to confirmation:", saveResult.error);
+          alert(`Failed to save your data: ${saveResult.error}. Please try again.`);
+          return;
+        }
+        
+        // Step 2: Verify database consistency
+        console.log("🔍 Verifying database consistency before returning to confirmation...");
+        const verifyResult = await verifyDatabaseConsistency(userId, formData);
+        if (!verifyResult.success) {
+          console.error("❌ Database verification failed:", verifyResult.error);
+          alert(`Database verification failed: ${verifyResult.error}. Please try again.`);
+          return;
+        }
+        
+        if (!verifyResult.isConsistent) {
+          console.error("❌ Database inconsistency detected");
+          alert("Database inconsistency detected. Please try again or contact support.");
+          return;
+        }
+        
+        console.log("✅ Database consistency verified, returning to confirmation");
+        router.push("/ta-application/confirmation?fromSection=basic-info");
+      } catch (error) {
+        console.error("❌ Error in return to confirmation process:", error);
+        alert('Failed to save your data. Please try again.');
+      } finally {
+        setIsSaving(false);
+      }
+    } else {
+      // If no userId, just navigate (shouldn't happen in normal flow)
+      router.push("/ta-application/confirmation?fromSection=basic-info");
+    }
+  };
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-              TA Application - Basic Information
-            </h1>
-            <p className="text-gray-600">Step 1: Personal Details</p>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="TA Application - Basic Information"
+          subheading="Step 1: Personal Details"
+        />
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
@@ -233,14 +354,21 @@ export default function BasicInfoPage() {
                 </div>
               )}
               
-              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
-              
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-                <BasicInfoForm 
-                  data={formData.basicInfo} 
-                  onChange={handleFormChange}
-                />
-              </div>
+              {isLoadingApplication ? (
+                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                  <div className="flex items-center justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                    <span className="ml-3 text-gray-600">Loading application data...</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                  <BasicInfoForm 
+                    data={formData.basicInfo} 
+                    onChange={handleFormChange}
+                  />
+                </div>
+              )}
 
               <div className="mt-8 mb-8">
                 <p className="text-gray-600 text-lg leading-relaxed">
@@ -248,11 +376,13 @@ export default function BasicInfoPage() {
                 </p>
               </div>
 
+              <ValidationErrorDisplay errors={validationErrors} isVisible={showErrors} />
+
               <div className="mt-8 flex justify-between items-center">
                 <button 
                   onClick={handleBack}
                   className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-                  disabled={isSaving}
+                  disabled={isSaving || isLoadingApplication}
                 >
                   Back
                 </button>
@@ -260,13 +390,13 @@ export default function BasicInfoPage() {
                   <button 
                     onClick={handleSaveDraft}
                     className="px-6 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50"
-                    disabled={isSaving || !userId}
+                    disabled={isSaving || !userId || isLoadingApplication}
                   >
                     {isSaving ? 'Saving...' : 'Save Draft'}
                   </button>
                   {fromConfirmation ? (
                     <button
-                      onClick={() => router.push("/ta-application/confirmation")}
+                      onClick={handleReturnToConfirmation}
                       className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
                       disabled={isSaving}
                     >
@@ -276,7 +406,7 @@ export default function BasicInfoPage() {
                     <button 
                       onClick={handleContinue}
                       className={`px-6 py-2 bg-gradient-to-r ${colorScheme.buttonGradient} text-white rounded-md ${colorScheme.buttonHover} transition-all duration-200 shadow-md disabled:opacity-50`}
-                      disabled={isSaving}
+                      disabled={isSaving || isLoadingApplication}
                     >
                       Continue
                     </button>

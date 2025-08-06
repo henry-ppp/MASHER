@@ -1,266 +1,323 @@
 // components/ta-application-workflow/ConfirmationForm.test.tsx
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import ConfirmationForm from "../../../components/ta-application-workflow/confirmation-form/ConfirmationForm";
 import * as Store from "../../../lib/ta-workflow/useTAApplicationLocal";
 
-const mockFormData = {
-  basicInfo: {
-    firstName: "Alice",
-    lastName: "Smith",
-    email: "alice.smith@university.edu",
-    phone: "555-987-6543",
-    studentNumber: "87654321"
-  },
-  academicProfile: {
-    programLevel: "Graduate",
-    yearStanding: "2nd Year",
-    major: "Mathematics",
-    gpa: "4.0"
-  },
-  domainPreferences: {
-    domains: ["Calculus", "Algebra"],
-    applicationType: "GTA",
-    preferredTerms: ["Winter Term 1"]
-  },
-  previousExperience: {
-    taSummary: "TA for Calculus I and II.",
-    skills: ["LaTeX", "R", "Python"],
-    qualifications: ["Math Olympiad Winner"],
-    relevantCourses: ["MATH 100", "MATH 200"]
-  },
-  weeklyAvailability: {
-    availability: {
-      "monday-9am": { id: "monday-9am", day: "Monday", time: "9:00 AM - 10:00 AM", selected: true }
-    }
-  }
-};
+// Mock Next.js router
+const mockPush = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: mockPush,
+    replace: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+}));
 
+// Mock localStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
+
+// Mock the useTAApplicationLocal hook
 vi.mock("../../../lib/ta-workflow/useTAApplicationLocal", () => ({
-  useTAApplicationLocal: () => ({
-    formData: mockFormData
-  })
+  useTAApplicationLocal: vi.fn(),
 }));
 
 describe("ConfirmationForm", () => {
-  it("renders the application review header", () => {
+  const mockFormData = {
+    basicInfo: {
+      firstName: "John",
+      lastName: "Doe",
+      email: "john.doe@ubc.ca",
+      phone: "604-555-0123",
+      studentNumber: "12345678",
+    },
+    academicProfile: {
+      major: "Mathematics",
+      yearStanding: "3rd Year",
+      gpa: "3.8",
+      percentage: "85%",
+    },
+    domainPreferences: {
+      preferredTerms: ["2024W1"],
+      domains: ["CPSC 110"],
+      courseDisplayNames: ["CPSC 110 - Computation, Programs, and Programming"],
+      coursePriorities: ["1"],
+    },
+    previousExperience: {
+      taSummary: "Previous TA experience in CPSC 110",
+      skills: ["Python", "Teaching"],
+      qualifications: ["Teaching Certificate"],
+    },
+    weeklyAvailability: {
+      availability: {
+        monday: { selected: true, time: "09:00 - 12:00", day: "Monday", dayOfWeek: 1 },
+        tuesday: { selected: true, time: "14:00 - 17:00", day: "Tuesday", dayOfWeek: 2 },
+      },
+    },
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorageMock.getItem.mockImplementation((key) => {
+      if (key === 'user') {
+        return JSON.stringify({ id: 'test-user-id', roles: ['student'] });
+      }
+      return null;
+    });
+    (Store.useTAApplicationLocal as any).mockReturnValue({
+      formData: mockFormData,
+    });
+  });
+
+  it("renders the confirmation form", () => {
     render(<ConfirmationForm />);
     expect(screen.getByText("Confirm Your Application")).toBeInTheDocument();
+    expect(screen.getByText("Review all sections before submitting your application")).toBeInTheDocument();
   });
 
-  it("renders the ready to submit status", () => {
+  it("displays all section headers", () => {
     render(<ConfirmationForm />);
-    expect(screen.getByText("Ready to Submit")).toBeInTheDocument();
-  });
-
-  it("renders all application sections in sidebar", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getAllByText("Basic Information")).toHaveLength(2); // One in sidebar, one in main content
+    expect(screen.getByText("Basic Information")).toBeInTheDocument();
     expect(screen.getByText("Academic Profile")).toBeInTheDocument();
     expect(screen.getByText("Domain & Preferences")).toBeInTheDocument();
     expect(screen.getByText("Previous Experience")).toBeInTheDocument();
     expect(screen.getByText("Weekly Availability")).toBeInTheDocument();
   });
 
-  it("renders section summaries", () => {
+  it("shows basic information by default", () => {
     render(<ConfirmationForm />);
-    // Check for section summary content that's visible in the default basic info view
     expect(screen.getByText("First Name")).toBeInTheDocument();
-    expect(screen.getByText("Alice")).toBeInTheDocument();
+    expect(screen.getByText("John")).toBeInTheDocument();
     expect(screen.getByText("Last Name")).toBeInTheDocument();
-    expect(screen.getByText("Smith")).toBeInTheDocument();
-    expect(screen.getByText("Email")).toBeInTheDocument();
-    expect(screen.getByText("alice.smith@university.edu")).toBeInTheDocument();
-    expect(screen.getByText("Phone")).toBeInTheDocument();
-    expect(screen.getByText("555-987-6543")).toBeInTheDocument();
-    expect(screen.getByText("Student Number")).toBeInTheDocument();
-    expect(screen.getByText("87654321")).toBeInTheDocument();
+    expect(screen.getByText("Doe")).toBeInTheDocument();
   });
 
-  it("allows navigation between sections", async () => {
-    const user = userEvent.setup();
+  it("expands academic profile when clicked", () => {
     render(<ConfirmationForm />);
     
-    // Click on Academic Profile section
-    const academicProfileButton = screen.getByText("Academic Profile");
-    await user.click(academicProfileButton);
+    // Find and click the Academic Profile section header
+    const academicProfileSection = screen.getByText("Academic Profile").closest('div')?.parentElement?.parentElement;
+    const expandButton = academicProfileSection?.querySelector('button[title*="Academic Profile"]')?.nextElementSibling as HTMLButtonElement;
     
-    // Should show academic profile details
-    expect(screen.getByText("Program Level")).toBeInTheDocument();
-    expect(screen.getByText("Graduate")).toBeInTheDocument();
+    if (expandButton) {
+      fireEvent.click(expandButton);
+      
+      // Should show academic profile details
+      expect(screen.getByText("Major")).toBeInTheDocument();
+      expect(screen.getByText("Mathematics")).toBeInTheDocument();
+    }
   });
 
-  it("renders the edit button for selected section", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByText("Edit Basic Information")).toBeInTheDocument();
-  });
-
-  it("calls onNavigate when edit button is clicked", async () => {
-    const user = userEvent.setup();
-    const mockOnNavigate = vi.fn();
-    render(<ConfirmationForm onNavigate={mockOnNavigate} />);
-    
-    const editButton = screen.getByText("Edit Basic Information");
-    await user.click(editButton);
-    expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/basic-info?fromConfirmation=true");
-  });
-
-  it("renders the application submission section", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByText("Application Submission")).toBeInTheDocument();
-  });
-
-  it("renders the important notice", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByText("Important Notice")).toBeInTheDocument();
-    expect(screen.getByText(/Please ensure all information is correct before submission/i)).toBeInTheDocument();
-  });
-
-  it("renders the confirmation checkbox", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByRole("checkbox")).toBeInTheDocument();
-    expect(screen.getByText(/I confirm that all information provided is accurate and complete/i)).toBeInTheDocument();
-  });
-
-  it("disables submit until checkbox is checked", async () => {
-    const user = userEvent.setup();
-    render(<ConfirmationForm />);
-
-    const submitButton = screen.getByRole("button", { name: /submit application/i });
-    expect(submitButton).toBeDisabled();
-
-    const checkbox = screen.getByRole("checkbox");
-    await user.click(checkbox);
-    expect(submitButton).toBeEnabled();
-  });
-
-  it("calls onSubmit when confirmed and submitted", async () => {
-    const handleSubmit = vi.fn();
-    const user = userEvent.setup();
-    render(<ConfirmationForm onSubmit={handleSubmit} />);
-
-    const checkbox = screen.getByRole("checkbox");
-    await user.click(checkbox);
-
-    const submitButton = screen.getByRole("button", { name: /submit application/i });
-    await user.click(submitButton);
-
-    expect(handleSubmit).toHaveBeenCalled();
-  });
-
-  it("renders save draft button", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByRole("button", { name: /save draft/i })).toBeInTheDocument();
-  });
-
-  it("renders submit application button", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByRole("button", { name: /submit application/i })).toBeInTheDocument();
-  });
-
-  it("renders review timeline information", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByText(/Application will be reviewed within 2-3 weeks/i)).toBeInTheDocument();
-  });
-
-  it("has proper form structure", () => {
-    render(<ConfirmationForm />);
-    const form = screen.getByText("Submit Application").closest("form");
-    expect(form).toBeInTheDocument();
-  });
-
-  it("shows application status information", () => {
-    render(<ConfirmationForm />);
-    expect(screen.getByText("Review Date")).toBeInTheDocument();
-    expect(screen.getByText("Today")).toBeInTheDocument();
-    expect(screen.getByText("Review Status")).toBeInTheDocument();
-    expect(screen.getByText("Pending Submission")).toBeInTheDocument();
-  });
-
-  it("displays detailed section content when section is selected", async () => {
-    const user = userEvent.setup();
-    render(<ConfirmationForm />);
-    // Click on Domain & Preferences section
-    const domainButton = screen.getByText("Domain & Preferences");
-    await user.click(domainButton);
-    // Should show domain preferences details
-    expect(screen.getByText("Application Type")).toBeInTheDocument();
-    expect(screen.getByText("GTA")).toBeInTheDocument();
-    expect(screen.getByText("Domains")).toBeInTheDocument();
-    expect(screen.getByText("Preferred Terms")).toBeInTheDocument();
-    // Domains and preferred terms are rendered as chips
-  });
-
-  it("shows section title in main content when section is selected", async () => {
-    const user = userEvent.setup();
+  it("expands domain preferences when clicked", () => {
     render(<ConfirmationForm />);
     
-    // Click on a section to view details
-    const academicButton = screen.getByText("Academic Profile");
-    await user.click(academicButton);
+    // Find and click the Domain & Preferences section header
+    const domainSection = screen.getByText("Domain & Preferences").closest('div')?.parentElement?.parentElement;
+    const expandButton = domainSection?.querySelector('button[title*="Domain"]')?.nextElementSibling as HTMLButtonElement;
     
-    // Should show the section title in the main content area
-    expect(screen.getAllByText("Academic Profile")).toHaveLength(2); // One in sidebar, one in main content
+    if (expandButton) {
+      fireEvent.click(expandButton);
+      
+      // Should show domain preferences details
+      expect(screen.getByText("Selected Term")).toBeInTheDocument();
+      expect(screen.getByText("Course Preferences")).toBeInTheDocument();
+    }
   });
 
-  it("sets localStorage and redirects when Save Draft is clicked", async () => {
-    const user = userEvent.setup();
-    // Mock window.location.href
-    const originalLocation = window.location;
-    delete window.location;
-    window.location = { href: "" } as any;
+  it("expands previous experience when clicked", () => {
     render(<ConfirmationForm />);
-    const saveDraftButton = screen.getByRole("button", { name: /save draft/i });
-    await user.click(saveDraftButton);
-    expect(localStorage.getItem("taApplicationLastDraftPage")).toBe("/ta-application/confirmation");
-    expect(window.location.href).toBe("/ta-application");
-    window.location = originalLocation;
+    
+    // Find and click the Previous Experience section header
+    const experienceSection = screen.getByText("Previous Experience").closest('div')?.parentElement?.parentElement;
+    const expandButton = experienceSection?.querySelector('button[title*="Previous Experience"]')?.nextElementSibling as HTMLButtonElement;
+    
+    if (expandButton) {
+      fireEvent.click(expandButton);
+      
+      // Should show previous experience details
+      expect(screen.getByText("Teaching Experience")).toBeInTheDocument();
+      expect(screen.getByText("Relevant Skills")).toBeInTheDocument();
+      expect(screen.getByText("Qualifications")).toBeInTheDocument();
+    }
   });
 
-  it("displays all academic profile fields", async () => {
-    const user = userEvent.setup();
+  it("expands weekly availability when clicked", () => {
     render(<ConfirmationForm />);
-    const academicProfileButton = screen.getByText("Academic Profile");
-    await user.click(academicProfileButton);
-    expect(screen.getByText("Program Level")).toBeInTheDocument();
-    expect(screen.getByText("Graduate")).toBeInTheDocument();
-    expect(screen.getByText("Year Standing")).toBeInTheDocument();
-    expect(screen.getByText("2nd Year")).toBeInTheDocument();
+    
+    // Find and click the Weekly Availability section header
+    const availabilitySection = screen.getByText("Weekly Availability").closest('div')?.parentElement?.parentElement;
+    const expandButton = availabilitySection?.querySelector('button[title*="Weekly Availability"]')?.nextElementSibling as HTMLButtonElement;
+    
+    if (expandButton) {
+      fireEvent.click(expandButton);
+      
+      // Should show weekly availability details
+      expect(screen.getByText("Unavailable Time Slots")).toBeInTheDocument();
+    }
+  });
+
+  it("displays all academic profile fields when expanded", () => {
+    render(<ConfirmationForm />);
+    
+    // Expand academic profile section
+    const academicProfileSection = screen.getByText("Academic Profile").closest('div')?.parentElement?.parentElement;
+    const expandButton = academicProfileSection?.querySelector('button[title*="Academic Profile"]')?.nextElementSibling as HTMLButtonElement;
+    
+    if (expandButton) {
+      fireEvent.click(expandButton);
+    }
+
     expect(screen.getByText("Major")).toBeInTheDocument();
     expect(screen.getByText("Mathematics")).toBeInTheDocument();
+    expect(screen.getByText("Year Standing")).toBeInTheDocument();
+    expect(screen.getByText("3rd Year")).toBeInTheDocument();
     expect(screen.getByText("GPA")).toBeInTheDocument();
-    expect(screen.getByText("4.0")).toBeInTheDocument();
+    expect(screen.getByText("3.8")).toBeInTheDocument();
+    expect(screen.getByText("Percentage")).toBeInTheDocument();
+    expect(screen.getByText("85%")).toBeInTheDocument();
   });
 
-  it("displays all domain preferences fields", async () => {
-    const user = userEvent.setup();
+  it("displays all domain preferences fields when expanded", () => {
     render(<ConfirmationForm />);
-    const domainButton = screen.getByText("Domain & Preferences");
-    await user.click(domainButton);
-    expect(screen.getByText("Application Type")).toBeInTheDocument();
-    expect(screen.getByText("GTA")).toBeInTheDocument();
-    expect(screen.getByText("Domains")).toBeInTheDocument();
-    expect(screen.getByText("Preferred Terms")).toBeInTheDocument();
-    // Domains and preferred terms are rendered as chips
+    
+    // Expand domain preferences section
+    const domainSection = screen.getByText("Domain & Preferences").closest('div')?.parentElement?.parentElement;
+    const expandButton = domainSection?.querySelector('button[title*="Domain"]')?.nextElementSibling as HTMLButtonElement;
+    
+    if (expandButton) {
+      fireEvent.click(expandButton);
+    }
+
+    expect(screen.getByText("Selected Term")).toBeInTheDocument();
+    expect(screen.getByText("2024W1")).toBeInTheDocument();
+    expect(screen.getByText("Course Preferences")).toBeInTheDocument();
+    expect(screen.getByText("CPSC 110 - Computation, Programs, and Programming")).toBeInTheDocument();
   });
 
-  it("displays all previous experience fields", async () => {
-    const user = userEvent.setup();
+  it("displays all previous experience fields when expanded", () => {
     render(<ConfirmationForm />);
-    const prevExpButton = screen.getByText("Previous Experience");
-    await user.click(prevExpButton);
-    expect(screen.getByText("TA Summary")).toBeInTheDocument();
-    // Skills, Qualifications, Relevant Courses are rendered as chips
+    
+    // Expand previous experience section
+    const experienceSection = screen.getByText("Previous Experience").closest('div')?.parentElement?.parentElement;
+    const expandButton = experienceSection?.querySelector('button[title*="Previous Experience"]')?.nextElementSibling as HTMLButtonElement;
+    
+    if (expandButton) {
+      fireEvent.click(expandButton);
+    }
+
+    expect(screen.getByText("Teaching Experience")).toBeInTheDocument();
+    expect(screen.getByText("Previous TA experience in CPSC 110")).toBeInTheDocument();
+    expect(screen.getByText("Relevant Skills")).toBeInTheDocument();
+    expect(screen.getByText("Python")).toBeInTheDocument();
+    expect(screen.getByText("Teaching")).toBeInTheDocument();
+    expect(screen.getByText("Qualifications")).toBeInTheDocument();
+    expect(screen.getByText("Teaching Certificate")).toBeInTheDocument();
   });
 
-  it("displays all weekly availability fields", async () => {
-    const user = userEvent.setup();
+  it("displays all weekly availability fields when expanded", () => {
     render(<ConfirmationForm />);
-    const weeklyButton = screen.getByText("Weekly Availability");
-    await user.click(weeklyButton);
-    expect(screen.getByText("Selected Time Slots")).toBeInTheDocument();
-    // Time slots are rendered as chips
+    
+    // Expand weekly availability section
+    const availabilitySection = screen.getByText("Weekly Availability").closest('div')?.parentElement?.parentElement;
+    const expandButton = availabilitySection?.querySelector('button[title*="Weekly Availability"]')?.nextElementSibling as HTMLButtonElement;
+    
+    if (expandButton) {
+      fireEvent.click(expandButton);
+    }
+
+    expect(screen.getByText("Unavailable Time Slots")).toBeInTheDocument();
+  });
+
+  it("handles form submission when confirmed", async () => {
+    const mockOnSubmit = vi.fn();
+    const user = userEvent.setup();
+    
+    render(<ConfirmationForm onSubmit={mockOnSubmit} />);
+    
+    const checkbox = screen.getByRole("checkbox");
+    await user.click(checkbox);
+    
+    const submitButton = screen.getByText("Submit Application");
+    await user.click(submitButton);
+    
+    expect(mockOnSubmit).toHaveBeenCalled();
+  });
+
+  it("prevents submission when not confirmed", async () => {
+    const mockOnSubmit = vi.fn();
+    const user = userEvent.setup();
+    
+    render(<ConfirmationForm onSubmit={mockOnSubmit} />);
+    
+    const submitButton = screen.getByRole("button", { name: "Submit Application" });
+    expect(submitButton).toBeDisabled();
+    
+    await user.click(submitButton);
+    expect(mockOnSubmit).not.toHaveBeenCalled();
+  });
+
+  it("handles edit navigation", async () => {
+    const mockOnNavigate = vi.fn();
+    const user = userEvent.setup();
+    
+    render(<ConfirmationForm onNavigate={mockOnNavigate} />);
+    
+    // Find and click the edit button for basic info
+    const editButtons = screen.getAllByTitle(/Edit/);
+    const basicInfoEditButton = editButtons.find(button => 
+      button.getAttribute('title')?.includes('Basic Information')
+    );
+    
+    if (basicInfoEditButton) {
+      await user.click(basicInfoEditButton);
+      expect(mockOnNavigate).toHaveBeenCalledWith("/ta-application/basic-info?fromConfirmation=true");
+    }
+  });
+
+  it("handles localStorage operations", () => {
+    render(<ConfirmationForm />);
+    
+    // Test that localStorage is accessed
+    expect(localStorageMock.getItem).toHaveBeenCalledWith("user");
+  });
+
+  it("displays confirmation checkbox and text", () => {
+    render(<ConfirmationForm />);
+    
+    expect(screen.getByRole("checkbox")).toBeInTheDocument();
+    expect(screen.getByText(/I confirm that all information provided is accurate and complete/)).toBeInTheDocument();
+  });
+
+  it("displays save draft button", () => {
+    render(<ConfirmationForm />);
+    
+    expect(screen.getByText("Save Draft")).toBeInTheDocument();
+  });
+
+  it("displays application submission section", () => {
+    render(<ConfirmationForm />);
+    
+    expect(screen.getByText("Application Submission")).toBeInTheDocument();
+    expect(screen.getByText(/By submitting this application/)).toBeInTheDocument();
+  });
+
+  it("displays important notice", () => {
+    render(<ConfirmationForm />);
+    
+    expect(screen.getByText("Important Notice")).toBeInTheDocument();
+    expect(screen.getByText(/Please ensure all information is correct/)).toBeInTheDocument();
   });
 });

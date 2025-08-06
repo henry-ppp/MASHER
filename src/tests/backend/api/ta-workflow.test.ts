@@ -96,13 +96,13 @@ describe('TA Workflow API Endpoints', () => {
       const { db } = await import('@/db/index');
       
       // Mock successful database operations
-      (db.query.taApplications.findFirst as any).mockResolvedValue({
+      vi.mocked(db.query.taApplications.findFirst).mockResolvedValue({
         id: 'draft-123',
         applicantId: 'test-user-id',
         status: 'draft'
-      });
-      (db.query.applicationData.findFirst as any).mockResolvedValue(null); // No existing data
-      (db.query.terms.findFirst as any).mockResolvedValue({ id: 'term-1', code: '2026W1' });
+      } as any);
+      vi.mocked(db.query.applicationData.findFirst).mockResolvedValue(null); // No existing data
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue({ id: 'term-1', code: '2026W1' } as any);
       
       // Mock insert operations with proper chaining
       const mockInsertChain = {
@@ -110,7 +110,7 @@ describe('TA Workflow API Endpoints', () => {
           returning: vi.fn().mockResolvedValue([{ id: 'draft-123' }])
         })
       };
-      (db.insert as any).mockReturnValue(mockInsertChain);
+      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
 
       // Mock update operations
       const mockUpdateChain = {
@@ -118,13 +118,13 @@ describe('TA Workflow API Endpoints', () => {
           where: vi.fn().mockResolvedValue([{ id: 'draft-123' }])
         })
       };
-      (db.update as any).mockReturnValue(mockUpdateChain);
+      vi.mocked(db.update).mockReturnValue(mockUpdateChain as any);
 
       // Mock delete operations
       const mockDeleteChain = {
         where: vi.fn().mockResolvedValue([{ id: 'block-1' }])
       };
-      (db.delete as any).mockReturnValue(mockDeleteChain);
+      vi.mocked(db.delete).mockReturnValue(mockDeleteChain as any);
 
       const request = new NextRequest('http://localhost/api/ta-workflow/save-draft', {
         method: 'POST',
@@ -142,7 +142,7 @@ describe('TA Workflow API Endpoints', () => {
       expect(data.success).toBe(true);
       expect(db.insert).toHaveBeenCalled(); // Should insert application data
       expect(db.delete).toHaveBeenCalled(); // Should delete old availability blocks
-    });
+    }, 30000); // Increase timeout to 30 seconds
 
     it('should handle missing or invalid application data gracefully', async () => {
       const { POST: saveDraftPOST } = await import('@/app/api/ta-workflow/save-draft/route');
@@ -150,8 +150,8 @@ describe('TA Workflow API Endpoints', () => {
       const { db } = await import('@/db/index');
       
       // Mock database operations for missing data scenario
-      (db.query.taApplications.findFirst as any).mockResolvedValue(null);
-      (db.query.terms.findFirst as any).mockResolvedValue(null);
+      vi.mocked(db.query.taApplications.findFirst).mockResolvedValue(null);
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue(null);
 
       const request = new NextRequest('http://localhost/api/ta-workflow/save-draft', {
         method: 'POST',
@@ -168,7 +168,7 @@ describe('TA Workflow API Endpoints', () => {
       expect(response.status).toBe(404); // API returns 404 when no application found
       expect(data.success).toBe(false);
       expect(data.error).toContain('No TA application found');
-    });
+    }, 30000); // Increase timeout to 30 seconds
 
     it('should update existing application data when draft already exists', async () => {
       const { POST: saveDraftPOST } = await import('@/app/api/ta-workflow/save-draft/route');
@@ -176,16 +176,16 @@ describe('TA Workflow API Endpoints', () => {
       const { db } = await import('@/db/index');
       
       // Mock existing application and data
-      (db.query.taApplications.findFirst as any).mockResolvedValue({
+      vi.mocked(db.query.taApplications.findFirst).mockResolvedValue({
         id: 'existing-draft-123',
         applicantId: 'test-user-id',
         status: 'draft'
-      });
-      (db.query.applicationData.findFirst as any).mockResolvedValue({
+      } as any);
+      vi.mocked(db.query.applicationData.findFirst).mockResolvedValue({
         id: 'data-123',
         taApplicationId: 'existing-draft-123'
-      });
-      (db.query.terms.findFirst as any).mockResolvedValue({ id: 'term-1' });
+      } as any);
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue({ id: 'term-1' } as any);
 
       // Mock update operations with proper chaining
       const mockWhereChain = vi.fn().mockResolvedValue([{ id: 'data-123' }]);
@@ -193,13 +193,13 @@ describe('TA Workflow API Endpoints', () => {
       const mockUpdateChain = {
         set: mockSetChain
       };
-      (db.update as any).mockReturnValue(mockUpdateChain);
+      vi.mocked(db.update).mockReturnValue(mockUpdateChain as any);
 
       // Mock delete operations
       const mockDeleteChain = {
         where: vi.fn().mockResolvedValue([{ id: 'block-1' }])
       };
-      (db.delete as any).mockReturnValue(mockDeleteChain);
+      vi.mocked(db.delete).mockReturnValue(mockDeleteChain as any);
 
       // Mock insert operations
       const mockInsertChain = {
@@ -207,7 +207,7 @@ describe('TA Workflow API Endpoints', () => {
           returning: vi.fn().mockResolvedValue([{ id: 'block-1' }])
         })
       };
-      (db.insert as any).mockReturnValue(mockInsertChain);
+      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
 
       const request = new NextRequest('http://localhost/api/ta-workflow/save-draft', {
         method: 'POST',
@@ -234,16 +234,16 @@ describe('TA Workflow API Endpoints', () => {
       const { db } = await import('@/db/index');
       
       // Mock successful database operations
-      (db.query.taApplications.findFirst as any).mockResolvedValue({
+      vi.mocked(db.query.taApplications.findFirst).mockResolvedValue({
         id: 'app-123',
         applicantId: 'test-user-id',
         status: 'draft'
-      });
-      (db.query.applicationData.findFirst as any).mockResolvedValue({
+      } as any);
+      vi.mocked(db.query.applicationData.findFirst).mockResolvedValue({
         id: 'data-123',
         taApplicationId: 'app-123'
-      });
-      (db.query.terms.findFirst as any).mockResolvedValue({ id: 'term-1', code: '2026W1' });
+      } as any);
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue({ id: 'term-1', code: '2026W1' } as any);
       
       // Mock update operations with proper chaining
       const mockWhereChain = vi.fn().mockResolvedValue([{ id: 'data-123' }]);
@@ -251,13 +251,13 @@ describe('TA Workflow API Endpoints', () => {
       const mockUpdateChain = {
         set: mockSetChain
       };
-      (db.update as any).mockReturnValue(mockUpdateChain);
+      vi.mocked(db.update).mockReturnValue(mockUpdateChain as any);
 
       // Mock delete operations for availability blocks
       const mockDeleteChain = {
         where: vi.fn().mockResolvedValue([{ id: 'block-1' }])
       };
-      (db.delete as any).mockReturnValue(mockDeleteChain);
+      vi.mocked(db.delete).mockReturnValue(mockDeleteChain as any);
 
       // Mock insert operations for availability blocks
       const mockInsertChain = {
@@ -265,7 +265,7 @@ describe('TA Workflow API Endpoints', () => {
           returning: vi.fn().mockResolvedValue([{ id: 'block-1' }])
         })
       };
-      (db.insert as any).mockReturnValue(mockInsertChain);
+      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
 
       const request = new NextRequest('http://localhost/api/ta-workflow/submit-application', {
         method: 'POST',
@@ -290,12 +290,12 @@ describe('TA Workflow API Endpoints', () => {
       const { db } = await import('@/db/index');
       
       // Mock database operations for incomplete data
-      (db.query.taApplications.findFirst as any).mockResolvedValue({
+      vi.mocked(db.query.taApplications.findFirst).mockResolvedValue({
         id: 'app-123',
         applicantId: 'test-user-id'
-      });
-      (db.query.applicationData.findFirst as any).mockResolvedValue(null);
-      (db.query.terms.findFirst as any).mockResolvedValue(null);
+      } as any);
+      vi.mocked(db.query.applicationData.findFirst).mockResolvedValue(null);
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue(null);
 
       const request = new NextRequest('http://localhost/api/ta-workflow/submit-application', {
         method: 'POST',
@@ -320,7 +320,7 @@ describe('TA Workflow API Endpoints', () => {
       const { db } = await import('@/db/index');
       
       // Mock no application found
-      (db.query.taApplications.findFirst as any).mockResolvedValue(null);
+      vi.mocked(db.query.taApplications.findFirst).mockResolvedValue(null);
 
       const request = new NextRequest('http://localhost/api/ta-workflow/submit-application', {
         method: 'POST',
@@ -345,12 +345,12 @@ describe('TA Workflow API Endpoints', () => {
       const { db } = await import('@/db/index');
       
       // Mock application exists but no application data
-      (db.query.taApplications.findFirst as any).mockResolvedValue({
+      vi.mocked(db.query.taApplications.findFirst).mockResolvedValue({
         id: 'app-123',
         applicantId: 'test-user-id'
-      });
-      (db.query.applicationData.findFirst as any).mockResolvedValue(null);
-      (db.query.terms.findFirst as any).mockResolvedValue({ id: 'term-1' });
+      } as any);
+      vi.mocked(db.query.applicationData.findFirst).mockResolvedValue(null);
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue({ id: 'term-1' } as any);
       
       // Mock insert operations for application data
       const mockInsertChain = {
@@ -358,13 +358,13 @@ describe('TA Workflow API Endpoints', () => {
           returning: vi.fn().mockResolvedValue([{ id: 'data-123' }])
         })
       };
-      (db.insert as any).mockReturnValue(mockInsertChain);
+      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
 
       // Mock delete operations for availability blocks
       const mockDeleteChain = {
         where: vi.fn().mockResolvedValue([{ id: 'block-1' }])
       };
-      (db.delete as any).mockReturnValue(mockDeleteChain);
+      vi.mocked(db.delete).mockReturnValue(mockDeleteChain as any);
 
       const request = new NextRequest('http://localhost/api/ta-workflow/submit-application', {
         method: 'POST',

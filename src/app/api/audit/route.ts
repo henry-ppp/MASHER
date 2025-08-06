@@ -1,69 +1,93 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/db';
-import { auditLogs } from '@/db/schema/audit';
-import { eq, and, gte, lte, desc } from 'drizzle-orm';
+import { NextRequest, NextResponse } from "next/server";
+import { AuditService, AuditLogFilters, AuditLogOptions } from "@/lib/audit-service";
 
-export async function GET(req: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    // Check if user is authenticated and has admin role
-    // In a real implementation, this would use proper auth middleware
-    // For now, we'll assume the user is authenticated and has admin role
+    const { searchParams } = new URL(request.url);
     
-    // Get query parameters for filtering
-    const url = new URL(req.url);
-    const actor = url.searchParams.get('actor');
-    const role = url.searchParams.get('role');
-    const startDate = url.searchParams.get('startDate');
-    const endDate = url.searchParams.get('endDate');
+    // Parse query parameters
+    const startDate = searchParams.get('startDate') || undefined;
+    const endDate = searchParams.get('endDate') || undefined;
+    const actor = searchParams.get('actor') || undefined;
+    const role = searchParams.get('role') || undefined;
+    const action = searchParams.get('action') || undefined;
+    const target = searchParams.get('target') || undefined;
+    const tableName = searchParams.get('tableName') || undefined;
+    const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 50;
+    const offset = searchParams.get('offset') ? parseInt(searchParams.get('offset')!) : 0;
+    const orderBy = (searchParams.get('orderBy') as 'asc' | 'desc') || 'desc';
+    const orderByField = (searchParams.get('orderByField') as 'timestamp' | 'actor' | 'action' | 'target') || 'timestamp';
+
+    // Build filters
+    const filters: AuditLogFilters = {
+      startDate,
+      endDate,
+      actor,
+      role,
+      action,
+      target,
+      tableName
+    };
+
+    // Build options
+    const options: AuditLogOptions = {
+      limit,
+      offset,
+      orderBy,
+      orderByField
+    };
+
+    // Fetch audit logs using the base service
+    const rawLogs = await AuditService.fetchAuditLogs(filters, options);
     
-    // Build query conditions
-    const conditions = [];
+    // Process basic audit logs
+    const basicLogs = AuditService.processBasicLogs(rawLogs);
     
-    if (actor && actor !== 'all') {
-      conditions.push(eq(auditLogs.actor, actor));
-    }
-    
-    if (role && role !== 'all') {
-      conditions.push(eq(auditLogs.role, role));
-    }
-    
-    if (startDate) {
-      conditions.push(gte(auditLogs.timestamp, new Date(`${startDate}T00:00:00Z`)));
-    }
-    
-    if (endDate) {
-      conditions.push(lte(auditLogs.timestamp, new Date(`${endDate}T23:59:59Z`)));
-    }
-    
-    // Execute query using Drizzle ORM
-    const result = conditions.length > 0 
-      ? await db.select().from(auditLogs).where(and(...conditions)).orderBy(desc(auditLogs.timestamp))
-      : await db.select().from(auditLogs).orderBy(desc(auditLogs.timestamp));
-    
-    // Process the logs to handle JSON details
-    const logs = result.map(log => {
-      // Try to parse details as JSON if it looks like JSON
-      if (log.details && typeof log.details === 'string' && 
-          (log.details.startsWith('{') || log.details.startsWith('['))) {
-        try {
-          return {
-            ...log,
-            details: JSON.parse(log.details)
-          };
-        } catch (e) {
-          // If parsing fails, return the original string
-          return log;
+    // Process logs to extract basic details (minimal processing for general API)
+    const processedLogs = basicLogs.map(log => {
+      const details: any = {
+        beforeState: log.beforeState,
+        afterState: log.afterState,
+        action: log.action,
+        actor: log.actor,
+        role: log.role,
+        target: log.target,
+        timestamp: log.timestamp
+      };
+
+      // Extract only essential information from afterState for general view
+      if (log.afterState && typeof log.afterState === 'object') {
+        const appData = log.afterState.additionalDetails || log.afterState;
+        if (appData.applicantName) {
+          details.Applicant = appData.applicantName;
+        }
+        if (appData.preferredTerms && Array.isArray(appData.preferredTerms) && appData.preferredTerms.length > 0) {
+          details.Term = appData.preferredTerms[0];
+        }
+        if (appData.studentNumber) {
+          details.StudentNumber = appData.studentNumber;
         }
       }
-      return log;
+
+      return {
+        ...log,
+        details
+      };
     });
     
-    // Return the logs
-    return NextResponse.json({ logs });
+    // Get total count for pagination
+    const totalCount = await AuditService.getTotalCount(filters);
     
+    // Format response
+    const response = AuditService.formatResponse(processedLogs, totalCount);
+
+    return NextResponse.json(response);
   } catch (error) {
     console.error('Error fetching audit logs:', error);
-    return NextResponse.json({ error: 'Failed to fetch audit logs' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch audit logs' },
+      { status: 500 }
+    );
   }
 }
 

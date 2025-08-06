@@ -13,7 +13,6 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
   const firstName = sanitizeInput(data.firstName || "");
   const lastName = sanitizeInput(data.lastName || "");
   const email = sanitizeInput(data.email || "");
-  const phone = sanitizeInput(data.phone || "");
   const studentNumber = sanitizeInput(data.studentNumber || "");
 
   // Auto-filled fields validation (these come from user profile, so we just validate format)
@@ -44,10 +43,7 @@ export const validateBasicInfo = (data: BasicInfo): ValidationResult => {
     }
   }
 
-  // Phone (optional, auto-filled)
-  if (phone.trim() && !isValidPhone(phone)) {
-    errors.push("Phone number must be 10-15 digits and only contain numbers, spaces, parentheses, dashes, or plus sign");
-  }
+
 
   // Student Number (only required field that user can edit)
   if (!studentNumber.trim()) {
@@ -216,15 +212,7 @@ const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email);
 };
 
-// Helper: check allowed phone characters (digits, spaces, parentheses, dashes, plus sign)
-const allowedPhoneRegex = /^[0-9 ()+\-]+$/;
 
-// Helper: check if phone is valid (allowed chars, digit count)
-const isValidPhone = (phone: string): boolean => {
-  if (!allowedPhoneRegex.test(phone)) return false;
-  const digitsOnly = phone.replace(/\D/g, '');
-  return digitsOnly.length >= 10 && digitsOnly.length <= 15;
-};
 
 // Helper: student number (numbers only, 8-10 digits)
 const isValidStudentNumber = (studentNumber: string): boolean => {

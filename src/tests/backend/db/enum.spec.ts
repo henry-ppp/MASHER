@@ -19,7 +19,7 @@ it("rejects invalid enum value in roles.role", async () => {
   await expect(
     db.insert(roles).values({
       userId: u.id,
-      role: sql`'super_admin'::role`, // not allowed
+      role: sql`'invalid_role'::role`, // not allowed - this value is not in the enum
     }),
   ).rejects.toMatchObject({ cause: { code: "22P02" } });
 });
