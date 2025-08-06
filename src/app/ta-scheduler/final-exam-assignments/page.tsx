@@ -43,7 +43,7 @@ export default function FinalExamAssignmentsPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState<'submissions' | 'schedules'>('submissions');
+  const [activeTab, setActiveTab] = useState<'assign-ta' | 'submissions' | 'schedules'>('assign-ta');
   const router = useRouter();
 
   // Authorization check
@@ -198,12 +198,36 @@ export default function FinalExamAssignmentsPage() {
                     {/* Sliding Background */}
                     <div 
                       className={`absolute top-1 bottom-1 rounded-lg transition-all duration-300 ease-out ${
-                        activeTab === 'submissions' 
-                          ? 'left-1 w-[calc(50%-4px)] bg-gradient-to-r from-orange-500 to-orange-600' 
-                          : 'left-[calc(50%+2px)] w-[calc(50%-4px)] bg-gradient-to-r from-orange-500 to-orange-600'
+                        activeTab === 'assign-ta' 
+                          ? 'left-1 w-[calc(33.33%-4px)] bg-gradient-to-r from-orange-500 to-orange-600' 
+                          : activeTab === 'submissions'
+                          ? 'left-[calc(33.33%+2px)] w-[calc(33.33%-4px)] bg-gradient-to-r from-orange-500 to-orange-600'
+                          : 'left-[calc(66.66%+2px)] w-[calc(33.33%-4px)] bg-gradient-to-r from-orange-500 to-orange-600'
                       }`}
                     />
                     
+                    {/* Assign TA Button */}
+                    <button
+                      onClick={() => setActiveTab('assign-ta')}
+                      className={`relative flex-1 flex items-center justify-center gap-3 px-6 py-4 text-sm font-semibold rounded-lg transition-all duration-300 ease-out z-10 ${
+                        activeTab === 'assign-ta'
+                          ? 'text-white'
+                          : 'text-gray-600 hover:text-gray-800'
+                      }`}
+                    >
+                      <div className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        activeTab === 'assign-ta' ? 'bg-white' : 'bg-orange-400'
+                      }`} />
+                      <span>Assign TA</span>
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold transition-all duration-300 ${
+                        activeTab === 'assign-ta' 
+                          ? 'bg-white/20 text-white' 
+                          : 'bg-orange-100 text-orange-700'
+                      }`}>
+                        New
+                      </span>
+                    </button>
+
                     {/* Student Submissions Button */}
                     <button
                       onClick={() => setActiveTab('submissions')}
@@ -254,7 +278,9 @@ export default function FinalExamAssignmentsPage() {
               {/* Subtle Description */}
               <div className="mt-4 text-center">
                 <p className="text-sm text-gray-600">
-                  {activeTab === 'submissions' 
+                  {activeTab === 'assign-ta'
+                    ? 'Assign TAs to final exam invigilation duties'
+                    : activeTab === 'submissions' 
                     ? 'View and manage student final exam availability submissions' 
                     : 'Set and manage final exam schedules for course offerings'
                   }
@@ -262,7 +288,14 @@ export default function FinalExamAssignmentsPage() {
               </div>
             </div>
 
-            {activeTab === 'submissions' ? (
+            {activeTab === 'assign-ta' ? (
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+                <div className="text-center">
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Assign TA to Final Exams</h3>
+                  <p className="text-gray-600">This feature is coming soon. You will be able to assign TAs to invigilate final exams.</p>
+                </div>
+              </div>
+            ) : activeTab === 'submissions' ? (
               <>
                 {/* Filters */}
                 <FinalExamFilters
