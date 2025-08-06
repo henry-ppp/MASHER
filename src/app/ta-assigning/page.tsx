@@ -10,6 +10,7 @@ import CourseInfo from "@/components/scheduler/ta-assigning/CourseInfo";
 import ScheduleCalendar from "@/components/scheduler/ta-assigning/ScheduleCalendar";
 import TAApplicationSidebar from "@/components/scheduler/TAApplicationSidebar";
 import { NotificationsButton } from "@/components/NotificationsButton";
+import ProfileButton from "@/components/ProfileButton";
 import { useRouter, useSearchParams } from "next/navigation";
 import CalendarWithEvents from "@/components/calendar/CalendarWithEvents";
 import { ChevronLeft, Calendar as CalendarIcon, BookOpen, Users, Clock, ChevronDown, ChevronUp, User } from "lucide-react";
@@ -461,46 +462,39 @@ export default function TASchedulingPage() {
     </div>
   );
 
-  // Breadcrumb component
-  const Breadcrumb = () => {
-    const breadcrumbs = [];
-
+  // Get header content based on current view
+  const getHeaderContent = () => {
     if (currentView === 'terms') {
-      breadcrumbs.push({ name: 'Terms', active: true });
+      return {
+        heading: '',
+        subheading: '',
+        breadcrumbs: []
+      };
     } else if (currentView === 'courses') {
-      breadcrumbs.push(
-        { name: 'Terms', active: false, onClick: handleBackToTerms },
-        { name: selectedTerm?.name || 'Courses', active: true }
-      );
+      return {
+        heading: '',
+        subheading: '',
+        breadcrumbs: [
+          { name: 'Terms', active: false, onClick: handleBackToTerms },
+          { name: selectedTerm?.name || 'Courses', active: true }
+        ]
+      };
     } else if (currentView === 'calendar') {
-      breadcrumbs.push(
-        { name: 'Terms', active: false, onClick: handleBackToTerms },
-        { name: selectedTerm?.name || 'Courses', active: false, onClick: handleBackToCourses },
-        { name: selectedCourse?.code || 'Course', active: true }
-      );
+      return {
+        heading: '',
+        subheading: '',
+        breadcrumbs: [
+          { name: 'Terms', active: false, onClick: handleBackToTerms },
+          { name: selectedTerm?.name || 'Courses', active: false, onClick: handleBackToCourses },
+          { name: selectedCourse?.code || 'Course', active: true }
+        ]
+      };
     }
-
-    return (
-      <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-6">
-        {breadcrumbs.map((crumb, index) => (
-          <div key={index} className="flex items-center">
-            {index > 0 && <ChevronLeft className="w-4 h-4 mx-2" />}
-            {crumb.onClick ? (
-              <button
-                onClick={crumb.onClick}
-                className="hover:text-orange-600 transition-colors"
-              >
-                {crumb.name}
-              </button>
-            ) : (
-              <span className={crumb.active ? 'text-gray-900 font-medium' : ''}>
-                {crumb.name}
-              </span>
-            )}
-          </div>
-        ))}
-      </nav>
-    );
+    return {
+      heading: '',
+      subheading: '',
+      breadcrumbs: []
+    };
   };
 
   // Auth loading
@@ -523,50 +517,19 @@ export default function TASchedulingPage() {
     );
   }
 
+  const headerContent = getHeaderContent();
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
         {/* Header */}
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            {currentView === 'terms' && (
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                Select Term
-              </h1>
-            )}
-            {currentView === 'courses' && (
-              <div className="flex items-center space-x-2">
-                <button onClick={handleBackToTerms} className="text-orange-600 hover:text-orange-700 transition-colors">
-                  Terms
-                </button>
-                <ChevronLeft className="w-4 h-4 text-gray-400" />
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                  {selectedTerm?.name}
-                </h1>
-              </div>
-            )}
-            {currentView === 'calendar' && (
-              <div className="flex items-center space-x-2">
-                <button onClick={handleBackToTerms} className="text-orange-600 hover:text-orange-700 transition-colors">
-                  Terms
-                </button>
-                <ChevronLeft className="w-4 h-4 text-gray-400" />
-                <button onClick={handleBackToCourses} className="text-orange-600 hover:text-orange-700 transition-colors">
-                  {selectedTerm?.name}
-                </button>
-                <ChevronLeft className="w-4 h-4 text-gray-400" />
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                  {selectedCourse?.code}
-                </h1>
-              </div>
-            )}
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading={headerContent.heading}
+          subheading={headerContent.subheading}
+          breadcrumbs={headerContent.breadcrumbs}
+          showBreadcrumbsOnly={true}
+        />
         
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto relative z-10">
@@ -1034,11 +997,11 @@ export default function TASchedulingPage() {
             </DialogTitle>
           </DialogHeader>
           <div className="mt-4">
-                         <InstructorAssignment 
-               preselectedCourseId={selectedCourseForInstructor?.id}
-               preselectedTermCode={selectedTerm?.code}
-               onInstructorAssigned={handleInstructorAssigned}
-             />
+            <InstructorAssignment 
+              courseId={selectedCourseForInstructor?.id}
+              termCode={selectedTerm?.code}
+              onInstructorAssigned={handleInstructorAssigned}
+            />
           </div>
         </DialogContent>
       </Dialog>
