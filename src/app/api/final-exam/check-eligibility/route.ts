@@ -42,7 +42,7 @@ export async function GET(request: Request) {
       .innerJoin(courseOfferings, eq(taRequests.offeringId, courseOfferings.id))
       .where(and(
         eq(taApplications.applicantId, userId),
-        eq(taApplications.status, 'offered'), // Only offered applications
+        eq(taApplications.status, 'pending'), // Only pending applications
         eq(courseOfferings.termId, termId) // For this specific term
       ))
       .limit(1);
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     if (taApplication.length === 0) {
       return NextResponse.json({
         eligible: false,
-        reason: "No offered TA application found for this term"
+        reason: "No pending TA application found for this term"
       });
     }
 

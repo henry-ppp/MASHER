@@ -185,7 +185,7 @@ export default function FinalExamAvailabilityPage() {
               <p><strong>Requirements:</strong></p>
               <ul className="list-disc list-inside mt-1 space-y-1">
                 <li>Must be a graduate student</li>
-                <li>Must have an <strong>offered</strong> TA application for this term</li>
+                <li>Must have a <strong>pending</strong> TA application for this term</li>
                 <li>Must have at least one <strong>accepted</strong> TA allocation for this term</li>
               </ul>
             </div>
