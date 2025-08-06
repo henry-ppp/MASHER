@@ -33,8 +33,13 @@ describe('Document Archival and Accessibility (UR2.14)', () => {
       const { db } = await import('@/db');
       
       // Mock course found
+      
+      // Mock course found
       vi.mocked(db.query.courses.findFirst).mockResolvedValue({
         id: 'course-1',
+        title: 'Test Course',
+        code: 'TEST101',
+        term: '2025W1',
         title: 'Test Course',
         code: 'TEST101',
         term: '2025W1',

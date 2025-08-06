@@ -139,7 +139,7 @@ export async function POST(req: Request): Promise<Response> {
     console.log('Login - User email:', user.ubcEmail);
     console.log('Login - User roles from DB:', userRoles.map(r => r.role));
 
-    // Generate JWT token
+    // Generate JWT token with session tracking
     const token = generateToken({
       id: user.id,
       userId: user.id,
@@ -147,6 +147,10 @@ export async function POST(req: Request): Promise<Response> {
       username: user.username,
       roles: userRoles.map(r => r.role)
     }, rememberMe);
+
+    // Extract session information from the generated token
+    const { verifyToken } = await import("@/lib/auth/jwt");
+    const sessionInfo = verifyToken(token);
 
     const userResponse = {
       user: {
@@ -164,6 +168,19 @@ export async function POST(req: Request): Promise<Response> {
 
     console.log('Login - Response being sent to frontend:', JSON.stringify(userResponse, null, 2));
 
+    // Check for term reminders if user is an instructor
+    if (userRoles.some(role => role.role === 'instructor')) {
+      try {
+        console.log(`🔔 Checking term reminders for instructor ${user.id}...`);
+        const { notificationService } = await import('@/lib/notifications/notificationService');
+        await notificationService.checkAndSendTermRemindersForUser(user.id);
+        console.log(`✅ Term reminders checked for instructor ${user.id}`);
+      } catch (reminderError) {
+        console.error('❌ Error checking term reminders during login:', reminderError);
+        // Don't fail the login if reminder check fails
+      }
+    }
+
     // Audit log: Successful login
     await withSimpleAuditLog(
       async () => userResponse,
@@ -174,6 +191,9 @@ export async function POST(req: Request): Promise<Response> {
         loginMethod: 'email_or_username',
         rememberMe: !!rememberMe,
         userRoles: userRoles.map(r => r.role),
+        sessionId: sessionInfo.sessionId,
+        loginTime: sessionInfo.loginTime,
+        lastActivity: sessionInfo.lastActivity,
         clientInfo 
       }
     );

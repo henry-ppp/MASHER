@@ -1,0 +1,10 @@
+[33ma4972e4[m[33m ([m[1;36mHEAD -> [m[1;32mfeature/notifications[m[33m, [m[1;31morigin/feature/notifications[m[33m)[m Notifications updated
+[33m042f967[m Notifications updated
+[33maaea5ae[m Further Changes for Notifications
+[33m171784f[m Notification functionality updated
+[33mba70d30[m Notifications update
+[33mf25be2e[m Merge pull request #298 from UBCO-COSC499-S2025/feature/role-based-calendar
+[33m14a3daa[m Routing is set for temporaty purpose. Currently login directs scheduler to /dashboard
+[33mc32ccfb[m TAList is temporatily removed for TA roles
+[33m516ca52[m Updated TAList api code for properly load TAs even if there is no TA assign for the course
+[33m678dbf7[m Moved the assign TA UI to SectionDetails

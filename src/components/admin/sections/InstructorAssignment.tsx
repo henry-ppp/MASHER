@@ -18,8 +18,14 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Plus, Trash2, User, BookOpen } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Loader2, Plus, Trash2, User, BookOpen, ChevronDown, ChevronRight, ChevronUp, Users, Search } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import Typography from '@mui/material/Typography';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 
 interface Instructor {
   id: string;
@@ -84,26 +90,30 @@ interface InstructorAssignment {
   termName: string;
 }
 
-interface InstructorAssignmentProps {
-  preselectedCourseId?: string;
-  preselectedTermCode?: string;
-  onInstructorAssigned?: () => void;
+interface CourseGroup {
+  courseId: string;
+  subject: string;
+  number: string;
+  title: string;
+  offerings: (CourseOffering & { assignedInstructor?: InstructorAssignment })[];
 }
 
-export default function InstructorAssignment({ 
-  preselectedCourseId, 
-  preselectedTermCode, 
-  onInstructorAssigned 
-}: InstructorAssignmentProps = {}) {
+export default function InstructorAssignment() {
   const [assignments, setAssignments] = useState<InstructorAssignment[]>([]);
   const [availableInstructors, setAvailableInstructors] = useState<Instructor[]>([]);
   const [availableOfferings, setAvailableOfferings] = useState<CourseOffering[]>([]);
+  const [courseGroups, setCourseGroups] = useState<CourseGroup[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAssigning, setIsAssigning] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [selectedInstructor, setSelectedInstructor] = useState<string>('');
   const [selectedOffering, setSelectedOffering] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const [showAllCourses, setShowAllCourses] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [userRoles, setUserRoles] = useState<string[]>([]);
+  const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
+  const [isExpanded, setIsExpanded] = useState(false);
   const { toast } = useToast();
 
   const fetchData = async () => {
@@ -141,17 +151,9 @@ export default function InstructorAssignment({
       setAvailableInstructors(instructorsData);
       setAvailableOfferings(offeringsData);
 
-      // If we have preselected course and term, find the matching offering and open dialog
-      if (preselectedCourseId && preselectedTermCode) {
-        const matchingOffering = offeringsData.find((offering: CourseOffering) => 
-          offering.courseId === preselectedCourseId && offering.term.code === preselectedTermCode
-        );
-        
-        if (matchingOffering) {
-          setSelectedOffering(matchingOffering.id);
-          setShowAssignDialog(true);
-        }
-      }
+      // Group offerings by course and add assignment info
+      const groupedCourses = groupOfferingsByCourse(offeringsData, assignmentsData);
+      setCourseGroups(groupedCourses);
     } catch (error) {
       console.error('Error fetching data:', error);
       setError(error instanceof Error ? error.message : 'An error occurred');
@@ -160,9 +162,118 @@ export default function InstructorAssignment({
     }
   };
 
+  const groupOfferingsByCourse = (offerings: CourseOffering[], assignments: InstructorAssignment[]): CourseGroup[] => {
+    const courseMap = new Map<string, CourseGroup>();
+
+    offerings.forEach(offering => {
+      const courseKey = offering.courseId;
+      const assignment = assignments.find(a => a.courseOfferingId === offering.id);
+
+      if (!courseMap.has(courseKey)) {
+        courseMap.set(courseKey, {
+          courseId: courseKey,
+          subject: offering.course.subject,
+          number: offering.course.number,
+          title: offering.course.title,
+          offerings: []
+        });
+      }
+
+      const courseGroup = courseMap.get(courseKey)!;
+      courseGroup.offerings.push({
+        ...offering,
+        assignedInstructor: assignment
+      });
+    });
+
+    // Sort offerings within each course by section
+    courseMap.forEach(courseGroup => {
+      courseGroup.offerings.sort((a, b) => a.section.localeCompare(b.section));
+    });
+
+    // Sort courses by subject and number
+    return Array.from(courseMap.values()).sort((a, b) => {
+      if (a.subject !== b.subject) return a.subject.localeCompare(b.subject);
+      return a.number.localeCompare(b.number);
+    });
+  };
+
   useEffect(() => {
     fetchData();
-  }, [preselectedCourseId, preselectedTermCode]);
+  }, []);
+
+  // Get current user roles
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    setUserRoles(user.roles || []);
+  }, []);
+
+  // Get role-based color classes
+  const getRoleBasedColors = () => {
+    if (userRoles.includes('super_admin')) {
+      return {
+        buttonOutline: 'border-purple-600 text-purple-600 hover:bg-purple-50',
+        icon: 'text-purple-600',
+        headerBg: 'bg-purple-500/20',
+        headerText: 'text-gray-900'
+      };
+    } else if (userRoles.includes('admin')) {
+      return {
+        buttonOutline: 'border-pink-600 text-pink-600 hover:bg-pink-50',
+        icon: 'text-pink-600',
+        headerBg: 'bg-pink-500/20',
+        headerText: 'text-gray-900'
+      };
+    } else if (userRoles.includes('ta_scheduler')) {
+      return {
+        buttonOutline: 'border-orange-600 text-orange-600 hover:bg-orange-50',
+        icon: 'text-orange-600',
+        headerBg: 'bg-orange-500/20',
+        headerText: 'text-gray-900'
+      };
+    } else {
+      return {
+        buttonOutline: 'border-blue-600 text-blue-600 hover:bg-blue-50',
+        icon: 'text-blue-600',
+        headerBg: 'bg-blue-500/20',
+        headerText: 'text-gray-900'
+      };
+    }
+  };
+
+  const toggleCourseExpansion = (courseId: string) => {
+    setExpandedCourses(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(courseId)) {
+        newSet.delete(courseId);
+      } else {
+        newSet.add(courseId);
+      }
+      return newSet;
+    });
+  };
+
+  const filteredCourseGroups = courseGroups.filter(courseGroup => {
+    const searchLower = searchQuery.toLowerCase();
+    return (
+      courseGroup.subject.toLowerCase().includes(searchLower) ||
+      courseGroup.number.toLowerCase().includes(searchLower) ||
+      courseGroup.title.toLowerCase().includes(searchLower) ||
+      courseGroup.offerings.some(offering => 
+        offering.assignedInstructor && (
+          offering.assignedInstructor.userFirstName.toLowerCase().includes(searchLower) ||
+          offering.assignedInstructor.userLastName.toLowerCase().includes(searchLower) ||
+          offering.assignedInstructor.userPreferredName?.toLowerCase().includes(searchLower) ||
+          offering.assignedInstructor.userEmail.toLowerCase().includes(searchLower)
+        )
+      )
+    );
+  });
+
+  const handleQuickAssign = (offeringId: string) => {
+    setSelectedOffering(offeringId);
+    setShowAssignDialog(true);
+  };
 
   const handleAssignInstructor = async () => {
     if (!selectedInstructor || !selectedOffering) {
@@ -280,142 +391,272 @@ export default function InstructorAssignment({
     );
   }
 
+  const roleColors = getRoleBasedColors();
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <User className="h-5 w-5 text-blue-600" />
-          <h3 className="text-lg font-semibold">Instructor Assignments</h3>
-        </div>
-        <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogTrigger asChild>
-            <Button className="flex items-center gap-2">
-              <Plus className="h-4 w-4" />
-              Assign Instructor
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Assign Instructor to Course</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium">Instructor</label>
-                <Select value={selectedInstructor} onValueChange={setSelectedInstructor}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select an instructor" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableInstructors.map((instructor) => (
-                      <SelectItem key={instructor.id} value={instructor.id}>
-                        {instructor.preferredName || `${instructor.legalFirst} ${instructor.legalLast}`} ({instructor.ubcEmail})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="text-sm font-medium">Course Offering</label>
-                <Select value={selectedOffering} onValueChange={setSelectedOffering}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a course offering" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableOfferings.map((offering) => (
-                      <SelectItem key={offering.id} value={offering.id}>
-                        {offering.course.subject} {offering.course.number} - {offering.course.title} (Section {offering.section}, {offering.term.code})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowAssignDialog(false)}>
-                  Cancel
-                </Button>
-                <Button onClick={handleAssignInstructor} disabled={isAssigning}>
-                  {isAssigning ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                      Assigning...
-                    </>
-                  ) : (
-                    'Assign'
-                  )}
-                </Button>
+    <div>
+      <Accordion 
+        defaultExpanded={true} 
+        expanded={isExpanded}
+        onChange={(event, expanded) => setIsExpanded(expanded)}
+        sx={{ 
+          boxShadow: 'none', 
+          border: 'none', 
+          backgroundColor: isExpanded ? 'transparent' : 'rgba(0,0,0,0.02)', 
+          marginLeft: '-16px',
+          borderRadius: isExpanded ? '0' : '8px',
+          overflow: 'hidden'
+        }}
+        className={!isExpanded ? roleColors.headerBg : ''}
+      >
+        <AccordionSummary
+          expandIcon={<ArrowDropDownIcon sx={{ color: '#1f2937' }} />}
+          aria-controls="instructor-content"
+          id="instructor-header"
+          sx={{
+            backgroundColor: 'transparent',
+            borderRadius: '0',
+            padding: '8px 16px',
+            '&:hover': { backgroundColor: 'transparent' },
+            '& .MuiAccordionSummary-content': {
+              margin: '0',
+              alignItems: 'flex-start',
+              gap: '12px',
+              paddingLeft: '0'
+            }
+          }}
+        >
+          {isExpanded && <div className={roleColors.headerBg + " absolute inset-0 rounded-t-lg"}></div>}
+          <div className="relative z-10 flex items-start">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-4">
+                <Typography component="div" sx={{ fontWeight: 'bold', fontSize: '1.5rem', color: '#1f2937' }}>
+                  Instructor Assignments
+                </Typography>
+                <span className="text-gray-400">|</span>
+                <Typography component="div" sx={{ fontSize: '0.875rem', color: '#6b7280' }}>
+                  Manage instructor assignments for course offerings
+                </Typography>
               </div>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+          </div>
+        </AccordionSummary>
+        
+        <AccordionDetails sx={{ padding: '0', backgroundColor: 'white' }}>
+          <div className="space-y-6 p-6 rounded-b-lg">
+            {/* Header with Search and Count */}
+            <div className="flex items-center justify-between">
+              <div className="flex-1 mr-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Input
+                    type="text"
+                    placeholder="Search courses, instructors, or subjects..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10 pr-4"
+                  />
+                </div>
+              </div>
+              <div className="text-sm text-gray-500">
+                {filteredCourseGroups.length} of {courseGroups.length} courses • {availableOfferings.length} offerings
+              </div>
+            </div>
 
-      {/* Assignments Table */}
-      {assignments.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">
-          <BookOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-          <p>No instructor assignments found</p>
-          <p className="text-sm">Click "Assign Instructor" to create your first assignment</p>
-        </div>
-      ) : (
-        <div className="border rounded-lg">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Instructor</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead>Section</TableHead>
-                <TableHead>Term</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {assignments.map((assignment) => (
-                <TableRow key={assignment.instructorId}>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium">
-                        {assignment.userPreferredName || `${assignment.userFirstName} ${assignment.userLastName}`}
-                      </div>
-                      <div className="text-sm text-gray-500">{assignment.userEmail}</div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium">
-                        {assignment.courseSubject} {assignment.courseNumber}
-                      </div>
-                      <div className="text-sm text-gray-500">{assignment.courseTitle}</div>
-                    </div>
-                  </TableCell>
-                  <TableCell>{assignment.offeringSection}</TableCell>
-                  <TableCell>{assignment.termCode}</TableCell>
-                  <TableCell>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      assignment.offeringStatus === 'open' ? 'bg-green-100 text-green-800' :
-                      assignment.offeringStatus === 'closed' ? 'bg-red-100 text-red-800' :
-                      'bg-gray-100 text-gray-800'
-                    }`}>
-                      {assignment.offeringStatus}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleRemoveAssignment(assignment.instructorId)}
-                      className="text-red-600 hover:text-red-800"
+            {/* Course Groups */}
+            {filteredCourseGroups.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                <BookOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                <p>{searchQuery ? 'No courses match your search' : 'No courses found'}</p>
+                <p className="text-sm">
+                  {searchQuery ? 'Try adjusting your search terms' : 'Add some course offerings to get started'}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredCourseGroups.slice(0, showAllCourses ? filteredCourseGroups.length : 3).map((courseGroup) => (
+                  <div key={courseGroup.courseId} className="border rounded-lg bg-white">
+                    {/* Course Header */}
+                    <div 
+                      className="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                      onClick={() => toggleCourseExpansion(courseGroup.courseId)}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <div className="flex items-center gap-3">
+                        {expandedCourses.has(courseGroup.courseId) ? (
+                          <ChevronDown className="h-5 w-5 text-gray-500" />
+                        ) : (
+                          <ChevronRight className="h-5 w-5 text-gray-500" />
+                        )}
+                        <div>
+                          <h4 className="font-semibold text-gray-900">
+                            {courseGroup.subject} {courseGroup.number} - {courseGroup.title}
+                          </h4>
+                          <p className="text-sm text-gray-500">
+                            {courseGroup.offerings.length} offering{courseGroup.offerings.length !== 1 ? 's' : ''} • {
+                              courseGroup.offerings.filter(o => o.assignedInstructor).length
+                            } assigned
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          courseGroup.offerings.filter(o => o.assignedInstructor).length === courseGroup.offerings.length
+                            ? 'bg-green-100 text-green-800'
+                            : courseGroup.offerings.filter(o => o.assignedInstructor).length > 0
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-red-100 text-red-800'
+                        }`}>
+                          {courseGroup.offerings.filter(o => o.assignedInstructor).length === courseGroup.offerings.length
+                            ? 'Complete'
+                            : courseGroup.offerings.filter(o => o.assignedInstructor).length > 0
+                            ? 'Partial'
+                            : 'Unassigned'
+                          }
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Course Offerings */}
+                    {expandedCourses.has(courseGroup.courseId) && (
+                      <div className="border-t bg-gray-50">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Section</TableHead>
+                              <TableHead>Term</TableHead>
+                              <TableHead>Status</TableHead>
+                              <TableHead>Instructor</TableHead>
+                              <TableHead className="text-right">Actions</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {courseGroup.offerings.map((offering) => (
+                              <TableRow key={offering.id}>
+                                <TableCell className="font-medium">
+                                  {offering.section}
+                                </TableCell>
+                                <TableCell>{offering.term.code}</TableCell>
+                                <TableCell>
+                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                    offering.status === 'open' ? 'bg-green-100 text-green-800' :
+                                    offering.status === 'closed' ? 'bg-red-100 text-red-800' :
+                                    'bg-gray-100 text-gray-800'
+                                  }`}>
+                                    {offering.status}
+                                  </span>
+                                </TableCell>
+                                <TableCell>
+                                  {offering.assignedInstructor ? (
+                                    <div>
+                                      <div className="font-medium">
+                                        {offering.assignedInstructor.userPreferredName || 
+                                         `${offering.assignedInstructor.userFirstName} ${offering.assignedInstructor.userLastName}`}
+                                      </div>
+                                      <div className="text-sm text-gray-500">{offering.assignedInstructor.userEmail}</div>
+                                    </div>
+                                  ) : (
+                                    <span className="text-gray-400 italic">No instructor assigned</span>
+                                  )}
+                                </TableCell>
+                                <TableCell className="text-right">
+                                  {offering.assignedInstructor ? (
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => handleRemoveAssignment(offering.assignedInstructor!.instructorId)}
+                                      className="text-red-600 hover:text-red-800"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  ) : (
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleQuickAssign(offering.id)}
+                                      className="text-blue-600 hover:text-blue-800"
+                                    >
+                                      <Plus className="h-4 w-4 mr-1" />
+                                      Assign
+                                    </Button>
+                                  )}
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                
+                {/* Show More/Less Button */}
+                {filteredCourseGroups.length > 3 && (
+                  <div className="flex justify-center pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowAllCourses(!showAllCourses)}
+                      className={getRoleBasedColors().buttonOutline}
+                    >
+                      {showAllCourses ? (
+                        <>
+                          <ChevronUp className={`h-4 w-4 mr-2 ${getRoleBasedColors().icon}`} />
+                          Show Less
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className={`h-4 w-4 mr-2 ${getRoleBasedColors().icon}`} />
+                          Show {filteredCourseGroups.length - 3} More Courses
+                        </>
+                      )}
                     </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Assign Instructor Dialog */}
+            <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Assign Instructor to Course</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium">Instructor</label>
+                    <Select value={selectedInstructor} onValueChange={setSelectedInstructor}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select an instructor" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableInstructors.map((instructor) => (
+                          <SelectItem key={instructor.id} value={instructor.id}>
+                            {instructor.preferredName || `${instructor.legalFirst} ${instructor.legalLast}`} ({instructor.ubcEmail})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setShowAssignDialog(false)}>
+                      Cancel
+                    </Button>
+                    <Button onClick={handleAssignInstructor} disabled={isAssigning}>
+                      {isAssigning ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          Assigning...
+                        </>
+                      ) : (
+                        'Assign'
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </AccordionDetails>
+      </Accordion>
     </div>
   );
 } 

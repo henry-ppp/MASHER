@@ -4,6 +4,7 @@ import { taApplications } from "@/db/schema/taFlow";
 import { applicationData } from "@/db/schema/applicationData";
 import { availabilityBlocks } from "@/db/schema/availability";
 import { users } from "@/db/schema/users";
+import { documents } from "@/db/schema/documents";
 import { eq } from "drizzle-orm";
 
 export async function GET(req: Request) {
@@ -58,6 +59,13 @@ export async function GET(req: Request) {
       where: eq(availabilityBlocks.applicationId, taApplication.id)
     });
 
+    // Find the documents for this TA application
+    const applicationDocuments = await db.query.documents.findMany({
+      where: eq(documents.entityId, taApplication.id)
+    });
+    const resumeDoc = applicationDocuments.find(doc => doc.fileName.startsWith('resume_'));
+    const transcriptDoc = applicationDocuments.find(doc => doc.fileName.startsWith('transcript_'));
+
     // Transform availability data to the format expected by the frontend (selectedRanges format)
     const availability = {};
     console.log('🔍 Load application - availabilityData from DB:', availabilityData);
@@ -92,17 +100,39 @@ export async function GET(req: Request) {
     
     console.log('🔍 Load application - available ranges from DB:', availableRanges);
     
-    // Find unavailable slots (everything that's not in available ranges)
+    // Find unavailable slots (everything that's NOT in available ranges)
     const unavailableSlots = allTimeSlots.filter(slot => {
-      return !availableRanges.some(range => {
+      const isAvailable = availableRanges.some(range => {
         const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
         const rangeDayName = dayNames[range.dayOfWeek];
         const slotDayName = dayNames[slot.dayOfWeek];
         
-        return slotDayName === rangeDayName && 
-               slot.startTime >= range.startTime && 
-               slot.endTime <= range.endTime;
+        const dayMatch = slotDayName === rangeDayName;
+        
+        // Normalize time formats for comparison (remove seconds if present)
+        const normalizeTime = (time: string) => time.split(':').slice(0, 2).join(':');
+        const slotStart = normalizeTime(slot.startTime);
+        const slotEnd = normalizeTime(slot.endTime);
+        const rangeStart = normalizeTime(range.startTime);
+        const rangeEnd = normalizeTime(range.endTime);
+        
+        const timeMatch = slotStart >= rangeStart && slotEnd <= rangeEnd;
+        
+        // Debug logging for 8:00-8:30 AM slots
+        if (slot.startTime === '08:00' && slot.endTime === '08:30') {
+          console.log('🔍 Debug 8:00-8:30 slot:', {
+            slot: { day: slotDayName, start: slot.startTime, end: slot.endTime },
+            range: { day: rangeDayName, start: range.startTime, end: range.endTime },
+            dayMatch,
+            timeMatch,
+            isInRange: dayMatch && timeMatch
+          });
+        }
+        
+        return dayMatch && timeMatch;
       });
+      
+      return !isAvailable;
     });
     
     console.log('�� Load application - unavailable slots calculated:', unavailableSlots.length);
@@ -139,13 +169,43 @@ export async function GET(req: Request) {
         } else {
           // Non-consecutive, save current range and start new one
           const rangeKey = `${days[currentRange.dayOfWeek]}-${currentRange.startTime.split(':')[0]}-${currentRange.startTime.split(':')[1]}`;
+          // Generate individual slots for this range
+          const rangeSlots = [];
+          const startHour = parseInt(currentRange.startTime.split(':')[0]);
+          const startMinute = parseInt(currentRange.startTime.split(':')[1]);
+          const endHour = parseInt(currentRange.endTime.split(':')[0]);
+          const endMinute = parseInt(currentRange.endTime.split(':')[1]);
+          
+          let currentHour = startHour;
+          let currentMinute = startMinute;
+          
+          while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+            const slotId = `${days[currentRange.dayOfWeek].toLowerCase()}-${currentHour}-${currentMinute}`;
+            rangeSlots.push({
+              id: slotId,
+              day: days[currentRange.dayOfWeek],
+              time: `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')} - ${currentMinute === 30 ? (currentHour + 1).toString().padStart(2, '0') : currentHour.toString().padStart(2, '0')}:${currentMinute === 30 ? '00' : '30'}`,
+              selected: true,
+              hour: currentHour,
+              minute: currentMinute
+            });
+            
+            // Move to next 30-minute slot
+            if (currentMinute === 30) {
+              currentHour++;
+              currentMinute = 0;
+            } else {
+              currentMinute = 30;
+            }
+          }
+          
           availability[rangeKey] = {
             id: rangeKey,
             dayOfWeek: currentRange.dayOfWeek,
             startTime: currentRange.startTime,
             endTime: currentRange.endTime,
             selected: true,
-            slots: [] // We'll populate this with the individual slots that make up this range
+            slots: rangeSlots
           };
           
           currentRange = {
@@ -158,17 +218,48 @@ export async function GET(req: Request) {
       
       // Don't forget the last range
       const rangeKey = `${days[currentRange.dayOfWeek]}-${currentRange.startTime.split(':')[0]}-${currentRange.startTime.split(':')[1]}`;
+      
+      // Generate individual slots for this range
+      const rangeSlots = [];
+      const startHour = parseInt(currentRange.startTime.split(':')[0]);
+      const startMinute = parseInt(currentRange.startTime.split(':')[1]);
+      const endHour = parseInt(currentRange.endTime.split(':')[0]);
+      const endMinute = parseInt(currentRange.endTime.split(':')[1]);
+      
+      let currentHour = startHour;
+      let currentMinute = startMinute;
+      
+      while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+        const slotId = `${days[currentRange.dayOfWeek].toLowerCase()}-${currentHour}-${currentMinute}`;
+        rangeSlots.push({
+          id: slotId,
+          day: days[currentRange.dayOfWeek],
+          time: `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')} - ${currentMinute === 30 ? (currentHour + 1).toString().padStart(2, '0') : currentHour.toString().padStart(2, '0')}:${currentMinute === 30 ? '00' : '30'}`,
+          selected: true,
+          hour: currentHour,
+          minute: currentMinute
+        });
+        
+        // Move to next 30-minute slot
+        if (currentMinute === 30) {
+          currentHour++;
+          currentMinute = 0;
+        } else {
+          currentMinute = 30;
+        }
+      }
+      
       availability[rangeKey] = {
         id: rangeKey,
         dayOfWeek: currentRange.dayOfWeek,
         startTime: currentRange.startTime,
         endTime: currentRange.endTime,
         selected: true,
-        slots: [] // We'll populate this with the individual slots that make up this range
+        slots: rangeSlots
       };
     });
     
-    console.log('🔍 Load application - transformed unavailable ranges for frontend:', availability);
+    console.log('🔍 Load application - transformed available ranges for frontend:', availability);
 
     // Build the form data structure that matches the frontend expectations
     const formData = {
@@ -186,6 +277,18 @@ export async function GET(req: Request) {
         gpa: appData.gpa?.toString() || '',
         percentage: appData.percentage?.toString() || '',
         department: appData.department || '',
+        documents: {
+          resume: resumeDoc ? {
+            id: resumeDoc.id,
+            fileName: resumeDoc.fileName,
+            uploadedAt: resumeDoc.uploadedAt?.toISOString() || ''
+          } : undefined,
+          transcript: transcriptDoc ? {
+            id: transcriptDoc.id,
+            fileName: transcriptDoc.fileName,
+            uploadedAt: transcriptDoc.uploadedAt?.toISOString() || ''
+          } : undefined
+        }
       },
       domainPreferences: {
         domains: appData.preferredDomains || [],

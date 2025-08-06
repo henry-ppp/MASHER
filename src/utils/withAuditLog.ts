@@ -28,7 +28,7 @@ interface AuditResult<T> {
 
 // Helper function to get user display name
 function getUserDisplayName(user: UserContext): string {
-  return user.preferredName || user.legalFirstName || user.email || 'Unknown User';
+  return user.email || 'Unknown User';
 }
 
 // Helper function to extract before/after states

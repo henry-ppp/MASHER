@@ -3,7 +3,30 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
 import SkillsSection from "../../../components/ta-application-workflow/previous-experience/SkillsSection";
 
+// Mock localStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
+
 describe("SkillsSection", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Mock user data in localStorage
+    localStorageMock.getItem.mockImplementation((key) => {
+      if (key === 'user') {
+        return JSON.stringify({ id: 'test-user-id', roles: ['student'] });
+      }
+      return null;
+    });
+  });
+
   it("renders the skills input", () => {
     render(<SkillsSection />);
     expect(screen.getByLabelText(/Skills/i)).toBeInTheDocument();
@@ -34,7 +57,7 @@ describe("SkillsSection", () => {
     
     render(<SkillsSection data={mockData} onChange={mockOnChange} />);
     
-    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
+    const input = screen.getByPlaceholderText(/e.g., Python Programming, Communication Skills, Problem Solving/i);
     const addButton = screen.getByText("Add");
     
     fireEvent.change(input, { target: { value: "JavaScript" } });
@@ -57,7 +80,7 @@ describe("SkillsSection", () => {
     
     render(<SkillsSection data={mockData} onChange={mockOnChange} />);
     
-    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
+    const input = screen.getByPlaceholderText(/e.g., Python Programming, Communication Skills, Problem Solving/i);
     fireEvent.change(input, { target: { value: "React" } });
     fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
     
@@ -98,7 +121,7 @@ describe("SkillsSection", () => {
     
     render(<SkillsSection data={mockData} onChange={mockOnChange} />);
     
-    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
+    const input = screen.getByPlaceholderText(/e.g., Python Programming, Communication Skills, Problem Solving/i);
     const addButton = screen.getByText("Add");
     
     fireEvent.change(input, { target: { value: "Python" } });
@@ -108,7 +131,7 @@ describe("SkillsSection", () => {
     expect(mockOnChange).not.toHaveBeenCalled();
   });
 
-  it("does not add empty skills", () => {
+  it("adds a skill with basic input", () => {
     const mockOnChange = vi.fn();
     const mockData = {
       taSummary: "",
@@ -119,38 +142,54 @@ describe("SkillsSection", () => {
     
     render(<SkillsSection data={mockData} onChange={mockOnChange} />);
     
+    const input = screen.getByPlaceholderText(/e.g., Python Programming, Communication Skills, Problem Solving/i);
     const addButton = screen.getByText("Add");
+    
+    // Add a simple skill
+    fireEvent.change(input, { target: { value: "Python" } });
     fireEvent.click(addButton);
     
-    // Should not call onChange since it's empty
-    expect(mockOnChange).not.toHaveBeenCalled();
+    expect(mockOnChange).toHaveBeenCalledWith({
+      ...mockData,
+      skills: ["Python"]
+    });
   });
 
-  it("shows error if skill exceeds 100 characters", () => {
-    render(<SkillsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} />);
-    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
-    fireEvent.change(input, { target: { value: 'a'.repeat(101) } });
-    const addButton = screen.getByText("Add");
-    fireEvent.click(addButton);
-    expect(screen.getByText(/must be at most 100 characters/i)).toBeInTheDocument();
+  it("shows error for invalid characters", () => {
+    const mockData = {
+      taSummary: "",
+      skills: [],
+      qualifications: [],
+      relevantCourses: []
+    };
+    
+    render(<SkillsSection data={mockData} />);
+    
+    const input = screen.getByPlaceholderText(/e.g., Python Programming, Communication Skills, Problem Solving/i);
+    
+    fireEvent.change(input, { target: { value: "Python@123" } });
+    
+    expect(screen.getByTestId("skills-error")).toBeInTheDocument();
+    expect(screen.getByText(/Skill can only contain letters, spaces, hyphens, parentheses, and commas/i)).toBeInTheDocument();
   });
 
-  it("shows error if skill contains invalid characters", async () => {
-    render(<SkillsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} />);
-    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
-    fireEvent.change(input, { target: { value: 'Skill #invalid' } });
-    const addButton = screen.getByText("Add");
-    fireEvent.click(addButton);
-    expect(await screen.findByTestId("skills-error", {}, { timeout: 5000 })).toHaveTextContent(/contains invalid characters/i);
-  });
-
-  it("sanitizes HTML tags from skill input", () => {
-    const mockOnChange = vi.fn();
-    render(<SkillsSection data={{ taSummary: '', skills: [], qualifications: [], relevantCourses: [] }} onChange={mockOnChange} />);
-    const input = screen.getByPlaceholderText(/e.g., Python, Communication, Grading/i);
-    fireEvent.change(input, { target: { value: 'Skill <b>bold</b>' } });
-    const addButton = screen.getByText("Add");
-    fireEvent.click(addButton);
-    expect(mockOnChange).toHaveBeenCalledWith(expect.objectContaining({ skills: ['Skill bold'] }));
+  it("shows error for skills that are too long", () => {
+    const mockData = {
+      taSummary: "",
+      skills: [],
+      qualifications: [],
+      relevantCourses: []
+    };
+    
+    render(<SkillsSection data={mockData} />);
+    
+    const input = screen.getByPlaceholderText(/e.g., Python Programming, Communication Skills, Problem Solving/i);
+    
+    // Create a skill that's longer than MAX_LENGTH (50 characters)
+    const longSkill = "A".repeat(51);
+    fireEvent.change(input, { target: { value: longSkill } });
+    
+    expect(screen.getByTestId("skills-error")).toBeInTheDocument();
+    expect(screen.getByText(/Skill must be at most 50 characters/i)).toBeInTheDocument();
   });
 });

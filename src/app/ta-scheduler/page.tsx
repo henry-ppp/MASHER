@@ -1,9 +1,9 @@
 "use client";
-import Header from '@/components/Header';
+import UpdateHeader from '@/components/ui/updateHeader';
 import TASchedulerSummaryCards from '@/components/scheduler/TASchedulerSummaryCards';
 import SchedulerFilters from '@/components/scheduler/SchedulerFilters';
 import SchedulerTable from '@/components/scheduler/SchedulerTable';
-import AnalyticsSidebar from '@/components/ui/sidebar';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Filters, CourseData } from '@/types/ta-scheduler';
@@ -170,20 +170,20 @@ export default function TASchedulerPage() {
   // Filtering logic updated for new data structure
   const filteredData = useMemo(() => {
     if (isLoading || error) return [];
-    
+
     return courseData.filter(course => {
       if (filters.course && course.course !== filters.course) return false;
       if (filters.term && course.term !== filters.term) return false;
       if (filters.heavyLoad && course.tasWithHeavyLoad === 0) return false;
       if (filters.conflict && course.courseStatus !== 'Conflicts') return false;
-      
+
       const status = course.courseStatus.toLowerCase();
       if (!filters.status.assigned && status === 'assigned') return false;
       if (!filters.status.partiallyAssigned && status === 'partially assigned') return false;
       if (!filters.status.overAssigned && status === 'over assigned') return false;
       if (!filters.status.unassigned && status === 'unassigned') return false;
       if (!filters.status.conflicts && status === 'conflicts') return false;
-      
+
       return true;
     });
   }, [courseData, filters, isLoading, error]);
@@ -209,7 +209,10 @@ export default function TASchedulerPage() {
     <div className="flex h-screen bg-gray-50 text-gray-800">
       <AnalyticsSidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
+        <UpdateHeader 
+          heading="TA Scheduler Dashboard"
+          subheading="Manage TA assignments and course scheduling"
+        />
         <main className="flex-1 overflow-y-auto p-8">
           <section className="mb-6">
             <h2 className="text-xl font-semibold mb-4">
@@ -222,13 +225,13 @@ export default function TASchedulerPage() {
             )}
           </section>
 
-          <SchedulerFilters 
-            filters={filters} 
-            setFilters={setFilters} 
-            courseData={courseData} 
+          <SchedulerFilters
+            filters={filters}
+            setFilters={setFilters}
+            courseData={courseData}
           />
-          <SchedulerTable 
-            data={filteredData} 
+          <SchedulerTable
+            data={filteredData}
             isLoading={isLoading}
             error={error}
             onRefresh={fetchData}

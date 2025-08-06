@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { instructors, users, courseOfferings, courses, terms, roles } from '@/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { verifyToken } from '@/lib/auth/jwt';
+import { withSimpleAuditLog } from '@/utils/withAuditLog';
 
 // GET /api/admin/instructors - Get all instructor assignments
 export async function GET(request: NextRequest) {
@@ -58,19 +59,24 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/instructors - Assign an instructor to a course offering
 export async function POST(request: NextRequest) {
+  let payload: any = null;
+  let userId: string = '';
+  let courseOfferingId: string = '';
+  
   try {
     const token = request.headers.get('authorization')?.replace('Bearer ', '');
     if (!token) {
       return NextResponse.json({ error: 'No token provided' }, { status: 401 });
     }
 
-    const payload = verifyToken(token);
+    payload = verifyToken(token);
     if (!payload || !payload.roles?.includes('admin') && !payload.roles?.includes('ta_scheduler') && !payload.roles?.includes('super_admin')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
     const body = await request.json();
-    const { userId, courseOfferingId } = body;
+    userId = body.userId;
+    courseOfferingId = body.courseOfferingId;
 
     if (!userId || !courseOfferingId) {
       return NextResponse.json(
@@ -133,20 +139,103 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create the instructor assignment
-    const instructorName = `${user[0].legalFirst} ${user[0].legalLast}`;
-    const newInstructor = await db
-      .insert(instructors)
-      .values({
-        userId,
-        courseOfferingId,
-        name: instructorName,
-      })
-      .returning();
+    // Get additional information for audit logging
+    const courseInfo = await db
+      .select()
+      .from(courses)
+      .where(eq(courses.id, offering[0].courseId))
+      .limit(1);
 
-    return NextResponse.json(newInstructor[0], { status: 201 });
+    const termInfo = await db
+      .select()
+      .from(terms)
+      .where(eq(terms.id, offering[0].termId))
+      .limit(1);
+
+    // Create the instructor assignment with audit logging
+    const instructorName = `${user[0].legalFirst} ${user[0].legalLast}`;
+    
+    // Prepare user context for audit logging
+    const userContext = {
+      id: payload.userId,
+      email: payload.email || 'unknown@ubc.ca',
+      roles: payload.roles || ['admin'],
+      preferredName: payload.username || 'Unknown User',
+      legalFirstName: payload.username || 'Unknown User'
+    };
+
+    const auditResult = await withSimpleAuditLog(
+      async () => {
+        const newInstructor = await db
+          .insert(instructors)
+          .values({
+            userId,
+            courseOfferingId,
+            name: instructorName,
+          })
+          .returning();
+        
+        return newInstructor[0];
+      },
+      userContext,
+      "CREATE", // Use CREATE action for new instructor assignments
+      "Instructor_Assignment", // Use Instructor_Assignment as target
+      {
+        beforeState: 'unassigned',
+        afterState: 'assigned',
+        instructorName: instructorName,
+        instructorUserId: userId,
+        instructorEmail: user[0].ubcEmail || 'unknown@ubc.ca',
+        courseCode: courseInfo[0]?.subject || '',
+        courseNumber: courseInfo[0]?.number || '',
+        courseTitle: courseInfo[0]?.title || '',
+        section: offering[0].section || '',
+        termCode: termInfo[0]?.code || '',
+        termName: termInfo[0]?.name || '',
+        offeringId: courseOfferingId,
+        assignmentId: '' // Will be filled after creation
+      }
+    );
+
+    // Return the result from audit logging
+    if (auditResult.success && auditResult.data) {
+      return NextResponse.json(auditResult.data, { status: 201 });
+    } else {
+      return NextResponse.json(
+        { error: 'Failed to create instructor assignment' },
+        { status: 500 }
+      );
+    }
   } catch (error) {
     console.error('Error creating instructor assignment:', error);
+    
+    // Log audit event for failed assignment
+    try {
+      if (payload) {
+        const userContext = {
+          id: payload.userId,
+          email: payload.email || 'unknown@ubc.ca',
+          roles: payload.roles || ['admin'],
+          preferredName: payload.username || 'Unknown User',
+          legalFirstName: payload.username || 'Unknown User'
+        };
+
+        await withSimpleAuditLog(
+          async () => ({ error: error instanceof Error ? error.message : 'Unknown error' }),
+          userContext,
+          "INSTRUCTOR_ASSIGNMENT_FAILED",
+          "instructor_assignment",
+          {
+            error: error instanceof Error ? error.message.substring(0, 200) : 'Unknown error',
+            userId: userId || 'unknown',
+            courseOfferingId: courseOfferingId || 'unknown'
+          }
+        );
+      }
+    } catch (auditError) {
+      console.error("Failed to log audit event for failed instructor assignment:", auditError);
+    }
+    
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

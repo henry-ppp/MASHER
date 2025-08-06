@@ -42,9 +42,36 @@ vi.mock('uuid', () => {
     v5: vi.fn(() => 'test-uuid-v5'),
   };
 });
+vi.mock('uuid', () => {
+  const mockV4 = vi.fn(() => 'test-import-id');
+  return {
+    default: {
+      v4: mockV4,
+    },
+    v4: mockV4,
+    v1: vi.fn(() => 'test-uuid-v1'),
+    v3: vi.fn(() => 'test-uuid-v3'),
+    v5: vi.fn(() => 'test-uuid-v5'),
+  };
+});
 
 // Mock JWT verification
 vi.mock('@/lib/auth/jwt', () => ({
+  verifyToken: vi.fn(() => ({ 
+    id: 'test-user-id',
+    userId: 'test-user', 
+    email: 'test@example.com',
+    username: 'testuser',
+    roles: ['admin'] 
+  })),
+}));
+
+// Mock XSS validator
+vi.mock('@/lib/xss-validator', () => ({
+  validateFileContent: vi.fn(() => ({ isValid: true, threats: [] })),
+  validateXSS: vi.fn(() => ({ isValid: true, threats: [] })),
+  validateCSVContent: vi.fn(() => ({ isValid: true, threats: [] })),
+  sanitizeXSS: vi.fn((value) => value),
   verifyToken: vi.fn(() => ({ 
     id: 'test-user-id',
     userId: 'test-user', 
@@ -119,7 +146,41 @@ describe('/api/admin/academic/bulk', () => {
         username: 'testuser',
         roles: ['admin'] 
       });
+      // Mock JWT verification
+      const { verifyToken } = await import('@/lib/auth/jwt');
+      vi.mocked(verifyToken).mockResolvedValue({ 
+        id: 'test-user-id',
+        userId: 'test-user', 
+        email: 'test@example.com',
+        username: 'testuser',
+        roles: ['admin'] 
+      });
 
+      // Mock successful insert operations
+      const mockInsertChain = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: 'new-id' }])
+        })
+      };
+      vi.mocked(db.insert).mockReturnValue(mockInsertChain as any);
+
+      // Mock course lookup for offering creation
+      vi.mocked(db.query.courses.findFirst).mockResolvedValue({
+        id: 'new-id',
+        subject: 'CPSC',
+        number: '110',
+        title: 'Programming Fundamentals',
+        description: 'Introduction to programming'
+      } as any);
+
+      // Mock term lookup for offering creation
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue({
+        id: 'new-id',
+        code: '2024W1',
+        name: 'Winter Term',
+        startDate: new Date('2024-09-01'),
+        endDate: new Date('2024-12-27')
+      } as any);
       // Mock successful insert operations
       const mockInsertChain = {
         values: vi.fn().mockReturnValue({
@@ -153,6 +214,10 @@ describe('/api/admin/academic/bulk', () => {
           number: '110',
           title: 'Programming Fundamentals',
           description: 'Introduction to programming'
+          subject: 'CPSC',
+          number: '110',
+          title: 'Programming Fundamentals',
+          description: 'Introduction to programming'
         },
         {
           type: 'term',
@@ -160,9 +225,13 @@ describe('/api/admin/academic/bulk', () => {
           name: 'Winter Term',
           start_date: '2024-09-01',
           end_date: '2024-12-27'
+          start_date: '2024-09-01',
+          end_date: '2024-12-27'
         },
         {
           type: 'offering',
+          course_id: 'CPSC-110',  // Format: subject-number
+          term_id: '2024W1',      // Format: term code
           course_id: 'CPSC-110',  // Format: subject-number
           term_id: '2024W1',      // Format: term code
           section: '001',
@@ -242,12 +311,69 @@ describe('/api/admin/academic/bulk', () => {
       });
 
       // Mock course lookup for offering creation
+      // Mock JWT verification
+      const { verifyToken } = await import('@/lib/auth/jwt');
+      vi.mocked(verifyToken).mockResolvedValue({ 
+        id: 'test-user-id',
+        userId: 'test-user', 
+        email: 'test@example.com',
+        username: 'testuser',
+        roles: ['admin'] 
+      });
+
+      // Mock database operations
+      // For course insert - simulate constraint violation (course already exists)
+      const mockCourseInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockRejectedValue(new Error('duplicate key value violates unique constraint'))
+        })
+      };
+
+      // For term insert - simulate successful insert
+      const mockTermInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: 'new-term-id' }])
+        })
+      };
+
+      // For offering insert - simulate successful insert
+      const mockOfferingInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: 'new-offering-id' }])
+        })
+      };
+
+      // Mock db.insert to return different chains based on what's being inserted
+      vi.mocked(db.insert).mockImplementation((table) => {
+        // Check table reference instead of name
+        if (table === courses) {
+          return mockCourseInsert as any;
+        } else if (table === terms) {
+          return mockTermInsert as any;
+        } else if (table === courseOfferings) {
+          return mockOfferingInsert as any;
+        }
+        return mockOfferingInsert as any; // default
+      });
+
+      // Mock course lookup for offering creation
       vi.mocked(db.query.courses.findFirst).mockResolvedValue({
         id: 'existing-course-id',
         subject: 'CPSC',
         number: '110',
         title: 'Programming Fundamentals',
         description: 'Introduction to programming'
+        title: 'Programming Fundamentals',
+        description: 'Introduction to programming'
+      } as any);
+
+      // Mock term lookup for offering creation
+      vi.mocked(db.query.terms.findFirst).mockResolvedValue({
+        id: 'new-term-id',
+        code: '2024W2',
+        name: 'Winter Term 2',
+        startDate: new Date('2024-01-06'),
+        endDate: new Date('2024-04-06')
       } as any);
 
       // Mock term lookup for offering creation
@@ -266,6 +392,8 @@ describe('/api/admin/academic/bulk', () => {
           number: '110',
           title: 'Programming Fundamentals',
           description: 'Introduction to programming'
+          title: 'Programming Fundamentals',
+          description: 'Introduction to programming'
         },
         {
           type: 'term',
@@ -273,9 +401,13 @@ describe('/api/admin/academic/bulk', () => {
           name: 'Winter Term 2',
           start_date: '2024-01-06',
           end_date: '2024-04-06'
+          start_date: '2024-01-06',
+          end_date: '2024-04-06'
         },
         {
           type: 'offering',
+          course_id: 'CPSC-110',  // Format: subject-number
+          term_id: '2024W2',      // Format: term code
           course_id: 'CPSC-110',  // Format: subject-number
           term_id: '2024W2',      // Format: term code
           section: '001',
@@ -358,13 +490,63 @@ describe('/api/admin/academic/bulk', () => {
       });
 
       // Mock course lookup for offering creation
+      // Mock JWT verification
+      const { verifyToken } = await import('@/lib/auth/jwt');
+      vi.mocked(verifyToken).mockResolvedValue({ 
+        id: 'test-user-id',
+        userId: 'test-user', 
+        email: 'test@example.com',
+        username: 'testuser',
+        roles: ['admin'] 
+      });
+
+      // Mock database operations
+      // For course insert - simulate constraint violation (course already exists)
+      const mockCourseInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockRejectedValue(new Error('duplicate key value violates unique constraint'))
+        })
+      };
+
+      // For term insert - simulate constraint violation (term already exists)
+      const mockTermInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockRejectedValue(new Error('duplicate key value violates unique constraint'))
+        })
+      };
+
+      // For offering insert - simulate successful insert
+      const mockOfferingInsert = {
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: 'new-offering-id' }])
+        })
+      };
+
+      // Mock db.insert to return different chains based on what's being inserted
+      vi.mocked(db.insert).mockImplementation((table) => {
+        // Check table reference instead of name
+        if (table === courses) {
+          return mockCourseInsert as any;
+        } else if (table === terms) {
+          return mockTermInsert as any;
+        } else if (table === courseOfferings) {
+          return mockOfferingInsert as any;
+        }
+        return mockOfferingInsert as any; // default
+      });
+
+      // Mock course lookup for offering creation
       vi.mocked(db.query.courses.findFirst).mockResolvedValue({
         id: 'existing-course-id',
         subject: 'CPSC',
         number: '110',
         title: 'Programming Fundamentals',
         description: 'Introduction to programming'
+        title: 'Programming Fundamentals',
+        description: 'Introduction to programming'
       } as any);
+
+      // Mock term lookup for offering creation
 
       // Mock term lookup for offering creation
       vi.mocked(db.query.terms.findFirst).mockResolvedValue({
@@ -382,6 +564,8 @@ describe('/api/admin/academic/bulk', () => {
           number: '110',
           title: 'Programming Fundamentals',
           description: 'Introduction to programming'
+          title: 'Programming Fundamentals',
+          description: 'Introduction to programming'
         },
         {
           type: 'term',
@@ -389,12 +573,17 @@ describe('/api/admin/academic/bulk', () => {
           name: 'Winter Term',
           start_date: '2024-09-01',
           end_date: '2024-12-27'
+          start_date: '2024-09-01',
+          end_date: '2024-12-27'
         },
         {
           type: 'offering',
           course_id: 'CPSC-110',  // Format: subject-number
           term_id: '2024W1',      // Format: term code
+          course_id: 'CPSC-110',  // Format: subject-number
+          term_id: '2024W1',      // Format: term code
           section: '001',
+          seats: 50,
           seats: 50,
           status: 'draft'
         }
@@ -609,6 +798,7 @@ describe('/api/admin/academic/bulk', () => {
           'authorization': 'Bearer test-token',
           'content-type': 'application/json',
         },
+        body: JSON.stringify(courseData),
         body: JSON.stringify(courseData),
       });
 

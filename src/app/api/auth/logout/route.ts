@@ -103,6 +103,10 @@ export async function POST(req: Request): Promise<Response> {
       { 
         logoutMethod: 'jwt_token_removal',
         userRoles: userRoles.map(r => r.role),
+        sessionId: userPayload.sessionId,
+        loginTime: userPayload.loginTime,
+        lastActivity: userPayload.lastActivity,
+        rememberMe: userPayload.rememberMe,
         clientInfo 
       }
     );

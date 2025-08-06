@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import AnalyticsSidebar from '@/components/ui/sidebar';
-import Header from '@/components/Header';
+import AnalyticsSidebar from '@/components/ui/updateSidebar';
+import UpdateHeader from '@/components/ui/updateHeader';
 import AcademicManagement from '@/components/admin/sections/AcademicManagement';
 
 export default function SchedulerManagementPage() {
@@ -38,7 +38,10 @@ export default function SchedulerManagementPage() {
     <div className="flex min-h-screen bg-gray-50 text-gray-800">
       <AnalyticsSidebar />
       <div className="flex-1 flex flex-col">
-        <Header />
+        <UpdateHeader 
+          heading="Scheduler Management"
+          subheading="Manage academic terms and course offerings"
+        />
         <main className="p-8">
           <AcademicManagement />
         </main>

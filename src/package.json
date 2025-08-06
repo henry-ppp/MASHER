@@ -39,6 +39,7 @@
     "@types/react-big-calendar": "^1.16.2",
     "@upstash/redis": "^1.28.4",
     "bcrypt": "^6.0.0",
+    "canvas": "^3.1.2",
     "xlsx": "^0.18.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -53,6 +54,7 @@
     "motion": "^12.23.6",
     "next": "^14.2.29",
     "next-auth": "^5.0.0-beta.28",
+    "nodemailer": "^6.10.1",
     "papaparse": "^5.5.3",
     "pg": "^8.16.0",
     "react": "^18.2.0",
@@ -63,7 +65,7 @@
     "tailwind-animate": "^0.2.10",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
-    "uuid": "^11.1.0",
+    "uuid": "^10.0.0",
     "zustand": "^4.5.7"
   },
   "devDependencies": {

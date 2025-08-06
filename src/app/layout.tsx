@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster"
+import { GlobalLogoutModalProvider } from "@/components/ui/GlobalLogoutModal";
 
-const inter = Inter({ 
+const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   preload: true,
@@ -23,8 +24,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        {children}
-        <Toaster />
+        <GlobalLogoutModalProvider>
+          {children}
+          <Toaster />
+        </GlobalLogoutModalProvider>
       </body>
     </html>
   );

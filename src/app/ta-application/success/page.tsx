@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Sidebar from "@/components/ui/sidebar";
-import ProfileButton from "@/components/ProfileButton";
+import Sidebar from "@/components/ui/updateSidebar";
+import UpdateHeader from "@/components/ui/updateHeader";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { CheckCircle } from "lucide-react";
 import { useTAApplicationLocal } from "@/lib/ta-workflow/useTAApplicationLocal";
@@ -64,18 +64,10 @@ export default function SuccessPage() {
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col relative">
-        <header className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200 p-4 flex justify-between items-center">
-          <div>
-            <h1 className={`text-2xl font-bold bg-gradient-to-r ${colorScheme.headerGradient} bg-clip-text text-transparent`}>
-              TA Application - Success
-            </h1>
-            <p className="text-gray-600">Application Submitted</p>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationsButton />
-            <ProfileButton />
-          </div>
-        </header>
+        <UpdateHeader 
+          heading="TA Application - Success"
+          subheading="Application Submitted"
+        />
         
         <main className="flex-1 overflow-y-auto relative z-10">
           <div className="p-8">
