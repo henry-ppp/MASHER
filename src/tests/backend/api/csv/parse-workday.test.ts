@@ -108,7 +108,7 @@ describe('/api/admin/academic/parse-workday', () => {
       expect(termRecord).toEqual({
         type: 'term',
         code: '2025-26-W2', // Converted from "2025-26 Winter Term 2 (UBC-O)"
-        name: '2025-26 Winter Term 2 (UBC-O)',
+        name: 'Winter Term 2', // Parsed term name
         start_date: '2025-01-06',
         end_date: '2025-04-11'
       });
@@ -179,7 +179,7 @@ describe('/api/admin/academic/parse-workday', () => {
       expect(termRecord).toEqual({
         type: 'term',
         code: '2024-25-S1', // Converted from "2025 Summer Session (UBC-O)" with S1 inference
-        name: '2025 Summer Session (UBC-O)',
+        name: 'Summer Term S1', // Parsed term name
         start_date: '2025-05-01',
         end_date: '2025-06-30'
       });
@@ -240,8 +240,8 @@ describe('/api/admin/academic/parse-workday', () => {
       
       expect(s1Term).toBeDefined();
       expect(s2Term).toBeDefined();
-      expect(s1Term.name).toBe('2024-25 Summer Term 1');
-      expect(s2Term.name).toBe('2024-25 Summer Term 2');
+      expect(s1Term.name).toBe('Summer Term S1');
+      expect(s2Term.name).toBe('Summer Term S2');
 
       // Verify two separate offering records
       const offeringRecords = data.bulkData.filter((record: any) => record.type === 'offering');
@@ -642,7 +642,7 @@ describe('/api/admin/academic/parse-workday', () => {
       expect(termRecord).toEqual({
         type: 'term',
         code: '2025-26-W2', // Converted from "2025-26-W2"
-        name: '2025-26-W2',
+        name: 'Winter Term 2', // Parsed term name
         start_date: '2026-01-05',
         end_date: '2026-04-09'
       });
@@ -712,7 +712,7 @@ describe('/api/admin/academic/parse-workday', () => {
       expect(termRecord).toEqual({
         type: 'term',
         code: '2024-25-S1', // Converted from "2025 Summer Session (UBC-O)" with S1 inference
-        name: '2025 Summer Session (UBC-O)',
+        name: 'Summer Term S1', // Parsed term name
         start_date: '2025-05-12',
         end_date: '2025-06-19'
       });
@@ -741,7 +741,8 @@ describe('/api/admin/academic/parse-workday', () => {
         term: 'Winter Term 2',
         campus: 'UBC-O',
         isSummer: false,
-        termCode: '2025-26-W2'
+        termCode: '2025-26-W2',
+        name: 'Winter Term 2'
       });
     });
 
@@ -752,7 +753,8 @@ describe('/api/admin/academic/parse-workday', () => {
         term: 'Summer Term S1',
         campus: 'UBC-O',
         isSummer: true,
-        termCode: '2024-25-S1'
+        termCode: '2024-25-S1',
+        name: 'Summer Term S1'
       });
     });
 
@@ -763,7 +765,8 @@ describe('/api/admin/academic/parse-workday', () => {
         term: 'Summer Term S2',
         campus: 'UBC-O',
         isSummer: true,
-        termCode: '2024-25-S2'
+        termCode: '2024-25-S2',
+        name: 'Summer Term S2'
       });
     });
 
@@ -774,7 +777,8 @@ describe('/api/admin/academic/parse-workday', () => {
         term: 'Summer Term S1&S2',
         campus: 'UBC-O',
         isSummer: true,
-        termCode: '2024-25-S1&S2'
+        termCode: '2024-25-S1&S2',
+        name: 'Summer Term S1&S2'
       });
     });
 
@@ -785,7 +789,8 @@ describe('/api/admin/academic/parse-workday', () => {
         term: 'Winter Term 2',
         campus: 'UBC-O',
         isSummer: false,
-        termCode: '2025-26-W2'
+        termCode: '2025-26-W2',
+        name: 'Winter Term 2'
       });
     });
 
@@ -796,7 +801,8 @@ describe('/api/admin/academic/parse-workday', () => {
         term: 'Winter Term 2',
         campus: 'UBC-O',
         isSummer: false,
-        termCode: '2025-26-W2'
+        termCode: '2025-26-W2',
+        name: 'Winter Term 2'
       });
     });
 
@@ -1008,6 +1014,33 @@ describe('/api/admin/academic/parse-workday', () => {
     it('should return null for malformed dates', () => {
       expect(parseStartEndDate('2026-01-05 / invalid')).toBeNull();
       expect(parseStartEndDate('invalid / 2026-04-09')).toBeNull();
+    });
+  });
+
+  describe('term name parsing from academic period', () => {
+    it('should parse winter term name correctly', () => {
+      const result = parseAcademicPeriod('2025-26 Winter Term 1 (UBC-O)');
+      expect(result?.name).toBe('Winter Term 1');
+    });
+
+    it('should parse winter term 2 name correctly', () => {
+      const result = parseAcademicPeriod('2026-27 Winter Term 2 (UBC-O)');
+      expect(result?.name).toBe('Winter Term 2');
+    });
+
+    it('should parse summer term 1 name correctly', () => {
+      const result = parseAcademicPeriod('2025 Summer Session (UBC-O)', '2025-05-01', '2025-06-30');
+      expect(result?.name).toBe('Summer Term S1');
+    });
+
+    it('should parse summer term 2 name correctly', () => {
+      const result = parseAcademicPeriod('2025 Summer Session (UBC-O)', '2025-07-01', '2025-08-31');
+      expect(result?.name).toBe('Summer Term S2');
+    });
+
+    it('should parse full summer term name correctly', () => {
+      const result = parseAcademicPeriod('2025 Summer Session (UBC-O)', '2025-05-01', '2025-08-31');
+      expect(result?.name).toBe('Summer Term S1&S2');
     });
   });
 }); 

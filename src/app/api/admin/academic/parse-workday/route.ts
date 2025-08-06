@@ -34,6 +34,7 @@ interface ParsedAcademicPeriod {
   campus: string;
   isSummer: boolean;
   termCode: string; // New field for the converted term code
+  name: string; // The parsed term name (e.g., "Winter Term 1", "Summer Term 1")
 }
 
 // Interface for summer term inference
@@ -132,7 +133,7 @@ export async function POST(request: Request) {
         if (normalizedRow['academic_period']) {
           const academicPeriod = parseAcademicPeriod(normalizedRow['academic_period'], parsedRow.start_date, parsedRow.end_date);
           if (academicPeriod) {
-            parsedRow.name = normalizedRow['academic_period'];
+            parsedRow.name = academicPeriod.name; // Use the parsed term name instead of full academic period
             parsedRow.code = academicPeriod.termCode;
           } else {
             // If academic period parsing fails, add error and skip this row
@@ -182,12 +183,8 @@ export async function POST(request: Request) {
           continue;
         }
 
-        // Parse academic period to extract term information
-        const academicPeriod = parseAcademicPeriod(row.name, row.start_date, row.end_date);
-        if (!academicPeriod) {
-          errors.push(`Row ${i + 1}: Invalid academic period format: ${row.name}`);
-          continue;
-        }
+        // We already parsed the academic period in the first loop, so we can use the stored values
+        // row.code contains the termCode and row.name contains the term name
 
         // Create course record (only once per unique course)
         const courseKey = `${row.subject}-${row.number}`;
@@ -203,17 +200,21 @@ export async function POST(request: Request) {
         }
 
         // Handle summer terms - create separate offerings for S1 & S2
-        if (academicPeriod.isSummer && academicPeriod.termCode.includes('S1&S2')) {
+        if (row.code && row.code.includes('S1&S2')) {
           // Create two separate term offerings for full summer course
-          const s1TermCode = academicPeriod.termCode.replace('S1&S2', 'S1');
-          const s2TermCode = academicPeriod.termCode.replace('S1&S2', 'S2');
+          const s1TermCode = row.code.replace('S1&S2', 'S1');
+          const s2TermCode = row.code.replace('S1&S2', 'S2');
+          
+          // Extract year from the term code (e.g., "2024-25-S1&S2" -> "2024-25")
+          const yearMatch = row.code.match(/^(\d{4}-\d{2})-/);
+          const year = yearMatch ? yearMatch[1] : '2024-25';
           
           // Create S1 term if not already processed
           if (!processedTerms.has(s1TermCode)) {
             bulkData.push({
               type: 'term',
               code: s1TermCode,
-              name: `${academicPeriod.year} Summer Term 1`,
+              name: 'Summer Term S1',
               start_date: row.start_date?.trim() || null,
               end_date: row.end_date?.trim() || null
             });
@@ -225,7 +226,7 @@ export async function POST(request: Request) {
             bulkData.push({
               type: 'term',
               code: s2TermCode,
-              name: `${academicPeriod.year} Summer Term 2`,
+              name: 'Summer Term S2',
               start_date: row.start_date?.trim() || null,
               end_date: row.end_date?.trim() || null
             });
@@ -364,7 +365,8 @@ export function parseAcademicPeriod(academicPeriod: string, startDate?: string, 
       term: `Summer Term ${summerTermInfo.termType}`,
       campus: campus,
       isSummer: true,
-      termCode: `${parseInt(year) - 1}-${year.slice(-2)}-${summerTermInfo.termType}`
+      termCode: `${parseInt(year) - 1}-${year.slice(-2)}-${summerTermInfo.termType}`,
+      name: `Summer Term ${summerTermInfo.termType}`
     };
   }
 
@@ -381,7 +383,8 @@ export function parseAcademicPeriod(academicPeriod: string, startDate?: string, 
       term: `${termType} Term ${termNumber}`,
       campus: campus,
       isSummer: false,
-      termCode: `${year}-W${termNumber}`
+      termCode: `${year}-W${termNumber}`,
+      name: `${termType} Term ${termNumber}`
     };
   }
 
@@ -397,7 +400,8 @@ export function parseAcademicPeriod(academicPeriod: string, startDate?: string, 
       term: `${termType} Term ${termNumber}`,
       campus: 'UBC-O', // Default campus
       isSummer: false,
-      termCode: `${year}-W${termNumber}`
+      termCode: `${year}-W${termNumber}`,
+      name: `${termType} Term ${termNumber}`
     };
   }
 
@@ -412,7 +416,8 @@ export function parseAcademicPeriod(academicPeriod: string, startDate?: string, 
       term: `Winter Term ${termNumber}`,
       campus: 'UBC-O', // Default campus
       isSummer: false,
-      termCode: `${year}-W${termNumber}`
+      termCode: `${year}-W${termNumber}`,
+      name: `Winter Term ${termNumber}`
     };
   }
 
