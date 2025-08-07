@@ -109,25 +109,6 @@ POSTGRES_DB=mydb_test
 REDIS_URL=redis://localhost:6379
 ```
 
-3. Configure the environment variables in both files according to your setup:
-
-`.env` example:
-
-```env
-# Application Ports
-HOST_PORT=30001        # Port for direct access to Next.js app
-
-# Database Configuration
-DB_PORT=55432         # PostgreSQL port
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
-POSTGRES_DB=mydb
-
-# Database URLs
-DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb
-DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:55432/mydb
-```
-
 ### 3. Start the Application
 
 ```bash
@@ -140,17 +121,25 @@ docker compose up -d --build
 
 ### 4. Database Setup
 
+
 ```bash
-# Apply database migrations
-cd src
+# 1. Change directory
+cd src/db
+
+# 2. Start database
+docker compose up db -d
+
+# 3. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
+
+# 4. Run migrations
 npx drizzle-kit migrate
 
-# Create test database
-docker compose exec db createdb -U postgres mydb_test
+# 5. Seed the database on /seed page
 
-# Seed the database (optional)
-npm run seed
+# 6. Add test db for testing
+docker compose exec db createdb -U postgres mydb_test
 ```
+More database notes and troubleshooting notes can be found in  docs\setup\database-setup-and-policy.md
 
 ## 🧪 Testing
 
