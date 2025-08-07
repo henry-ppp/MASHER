@@ -98,7 +98,21 @@ interface CourseGroup {
   offerings: (CourseOffering & { assignedInstructor?: InstructorAssignment })[];
 }
 
-export default function InstructorAssignment() {
+interface InstructorAssignmentProps {
+  courseId?: string;
+  termCode?: string;
+  preselectedCourseId?: string;
+  preselectedTermCode?: string;
+  onInstructorAssigned?: () => void;
+}
+
+export default function InstructorAssignment({ 
+  courseId, 
+  termCode, 
+  preselectedCourseId, 
+  preselectedTermCode, 
+  onInstructorAssigned 
+}: InstructorAssignmentProps = {}) {
   const [assignments, setAssignments] = useState<InstructorAssignment[]>([]);
   const [availableInstructors, setAvailableInstructors] = useState<Instructor[]>([]);
   const [availableOfferings, setAvailableOfferings] = useState<CourseOffering[]>([]);
@@ -116,6 +130,10 @@ export default function InstructorAssignment() {
   const [isExpanded, setIsExpanded] = useState(false);
   const { toast } = useToast();
 
+  // Use the first available prop name for course and term
+  const targetCourseId = courseId || preselectedCourseId;
+  const targetTermCode = termCode || preselectedTermCode;
+
   const fetchData = async () => {
     try {
       setIsLoading(true);
@@ -131,10 +149,19 @@ export default function InstructorAssignment() {
         'Content-Type': 'application/json'
       };
 
+      // Build query parameters for filtering
+      const queryParams = new URLSearchParams();
+      if (targetCourseId) {
+        queryParams.append('courseId', targetCourseId);
+      }
+      if (targetTermCode) {
+        queryParams.append('termCode', targetTermCode);
+      }
+
       const [assignmentsRes, instructorsRes, offeringsRes] = await Promise.all([
         fetch('/api/admin/instructors', { headers }),
         fetch('/api/admin/instructors/available', { headers }),
-        fetch('/api/admin/offerings', { headers }),
+        fetch(`/api/admin/offerings${queryParams.toString() ? `?${queryParams.toString()}` : ''}`, { headers }),
       ]);
 
       if (!assignmentsRes.ok || !instructorsRes.ok || !offeringsRes.ok) {
@@ -217,6 +244,28 @@ export default function InstructorAssignment() {
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     setUserRoles(user.roles || []);
   }, []);
+
+  // Handle preselection when data is loaded and target course/term is provided
+  useEffect(() => {
+    if (!isLoading && targetCourseId && courseGroups.length > 0) {
+      // Find the target course
+      const targetCourse = courseGroups.find(course => course.courseId === targetCourseId);
+      
+      if (targetCourse) {
+        // Expand the target course
+        setExpandedCourses(new Set([targetCourse.courseId]));
+        
+        // Find unassigned offerings for this course
+        const unassignedOfferings = targetCourse.offerings.filter(offering => !offering.assignedInstructor);
+        
+        if (unassignedOfferings.length > 0) {
+          // If there are unassigned offerings, automatically open the assign dialog
+          setSelectedOffering(unassignedOfferings[0].id);
+          setShowAssignDialog(true);
+        }
+      }
+    }
+  }, [isLoading, targetCourseId, courseGroups]);
 
   // Get role-based color classes
   const getRoleBasedColors = () => {
@@ -373,6 +422,11 @@ export default function InstructorAssignment() {
       });
 
       await fetchData();
+      
+      // Call the callback if provided
+      if (onInstructorAssigned) {
+        onInstructorAssigned();
+      }
     } catch (error) {
       console.error('Error removing assignment:', error);
       toast({
