@@ -135,6 +135,10 @@ docker compose up db -d
 npx drizzle-kit migrate
 
 # 5. Seed the database on /seed page
+# Visit localhost/seed on your browser. 
+# Ensure that your docker containers are running with docker compose up
+# The page will contain a UI interface for you to add seeded data to the database
+# This is to be used for dev purposes only
 
 # 6. Add test db for testing
 docker compose exec db createdb -U postgres mydb_test
@@ -148,6 +152,8 @@ The project includes comprehensive test suites for different components:
 ### Running Tests
 
 ```bash
+cd src  #Always ensure that you are in the src directory.
+
 # Run all tests
 npm test
 
@@ -161,13 +167,6 @@ npm test tests/backend/api
 npm test tests/ui/components
 ```
 
-### Test Database Setup
-
-Ensure your test database is properly configured:
-
-1. Verify test environment variables in `.env.test`
-2. Create test database if not exists
-3. Run migrations on test database
 
 ## 📚 Project Structure
 
