@@ -1,179 +1,112 @@
-# PR Bug Fix Notes
+# PR Description: Instructor Quick Assign & Notification Features
 
-## Instructor Notification Functionality Implementation
+## Essential Changes
 
-### Overview
+### 1. **Instructor Quick Assignment Bug Fix**
 
-Implemented the "Notify Instructor" button functionality in the SchedulerTable component to send reminders to instructors who haven't submitted their TA requests yet.
+- **Issue**: Quick assign button for instructors was not functional due to missing props and callback handling
+- **Fix**: Updated `InstructorAssignment` component to accept preselection parameters and handle assignment callbacks
+- **Impact**: Schedulers can now quickly assign instructors to courses with missing instructor assignments
 
-### Changes Made
+### 2. **Instructor Notification System**
 
-#### 1. New API Endpoint: `/api/notifications/instructor-ta-reminder/route.ts`
+- **Issue**: "Notify Instructor" button was placeholder functionality
+- **Fix**: Implemented complete notification system to remind instructors about missing TA requests
+- **Impact**: Schedulers can now send automated reminders to instructors who haven't submitted TA requests
 
-- **Purpose**: Handles sending TA request reminders to instructors
-- **Authentication**: Requires admin, ta_scheduler, or super_admin role
-- **Input**: Requires `courseId` and `termCode` in request body
-- **Functionality**:
-  - Validates course and term existence
-  - Finds all course offerings for the specified course and term
-  - Identifies instructors assigned to those offerings
-  - Checks which instructors haven't submitted TA requests
-  - Sends notifications to instructors without requests
-  - Returns success/error response with details
+### 3. **Filtered CSV Export**
 
-#### 2. Updated SchedulerTable Component (`src/components/scheduler/SchedulerTable.tsx`)
+- **Issue**: Export CSV button exported all courses instead of filtered results
+- **Fix**: Created new endpoint to export only currently filtered/displayed courses
+- **Impact**: Users get precise data exports matching their current view and filters
 
-- **Modified `handleNotifyInstructor` function**:
+### 4. **Super Admin Permission Fix**
 
-  - Now accepts course data as parameter
-  - Makes API call to instructor-ta-reminder endpoint
-  - Handles authentication token retrieval
-  - Provides user feedback via toast notifications
-  - Includes error handling for various scenarios
+- **Issue**: Super admin users couldn't access instructor notification functionality
+- **Fix**: Added `super_admin` role to permission checks
+- **Impact**: All administrative roles now have consistent access to notification features
 
-- **Updated Button Click Handler**:
-  - Changed from `onClick={handleNotifyInstructor}` to `onClick={() => handleNotifyInstructor(row)}`
-  - Now passes course data to the notification function
+## Steps to Recreate
 
-#### 3. Permission Fix for Super Admin
+### Testing Instructor Quick Assignment:
 
-- **Issue**: Super admin users couldn't send instructor notifications
-- **Fix**: Updated permission check in API endpoint to include `super_admin` role
-- **Before**: `admin` and `ta_scheduler` only
-- **After**: `admin`, `ta_scheduler`, and `super_admin`
+1. Login as admin/ta_scheduler/super_admin
+2. Navigate to TA Scheduler Dashboard (`/ta-scheduler`)
+3. Find a course with status "Instructor not assigned"
+4. Click the blue "Assign" button on that course
+5. **Expected**: Dialog opens with course preselected
+6. Select an instructor and assign
+7. **Expected**: Assignment succeeds, dialog closes, table refreshes with updated status
 
-### Technical Details
+### Testing Instructor Notifications:
 
-#### Database Queries
+1. Login as admin/ta_scheduler/super_admin
+2. Navigate to TA Scheduler Dashboard (`/ta-scheduler`)
+3. Find a course with status "Pending TA request" (has instructor but no TA request)
+4. Click the yellow "Notify" button on that course
+5. **Expected**: Toast notification confirms reminder sent to instructor(s)
+6. **Expected**: Instructor receives notification about missing TA request
 
-- Uses Drizzle ORM for database operations
-- Joins `courseOfferings`, `courses`, `terms`, `instructors`, and `taRequests` tables
-- Filters by course ID, term ID, and checks for existing TA requests
+### Testing Filtered CSV Export:
 
-#### Notification Service Integration
+1. Login as admin/ta_scheduler/super_admin
+2. Navigate to TA Scheduler Dashboard (`/ta-scheduler`)
+3. Apply various filters (course, term, status checkboxes)
+4. Observe filtered results in table (e.g., "Found: 5" instead of all courses)
+5. Click "Export CSV" button
+6. **Expected**: CSV file downloads containing only the 5 filtered courses
+7. **Expected**: Success toast shows "Successfully exported 5 filtered courses to CSV"
 
-- Uses existing `notificationService.createDualNotification()` method
-- Creates notifications with metadata including:
-  - Type: 'ta_request_reminder'
-  - Course information (ID, name)
-  - Term information (code, name)
+### Testing Super Admin Access:
 
-#### Error Handling
+1. Login as super_admin user
+2. Navigate to TA Scheduler Dashboard (`/ta-scheduler`)
+3. Find course with "Pending TA request" status
+4. Click "Notify" button
+5. **Expected**: Notification sends successfully (no permission error)
+6. Try CSV export and instructor assignment
+7. **Expected**: All features work without permission issues
 
-- Comprehensive error handling for:
-  - Authentication failures
-  - Missing course/term data
-  - No instructor assignments
-  - API failures
-  - Database errors
+---
 
-### User Experience
+## Technical Implementation Details
 
-- **Button Visibility**: Only appears for courses with "Pending TA request" status
-- **Visual Feedback**: Toast notifications for success/error states
-- **Loading States**: Button shows loading state during API call
-- **Clear Messaging**: Informative success/error messages
+### Files Modified/Created:
 
-### Testing Considerations
+#### New Files:
 
-- Test with different user roles (admin, ta_scheduler, super_admin)
-- Verify notifications are sent only to instructors without TA requests
-- Test error scenarios (invalid course/term, no instructors, etc.)
-- Verify notification content and metadata
+1. `src/app/api/notifications/instructor-ta-reminder/route.ts` - Instructor notification API
+2. `src/app/api/csv/export/filtered/route.ts` - Filtered CSV export API
 
-### Files Modified
+#### Updated Files:
 
-1. `src/app/api/notifications/instructor-ta-reminder/route.ts` (new file)
-2. `src/components/scheduler/SchedulerTable.tsx` (updated)
+1. `src/components/admin/sections/InstructorAssignment.tsx` - Added props for preselection
+2. `src/components/scheduler/SchedulerTable.tsx` - Updated notification and export handlers
 
-### Dependencies
+### Key Technical Changes:
+
+#### Instructor Assignment Component:
+
+- Added `InstructorAssignmentProps` interface with preselection parameters
+- Implemented automatic course expansion and assignment dialog opening
+- Added callback handling for successful assignments
+
+#### Notification System:
+
+- Database queries to find instructors without TA requests
+- Integration with existing notification service
+- Comprehensive error handling and user feedback
+
+#### CSV Export:
+
+- POST endpoint accepting filtered course data
+- Authentication and permission validation
+- Comprehensive CSV format with all relevant course information
+
+### Dependencies:
 
 - Uses existing notification service (`@/lib/notifications/notificationService`)
 - Uses existing authentication system (`@/lib/auth/jwt`)
 - Uses existing database schema and Drizzle ORM
-
-## Filtered CSV Export Functionality Implementation
-
-### Overview
-
-Updated the CSV export functionality to export only the filtered courses instead of all courses, providing users with more precise data export capabilities.
-
-### Changes Made
-
-#### 1. New API Endpoint: `/api/csv/export/filtered/route.ts`
-
-- **Purpose**: Handles exporting filtered course data as CSV
-- **Authentication**: Requires admin, ta_scheduler, or super_admin role
-- **Input**: Requires `courses` array in request body (filtered CourseData[])
-- **Functionality**:
-  - Validates authentication and permissions
-  - Accepts filtered course data from frontend
-  - Generates CSV with comprehensive course information
-  - Returns CSV file for download
-
-#### 2. Updated SchedulerTable Component (`src/components/scheduler/SchedulerTable.tsx`)
-
-- **Modified `handleExportFilteredCSV` function**:
-
-  - Now sends filtered data to new API endpoint
-  - Includes authentication token in request
-  - Provides user feedback via toast notifications
-  - Includes proper error handling
-  - Shows success message with number of exported courses
-
-- **Updated Button Functionality**:
-  - Changed from `handleExportAllCSV` to `handleExportFilteredCSV`
-  - Now exports only the currently filtered/displayed courses
-  - Maintains same UI but with improved functionality
-
-### Technical Details
-
-#### CSV Format
-
-The exported CSV includes the following columns:
-
-- Course
-- Term
-- TAs Requested
-- TAs Assigned
-- TAs with Heavy Load
-- Average Sections per TA
-- Course Status
-- Instructor Assigned
-- Has TA Request
-- Total Hours Requested
-- Total Hours Assigned
-
-#### Data Flow
-
-1. User applies filters in SchedulerFilters component
-2. Filtered data is passed to SchedulerTable as `data` prop
-3. Export button sends filtered data to `/api/csv/export/filtered`
-4. API generates CSV from the filtered data
-5. File is downloaded with name `filtered_courses.csv`
-
-### User Experience
-
-- **Precise Export**: Only exports courses that match current filters
-- **Visual Feedback**: Toast notifications for success/error states
-- **Authentication**: Proper token validation and error handling
-- **File Naming**: Clear filename indicating filtered content
-
-### Testing Considerations
-
-- Test with various filter combinations
-- Verify CSV contains only filtered courses
-- Test authentication and permission requirements
-- Verify CSV format and data accuracy
-- Test with empty filtered results
-
-### Files Modified
-
-1. `src/app/api/csv/export/filtered/route.ts` (new file)
-2. `src/components/scheduler/SchedulerTable.tsx` (updated)
-
-### Dependencies
-
-- Uses existing authentication system (`@/lib/auth/jwt`)
-- Uses existing CourseData type (`@/types/ta-scheduler`)
 - Uses existing toast notification system
+- Uses existing CourseData type (`@/types/ta-scheduler`)
