@@ -109,11 +109,54 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
     };
 
     // Handle notify button click
-    const handleNotifyInstructor = () => {
-        toast({
-            title: "Feature Coming Soon",
-            description: "Instructor notification functionality will be implemented in a future update.",
-        });
+    const handleNotifyInstructor = async (course: CourseData) => {
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            
+            if (!token) {
+                toast({
+                    title: "Authentication Error",
+                    description: "Please log in again to send notifications.",
+                    variant: "destructive",
+                });
+                return;
+            }
+
+            const response = await fetch('/api/notifications/instructor-ta-reminder', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    courseId: course.id,
+                    termCode: course.term,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to send notification');
+            }
+
+            toast({
+                title: "Notification Sent",
+                description: data.message || `Successfully sent TA request reminders to ${data.instructorsNotified} instructor(s) for ${course.course}.`,
+            });
+
+            // Refresh the data to show updated status
+            if (onRefresh) {
+                onRefresh();
+            }
+        } catch (error) {
+            console.error('Error sending instructor notification:', error);
+            toast({
+                title: "Error",
+                description: error instanceof Error ? error.message : "Failed to send notification to instructor",
+                variant: "destructive",
+            });
+        }
     };
 
     // Handle instructor assignment completion
@@ -356,7 +399,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                onClick={handleNotifyInstructor}
+                                                onClick={() => handleNotifyInstructor(row)}
                                                 className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-200"
                                             >
                                                 <Bell className="h-4 w-4 mr-1" />
