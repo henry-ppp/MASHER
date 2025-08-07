@@ -187,24 +187,52 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
         }
     }, []);
 
-    // CSV export handler for all courses
-    const handleExportAllCSV = useCallback(async () => {
+    // CSV export handler for filtered courses
+    const handleExportFilteredCSV = useCallback(async () => {
         try {
-            const res = await fetch(`/api/csv/export/all`);
-            if (!res.ok) throw new Error("Failed to export all courses CSV");
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            
+            if (!token) {
+                toast({
+                    title: "Authentication Error",
+                    description: "Please log in again to export CSV.",
+                    variant: "destructive",
+                });
+                return;
+            }
+
+            const res = await fetch(`/api/csv/export/filtered`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ courses: data }),
+            });
+            if (!res.ok) throw new Error("Failed to export filtered courses CSV");
             const blob = await res.blob();
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `all_courses.csv`;
+            a.download = `filtered_courses.csv`;
             document.body.appendChild(a);
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
+            
+            toast({
+                title: "Export Successful",
+                description: `Successfully exported ${data.length} filtered courses to CSV.`,
+            });
         } catch (err) {
-            alert("Failed to export all courses CSV");
+            console.error('Error exporting filtered courses CSV:', err);
+            toast({
+                title: "Export Failed",
+                description: "Failed to export filtered courses CSV. Please try again.",
+                variant: "destructive",
+            });
         }
-    }, []);
+    }, [data, toast]);
 
     // Handle successful bulk import
     const handleBulkImportSuccess = useCallback((result: any) => {
@@ -265,7 +293,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                 <h2 className="text-xl font-semibold">Found: {data.length}</h2>
                 <div className="flex gap-4">
                     <button className="flex items-center justify-center gap-2 px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700 min-w-[120px]"
-                        onClick={handleExportAllCSV}
+                        onClick={handleExportFilteredCSV}
                     >
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
