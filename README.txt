@@ -25,29 +25,70 @@ PREREQUISITES
 GETTING STARTED
 --------------
 1. Clone the Repository
-   git clone [repository-url]
+   git clone https://github.com/UBCO-COSC499-S2025/team-12-capstone-masher.git
    cd team-12-capstone-masher
 
 2. Environment Setup
-   a. Create development environment file:
-      cp .env.example .env
 
-   b. Create test environment file:
-      cp .env.test.example .env.test
+   a. Create development environment file (.env):
+      Copy .env.example to .env
+      Ensure this file is in .gitignore
 
-   c. Configure environment variables (.env example):
-      # Application Ports
-      HOST_PORT=30001        # Port for direct access to Next.js app
+      Configure environment variables:
+      # =======================
+      # Application Port Config
+      # =======================
+      
+      # Port exposed to host for the app (Next.js)
+      HOST_PORT=30001
+      
+      # Port exposed to host for PostgreSQL
+      DB_PORT=55432
+      
+      # =======================
+      # PostgreSQL Credentials
+      # =======================
+      
+      # Database username
+      POSTGRES_USER=postgres
+      
+      # Database password
+      POSTGRES_PASSWORD=postgres
+      
+      # Database name
+      POSTGRES_DB=mydb
+      
+      # ===========================
+      # PostgreSQL Connection URLs
+      # ===========================
+      
+      # Used by Docker-internal services like backend and drizzle (DO NOT use localhost here)
+      DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb
+      
+      # Used by local development tools (e.g., pgAdmin, Drizzle CLI on host machine)
+      DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:${DB_PORT}/mydb
+      
+      DB_HOST=localhost
+      DB_USER=postgres
+      DB_PASSWORD=postgres
+      DB_NAME=mydb
+      
+      REDIS_URL=redis://localhost:6379
 
-      # Database Configuration
-      DB_PORT=55432         # PostgreSQL port
+   b. Create test environment file (.env.test):
+      Copy .env.test.example to .env.test
+      Ensure this file is in .gitignore
+
+      Configure test environment variables:
       POSTGRES_USER=postgres
       POSTGRES_PASSWORD=postgres
-      POSTGRES_DB=mydb
-
-      # Database URLs
-      DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb
-      DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:55432/mydb
+      DB_HOST=localhost
+      # DB_PORT must match your .env file
+      POSTGRES_DB=mydb_test
+      # DATABASE_URL must match your env file format
+      # example: DATABASE_URL="postgresql://postgres:postgres@localhost:5543/mydb_test"
+      
+      REDIS_URL=redis://localhost:6379
 
 3. Start the Application
    # Build and start all containers
@@ -57,28 +98,53 @@ GETTING STARTED
    docker compose up -d --build
 
 4. Database Setup
-   # Apply database migrations
-   cd src
+   # 1. Change directory
+   cd src/db
+
+   # 2. Start database
+   docker compose up db -d
+
+   # 3. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
+
+   # 4. Run migrations
    npx drizzle-kit migrate
 
-   # Create test database
+   # 5. Seed the database on /seed page
+   # Visit localhost/seed in your browser
+   # Ensure that your docker containers are running with docker compose up
+   # The page will contain a UI interface for you to add seeded data to the database
+   # This is to be used for dev purposes only
+
+   # 6. Add test database for testing
    docker compose exec db createdb -U postgres mydb_test
 
-   # Seed the database (optional)
-   npm run seed
+UPDATING SCHEMA
+--------------
+To update the schema, write your changes to the desired table in src/db/schema. Then:
+
+npx drizzle-kit generate
+npx drizzle-kit migrate
+
+More database notes and troubleshooting notes can be found in docs/setup/database-setup-and-policy.md
 
 TESTING
 -------
-Running Tests:
-- Run all tests: npm test
-- Run specific test file: npm test:watch
-- Run backend API tests: npm test tests/backend/api
-- Run frontend component tests: npm test tests/ui/components
+The project includes comprehensive test suites for different components.
 
-Test Database Setup:
-1. Verify test environment variables in .env.test
-2. Create test database if not exists
-3. Run migrations on test database
+Running Tests:
+cd src  # Always ensure that you are in the src directory
+
+# Run all tests
+npm test
+
+# Run specific test file
+npm test:watch
+
+# Run backend API tests
+npm test tests/backend/api
+
+# Run frontend component tests
+npm test tests/ui/components
 
 PROJECT STRUCTURE
 ---------------
@@ -121,7 +187,10 @@ Common Issues:
    # Reset database
    docker compose down db -v
    docker compose up db -d
+   cd src/db
    npx drizzle-kit migrate
+   # Visit localhost/seed and seed the schema
+   # Ensure that your docker containers are running with docker compose up
 
 2. Migration Problems
    # Sync migration files
