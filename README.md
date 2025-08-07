@@ -32,16 +32,81 @@ cd team-12-capstone-masher
 
 ### 2. Environment Setup
 
-1. Create development environment file:
 
-```bash
-cp .env.example .env
+### 1. Create a `.env` File
+
+Make a copy of the `.env.example` file in the root directory and rename it to `.env`.
+
+**Ensure that you add this file to **gitignore** if it isn't already there.**
+
+This file contains port numbers and credentials for the database and application. Each service runs on a unique port:
+
+```env
+# =======================
+# Application Port Config
+# =======================
+
+# Port exposed to host for the app (Next.js)
+HOST_PORT=30001
+
+
+# Port exposed to host for PostgreSQL
+DB_PORT=55432
+
+
+# =======================
+# PostgreSQL Credentials
+# =======================
+
+# Database username
+POSTGRES_USER=postgres
+
+# Database password
+POSTGRES_PASSWORD=postgres
+
+# Database name
+POSTGRES_DB=mydb
+
+
+# ===========================
+# PostgreSQL Connection URLs
+# ===========================
+
+# Used by Docker-internal services like backend and drizzle (DO NOT use localhost here)
+DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb
+
+# Used by local development tools (e.g., pgAdmin, Drizzle CLI on host machine)
+DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:${DB_PORT}/mydb
+
+DB_HOST=localhost
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_NAME=mydb
+
+REDIS_URL=redis://localhost:6379
 ```
+
+If any port is already in use, Docker will fail to start. Change the port number in your .env file.
 
 2. Create test environment file:
 
+Make a copy of the `.env.test.example` file in the root directory and rename it to `.env.test`.
+
+**Ensure that you add this file to **gitignore** if it isn't already there.**
+
+This file contains port numbers and credentials for the test database essential for running tests. Each service runs on a unique port:
 ```bash
-cp .env.test.example .env.test
+# make new file with name .env.test
+
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+DB_HOST=localhost
+## DB_PORT= match your env file
+POSTGRES_DB=mydb_test
+## DATABASE_URL= "match your env file"
+## example: DATABASE_URL="postgresql://postgres:postgres@localhost:5543/mydb_test"
+
+REDIS_URL=redis://localhost:6379
 ```
 
 3. Configure the environment variables in both files according to your setup:
