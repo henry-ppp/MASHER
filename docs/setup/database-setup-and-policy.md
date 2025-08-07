@@ -60,6 +60,15 @@ docker compose exec db createdb -U postgres mydb_test
 
 ```
 
+# Updating schema
+To update the schema. Write your changes to the desired table in src\db\schema. Then
+
+```bash
+npx drizzle-kit generate
+npx drizzle-kit migrate
+```
+
+
 ## ✅ Success Indicators
 - No error messages in console
 - Command completes without exceptions

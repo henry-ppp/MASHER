@@ -143,6 +143,14 @@ npx drizzle-kit migrate
 # 6. Add test db for testing
 docker compose exec db createdb -U postgres mydb_test
 ```
+# Updating schema
+To update the schema. Write your changes to the desired table in src\db\schema. Then
+
+```bash
+npx drizzle-kit generate
+npx drizzle-kit migrate
+```
+
 More database notes and troubleshooting notes can be found in  docs\setup\database-setup-and-policy.md
 
 ## 🧪 Testing
@@ -215,7 +223,10 @@ npm test tests/ui/components
 # Reset database
 docker compose down db -v
 docker compose up db -d
+cd src/db
 npx drizzle-kit migrate
+# Visit localhost/seed and seed the schema.
+# Ensure that your docker containers are running with docker compose up.
 ```
 
 2. **Migration Problems**
