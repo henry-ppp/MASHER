@@ -21,7 +21,8 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
   const pathname = usePathname();
   const router = useRouter();
 
-  // Mobile sidebar state
+  // Sidebar state
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isCollapsed, setIsCollapsed] = useState(() => {
     // Initialize with saved state immediately to prevent flash
     if (typeof window !== 'undefined') {
@@ -65,6 +66,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
     };
   }, []);
 
+  const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
   const toggleCollapsed = () => {
     const newCollapsedState = !isCollapsed;
     setIsCollapsed(newCollapsedState);
@@ -294,7 +296,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
     <>
       {isCollapsed ? (
         <aside
-          className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-20 transform transition-all duration-500 translate-x-0 shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
+          className={`fixed z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-20 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
           style={{
             height: 'calc(100vh - 2rem)',
             top: '0',
@@ -637,7 +639,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
         </aside>
       ) : (
         <aside
-          className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-700 translate-x-0 shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
+          className={`fixed z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-700 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
           style={{
             height: 'calc(100vh - 2rem)',
             top: '0',
