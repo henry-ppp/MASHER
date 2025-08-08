@@ -160,11 +160,11 @@ const SchedulerFilters = ({
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 mb-6">
+    <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 mb-6 w-full">
       <h3 className="text-lg font-semibold text-gray-800 mb-4">Filter Schedule</h3>
-      <div className={`grid grid-cols-1 ${canViewAllTAs ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
+      <div className={`grid grid-cols-1 ${canViewAllTAs ? 'lg:grid-cols-3 md:grid-cols-2' : 'md:grid-cols-2'} gap-4 w-full`}>
         {/* Term Filter */}
-        <div>
+        <div className="min-w-0 w-full">
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Term
           </label>
@@ -184,7 +184,7 @@ const SchedulerFilters = ({
         </div>
 
         {/* Course Filter */}
-        <div>
+        <div className="min-w-0 w-full">
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Course
           </label>
@@ -207,7 +207,7 @@ const SchedulerFilters = ({
 
         {/* TA Filter - Only show for schedulers and admins */}
         {canViewAllTAs && (
-          <div>
+          <div className="min-w-0 w-full">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Teaching Assistant
             </label>
@@ -276,7 +276,7 @@ export default function DashboardPage() {
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
-      <div className="flex-1 flex flex-col relative">
+      <div className="flex-1 flex flex-col relative min-w-0">
         {/* Header */}
         <UpdateHeader 
           heading="Dashboard"
@@ -284,8 +284,8 @@ export default function DashboardPage() {
         />
         
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto relative z-10">
-          <div className="p-8">
+        <main className="flex-1 overflow-y-auto relative z-10 min-w-0">
+          <div className="p-4 md:p-8 w-full max-w-full overflow-x-hidden">
             {/* Filters - Show for all users, but TA selection will be hidden for non-scheduler users */}
             <SchedulerFilters 
               activeFilters={activeFilters}

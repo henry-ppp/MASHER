@@ -14,6 +14,7 @@ interface DutyCardProps {
   setEditingDutyId: (id: string | null) => void;
   handleEditDuty: (id: string, updated: any) => void;
   handleDeleteDuty: (id: string) => void;
+  isAdminOrScheduler?: boolean;
 }
 
 const DutyCard: React.FC<DutyCardProps> = ({
@@ -22,6 +23,7 @@ const DutyCard: React.FC<DutyCardProps> = ({
   setEditingDutyId,
   handleEditDuty,
   handleDeleteDuty,
+  isAdminOrScheduler = false,
 }) => {
   const [isDeleting, setIsDeleting] = React.useState(false);
   const [confirmingDelete, setConfirmingDelete] = React.useState(false);
@@ -111,15 +113,18 @@ const DutyCard: React.FC<DutyCardProps> = ({
             />
           </div>
           <div className="flex flex-row gap-2 ml-2 mb-1">
-            <button
-              type="button"
-              className="p-1 rounded hover:bg-gray-200 disabled:opacity-50"
-              title="Delete"
-              onClick={() => setConfirmingDelete(true)}
-              disabled={isDeleting}
-            >
-              <Trash2Icon className="w-5 h-5 text-red-500" />
-            </button>
+            {/* Only show delete button for admin or scheduler */}
+            {isAdminOrScheduler && (
+              <button
+                type="button"
+                className="p-1 rounded hover:bg-gray-200 disabled:opacity-50"
+                title="Delete"
+                onClick={() => setConfirmingDelete(true)}
+                disabled={isDeleting}
+              >
+                <Trash2Icon className="w-5 h-5 text-red-500" />
+              </button>
+            )}
             {editingDutyId === item.id && (
               <button type="button" className="p-1 rounded hover:bg-gray-200" title="Done" onClick={() => setEditingDutyId(null)}>
                 <CheckIcon className="w-5 h-5 text-green-600" />
