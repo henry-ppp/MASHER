@@ -32,7 +32,6 @@ cd team-12-capstone-masher
 
 ### 2. Environment Setup
 
-
 ### 1. Create a `.env` File
 
 Make a copy of the `.env.example` file in the root directory and rename it to `.env`.
@@ -95,6 +94,7 @@ Make a copy of the `.env.test.example` file in the root directory and rename it 
 **Ensure that you add this file to **gitignore** if it isn't already there.**
 
 This file contains port numbers and credentials for the test database essential for running tests. Each service runs on a unique port:
+
 ```bash
 # make new file with name .env.test
 
@@ -121,7 +121,6 @@ docker compose up -d --build
 
 ### 4. Database Setup
 
-
 ```bash
 # 1. Change directory
 cd src/db
@@ -129,13 +128,13 @@ cd src/db
 # 2. Start database
 docker compose up db -d
 
-# 3. Make sure you have the exact same migration files under src/db/migrations/ as dev branch 
+# 3. Make sure you have the exact same migration files under src/db/migrations/ as dev branch
 
 # 4. Run migrations
 npx drizzle-kit migrate
 
 # 5. Seed the database on /seed page
-# Visit localhost/seed on your browser. 
+# Visit localhost/seed on your browser.
 # Ensure that your docker containers are running with docker compose up
 # The page will contain a UI interface for you to add seeded data to the database
 # This is to be used for dev purposes only
@@ -143,7 +142,9 @@ npx drizzle-kit migrate
 # 6. Add test db for testing
 docker compose exec db createdb -U postgres mydb_test
 ```
+
 # Updating schema
+
 To update the schema. Write your changes to the desired table in src\db\schema. Then
 
 ```bash
@@ -151,7 +152,7 @@ npx drizzle-kit generate
 npx drizzle-kit migrate
 ```
 
-More database notes and troubleshooting notes can be found in  docs\setup\database-setup-and-policy.md
+More database notes and troubleshooting notes can be found in docs\setup\database-setup-and-policy.md
 
 ## 🧪 Testing
 
@@ -174,7 +175,6 @@ npm test tests/backend/api
 # Run frontend component tests
 npm test tests/ui/components
 ```
-
 
 ## 📚 Project Structure
 
@@ -252,6 +252,21 @@ Additional documentation can be found in the `docs/` directory:
 - `docs/setup/` - Detailed setup guides
 - `docs/features/` - Feature documentation
 - `docs/troubleshooting logs/` - Common issues and solutions
+
+## 📦 Essential Dependencies
+
+For detailed information about critical dependencies and their versions, see [Essential Dependencies Guide](docs/setup/essential-dependencies.md).
+
+**Key dependency requirements:**
+
+- **Node.js**: Latest LTS version
+- **pnpm**: 9.x (required package manager)
+- **Next.js**: ^14.2.29
+- **React**: ^18.2.0
+- **Drizzle ORM**: ^0.44.2
+- **PostgreSQL**: Compatible with pg ^8.16.0
+
+⚠️ **Important**: Use the exact versions specified in the dependencies guide to ensure compatibility.
 
 ## 🤝 Contributing
 
