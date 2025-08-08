@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Sidebar from '@/components/ui/sidebar';
+import Sidebar from '@/components/ui/updateSidebar';
 import UpdateHeader from '@/components/ui/updateHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
