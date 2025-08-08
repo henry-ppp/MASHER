@@ -408,54 +408,56 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                 <td className="p-4">
                                     {getStatusBadge(row.courseStatus)}
                                 </td>
-                                <td className="p-4 text-right flex gap-2">
-                                    {/* Action buttons based on course status */}
-                                    {row.courseStatus === 'Instructor not assigned' ? (
-                                        <Tooltip content="Assign an instructor to this course">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => handleAssignInstructor(row)}
-                                                className="bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200"
-                                            >
-                                                <User className="h-4 w-4 mr-1" />
-                                                Assign
-                                            </Button>
-                                        </Tooltip>
-                                    ) : row.courseStatus === 'Pending TA request' ? (
-                                        <Tooltip content="Notify instructor to submit TA request">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => handleNotifyInstructor(row)}
-                                                className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-200"
-                                            >
-                                                <Bell className="h-4 w-4 mr-1" />
-                                                Notify
-                                            </Button>
-                                        </Tooltip>
-                                    ) : (
-                                        <Tooltip content="View course details and TA assignments">
-                                            <Link href={`/ta-assigning?courseId=${encodeURIComponent(row.id)}&termCode=${encodeURIComponent(row.term)}`} passHref legacyBehavior>
+                                <td className="p-4 text-right">
+                                    <div className="flex gap-2 justify-end">
+                                        {/* Action buttons based on course status */}
+                                        {row.courseStatus === 'Instructor not assigned' ? (
+                                            <Tooltip content="Assign an instructor to this course">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
-                                                    className="bg-orange-600 text-white border-orange-600 hover:bg-orange-700"
+                                                    onClick={() => handleAssignInstructor(row)}
+                                                    className="bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200"
                                                 >
-                                                    <Eye className="h-4 w-4 mr-1" />
-                                                    View
+                                                    <User className="h-4 w-4 mr-1" />
+                                                    Assign
                                                 </Button>
-                                            </Link>
-                                        </Tooltip>
-                                    )}
-                                    
-                                    <Docs 
-                                        courseId={row.id}
-                                        courseCode={row.course}
-                                        currentTermCode={row.term}
-                                    >
-                                        Docs
-                                    </Docs>
+                                            </Tooltip>
+                                        ) : row.courseStatus === 'Pending TA request' ? (
+                                            <Tooltip content="Notify instructor to submit TA request">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => handleNotifyInstructor(row)}
+                                                    className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-200"
+                                                >
+                                                    <Bell className="h-4 w-4 mr-1" />
+                                                    Notify
+                                                </Button>
+                                            </Tooltip>
+                                        ) : (
+                                            <Tooltip content="View course details and TA assignments">
+                                                <Link href={`/ta-assigning?courseId=${encodeURIComponent(row.id)}&termCode=${encodeURIComponent(row.term)}`} passHref legacyBehavior>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        className="bg-orange-600 text-white border-orange-600 hover:bg-orange-700"
+                                                    >
+                                                        <Eye className="h-4 w-4 mr-1" />
+                                                        View
+                                                    </Button>
+                                                </Link>
+                                            </Tooltip>
+                                        )}
+                                        
+                                        <Docs 
+                                            courseId={row.id}
+                                            courseCode={row.course}
+                                            currentTermCode={row.term}
+                                        >
+                                            Docs
+                                        </Docs>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
