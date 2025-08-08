@@ -270,7 +270,7 @@ export default function TAReviewPage() {
           {/* Content */}
           {activeTab === 'requests' ? (
             <div className="space-y-6">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 max-w-[1400px] mx-auto">
                 <div className="px-6 py-4 border-b border-gray-200">
                   <h2 className="text-lg font-semibold text-gray-900">Instructor TA Requests</h2>
                   <p className="text-sm text-gray-600 mt-1">Review and manage instructor-submitted TA needs</p>
@@ -287,28 +287,28 @@ export default function TAReviewPage() {
                       <p className="text-gray-600">No TA requests found</p>
                     </div>
                   ) : (
-                    <table className="min-w-full divide-y divide-gray-200">
+                    <table className="w-full divide-y divide-gray-200 table-fixed">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[280px]">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[220px]">
                             Course
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[180px]">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[160px]">
                             Instructor
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[120px]">
                             Request
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[100px]">
                             Priority
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-32">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[140px]">
                             Status
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-28">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[100px]">
                             Submitted
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[80px]">
                             Actions
                           </th>
                         </tr>
@@ -317,13 +317,13 @@ export default function TAReviewPage() {
                         {taRequests.map((request) => (
                           <tr key={request.id} className="hover:bg-gray-50">
                             <td className="px-6 py-4">
-                              <div className="max-w-[260px]">
+                              <div className="max-w-[200px]">
                                 <div className="text-sm font-medium text-gray-900 truncate">{request.courseCode}</div>
                                 <div className="text-sm text-gray-500 truncate">{request.courseTitle}</div>
                               </div>
                             </td>
                             <td className="px-6 py-4">
-                              <div className="text-sm text-gray-900 truncate max-w-[160px]">
+                              <div className="text-sm text-gray-900 truncate max-w-[140px]">
                                 {request.instructor}
                               </div>
                             </td>
@@ -369,7 +369,7 @@ export default function TAReviewPage() {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 max-w-[1400px] mx-auto">
                 <div className="px-6 py-4 border-b border-gray-200">
                   <h2 className="text-lg font-semibold text-gray-900">Student Applications</h2>
                   <p className="text-sm text-gray-600 mt-1">Review and manage student TA applications</p>
@@ -386,28 +386,28 @@ export default function TAReviewPage() {
                       <p className="text-gray-600">No student applications found</p>
                     </div>
                   ) : (
-                    <table className="min-w-full divide-y divide-gray-200">
+                    <table className="w-full divide-y divide-gray-200 table-fixed">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[220px]">
                             Student
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[160px]">
                             Program
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[80px]">
                             GPA
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[200px]">
                             Preferred Courses
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[140px]">
                             Status
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[100px]">
                             Applied
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[80px]">
                             Actions
                           </th>
                         </tr>
@@ -415,20 +415,22 @@ export default function TAReviewPage() {
                       <tbody className="bg-white divide-y divide-gray-200">
                         {studentApplications.map((application) => (
                           <tr key={application.id} className="hover:bg-gray-50">
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div>
-                                <div className="text-sm font-medium text-gray-900">{application.studentName}</div>
-                                <div className="text-sm text-gray-500">{application.email}</div>
-                                <div className="text-xs text-gray-400">#{application.studentNumber}</div>
+                            <td className="px-6 py-4">
+                              <div className="max-w-[200px]">
+                                <div className="text-sm font-medium text-gray-900 truncate">{application.studentName}</div>
+                                <div className="text-sm text-gray-500 truncate">{application.email}</div>
+                                <div className="text-xs text-gray-400 truncate">#{application.studentNumber}</div>
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {application.program}
+                            <td className="px-6 py-4">
+                              <div className="text-sm text-gray-900 truncate max-w-[140px]">
+                                {application.program}
+                              </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {application.gpa}
+                            <td className="px-6 py-4">
+                              <div className="text-sm text-gray-900">{application.gpa}</div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4">
                               <div className="text-sm text-gray-900">
                                 {application.preferredCourses.slice(0, 2).join(', ')}
                                 {application.preferredCourses.length > 2 && (
@@ -436,7 +438,7 @@ export default function TAReviewPage() {
                                 )}
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4">
                               <div className="flex items-center gap-2">
                                 {getStatusIcon(application.status)}
                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(application.status)}`}>
@@ -444,10 +446,12 @@ export default function TAReviewPage() {
                                 </span>
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {new Date(application.appliedAt).toLocaleDateString()}
+                            <td className="px-6 py-4">
+                              <div className="text-sm text-gray-500">
+                                {new Date(application.appliedAt).toLocaleDateString()}
+                              </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <td className="px-6 py-4">
                               <button 
                                 className="text-orange-600 hover:text-orange-900"
                                 onClick={() => viewApplicationDetails(application)}
