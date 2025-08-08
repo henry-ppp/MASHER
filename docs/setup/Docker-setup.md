@@ -6,139 +6,209 @@ This document is a comprehensive guide to set up your Docker environment to cont
 
 ## 📦 Tech Stack
 
-- **App**: Next.js (React + API Routes + Tailwind CSS)
+- **Frontend**: Next.js (React + Tailwind CSS)
+- **Backend**: Next.js API Routes
 - **Database**: PostgreSQL
 - **ORM**: Drizzle
 - **Reverse Proxy**: Nginx
-- **DevOps**: Docker, Docker Compose, GitHub Actions
+- **DevOps**: Docker, Docker Compose
 
 ---
 
 ## ⚙️ Setup Instructions
 
-### 1. Create a `.env` File
+### 1. Create Environment Files
+
+#### Development Environment (.env)
 
 Make a copy of the `.env.example` file in the root directory and rename it to `.env`.
 
 **Ensure that you add this file to **gitignore** if it isn't already there.**
 
-This file contains port numbers and credentials for the database and application. Each service runs on a unique port:
-
 ```env
-# Application Ports
-HOST_PORT=30001        # Port for direct access to Next.js app
+# =======================
+# Application Port Config
+# =======================
 
-# Database Configuration
-DB_PORT=55432         # PostgreSQL port
+# Port exposed to host for the app (Next.js)
+HOST_PORT=30001
+
+# Port exposed to host for PostgreSQL
+DB_PORT=55432
+
+# =======================
+# PostgreSQL Credentials
+# =======================
+
+# Database username
 POSTGRES_USER=postgres
+
+# Database password
 POSTGRES_PASSWORD=postgres
+
+# Database name
 POSTGRES_DB=mydb
 
-# Database URLs
-DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb  # Used inside Docker network
-DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:55432/mydb  # Used for local development
+# ===========================
+# PostgreSQL Connection URLs
+# ===========================
 
-# Database Connection (for Drizzle)
+# Used by Docker-internal services like backend and drizzle (DO NOT use localhost here)
+DATABASE_URL_DOCKER=postgresql://postgres:postgres@db:5432/mydb
+
+# Used by local development tools (e.g., pgAdmin, Drizzle CLI on host machine)
+DATABASE_URL_LOCAL=postgresql://postgres:postgres@localhost:${DB_PORT}/mydb
+
 DB_HOST=localhost
 DB_USER=postgres
 DB_PASSWORD=postgres
 DB_NAME=mydb
+
+REDIS_URL=redis://localhost:6379
 ```
 
-If any port is already in use, Docker will fail to start. Change the port number in your .env file.
+#### Test Environment (.env.test)
 
-### 2. Start the Containers
+Make a copy of the `.env.test.example` file and rename it to `.env.test`.
 
-Run the following in the project root:
+```env
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+DB_HOST=localhost
+# DB_PORT must match your .env file
+POSTGRES_DB=mydb_test
+# DATABASE_URL must match your env file format
+# example: DATABASE_URL="postgresql://postgres:postgres@localhost:5543/mydb_test"
+
+REDIS_URL=redis://localhost:6379
+```
+
+### 2. Start the Application
 
 ```bash
+# Build and start all containers
 docker compose up --build
+
+# Or run in detached mode
+docker compose up -d --build
 ```
 
-You should see output from PostgreSQL, web, and nginx containers.
+### 3. Verify Services
+
+After starting the containers, verify that all services are running properly:
+
+```bash
+# Check container status
+docker compose ps
+
+# Check logs for any errors
+docker compose logs
+```
+
+You should see the following containers running:
+
+- Next.js application
+- PostgreSQL database
+- Nginx reverse proxy
+- Redis (for session management)
 
 ---
 
-## 📊 Test the Setup
+## 🔧 Docker Troubleshooting Guide
 
-### ✅ Fullstack App
+### Common Container Issues
 
-Go to:
-
-```
-http://localhost:30001
-```
-
-_Or if you changed the HOST_PORT use that instead_
-
-You should see: `Hello from Dockerized Next.js!`
-
-### ✅ Nginx Proxy
-
-Visit `http://localhost` in your browser - you should see the same page as above. If you see a "Welcome to nginx!" page instead, check the container logs:
+#### 1. Container Startup Problems
 
 ```bash
-docker logs team-12-capstone-masher-nginx-1
-```
-
-### ✅ Database
-
-Run:
-
-```bash
-docker exec -it postgres_db psql -U postgres -d mydb
-```
-
-Then try:
-
-```sql
-\dt  -- list tables
-\l   -- list databases
-```
-
-### ✅ Drizzle ORM
-
-To push your schema changes to the database:
-
-```bash
-cd app/drizzle
-npx drizzle-kit push --config=drizzle.config.ts
-```
-
-You should see:
-
-```
-[✓] Pulling schema from database...
-[✓] Changes applied
-```
-
-```
-[✓] Pulling schema from database...
-[i] No changes detected
-```
-
-If you see this, Drizzle is set up correctly.
-
----
-
-## 🚜 Tear Down
-
-To stop and clean up containers:
-
-```bash
+# Full system reset
 docker compose down
+docker volume prune -f  # Warning: removes all unused volumes
+docker compose up --build
+
+# Check container status
+docker compose ps
+docker compose logs
 ```
 
-Note: Data is persisted in Docker volume `pgdata` and won't be lost.
+**Common Symptoms:**
 
----
+- Containers not starting
+- Services unreachable
+- Port conflicts
 
-## 💡 Tips
+**Solutions:**
 
-- Use `docker compose logs -f` to stream logs.
-- Use `.env.example` for reference and keep `.env` local.
-- If you're troubleshooting Drizzle errors, ensure your `.env` has all the required values and SSL settings are appropriate.
-- Nginx reverse proxy runs on port 80 and proxies to port 30001 (or your HOST_PORT).
+- Check if ports are already in use
+- Verify Docker daemon is running
+- Review container logs for errors
+
+#### 2. Port Conflicts
+
+If you see errors about ports being in use:
+
+1. Check which process is using the port:
+
+```bash
+# On Windows
+netstat -ano | findstr "PORT_NUMBER"
+```
+
+2. Either:
+   - Stop the conflicting process, or
+   - Change the port in your .env file
+
+#### 3. Volume Issues
+
+If containers can't access volumes or data isn't persisting:
+
+```bash
+# List volumes
+docker volume ls
+
+# Clean up unused volumes
+docker volume prune
+
+# Recreate specific volume
+docker volume rm volume_name
+docker compose up -d
+```
+
+### Prevention Tips
+
+1. **Always check container status:**
+
+```bash
+docker compose ps
+docker compose logs
+```
+
+2. **Monitor resource usage:**
+
+```bash
+docker stats
+```
+
+3. **Keep your environment clean:**
+
+```bash
+# Remove unused containers and volumes
+docker compose down
+docker system prune -f
+```
+
+4. **Maintain consistent versions:**
+
+- Keep Docker and Docker Compose updated
+- Use specified Node.js version
+- Follow the team's version requirements
+
+## 💡 General Tips
+
+- Use `docker compose logs -f` to stream logs in real-time
+- Keep `.env` and `.env.test` in your `.gitignore`
+- Regularly pull from dev branch to stay updated
+- Nginx reverse proxy runs on port 80 and proxies to your HOST_PORT
 
 ---
 
@@ -146,24 +216,56 @@ Note: Data is persisted in Docker volume `pgdata` and won't be lost.
 
 ```
 .
-├── docker-compose.yml    # Docker services configuration
-├── .env.example         # Environment variables template
-├── docker/             # Docker configuration files
-│   └── nginx/         # Nginx reverse proxy setup
-│       ├── Dockerfile
-│       ├── nginx.conf.template
-│       └── entrypoint.sh
-├── app/               # Next.js application
-│   ├── app/          # Next.js App Router
-│   │   ├── page.tsx
-│   │   ├── layout.tsx
-│   │   └── globals.css
-│   ├── public/       # Static assets
-│   ├── styles/       # Additional CSS
-│   ├── package.json
-│   ├── Dockerfile    # App container configuration
-│   └── drizzle/      # Drizzle ORM config and schema
-│       ├── schema.ts
-│       ├── drizzle.config.ts
-│       └── migrations/
+├── docker-compose.yml          # Docker services configuration
+├── .env.example               # Environment variables template
+├── .env.test.example          # Test environment template
+├── src/                       # Main application directory
+│   ├── app/                   # Next.js application
+│   │   ├── api/              # API routes
+│   │   │   ├── admin/        # Admin endpoints
+│   │   │   ├── auth/         # Authentication endpoints
+│   │   │   └── ...          # Other API endpoints
+│   │   └── ...              # Page components
+│   ├── components/           # React components
+│   ├── db/                   # Database configuration
+│   │   ├── migrations/       # Database migrations
+│   │   ├── schema/          # Database schema
+│   │   └── drizzle.config.ts # Drizzle configuration
+│   ├── lib/                  # Utility functions
+│   ├── tests/               # Test files
+│   └── Dockerfile           # App container configuration
+├── nginx/                    # Nginx configuration
+│   ├── Dockerfile
+│   ├── nginx.conf.template
+│   └── entrypoint.sh
+├── docs/                    # Documentation
+│   ├── setup/              # Setup guides
+│   ├── features/           # Feature documentation
+│   └── troubleshooting logs/ # Troubleshooting guides
+└── scripts/                # Utility scripts
 ```
+
+### Key Docker-Related Files
+
+1. **Root Level**
+
+   - `docker-compose.yml` - Main Docker composition file
+   - `.env.example` - Environment variables template
+   - `.env.test.example` - Test environment template
+
+2. **Application Container**
+
+   - `src/Dockerfile` - Next.js application container configuration
+   - `src/package.json` - Node.js dependencies and scripts
+
+3. **Nginx Container**
+
+   - `nginx/Dockerfile` - Nginx container configuration
+   - `nginx/nginx.conf.template` - Nginx server configuration
+   - `nginx/entrypoint.sh` - Container startup script
+
+4. **Database**
+   - Database configuration is handled through Docker Compose
+   - Persistence through Docker volumes
+
+For database-specific setup and troubleshooting, please refer to [Database Setup and Policy Guide](database-setup-and-policy.md).
