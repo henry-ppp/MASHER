@@ -290,10 +290,10 @@ export default function TAReviewPage() {
                     <table className="min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[280px]">
                             Course
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[180px]">
                             Instructor
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">
@@ -317,13 +317,13 @@ export default function TAReviewPage() {
                         {taRequests.map((request) => (
                           <tr key={request.id} className="hover:bg-gray-50">
                             <td className="px-6 py-4">
-                              <div className="max-w-xs">
+                              <div className="max-w-[260px]">
                                 <div className="text-sm font-medium text-gray-900 truncate">{request.courseCode}</div>
                                 <div className="text-sm text-gray-500 truncate">{request.courseTitle}</div>
                               </div>
                             </td>
                             <td className="px-6 py-4">
-                              <div className="text-sm text-gray-900 truncate max-w-[150px]">
+                              <div className="text-sm text-gray-900 truncate max-w-[160px]">
                                 {request.instructor}
                               </div>
                             </td>
