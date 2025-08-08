@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import AnalyticsSidebar from '@/components/ui/sidebar';
-import Header from '@/components/Header';
+import Sidebar from '@/components/ui/sidebar';
+import UpdateHeader from '@/components/ui/updateHeader';
 import { 
   Users, 
   FileText, 
@@ -213,7 +213,7 @@ export default function TAReviewPage() {
   if (loading) {
     return (
       <div className="flex h-screen">
-        <AnalyticsSidebar />
+        <Sidebar />
         <div className="flex-1 flex items-center justify-center bg-gray-50">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-600 mx-auto mb-4"></div>
@@ -226,9 +226,12 @@ export default function TAReviewPage() {
 
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-800">
-      <AnalyticsSidebar />
+      <Sidebar />
       <div className="flex-1 flex flex-col">
-        <Header title="TA Review" />
+        <UpdateHeader 
+          heading="TA Review"
+          subheading="Review and manage TA requests and applications"
+        />
         <main className="p-8">
           {/* Tab Navigation */}
           <div className="mb-6">
