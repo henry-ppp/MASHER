@@ -290,25 +290,25 @@ export default function TAReviewPage() {
                     <table className="min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">
                             Course
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">
                             Instructor
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">
                             Request
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
                             Priority
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-32">
                             Status
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-28">
                             Submitted
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">
                             Actions
                           </th>
                         </tr>
@@ -316,27 +316,29 @@ export default function TAReviewPage() {
                       <tbody className="bg-white divide-y divide-gray-200">
                         {taRequests.map((request) => (
                           <tr key={request.id} className="hover:bg-gray-50">
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div>
-                                <div className="text-sm font-medium text-gray-900">{request.courseCode}</div>
-                                <div className="text-sm text-gray-500">{request.courseTitle}</div>
+                            <td className="px-6 py-4">
+                              <div className="max-w-xs">
+                                <div className="text-sm font-medium text-gray-900 truncate">{request.courseCode}</div>
+                                <div className="text-sm text-gray-500 truncate">{request.courseTitle}</div>
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              {request.instructor}
+                            <td className="px-6 py-4">
+                              <div className="text-sm text-gray-900 truncate max-w-[150px]">
+                                {request.instructor}
+                              </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4">
                               <div className="text-sm text-gray-900">
                                 <div>{request.requestedTAs} TA{request.requestedTAs !== 1 ? 's' : ''}</div>
                                 <div className="text-gray-500">{request.hoursPerWeek} hrs/week</div>
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4">
                               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(request.priority)}`}>
                                 {request.priority.charAt(0).toUpperCase() + request.priority.slice(1)}
                               </span>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4">
                               <div className="flex items-center gap-2">
                                 {getStatusIcon(request.status)}
                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(request.status)}`}>
@@ -344,10 +346,12 @@ export default function TAReviewPage() {
                                 </span>
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {new Date(request.submittedAt).toLocaleDateString()}
+                            <td className="px-6 py-4">
+                              <div className="text-sm text-gray-500">
+                                {new Date(request.submittedAt).toLocaleDateString()}
+                              </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <td className="px-6 py-4">
                               <button 
                                 className="text-orange-600 hover:text-orange-900"
                                 onClick={() => viewRequestDetails(request)}
