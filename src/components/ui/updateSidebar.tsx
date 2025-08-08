@@ -21,8 +21,9 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
   const pathname = usePathname();
   const router = useRouter();
 
-  // Sidebar state
+  // Mobile sidebar state
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(() => {
     // Initialize with saved state immediately to prevent flash
     if (typeof window !== 'undefined') {
@@ -208,6 +209,23 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
     };
   }, [pathname]); // Removed visibleSection from dependencies
 
+  // Detect screen size to automatically collapse sidebar on small screens
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 1280; // Tailwind md breakpoint
+      setIsMobile(mobile);
+      if (mobile) {
+        setIsSidebarOpen(false);
+      } else {
+        setIsSidebarOpen(true);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const isInstructor = userRoles.includes('instructor');
   const isScheduler = userRoles.includes('ta_scheduler');
 
@@ -294,9 +312,37 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
 
   return (
     <>
+      {/* Sidebar toggle arrow - positioned at right edge of sidebar */}
+      <button
+        onClick={toggleSidebar}
+        className={`fixed left-64 top-1/2 -translate-y-1/2 z-50 p-2 rounded-r-xl bg-gradient-to-r ${theme.bg} text-white border-none shadow-lg xl:hidden transition-all duration-300 hover:shadow-xl ${theme.glow}`}
+        aria-label={isSidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+        style={{ left: isSidebarOpen ? '256px' : '0px', transition: 'left 300ms ease-in-out' }}
+      >
+        {isSidebarOpen ? (
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        ) : (
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        )}
+      </button>
+
+
+
+      {/* Overlay */}
+      {isMobile && isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 xl:hidden backdrop-blur-sm"
+          onClick={toggleSidebar}
+        />
+      )}
+
       {isCollapsed ? (
         <aside
-          className={`fixed z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-20 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
+          className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-20 transform transition-all duration-500 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
           style={{
             height: 'calc(100vh - 2rem)',
             top: '0',
@@ -639,7 +685,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
         </aside>
       ) : (
         <aside
-          className={`fixed z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-700 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
+          className={`fixed xl:static z-40 h-screen bg-gradient-to-b ${theme.bg} backdrop-blur-xl border border-white/20 flex flex-col flex-shrink-0 w-64 transform transition-all duration-700 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'} shadow-2xl ${theme.glow} ml-4 mb-4 mr-4 rounded-b-3xl`}
           style={{
             height: 'calc(100vh - 2rem)',
             top: '0',
