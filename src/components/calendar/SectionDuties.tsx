@@ -113,6 +113,7 @@ const SectionDuties: React.FC<SectionDutiesProps> = ({ sectionKey, isAdminOrSche
               setEditingDutyId={setEditingDutyId}
               handleEditDuty={handleEditDuty}
               handleDeleteDuty={handleDeleteDuty}
+              isAdminOrScheduler={isAdminOrScheduler}
             />
           </div>
         ))}
