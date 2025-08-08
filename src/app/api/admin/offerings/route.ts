@@ -13,27 +13,39 @@ function getTokenFromHeader(request: Request) {
   return authHeader.substring(7);
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const courseId = searchParams.get('courseId');
+    const termCode = searchParams.get('termCode');
+    
     const currentDate = new Date();
     
-    // Get all offerings that aren't deleted
-    const offerings = await db.select().from(courseOfferings).where(eq(courseOfferings.isDeleted, false));
+    // Build the base query for offerings
+    let offeringsQuery = db.select().from(courseOfferings).where(eq(courseOfferings.isDeleted, false));
     
     // Get all courses and terms that haven't ended yet
     const coursesData = await db.select().from(courses);
-    const termsData = await db
+    let termsData = await db
       .select()
       .from(terms)
       .where(gte(terms.endDate, currentDate));
 
+    // If termCode is provided, filter terms by term code
+    if (termCode) {
+      termsData = termsData.filter(term => term.code === termCode);
+    }
+
+    // Get offerings
+    const offerings = await offeringsQuery;
+
     // Map the data to include related course and term, but only for non-ended terms
-    const offeringsWithRelations = offerings.map(offering => {
+    let offeringsWithRelations = offerings.map(offering => {
       const course = coursesData.find(c => c.id === offering.courseId);
       const term = termsData.find(t => t.id === offering.termId);
 
       if (!course || !term) {
-        // If term is not found in termsData, it means the term has ended
+        // If term is not found in termsData, it means the term has ended or doesn't match the filter
         return null;
       }
 
@@ -43,6 +55,11 @@ export async function GET() {
         term
       };
     }).filter(Boolean); // Remove any null entries
+
+    // If courseId is provided, filter by course
+    if (courseId) {
+      offeringsWithRelations = offeringsWithRelations.filter(offering => offering.courseId === courseId);
+    }
 
     return NextResponse.json(offeringsWithRelations);
   } catch (error) {

@@ -109,11 +109,54 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
     };
 
     // Handle notify button click
-    const handleNotifyInstructor = () => {
-        toast({
-            title: "Feature Coming Soon",
-            description: "Instructor notification functionality will be implemented in a future update.",
-        });
+    const handleNotifyInstructor = async (course: CourseData) => {
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            
+            if (!token) {
+                toast({
+                    title: "Authentication Error",
+                    description: "Please log in again to send notifications.",
+                    variant: "destructive",
+                });
+                return;
+            }
+
+            const response = await fetch('/api/notifications/instructor-ta-reminder', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    courseId: course.id,
+                    termCode: course.term,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to send notification');
+            }
+
+            toast({
+                title: "Notification Sent",
+                description: data.message || `Successfully sent TA request reminders to ${data.instructorsNotified} instructor(s) for ${course.course}.`,
+            });
+
+            // Refresh the data to show updated status
+            if (onRefresh) {
+                onRefresh();
+            }
+        } catch (error) {
+            console.error('Error sending instructor notification:', error);
+            toast({
+                title: "Error",
+                description: error instanceof Error ? error.message : "Failed to send notification to instructor",
+                variant: "destructive",
+            });
+        }
     };
 
     // Handle instructor assignment completion
@@ -144,24 +187,52 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
         }
     }, []);
 
-    // CSV export handler for all courses
-    const handleExportAllCSV = useCallback(async () => {
+    // CSV export handler for filtered courses
+    const handleExportFilteredCSV = useCallback(async () => {
         try {
-            const res = await fetch(`/api/csv/export/all`);
-            if (!res.ok) throw new Error("Failed to export all courses CSV");
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            
+            if (!token) {
+                toast({
+                    title: "Authentication Error",
+                    description: "Please log in again to export CSV.",
+                    variant: "destructive",
+                });
+                return;
+            }
+
+            const res = await fetch(`/api/csv/export/filtered`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ courses: data }),
+            });
+            if (!res.ok) throw new Error("Failed to export filtered courses CSV");
             const blob = await res.blob();
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `all_courses.csv`;
+            a.download = `filtered_courses.csv`;
             document.body.appendChild(a);
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
+            
+            toast({
+                title: "Export Successful",
+                description: `Successfully exported ${data.length} filtered courses to CSV.`,
+            });
         } catch (err) {
-            alert("Failed to export all courses CSV");
+            console.error('Error exporting filtered courses CSV:', err);
+            toast({
+                title: "Export Failed",
+                description: "Failed to export filtered courses CSV. Please try again.",
+                variant: "destructive",
+            });
         }
-    }, []);
+    }, [data, toast]);
 
     // Handle successful bulk import
     const handleBulkImportSuccess = useCallback((result: any) => {
@@ -222,7 +293,7 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                 <h2 className="text-xl font-semibold">Found: {data.length}</h2>
                 <div className="flex gap-4">
                     <button className="flex items-center justify-center gap-2 px-4 py-2 border border-orange-600 rounded-lg bg-orange-600 text-white hover:bg-orange-700 min-w-[120px]"
-                        onClick={handleExportAllCSV}
+                        onClick={handleExportFilteredCSV}
                     >
                         <ArrowDown className="w-4 h-4" />
                         Export CSV
@@ -337,54 +408,56 @@ export default function SchedulerTable({ data, isLoading = false, error = null, 
                                 <td className="p-4">
                                     {getStatusBadge(row.courseStatus)}
                                 </td>
-                                <td className="p-4 text-right flex gap-2">
-                                    {/* Action buttons based on course status */}
-                                    {row.courseStatus === 'Instructor not assigned' ? (
-                                        <Tooltip content="Assign an instructor to this course">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => handleAssignInstructor(row)}
-                                                className="bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200"
-                                            >
-                                                <User className="h-4 w-4 mr-1" />
-                                                Assign
-                                            </Button>
-                                        </Tooltip>
-                                    ) : row.courseStatus === 'Pending TA request' ? (
-                                        <Tooltip content="Notify instructor to submit TA request">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={handleNotifyInstructor}
-                                                className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-200"
-                                            >
-                                                <Bell className="h-4 w-4 mr-1" />
-                                                Notify
-                                            </Button>
-                                        </Tooltip>
-                                    ) : (
-                                        <Tooltip content="View course details and TA assignments">
-                                            <Link href={`/ta-assigning?courseId=${encodeURIComponent(row.id)}&termCode=${encodeURIComponent(row.term)}`} passHref legacyBehavior>
+                                <td className="p-4 text-right">
+                                    <div className="flex gap-2 justify-end">
+                                        {/* Action buttons based on course status */}
+                                        {row.courseStatus === 'Instructor not assigned' ? (
+                                            <Tooltip content="Assign an instructor to this course">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
-                                                    className="bg-orange-600 text-white border-orange-600 hover:bg-orange-700"
+                                                    onClick={() => handleAssignInstructor(row)}
+                                                    className="bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200"
                                                 >
-                                                    <Eye className="h-4 w-4 mr-1" />
-                                                    View
+                                                    <User className="h-4 w-4 mr-1" />
+                                                    Assign
                                                 </Button>
-                                            </Link>
-                                        </Tooltip>
-                                    )}
-                                    
-                                    <Docs 
-                                        courseId={row.id}
-                                        courseCode={row.course}
-                                        currentTermCode={row.term}
-                                    >
-                                        Docs
-                                    </Docs>
+                                            </Tooltip>
+                                        ) : row.courseStatus === 'Pending TA request' ? (
+                                            <Tooltip content="Notify instructor to submit TA request">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => handleNotifyInstructor(row)}
+                                                    className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-200"
+                                                >
+                                                    <Bell className="h-4 w-4 mr-1" />
+                                                    Notify
+                                                </Button>
+                                            </Tooltip>
+                                        ) : (
+                                            <Tooltip content="View course details and TA assignments">
+                                                <Link href={`/ta-assigning?courseId=${encodeURIComponent(row.id)}&termCode=${encodeURIComponent(row.term)}`} passHref legacyBehavior>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        className="bg-orange-600 text-white border-orange-600 hover:bg-orange-700"
+                                                    >
+                                                        <Eye className="h-4 w-4 mr-1" />
+                                                        View
+                                                    </Button>
+                                                </Link>
+                                            </Tooltip>
+                                        )}
+                                        
+                                        <Docs 
+                                            courseId={row.id}
+                                            courseCode={row.course}
+                                            currentTermCode={row.term}
+                                        >
+                                            Docs
+                                        </Docs>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
