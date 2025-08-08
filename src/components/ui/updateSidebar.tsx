@@ -1253,7 +1253,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
 
             <Link 
               href="/instructor/history"
-              className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
                 pathname === '/instructor/history' 
                   ? `${theme.active} text-white shadow-lg` 
                   : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
@@ -1269,7 +1269,7 @@ const AnalyticsSidebar = ({ }: AnalyticsSidebarProps) => {
 
             <Link 
               href="/instructor/ta-assignments"
-              className={`flex items-center justify-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
                 pathname === '/instructor/ta-assignments' 
                   ? `${theme.active} text-white shadow-lg` 
                   : `text-white/90 ${theme.hover} hover:shadow-lg hover:scale-[1.02]`
