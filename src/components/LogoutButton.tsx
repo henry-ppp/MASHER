@@ -1,0 +1,35 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { LogOut } from 'lucide-react';
+import { useGlobalLogoutModal } from '@/components/ui/GlobalLogoutModal';
+
+export default function LogoutButton() {
+  const [userRoles, setUserRoles] = useState<string[]>([]);
+  const { showLogoutModal } = useGlobalLogoutModal();
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    setUserRoles(user.roles || []);
+  }, []);
+
+  const getButtonStyles = () => {
+    if (userRoles.includes('admin')) {
+      return 'bg-pink-50 hover:bg-pink-100 text-pink-700 border-pink-200 hover:border-pink-300';
+    } else if (userRoles.includes('instructor')) {
+      return 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 hover:border-blue-300';
+    } else {
+      return 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200 hover:border-gray-300';
+    }
+  };
+
+  return (
+    <button
+      onClick={showLogoutModal}
+      className={`w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg border transition-all duration-200 hover:shadow-md active:scale-95 ${getButtonStyles()}`}
+    >
+      <LogOut className="w-5 h-5" />
+      <span className="font-medium">Logout</span>
+    </button>
+  );
+} 
