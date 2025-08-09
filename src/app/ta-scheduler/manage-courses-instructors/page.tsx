@@ -1,0 +1,72 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import AcademicManagement from '@/components/admin/sections/AcademicManagement';
+import { SessionManagement } from '@/components/admin/sections/SessionManagement';
+import InstructorAssignment from '@/components/admin/sections/InstructorAssignment';
+import { DeadlineManagement } from '@/components/admin/sections/DeadlineManagement';
+import Sidebar from '@/components/ui/updateSidebar';
+import UpdateHeader from '@/components/ui/updateHeader';
+
+export default function ManageCoursesInstructorsPage() {
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+    if (!userData?.roles?.includes("ta_scheduler") && !userData?.roles?.includes("admin") && !userData?.roles?.includes("super_admin")) {
+      router.push("/login");
+      return;
+    }
+    setUser(userData);
+    setLoading(false);
+  }, [router]);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen">
+        <Sidebar />
+        <div className="flex-1 flex items-center justify-center bg-gray-50">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-pink-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading dashboard...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen">
+      <Sidebar />
+      <div className="flex-1 flex flex-col">
+        <UpdateHeader 
+          heading="Management Dashboard"
+          subheading={`Welcome back ${user?.legalFirst} ${user?.legalLast}`}
+        />
+        
+        <main className="flex-1 overflow-y-auto">
+          <div className="p-6">
+            <div className="space-y-6">
+
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="instructor-assignment">
+                <InstructorAssignment />
+              </div>
+
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="academic-management">
+                <AcademicManagement />
+              </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="session-management">
+                <SessionManagement />
+              </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6" id="deadline-management">
+                <DeadlineManagement />
+              </div>
+            </div>
+          </div>
+      </main>
+      </div>
+    </div>
+  );
+} 

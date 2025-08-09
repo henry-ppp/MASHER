@@ -1,0 +1,63 @@
+#version: '3.8' commented out version number as its obselete now
+
+services:
+  web:
+    build:
+      context: ./src
+      dockerfile: Dockerfile
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    depends_on:
+      - db
+      - redis
+    command: npm run dev #to be removed in production
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      CHOKIDAR_USEPOLLING: "true"
+      REDIS_URL: redis://redis:6379
+      TZ: UTC
+    volumes:
+      - ./src:/app
+      - node_modules:/app/node_modules
+
+  db:
+    container_name: postgres_db
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mydb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+       - "${DB_PORT}:5432"   
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  nginx:
+    build:
+      context: ./src/nginx
+    ports:
+      - "80:80"
+    environment:
+      - HOST_PORT=${HOST_PORT}
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  node_modules:
+  redis_data:
+
+
+# Notes
+    # restart always makes it persistent
+    # consider writing a development image 
+    # For database Check what your permissions are (read access vs write access)
+    # consider writing a health check
